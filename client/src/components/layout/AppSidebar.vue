@@ -68,8 +68,7 @@ function openSettings(): void {
         </span>
       </RouterLink>
     </nav>
-    <AppVersionLabel compact class="mx-1 mb-1" />
-    <div class="mx-2 mb-3 flex flex-col gap-1">
+    <div class="mx-2 mb-1 flex flex-col gap-1">
       <button
         class="group relative focus-ring flex cursor-pointer items-center justify-center rounded-xl py-2 text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
         type="button"
@@ -85,5 +84,6 @@ function openSettings(): void {
         </span>
       </button>
     </div>
+    <AppVersionLabel compact class="mx-1 mb-3" />
   </aside>
 </template>

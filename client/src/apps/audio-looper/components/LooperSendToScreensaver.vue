@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOutput } from '@lucide/vue'
+import { MonitorPlay } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
 import AppDialog from '../../../components/ui/AppDialog.vue'
@@ -128,7 +128,7 @@ async function confirmSend() {
     :title="sending ? t('looper.sendScreensaver.sending') : t('looper.sendScreensaver.title')"
     @click="openSendDialog"
   >
-    <FolderOutput :size="18" aria-hidden="true" />
+    <MonitorPlay :size="18" aria-hidden="true" />
   </button>
 
   <AppDialog :open="sendOpen" :title="t('looper.sendScreensaver.title')" @cancel="closeSendDialog">

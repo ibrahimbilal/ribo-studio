@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 pt-0">
+  <div class="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3">
     <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
 
     <div class="flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">

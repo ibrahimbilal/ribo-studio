@@ -100,7 +100,7 @@ function onNavigate() {
             </RouterLink>
             <span class="truncate text-sm font-black tracking-[0.06em]">Ribo Studio</span>
           </div>
-          <button class="btn btn-ghost cursor-pointer" type="button" :aria-label="t('common.closeMenu')" @click="emit('close')">
+          <button class="btn p-0 size-8 cursor-pointer" type="button" :aria-label="t('common.closeMenu')" @click="emit('close')">
             <X :size="20" />
           </button>
         </div>

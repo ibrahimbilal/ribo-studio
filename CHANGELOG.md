@@ -10,6 +10,16 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.13.1] — 2026-11-29
+
+### Fixed
+
+- Image Motion: selecting a still in the library seeks the preview playhead to that segment’s start.
+
+### Changed
+
+- Shell chrome: version label sits under Settings in the sidebar; temp-storage control hides on very small screens; tighter menu/nav icon buttons; Looper **Send to Screensaver** uses the MonitorPlay icon.
+
 ## [1.13.0] — 2026-11-28
 
 ### Added

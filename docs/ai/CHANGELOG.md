@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.13.0**).
+Version source of truth: root `package.json` (currently **1.13.1**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -13,6 +13,9 @@ Changes since the current `package.json` version. User-facing bullets also belon
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.13.1** (2026-11-29) — Image Motion seek-on-select; shell chrome polish (version placement, temp button, icon buttons, Looper send icon).
+- 2026-11-29 — Image Motion playback seeks to selected segment start (`useImageMotionPlayback.ts`).
+- 2026-11-29 — Sidebar: `AppVersionLabel` below Settings; hide temp-storage on `sm` and below; compact header/drawer icon buttons; Looper Send to Screensaver icon `MonitorPlay`.
 - Release **v1.13.0** (2026-11-28) — Desktop icon settings rails across apps; Upscaler engine rail + scale result dimensions; Shorts mode rail; `@lucide/vue` bump.
 - 2026-11-28 — `AppSettingsTabs` gains `rail` / `bar` / `responsive` variants with icons; studio views host a right-edge rail (Ranking/Image Motion, Screensaver, Thumbnails, Looper); ShortsModeBar rail; Global Settings modal alignment.
 - 2026-11-28 — Image Upscaler: `UpscaleEngineRail.vue`; settings show resolved export dimensions for selected image; engine picker removed from settings body.

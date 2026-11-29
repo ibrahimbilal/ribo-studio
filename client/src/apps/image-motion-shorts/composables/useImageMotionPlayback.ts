@@ -1,5 +1,5 @@
 import { drawMotionFrame } from '@shared/imageMotion'
-import { locatePlayhead, timelineDuration } from '@shared/imageMotionTimeline'
+import { buildTimelineSegments, locatePlayhead, timelineDuration } from '@shared/imageMotionTimeline'
 import { computed, effectScope, ref, watch } from 'vue'
 import { useImageMotionStore } from '../stores/imageMotion'
 
@@ -44,6 +44,18 @@ function createImageMotionPlayback() {
     () => store.segments.map((s) => s.id).join(','),
     () => {
       void preloadAll()
+    },
+    { immediate: true },
+  )
+
+  watch(
+    () => store.selectedSegmentId,
+    (id) => {
+      if (!id) return
+      const index = store.segments.findIndex((s) => s.id === id)
+      if (index < 0) return
+      const row = buildTimelineSegments(store.segments)[index]
+      if (row) seek(row.start)
     },
     { immediate: true },
   )

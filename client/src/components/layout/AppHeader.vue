@@ -57,7 +57,7 @@ const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()
 <template>
   <header class="studio-shell flex h-16 shrink-0 items-center gap-3 border-b border-white/5 px-4">
     <button
-      class="btn btn-ghost cursor-pointer xl:hidden"
+      class="btn p-0 size-8 cursor-pointer xl:hidden"
       type="button"
       :aria-label="t('layout.openNav')"
       @click="emit('openNav', $event.currentTarget as HTMLElement)"

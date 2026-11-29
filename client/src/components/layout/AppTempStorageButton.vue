@@ -42,7 +42,7 @@ onMounted(() => {
 
 <template>
   <button
-    class="focus-ring inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-zinc-300 hover:text-zinc-100 disabled:cursor-wait disabled:opacity-60"
+    class="focus-ring hidden sm:inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-zinc-300 hover:text-zinc-100 disabled:cursor-wait disabled:opacity-60"
     type="button"
     :disabled="busy"
     :aria-label="t('layout.clearTemp', { size: label })"
