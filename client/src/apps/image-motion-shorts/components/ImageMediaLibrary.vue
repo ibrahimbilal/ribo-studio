@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, GripVertical, Trash2 } from '@lucide/vue'
+import { Trash2 } from '@lucide/vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../../../composables/useCardReorder'
 import FileDropZone from '../../../components/FileDropZone.vue'
@@ -12,7 +12,7 @@ const store = useImageMotionStore()
 const { t } = useI18n()
 const listEl = ref<HTMLElement | null>(null)
 const deleteAllOpen = ref(false)
-const { instant, itemStyle, isPlaceholder, onGripPointerDown } = useCardReorder({
+const { instant, itemStyle, isPlaceholder, onReorderPointerDown } = useCardReorder({
   list: listEl,
   onReorder: (from, to) => store.reorder(from, to),
 })
@@ -78,23 +78,17 @@ async function confirmDeleteAll() {
         v-for="(segment, index) in store.segments"
         :key="segment.id"
         data-reorder-item
-        class="card-reorder-item cursor-pointer rounded-lg border bg-inset p-2"
+        class="card-reorder-item rounded-lg border bg-inset p-2 touch-none select-none"
         :class="[
+          store.segments.length > 1 ? 'cursor-grab' : 'cursor-pointer',
           store.selectedSegmentId === segment.id ? 'border-zinc-200' : 'border-zinc-800',
           isPlaceholder(index) ? 'card-reorder-placeholder' : '',
         ]"
         :style="itemStyle(index)"
         @click="store.selectSegment(segment.id)"
+        @pointerdown="store.segments.length > 1 ? onReorderPointerDown($event, index) : undefined"
       >
         <div class="flex gap-2">
-          <button
-            class="mt-1 w-5 shrink-0 cursor-grab touch-none select-none text-zinc-500"
-            type="button"
-            :aria-label="t('common.dragReorder')"
-            @pointerdown.stop="onGripPointerDown($event, index)"
-          >
-            <GripVertical :size="16" />
-          </button>
           <div class="relative h-16 w-11 shrink-0 overflow-hidden rounded bg-zinc-900">
             <img v-if="store.objectUrlFor(segment.id)" :src="store.objectUrlFor(segment.id)!" alt="" class="h-full w-full object-cover" />
             <span v-else class="flex h-full items-center justify-center text-[10px] text-zinc-600">{{ index + 1 }}</span>
@@ -124,14 +118,8 @@ async function confirmDeleteAll() {
           />
           <span>{{ t('imageMotion.library.seconds') }}</span>
         </label>
-        <div class="mt-2 flex">
-          <button class="icon-action" type="button" :aria-label="t('common.moveUp')" :title="t('common.moveUp')" :disabled="index === 0" @click.stop="store.reorder(index, index - 1)">
-            <ChevronUp :size="16" />
-          </button>
-          <button class="icon-action" type="button" :aria-label="t('common.moveDown')" :title="t('common.moveDown')" :disabled="index === store.segments.length - 1" @click.stop="store.reorder(index, index + 1)">
-            <ChevronDown :size="16" />
-          </button>
-          <button class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeSegment(segment.id)">
+        <div class="mt-2 flex justify-end">
+          <button class="icon-action icon-action--danger" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeSegment(segment.id)">
             <Trash2 :size="16" />
           </button>
         </div>

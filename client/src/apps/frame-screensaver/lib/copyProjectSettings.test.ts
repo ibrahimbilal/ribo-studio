@@ -76,13 +76,16 @@ describe('copyProjectSettings', () => {
 
   it('includes sound effects in full settings copy', () => {
     const source = baseProject({
-      soundEffects: { enabled: true, audioFileId: 'sfx-1', volume: 22, fileName: 'wind.mp3' },
+      soundEffects: {
+        enabled: true,
+        items: [{ id: 'x', audioFileId: 'sfx-1', enabled: true, volume: 22, fileName: 'wind.mp3' }],
+      },
     })
     const snapshot = extractSettingsSnapshot(source)
     const updated = applySettingsSnapshot(baseProject(), snapshot)
     expect(updated.soundEffects?.enabled).toBe(true)
-    expect(updated.soundEffects?.audioFileId).toBe('sfx-1')
-    expect(updated.soundEffects?.volume).toBe(22)
+    expect(updated.soundEffects?.items[0]?.audioFileId).toBe('sfx-1')
+    expect(updated.soundEffects?.items[0]?.volume).toBe(22)
   })
 
   it('resolves audio mode safely for upload without files', () => {

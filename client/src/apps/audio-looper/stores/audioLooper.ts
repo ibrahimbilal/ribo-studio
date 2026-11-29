@@ -20,6 +20,7 @@ import {
   type AudioLooperSettings,
 } from '@shared/audioLooper'
 import { audioChannelLabel, resolveOutputChannels } from '@shared/audioLooperChannels'
+import { formatAudioTechnicalMetaLine } from '../../../lib/audioTechnicalMeta'
 import { assertPlaylistTimeline, playlistCrossfadeLimit, playlistPeriod, playlistRepeats } from '@shared/audioLooperPlaylist'
 import {
   analyzePlaylistCompatibility,
@@ -410,22 +411,16 @@ export const useAudioLooperStore = defineStore('audio-looper', () => {
 
   function metaLabel(track: LooperTrack | null): string {
     if (!track) return ''
-    const parts: string[] = []
-    const kbps = track.bitrate != null && track.bitrate > 0
-      ? Math.max(1, Math.round(track.bitrate / 1000))
-      : estimateBitrateKbps(track)
-    if (kbps != null) parts.push(`${kbps} kbps`)
-    if (track.sampleRate != null && track.sampleRate > 0) {
-      const hz = Math.round(track.sampleRate)
-      parts.push(hz % 1000 === 0 ? `${hz / 1000} kHz` : `${(hz / 1000).toFixed(1)} kHz`)
-    }
-    const channels = channelLabel(track)
-    if (channels) parts.push(channels)
     const length = trimmedLength(track)
-    if (length > 0) parts.push(formatClock(length))
-    else if (track.duration != null) parts.push(formatClock(track.duration))
-    parts.push(formatBytes(track.fileSize))
-    return parts.join(' · ')
+    const durationSec = length > 0 ? length : track.duration
+    return formatAudioTechnicalMetaLine({
+      bitrate: track.bitrate,
+      sampleRate: track.sampleRate,
+      channels: track.channels,
+      channelLayout: track.channelLayout,
+      durationSec,
+      fileSize: track.fileSize,
+    })
   }
 
   function displayName(track: LooperTrack): string {

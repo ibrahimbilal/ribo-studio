@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, FilePlus, GripVertical, Plus, RotateCcw, Trash2 } from '@lucide/vue'
+import { FilePlus, Plus, RotateCcw, Trash2 } from '@lucide/vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../composables/useCardReorder'
 import { usePlayback } from '../composables/usePlayback'
@@ -15,7 +15,7 @@ const playback = usePlayback()
 const urlInput = ref('')
 const listEl = ref<HTMLElement | null>(null)
 const deleteAllOpen = ref(false)
-const { instant, itemStyle, isPlaceholder, onGripPointerDown } = useCardReorder({
+const { instant, itemStyle, isPlaceholder, onReorderPointerDown } = useCardReorder({
   list: listEl,
   onReorder: (from, to) => store.moveClip(from, to),
 })
@@ -154,23 +154,17 @@ function kept(duration: number, start: number, end: number): string {
         v-for="(clip, index) in store.clips"
         :key="clip.id"
         data-reorder-item
-        class="card-reorder-item rounded-lg border cursor-pointer bg-inset p-2"
+        class="card-reorder-item rounded-lg border bg-inset p-2 touch-none select-none"
         :class="[
+          store.clips.length > 1 ? 'cursor-grab' : 'cursor-pointer',
           store.selectedClipId === clip.id ? 'border-zinc-200' : 'border-zinc-800',
           isPlaceholder(index) ? 'card-reorder-placeholder' : '',
         ]"
         :style="itemStyle(index)"
         @click="onSelectClip(clip.id)"
+        @pointerdown="store.clips.length > 1 ? onReorderPointerDown($event, index) : undefined"
       >
         <div class="flex gap-2">
-          <button
-            class="mt-1 w-5 shrink-0 cursor-grab touch-none select-none text-zinc-500"
-            type="button"
-            :aria-label="t('common.dragReorder')"
-            @pointerdown.stop="onGripPointerDown($event, index)"
-          >
-            <GripVertical :size="16" />
-          </button>
           <div class="relative h-16 w-11 shrink-0 overflow-hidden rounded bg-zinc-900">
             <img v-if="clip.thumbnail" :src="clip.thumbnail" alt="" class="h-full w-full object-cover" referrerpolicy="no-referrer" />
             <span v-else class="flex h-full items-center justify-center text-[10px] text-zinc-600">{{ index + 1 }}</span>
@@ -195,12 +189,6 @@ function kept(duration: number, start: number, end: number): string {
         </div>
         <p v-if="clip.error" class="mt-2 text-xs text-red-300">{{ clip.error }}</p>
         <div class="mt-2 flex">
-          <button class="icon-action" type="button" :aria-label="t('common.moveUp')" :title="t('common.moveUp')" :disabled="index === 0" @click.stop="store.moveClip(index, index - 1)">
-            <ChevronUp :size="16" />
-          </button>
-          <button class="icon-action" type="button" :aria-label="t('common.moveDown')" :title="t('common.moveDown')" :disabled="index === store.clips.length - 1" @click.stop="store.moveClip(index, index + 1)">
-            <ChevronDown :size="16" />
-          </button>
           <button v-if="clip.uploadState === 'error'" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
             <RotateCcw :size="16" />
           </button>

@@ -274,6 +274,72 @@ export async function listScreensaverAudioLibrary(): Promise<ScreensaverAudioLib
   return data.assets ?? []
 }
 
+export interface SoundEffectLibraryEntry {
+  id: string
+  name: string
+  originalFilename: string
+  category: string
+  tags: string[]
+  duration: number
+  format: string
+  fileSize: number
+  bitrate: number
+  sampleRate: number
+  channels: number
+  createdAt: number
+  updatedAt: number
+  archivedAt?: number | null
+}
+
+export async function listSoundEffectLibrary(params: {
+  q?: string
+  category?: string
+  tag?: string
+} = {}): Promise<SoundEffectLibraryEntry[]> {
+  const search = new URLSearchParams()
+  if (params.q) search.set('q', params.q)
+  if (params.category) search.set('category', params.category)
+  if (params.tag) search.set('tag', params.tag)
+  const suffix = search.toString() ? `?${search.toString()}` : ''
+  const response = await fetch(`/api/screensaver/sound-effects${suffix}`)
+  if (!response.ok) throw new Error(await readError(response))
+  const data = (await response.json()) as { entries?: SoundEffectLibraryEntry[] }
+  return data.entries ?? []
+}
+
+export function uploadSoundEffectLibrary(
+  file: File,
+  onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
+): Promise<SoundEffectLibraryEntry> {
+  const body = new FormData()
+  body.append('file', file, file.name)
+  return sendForm<SoundEffectLibraryEntry>(
+    '/api/screensaver/sound-effects',
+    body,
+    onProgress ?? (() => undefined),
+    signal,
+  )
+}
+
+export async function patchSoundEffectLibrary(
+  id: string,
+  patch: { name?: string; category?: string; tags?: string[] },
+): Promise<SoundEffectLibraryEntry> {
+  const response = await fetch(`/api/screensaver/sound-effects/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  })
+  if (!response.ok) throw new Error(await readError(response))
+  return (await response.json()) as SoundEffectLibraryEntry
+}
+
+export async function archiveSoundEffectLibrary(id: string): Promise<void> {
+  const response = await fetch(`/api/screensaver/sound-effects/${id}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error(await readError(response))
+}
+
 export async function fetchScreensaverAudioMeta(id: string): Promise<ScreensaverAudioAsset | null> {
   const response = await fetch(`/api/screensaver/audio/${id}?meta=1`)
   if (response.status === 404) return null

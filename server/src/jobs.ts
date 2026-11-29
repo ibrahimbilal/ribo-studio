@@ -1,6 +1,8 @@
 import { rm } from 'node:fs/promises'
 import path from 'node:path'
+import { collectSoundEffectAssetIds, normalizeScreensaverSoundEffects } from '../../shared/screensaverSoundEffects'
 import { releaseAudioAssets, retainAudioAssets } from './audioAssets'
+import { soundEffectsFromJob } from './screensaverSoundEffectMix'
 import { releaseSubscribeAnimationCache, retainSubscribeAnimationCache } from './subscribeAnimationCache'
 import { releaseClips, retainClips, jobsDir, outputsDir } from './storage'
 import { renderProject, type RenderRequest } from './render'
@@ -158,7 +160,12 @@ export function createScreensaverJob(
   }
   jobs.set(id, job)
   retainClips([input.mediaId])
-  const retainedAudio = [...new Set([input.audioAssetId, input.soundEffectAssetId].filter((id): id is string => Boolean(id)))]
+  const sfxIds = collectSoundEffectAssetIds(
+    input.soundEffects
+      ? normalizeScreensaverSoundEffects(input.soundEffects)
+      : soundEffectsFromJob(input),
+  )
+  const retainedAudio = [...new Set([input.audioAssetId, ...sfxIds].filter((id): id is string => Boolean(id)))]
   if (retainedAudio.length) retainAudioAssets(retainedAudio)
   if (input.animationCacheKey) retainSubscribeAnimationCache([input.animationCacheKey])
   queue.push(id)
@@ -425,7 +432,10 @@ async function finish(job: Job): Promise<void> {
     releaseClips(job.clips.map((clip) => clip.id))
   } else if (job.kind === 'screensaver') {
     releaseClips([job.mediaId])
-    const releasedAudio = [...new Set([job.audioAssetId, job.soundEffectAssetId].filter((id): id is string => Boolean(id)))]
+    const sfxIds = collectSoundEffectAssetIds(
+      job.soundEffects ? normalizeScreensaverSoundEffects(job.soundEffects) : soundEffectsFromJob(job),
+    )
+    const releasedAudio = [...new Set([job.audioAssetId, ...sfxIds].filter((id): id is string => Boolean(id)))]
     if (releasedAudio.length) releaseAudioAssets(releasedAudio)
     if (job.animationCacheKey) releaseSubscribeAnimationCache([job.animationCacheKey])
   } else if (job.kind === 'image-motion') {

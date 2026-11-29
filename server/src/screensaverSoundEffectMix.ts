@@ -1,4 +1,5 @@
 import {
+  activeSoundEffectItemsForMix,
   normalizeScreensaverSoundEffects,
   soundEffectsWillMix,
   type ScreensaverSoundEffects,
@@ -15,8 +16,12 @@ export const SOUND_EFFECT_RECIPE_MESSAGE =
   'Sound effects need a single audio file, not a playlist recipe.'
 
 export interface SoundEffectJobFields {
+  soundEffects?: ScreensaverSoundEffects
+  /** @deprecated Prefer soundEffects on the job. */
   soundEffectsEnabled?: boolean
+  /** @deprecated Prefer soundEffects on the job. */
   soundEffectAssetId?: string | null
+  /** @deprecated Prefer soundEffects on the job. */
   soundEffectVolume?: number | null
 }
 
@@ -29,6 +34,7 @@ export interface ResolvedSoundEffect {
 }
 
 export function soundEffectsFromJob(job: SoundEffectJobFields): ScreensaverSoundEffects {
+  if (job.soundEffects) return normalizeScreensaverSoundEffects(job.soundEffects)
   return normalizeScreensaverSoundEffects({
     enabled: job.soundEffectsEnabled,
     audioFileId: job.soundEffectAssetId,
@@ -64,23 +70,32 @@ export function screensaverExportExpectsAudio(
 }
 
 /**
- * Resolve the sound-effect file for mux.
- * Disabled, unset, or zero volume returns null (playlist graph stays unchanged).
- * Enabled with a missing or playlist-recipe file throws.
+ * Resolve active sound-effect layers for mux.
+ * Missing or playlist-recipe files throw; inactive layers are omitted.
  */
-export function resolveSoundEffectMix(job: SoundEffectJobFields): ResolvedSoundEffect | null {
+export function resolveSoundEffectMixLayers(job: SoundEffectJobFields): ResolvedSoundEffect[] {
   const settings = soundEffectsFromJob(job)
-  if (!settings.enabled || !settings.audioFileId) return null
-  const asset = getAudioAsset(settings.audioFileId)
-  if (!asset) throw new Error(SOUND_EFFECT_MISSING_MESSAGE)
-  if (asset.origin === 'looper-plan' || asset.recipe) throw new Error(SOUND_EFFECT_RECIPE_MESSAGE)
-  if (settings.volume <= 0) return null
-  return {
-    path: asset.path,
-    volume: settings.volume / 100,
-    sampleRate: asset.sampleRate || SOUND_EFFECT_MIX_SAMPLE_RATE,
-    channels: asset.channels || 2,
+  const active = activeSoundEffectItemsForMix(settings)
+  const resolved: ResolvedSoundEffect[] = []
+  for (const item of active) {
+    if (!item.audioFileId) continue
+    const asset = getAudioAsset(item.audioFileId)
+    if (!asset) throw new Error(SOUND_EFFECT_MISSING_MESSAGE)
+    if (asset.origin === 'looper-plan' || asset.recipe) throw new Error(SOUND_EFFECT_RECIPE_MESSAGE)
+    resolved.push({
+      path: asset.path,
+      volume: item.volume / 100,
+      sampleRate: asset.sampleRate || SOUND_EFFECT_MIX_SAMPLE_RATE,
+      channels: asset.channels || 2,
+    })
   }
+  return resolved
+}
+
+/** @deprecated Use resolveSoundEffectMixLayers. */
+export function resolveSoundEffectMix(job: SoundEffectJobFields): ResolvedSoundEffect | null {
+  const layers = resolveSoundEffectMixLayers(job)
+  return layers[0] ?? null
 }
 
 export function soundEffectChain(
@@ -94,13 +109,32 @@ export function soundEffectChain(
   return `[${inputIndex}:a]aresample=${rate},aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${n(volume)},atrim=0:${n(durationSec)},asetpts=PTS-STARTPTS[${outputLabel}]`
 }
 
+export function mixPlaylistWithSoundEffects(
+  playlistLabel: string,
+  sfxLabels: string[],
+  durationSec: number,
+  outputLabel = 'aout',
+): string {
+  const labels = [`[${playlistLabel}]`, ...sfxLabels.map((label) => `[${label}]`)].join('')
+  return `${labels}amix=inputs=${1 + sfxLabels.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=0:latency=0,atrim=0:${n(durationSec)},asetpts=PTS-STARTPTS[${outputLabel}]`
+}
+
+export function mixSoundEffectsOnly(
+  sfxLabels: string[],
+  durationSec: number,
+  outputLabel = 'aout',
+): string {
+  const labels = sfxLabels.map((label) => `[${label}]`).join('')
+  return `${labels}amix=inputs=${sfxLabels.length}:duration=longest:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=0:latency=0,atrim=0:${n(durationSec)},asetpts=PTS-STARTPTS[${outputLabel}]`
+}
+
 export function mixPlaylistWithSoundEffect(
   playlistLabel: string,
   sfxLabel: string,
   durationSec: number,
   outputLabel = 'aout',
 ): string {
-  return `[${playlistLabel}][${sfxLabel}]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=0:latency=0,atrim=0:${n(durationSec)},asetpts=PTS-STARTPTS[${outputLabel}]`
+  return mixPlaylistWithSoundEffects(playlistLabel, [sfxLabel], durationSec, outputLabel)
 }
 
 function retargetTrailingLabel(lines: string[], from: string, to: string): boolean {
@@ -115,10 +149,39 @@ function retargetTrailingLabel(lines: string[], from: string, to: string): boole
 }
 
 /**
- * Add a looped sound-effect input and mix it onto the playlist filter output.
- * `-stream_loop -1` repeats the file; `atrim` stops it at the video duration.
- * When no playlist filter is present, the sound effect becomes the only audio output.
+ * Add looped sound-effect inputs and mix onto the playlist filter output.
+ * When no playlist filter is present, active effects become the only audio output.
  */
+export function appendLoopedSoundEffects(
+  args: string[],
+  lines: string[],
+  effects: ResolvedSoundEffect[],
+  durationSec: number,
+  sampleRate: number,
+): void {
+  if (!effects.length) return
+  const rate = sampleRate > 0 ? Math.round(sampleRate) : SOUND_EFFECT_MIX_SAMPLE_RATE
+  const sfxLabels: string[] = []
+  for (const effect of effects) {
+    const index = args.filter((arg) => arg === '-i').length
+    args.push('-stream_loop', '-1', '-i', effect.path)
+    const label = sfxLabels.length === 0 && effects.length === 1 ? 'sfx' : `sfx${sfxLabels.length}`
+    lines.push(soundEffectChain(index, effect.volume, durationSec, rate, label))
+    sfxLabels.push(label)
+  }
+  const hasPlaylist = retargetTrailingLabel(lines, 'aout', 'playlist')
+  if (hasPlaylist) {
+    lines.push(mixPlaylistWithSoundEffects('playlist', sfxLabels, durationSec, 'aout'))
+    return
+  }
+  if (sfxLabels.length === 1) {
+    retargetTrailingLabel(lines, sfxLabels[0] ?? 'sfx', 'aout')
+    return
+  }
+  lines.push(mixSoundEffectsOnly(sfxLabels, durationSec, 'aout'))
+}
+
+/** @deprecated Use appendLoopedSoundEffects. */
 export function appendLoopedSoundEffect(
   args: string[],
   lines: string[],
@@ -126,14 +189,9 @@ export function appendLoopedSoundEffect(
   durationSec: number,
   sampleRate: number,
 ): void {
-  const index = args.filter((arg) => arg === '-i').length
-  args.push('-stream_loop', '-1', '-i', effect.path)
-  const rate = sampleRate > 0 ? Math.round(sampleRate) : SOUND_EFFECT_MIX_SAMPLE_RATE
-  const hasPlaylist = retargetTrailingLabel(lines, 'aout', 'playlist')
-  if (hasPlaylist) {
-    lines.push(soundEffectChain(index, effect.volume, durationSec, rate, 'sfx'))
-    lines.push(mixPlaylistWithSoundEffect('playlist', 'sfx', durationSec, 'aout'))
-    return
-  }
-  lines.push(soundEffectChain(index, effect.volume, durationSec, rate, 'aout'))
+  appendLoopedSoundEffects(args, lines, [effect], durationSec, sampleRate)
+}
+
+export function hasActiveSoundEffectLayers(job: SoundEffectJobFields): boolean {
+  return resolveSoundEffectMixLayers(job).length > 0
 }

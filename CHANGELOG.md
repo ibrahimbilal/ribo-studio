@@ -10,6 +10,17 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.16.0] — 2026-11-29
+
+### Added
+
+- Screensaver: multiple simultaneous sound-effect layers (up to 8), each with its own volume and enable switch, mixed under the playlist for the full export.
+- Screensaver: Sound Effects Library in Settings — upload once, tag by category, reuse across projects.
+
+### Changed
+
+- Screensaver: older projects with a single sound effect migrate automatically to the new multi-layer format.
+
 ## [1.15.0] — 2026-11-29
 
 ### Added

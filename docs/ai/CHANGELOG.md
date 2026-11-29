@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.15.0**).
+Version source of truth: root `package.json` (currently **1.16.0**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -13,6 +13,8 @@ Changes since the current `package.json` version. User-facing bullets also belon
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.16.0** (2026-11-29) — Multi-layer Screensaver sound effects (up to 8) + Sound Effects Library; legacy single-layer migration.
+- 2026-11-29 — Screensaver multi-layer sound effects: `soundEffects.items[]` with per-layer enable/volume, idempotent legacy migration, N-input `amix` in `screensaverSoundEffectMix.ts`; dedicated Sound Effects Library (`origin: sound-effect-library`, `GET/POST/PATCH/DELETE /api/screensaver/sound-effects`, Settings accordion like frames).
 - Release **v1.15.0** (2026-11-29) — Screensaver optional sound-effect layer (looped under playlist); Looper/Screensaver audio icon updates; copy settings includes `soundEffects`.
 - 2026-11-29 — Screensaver sound effects: one optional looped audio-asset layer (default off, volume 30%) mixed under the playlist with `amix=normalize=0` (`shared/screensaverSoundEffects.ts`, `ScreensaverSoundEffectsFields.vue`, `screensaverSoundEffectMix.ts`, `screensaverAudioMux.ts`).
 - 2026-11-29 — Audio Looper app icon `SixteenthNotes`; Screensaver playlist/sound-effect UI uses `SixteenthNotes` / `AudioLines`; project cards show sound-effect icon (when enabled) with file tooltip; full **Copy settings** includes `soundEffects`.

@@ -8,6 +8,13 @@ import {
   type AudioLooperSettings,
 } from '../../shared/audioLooper'
 import { isLooperAudioRecipe, type LooperAudioRecipe } from '../../shared/looperAudioRecipe'
+import {
+  normalizeSoundEffectCategory,
+  normalizeSoundEffectTags,
+  soundEffectLibraryMatchesQuery,
+  type SoundEffectLibraryCategory,
+  type SoundEffectLibraryEntry,
+} from '../../shared/soundEffectLibrary'
 import { probeAudioDetails } from './probe'
 import { safeAudioExt, tmpDir } from './storage'
 import { audioDetailsToProbe } from './audioProcessing'
@@ -15,7 +22,15 @@ import { audioDetailsToProbe } from './audioProcessing'
 export const audioAssetsDir = path.join(tmpDir, 'audio-assets')
 const registryPath = path.join(tmpDir, 'audio-assets.json')
 
-export type AudioAssetOrigin = 'upload' | 'looper' | 'looper-plan'
+export type AudioAssetOrigin = 'upload' | 'looper' | 'looper-plan' | 'sound-effect-library'
+
+export interface SoundEffectLibraryMeta {
+  displayName: string
+  category: SoundEffectLibraryCategory
+  tags: string[]
+  archivedAt?: number | null
+  updatedAt: number
+}
 
 export interface StoredAudioAsset {
   id: string
@@ -36,6 +51,7 @@ export interface StoredAudioAsset {
   /** Directory containing recipe sources + recipe.json when origin is looper-plan. */
   recipeDir?: string | null
   recipe?: LooperAudioRecipe | null
+  libraryMeta?: SoundEffectLibraryMeta | null
 }
 
 const assets = new Map<string, StoredAudioAsset>()
@@ -158,6 +174,123 @@ export async function addAudioAssetFromUpload(
     mimeType,
     move: true,
   })
+}
+
+export async function addSoundEffectLibraryFromUpload(
+  filePath: string,
+  originalName: string,
+  mimeType?: string,
+): Promise<StoredAudioAsset> {
+  const stored = await persistAsset(filePath, originalName, {
+    origin: 'sound-effect-library',
+    sourceJobId: null,
+    sourceApp: 'screensaver',
+    mimeType,
+    move: true,
+  })
+  const withMeta: StoredAudioAsset = {
+    ...stored,
+    libraryMeta: {
+      displayName: stored.originalName,
+      category: 'Other',
+      tags: [],
+      updatedAt: Date.now(),
+    },
+  }
+  assets.set(stored.id, withMeta)
+  await saveRegistry()
+  return withMeta
+}
+
+export function soundEffectLibraryEntryFromAsset(stored: StoredAudioAsset): SoundEffectLibraryEntry | null {
+  if (stored.origin !== 'sound-effect-library' || stored.recipe) return null
+  const ext = path.extname(stored.path).replace(/^\./, '').toLowerCase()
+  const meta = stored.libraryMeta
+  return {
+    id: stored.id,
+    name: meta?.displayName?.trim() || stored.originalName,
+    originalFilename: stored.originalName,
+    category: normalizeSoundEffectCategory(meta?.category ?? 'Other'),
+    tags: normalizeSoundEffectTags(meta?.tags ?? []),
+    duration: stored.duration,
+    format: ext || 'audio',
+    fileSize: stored.size,
+    bitrate: stored.bitrate,
+    sampleRate: stored.sampleRate,
+    channels: stored.channels,
+    createdAt: stored.createdAt,
+    updatedAt: meta?.updatedAt ?? stored.createdAt,
+    archivedAt: meta?.archivedAt ?? null,
+  }
+}
+
+export function listSoundEffectLibraryEntries(options: {
+  query?: string
+  category?: string
+  tag?: string
+  includeArchived?: boolean
+} = {}): SoundEffectLibraryEntry[] {
+  const query = options.query?.trim() ?? ''
+  const category = options.category?.trim() ?? ''
+  const tag = options.tag?.trim().toLowerCase() ?? ''
+  return [...assets.values()]
+    .map((stored) => soundEffectLibraryEntryFromAsset(stored))
+    .filter((entry): entry is SoundEffectLibraryEntry => Boolean(entry))
+    .filter((entry) => (options.includeArchived ? true : !entry.archivedAt))
+    .filter((entry) => !category || entry.category === normalizeSoundEffectCategory(category))
+    .filter((entry) => !tag || entry.tags.includes(tag))
+    .filter((entry) => soundEffectLibraryMatchesQuery(entry, query))
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
+export function updateSoundEffectLibraryMeta(
+  id: string,
+  patch: { name?: string; category?: string; tags?: string[] },
+): SoundEffectLibraryEntry | null {
+  const stored = assets.get(id)
+  if (!stored || stored.origin !== 'sound-effect-library') return null
+  const current = stored.libraryMeta ?? {
+    displayName: stored.originalName,
+    category: 'Other' as SoundEffectLibraryCategory,
+    tags: [] as string[],
+    updatedAt: stored.createdAt,
+  }
+  const nextName = typeof patch.name === 'string' ? patch.name.trim().slice(0, 120) : current.displayName
+  const updated: StoredAudioAsset = {
+    ...stored,
+    libraryMeta: {
+      displayName: nextName || stored.originalName,
+      category: patch.category !== undefined ? normalizeSoundEffectCategory(patch.category) : current.category,
+      tags: patch.tags !== undefined ? normalizeSoundEffectTags(patch.tags) : current.tags,
+      archivedAt: current.archivedAt ?? null,
+      updatedAt: Date.now(),
+    },
+  }
+  assets.set(id, updated)
+  void saveRegistry()
+  return soundEffectLibraryEntryFromAsset(updated)
+}
+
+export async function archiveSoundEffectLibraryEntry(id: string): Promise<boolean> {
+  const stored = assets.get(id)
+  if (!stored || stored.origin !== 'sound-effect-library') return false
+  if (audioAssetIsBusy(id)) return false
+  const current = stored.libraryMeta ?? {
+    displayName: stored.originalName,
+    category: 'Other' as SoundEffectLibraryCategory,
+    tags: [] as string[],
+    updatedAt: stored.createdAt,
+  }
+  assets.set(id, {
+    ...stored,
+    libraryMeta: {
+      ...current,
+      archivedAt: Date.now(),
+      updatedAt: Date.now(),
+    },
+  })
+  await saveRegistry()
+  return true
 }
 
 /**

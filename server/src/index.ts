@@ -68,6 +68,7 @@ import { probeAudioFile, probeImage, probeMedia, probeSourceDetails, probeStill,
 import { imageUpscalerRouter, purgeImageUpscaler, sweepImageUpscaler } from './imageUpscalerRoutes'
 import { audioLooperRouter } from './audioLooperRoutes'
 import { createScreensaverAudioRouter } from './screensaverAudioRoutes'
+import { createSoundEffectLibraryRouter } from './soundEffectLibraryRoutes'
 import { createSubscribeAnimationCacheRouter } from './subscribeAnimationCacheRoutes'
 import { createGlobalSettingsRouter } from './globalSettingsRoutes'
 import { loadServerGlobalSettings, getServerGlobalSettings } from './globalSettings'
@@ -812,9 +813,7 @@ app.post(
           backgroundColor: project.backgroundColor,
           musicPath,
           audioAssetId,
-          soundEffectsEnabled: project.soundEffects.enabled,
-          soundEffectAssetId: project.soundEffects.audioFileId,
-          soundEffectVolume: project.soundEffects.volume,
+          soundEffects: project.soundEffects,
           sourceDuration: stored.duration || details.duration || project.duration,
           sourceHasAudio: stored.hasAudio,
           downloadName: safeDownloadName(project.filename),
@@ -896,6 +895,7 @@ app.get('/api/jobs/:id/download', (req, res) => {
 app.use('/api/image-upscaler', imageUpscalerRouter)
 app.use('/api/audio-looper', audioLooperRouter)
 app.use('/api/screensaver', createScreensaverAudioRouter())
+app.use('/api/screensaver/sound-effects', createSoundEffectLibraryRouter())
 app.use('/api/screensaver', createSubscribeAnimationCacheRouter())
 app.use('/api', createGlobalSettingsRouter())
 
@@ -1200,15 +1200,14 @@ function parseScreensaverProject(raw: unknown): ScreensaverProjectInput {
     : ''
   const audioAssetId = audioAssetIdRaw && UUID.test(audioAssetIdRaw) ? audioAssetIdRaw : null
   const soundEffects = normalizeScreensaverSoundEffects((data as { soundEffects?: unknown }).soundEffects)
-  if (soundEffects.audioFileId && !UUID.test(soundEffects.audioFileId)) soundEffects.audioFileId = null
-  if (soundEffects.enabled && soundEffects.audioFileId) {
-    const effectAsset = getAudioAsset(soundEffects.audioFileId)
+  for (const item of soundEffects.items) {
+    if (item.audioFileId && !UUID.test(item.audioFileId)) item.audioFileId = null
+    if (!item.enabled || !item.audioFileId) continue
+    const effectAsset = getAudioAsset(item.audioFileId)
     if (!effectAsset) throw new ClientError(400, SOUND_EFFECT_MISSING_MESSAGE)
     if (effectAsset.origin === 'looper-plan' || effectAsset.recipe) {
       throw new ClientError(400, SOUND_EFFECT_RECIPE_MESSAGE)
     }
-  } else if (soundEffects.enabled && !soundEffects.audioFileId) {
-    throw new ClientError(400, 'Choose a sound effect or turn sound effects off.')
   }
   if (mode === 'static' && kind !== 'image') {
     throw new ClientError(400, 'Static art mode requires an image source.')

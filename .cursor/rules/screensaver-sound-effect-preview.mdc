@@ -1,0 +1,25 @@
+---
+description: Keep Screensaver canvas sound-effect preview bars under the playlist — required product surface
+globs: client/src/apps/frame-screensaver/**/*
+alwaysApply: false
+---
+
+# Screensaver sound-effect preview bars
+
+The playlist preview stage **must always include** sound-effect preview UI when refactoring Screensaver layout, settings, or audio.
+
+## Required wiring
+
+- `FrameScreensaverView.vue` keeps `<ScreensaverPreviewSoundEffect />` directly under `ScreensaverPreviewAudio` inside the preview stage (`EditorCanvas` block).
+- `ScreensaverPreviewSoundEffect.vue` lists **one `ScreensaverPreviewSoundEffectBar` per project layer** (`soundEffectItems`) while `soundEffectsEnabled` is true.
+- `ScreensaverPreviewSoundEffectBar.vue` stays mounted per layer (disabled controls when no file/URL); do not hide the whole bar with `v-if` on availability.
+
+## Do not
+
+- Remove, relocate out of the preview stage, or gate the entire block on “only layers with `availability === 'available'`” (that made bars disappear during load, disable, or mix filtering).
+- Collapse multi-layer preview back to a single combined player without explicit product approval.
+- Delete these components or fold their behavior into settings-only inline preview as a substitute for the canvas bars.
+
+## Allowed changes
+
+- Per-bar UX (layout, meta line, exclusive play, loop default) as long as one bar per layer remains under the playlist player.

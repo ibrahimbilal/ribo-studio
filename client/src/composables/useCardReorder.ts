@@ -301,6 +301,15 @@ function placeGhost(current: DragSession, clientX: number, clientY: number) {
     finish(false)
   }
 
+  function shouldStartReorder(event: PointerEvent): boolean {
+    const target = event.target
+    if (!(target instanceof Element)) return false
+    if (target.closest('button, input, select, textarea, a, label, [contenteditable="true"], [data-no-reorder]')) {
+      return false
+    }
+    return true
+  }
+
   function onGripPointerDown(event: PointerEvent, index: number) {
     if (event.button !== 0 || session || cancelPending) return
     const list = options.list.value
@@ -343,10 +352,15 @@ function placeGhost(current: DragSession, clientX: number, clientY: number) {
     window.addEventListener('pointercancel', up)
   }
 
+  function onReorderPointerDown(event: PointerEvent, index: number) {
+    if (!shouldStartReorder(event)) return
+    onGripPointerDown(event, index)
+  }
+
   onScopeDispose(() => {
     cancelPending?.()
     if (session) finish(false)
   })
 
-  return { instant, itemStyle, isPlaceholder, onGripPointerDown }
+  return { instant, itemStyle, isPlaceholder, onGripPointerDown, onReorderPointerDown }
 }

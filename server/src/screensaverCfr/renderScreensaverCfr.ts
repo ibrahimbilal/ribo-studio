@@ -14,6 +14,7 @@ import { assertDiskSpace, estimateMuxOutputBytes } from '../diskSpace'
 import { n, RenderCancelled, spawnFfmpeg, verifyVideoOutput } from '../ffmpegUtil'
 import type { ScreensaverRenderHooks } from '../renderScreensaver'
 import { muxScreensaverAudio } from '../screensaverAudioMux'
+import type { ScreensaverSoundEffects } from '../../../shared/screensaverSoundEffects'
 import { screensaverExportExpectsAudio } from '../screensaverSoundEffectMix'
 import { jobsDir } from '../storage'
 import {
@@ -54,9 +55,7 @@ export interface CfrJob {
   audioFadeIn: number
   audioFadeOut: number
   loopAudio: boolean
-  soundEffectsEnabled?: boolean
-  soundEffectAssetId?: string | null
-  soundEffectVolume?: number | null
+  soundEffects?: ScreensaverSoundEffects
   sourceHasAudio: boolean
   subscribeAnimation: SubscribeAnimationSettings | null
   animationDir: string | null
@@ -434,9 +433,7 @@ function audioJobSlice(job: CfrJob, durationSec: number) {
     audioFadeIn: job.audioFadeIn,
     audioFadeOut: job.audioFadeOut,
     loopAudio: job.loopAudio,
-    soundEffectsEnabled: job.soundEffectsEnabled,
-    soundEffectAssetId: job.soundEffectAssetId,
-    soundEffectVolume: job.soundEffectVolume,
+    soundEffects: job.soundEffects,
     musicPath: job.musicPath,
     audioAssetId: job.audioAssetId,
     sourceHasAudio: job.sourceHasAudio,

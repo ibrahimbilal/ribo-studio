@@ -90,6 +90,7 @@ export const looper = {
     processingRequired: 'Processing required',
     compatibility: 'Compatibility',
     sampleRateMismatch: 'Sample rate mismatch',
+    streamCopyReady: 'Stream copy ready',
     codecMismatch: 'Codec mismatch',
     channelMismatch: 'Channel mismatch',
     invalidTrack: 'Invalid audio',

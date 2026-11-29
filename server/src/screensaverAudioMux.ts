@@ -55,8 +55,8 @@ import { n, spawnFfmpeg, type FfmpegHooks } from './ffmpegUtil'
 import { probeAudioDetails } from './probe'
 import { getAudioAsset, recipeSourcePaths, type StoredAudioAsset } from './audioAssets'
 import {
-  appendLoopedSoundEffect,
-  resolveSoundEffectMix,
+  appendLoopedSoundEffects,
+  resolveSoundEffectMixLayers,
   SOUND_EFFECT_MIX_SAMPLE_RATE,
   type SoundEffectJobFields,
 } from './screensaverSoundEffectMix'
@@ -791,11 +791,12 @@ export async function muxScreensaverAudio(opts: {
     // Timescale is applied on the output mapping below via -video_track_timescale.
   }
 
-  const soundEffect = resolveSoundEffectMix(job)
+  const soundEffectLayers = resolveSoundEffectMixLayers(job)
+  const hasSoundEffects = soundEffectLayers.length > 0
   const playlistSilent =
     job.audioVolume <= 0.001 || (job.audioMode === 'upload' && !job.musicPath && !job.audioAssetId)
 
-  if (playlistSilent && !soundEffect) {
+  if (playlistSilent && !hasSoundEffects) {
     args.push('-map', '0:v:0', '-c:v', 'copy', '-an')
     if (video.kind === 'concat' && video.timescale != null) {
       args.push('-video_track_timescale', String(video.timescale))
@@ -815,9 +816,9 @@ export async function muxScreensaverAudio(opts: {
     }
   }
 
-  if (playlistSilent && soundEffect) {
+  if (playlistSilent && hasSoundEffects) {
     const sfxLines: string[] = []
-    appendLoopedSoundEffect(args, sfxLines, soundEffect, durationSec, SOUND_EFFECT_MIX_SAMPLE_RATE)
+    appendLoopedSoundEffects(args, sfxLines, soundEffectLayers, durationSec, SOUND_EFFECT_MIX_SAMPLE_RATE)
     const sfxFilterPath = path.join(workDir, 'screensaver-audio.txt')
     await writeFile(sfxFilterPath, sfxLines.join(';\n'))
     counter.recordDecode(1)
@@ -955,7 +956,7 @@ export async function muxScreensaverAudio(opts: {
     console.info(`[AudioExport] Strategy changed: ${strategyChangeReason}`)
   }
 
-  if (soundEffect && plan.strategy === 'STREAM_COPY') {
+  if (hasSoundEffects && plan.strategy === 'STREAM_COPY') {
     strategyChangeReason = 'Sound effect mix requires one audio encode'
     console.info(`[AudioExport] Strategy changed: ${strategyChangeReason}`)
     const sourceKbps = Math.round((originalSourceBitrate || 320000) / 1000)
@@ -983,7 +984,7 @@ export async function muxScreensaverAudio(opts: {
       args.push('-video_track_timescale', String(video.timescale))
     }
   }
-  if (plan.strategy === 'STREAM_COPY' && musicPath && plain && !wavMaterialized && !soundEffect) {
+  if (plan.strategy === 'STREAM_COPY' && musicPath && plain && !wavMaterialized && !hasSoundEffects) {
     if (job.audioMode === 'upload' || asset) {
       if (shouldLoopAudio) args.push('-stream_loop', '-1')
       args.push('-i', musicPath)
@@ -1039,8 +1040,8 @@ export async function muxScreensaverAudio(opts: {
         duration: durationSec,
         sampleRate: plan.expectedSampleRate,
         channels: plan.expectedChannels,
-        forceResample: Boolean(soundEffect) || (sampleRate > 0 && Math.round(sampleRate) !== plan.expectedSampleRate),
-        forceStereo: Boolean(soundEffect) || (plan.expectedChannels === 2 && channels !== 2),
+        forceResample: hasSoundEffects || (sampleRate > 0 && Math.round(sampleRate) !== plan.expectedSampleRate),
+        forceStereo: hasSoundEffects || (plan.expectedChannels === 2 && channels !== 2),
       }),
     )
   } else if (job.audioMode === 'source' && job.mediaPath) {
@@ -1060,11 +1061,11 @@ export async function muxScreensaverAudio(opts: {
     )
   }
 
-  if (soundEffect) {
-    appendLoopedSoundEffect(
+  if (hasSoundEffects) {
+    appendLoopedSoundEffects(
       args,
       lines,
-      soundEffect,
+      soundEffectLayers,
       durationSec,
       plan.expectedSampleRate || SOUND_EFFECT_MIX_SAMPLE_RATE,
     )

@@ -20,6 +20,7 @@ import {
   videoLoopCycleFrameCount,
 } from './screensaverGraph'
 import { muxScreensaverAudio } from './screensaverAudioMux'
+import type { ScreensaverSoundEffects } from '../../shared/screensaverSoundEffects'
 import { screensaverExportExpectsAudio } from './screensaverSoundEffectMix'
 
 /**
@@ -54,9 +55,7 @@ export interface HybridJob {
   audioFadeIn: number
   audioFadeOut: number
   loopAudio: boolean
-  soundEffectsEnabled?: boolean
-  soundEffectAssetId?: string | null
-  soundEffectVolume?: number | null
+  soundEffects?: ScreensaverSoundEffects
   sourceHasAudio: boolean
   subscribeAnimation: SubscribeAnimationSettings
   animationDir: string
@@ -214,9 +213,7 @@ export async function renderScreensaverHybrid(
             audioFadeIn: job.audioFadeIn,
             audioFadeOut: job.audioFadeOut,
             loopAudio: job.loopAudio,
-            soundEffectsEnabled: job.soundEffectsEnabled,
-            soundEffectAssetId: job.soundEffectAssetId,
-            soundEffectVolume: job.soundEffectVolume,
+            soundEffects: job.soundEffects,
             musicPath: job.musicPath,
             audioAssetId: job.audioAssetId,
             sourceHasAudio: job.sourceHasAudio,
@@ -637,9 +634,7 @@ async function muxAudio(
       audioFadeIn: job.audioFadeIn,
       audioFadeOut: job.audioFadeOut,
       loopAudio: job.loopAudio,
-      soundEffectsEnabled: job.soundEffectsEnabled,
-      soundEffectAssetId: job.soundEffectAssetId,
-      soundEffectVolume: job.soundEffectVolume,
+      soundEffects: job.soundEffects,
       musicPath: job.musicPath,
       audioAssetId: job.audioAssetId,
       sourceHasAudio: job.sourceHasAudio,
