@@ -8,6 +8,7 @@ const props = withDefaults(
   defineProps<{
     volumeLabel?: string
     volumeAsPercent?: boolean
+    showVolume?: boolean
     showLoop?: boolean
     showFades?: boolean
     loopLabel?: string
@@ -16,6 +17,7 @@ const props = withDefaults(
   }>(),
   {
     volumeAsPercent: true,
+    showVolume: true,
     showLoop: true,
     showFades: true,
   },
@@ -44,6 +46,7 @@ const volumeUi = computed({
 <template>
   <div class="space-y-3">
     <SliderField
+      v-if="showVolume"
       :model-value="volumeUi"
       :label="resolvedVolumeLabel"
       :min="0"

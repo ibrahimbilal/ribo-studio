@@ -75,6 +75,7 @@ import { loadServerGlobalSettings, getServerGlobalSettings } from './globalSetti
 import { getStorageOverview, invalidateStorageOverviewCache } from './storageOverview'
 import { getSystemInfo, isLocalRequestHost, openLocalPath, resolveOpenTarget } from './systemInfo'
 import { getAudioAsset } from './audioAssets'
+import { isSoundEffectAssetId } from '../../shared/bundledSoundEffects'
 import {
   normalizeScreensaverSoundEffects,
   type ScreensaverSoundEffects,
@@ -1201,7 +1202,7 @@ function parseScreensaverProject(raw: unknown): ScreensaverProjectInput {
   const audioAssetId = audioAssetIdRaw && UUID.test(audioAssetIdRaw) ? audioAssetIdRaw : null
   const soundEffects = normalizeScreensaverSoundEffects((data as { soundEffects?: unknown }).soundEffects)
   for (const item of soundEffects.items) {
-    if (item.audioFileId && !UUID.test(item.audioFileId)) item.audioFileId = null
+    if (item.audioFileId && !isSoundEffectAssetId(item.audioFileId)) item.audioFileId = null
     if (!item.enabled || !item.audioFileId) continue
     const effectAsset = getAudioAsset(item.audioFileId)
     if (!effectAsset) throw new ClientError(400, SOUND_EFFECT_MISSING_MESSAGE)

@@ -134,6 +134,14 @@ function audioIconClass(state: string): string {
   return 'text-zinc-400'
 }
 
+function soundEffectIconClass(project: (typeof store.projects)[number]): string {
+  const sfx = project.soundEffect
+  if (!sfx.present) return 'text-zinc-400'
+  if (sfx.state === 'uploading' || sfx.state === 'validating') return 'text-brand'
+  if (sfx.state === 'error' || sfx.state === 'missing') return 'text-amber-200'
+  return sfx.inUse ? 'text-emerald-300' : 'text-zinc-400'
+}
+
 function projectStatusLabel(status: ScreensaverProjectStatus, queuePosition?: number | null): string {
   if (status === 'queued' && queuePosition != null && queuePosition > 0) {
     return t(S('status.queuedPosition'), { n: queuePosition })
@@ -570,7 +578,7 @@ function contextDeselectAll() {
           <button
             v-if="project.soundEffect.present"
             class="icon-action"
-            :class="audioIconClass(project.soundEffect.state)"
+            :class="soundEffectIconClass(project)"
             type="button"
             :aria-label="t(S('projects.openSoundEffects'))"
             :title="t(S('projects.soundEffectSettings'))"
@@ -674,7 +682,7 @@ function contextDeselectAll() {
           <p v-if="infoProject.audio.error" class="mt-1 text-amber-200">{{ infoProject.audio.error }}</p>
         </template>
         <template v-else>
-          <p class="font-semibold" :class="audioIconClass(infoProject.soundEffect.state)">{{ soundEffectStatusLabel(infoProject) }}</p>
+          <p class="font-semibold" :class="soundEffectIconClass(infoProject)">{{ soundEffectStatusLabel(infoProject) }}</p>
           <p v-if="infoProject.soundEffect.fileName" class="mt-1 truncate text-zinc-100">{{ infoProject.soundEffect.fileName }}</p>
           <p v-if="soundEffectMeta(infoProject)" class="mt-1 text-zinc-500">{{ soundEffectMeta(infoProject) }}</p>
           <p v-if="infoProject.soundEffect.error" class="mt-1 text-amber-200">{{ infoProject.soundEffect.error }}</p>

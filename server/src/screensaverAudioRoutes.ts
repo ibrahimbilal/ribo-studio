@@ -3,6 +3,7 @@ import multer from 'multer'
 import { rm, statfs } from 'node:fs/promises'
 import path from 'node:path'
 import { MAX_AUDIO_LOOPER_TRACKS } from '../../shared/audioLooper'
+import { isBuiltinSoundEffectId } from '../../shared/bundledSoundEffects'
 import {
   SCREENSAVER_AUDIO_MAX_BYTES,
   formatScreensaverAudioLimitLabel,
@@ -247,7 +248,7 @@ export function createScreensaverAudioRouter(): Router {
 
   router.get('/audio/:id', async (req, res) => {
     const id = String(req.params.id || '')
-    if (!UUID.test(id)) {
+    if (!UUID.test(id) && !isBuiltinSoundEffectId(id)) {
       res.status(400).json({ error: 'Invalid audio id.' })
       return
     }

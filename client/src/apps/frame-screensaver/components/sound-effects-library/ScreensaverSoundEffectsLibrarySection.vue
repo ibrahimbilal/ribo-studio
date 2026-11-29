@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { Minus, Plus, Trash2 } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AudioTrackCard from '../../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../../components/FileDropZone.vue'
@@ -18,18 +18,16 @@ import {
   soundEffectCardMetaFromLibrary,
   soundEffectLibraryMetaLine,
 } from '../../lib/soundEffectLibraryCardMeta'
+import { isBuiltinSoundEffectId } from '@shared/bundledSoundEffects'
+import { groupSoundEffectLibraryByCategory } from '@shared/bundledSoundEffects'
 import { S } from '../../lib/screensaverI18n'
+import { canAddSoundEffectLayer } from '../../lib/soundEffectLayerRuntime'
 import { useScreensaverStore } from '../../stores/screensaver'
-
-const emit = defineEmits<{
-  updated: [entries: SoundEffectLibraryEntry[]]
-}>()
 
 const store = useScreensaverStore()
 const { t } = useI18n()
 
 const entries = ref<SoundEffectLibraryEntry[]>([])
-const query = ref('')
 const loading = ref(false)
 const uploadBusy = ref(false)
 const previewId = ref<string | null>(null)
@@ -44,14 +42,31 @@ const detailLabels = computed(() => ({
   uploaded: t(S('settings.soundEffects.libraryDetailUploaded')),
 }))
 
-const filtered = computed(() => {
-  const rows = entries.value
-  const q = query.value.trim().toLowerCase()
-  if (!q) return rows
-  return rows.filter(
-    (row) => row.name.toLowerCase().includes(q) || row.originalFilename.toLowerCase().includes(q),
-  )
-})
+const groupedEntries = computed(() => groupSoundEffectLibraryByCategory(entries.value))
+
+const projectAssetIds = computed(
+  () => new Set(store.soundEffectItems.map((item) => item.audioFileId).filter((id): id is string => Boolean(id))),
+)
+
+const canAddLayer = computed(() => canAddSoundEffectLayer(store.soundEffectItems))
+
+function isInProject(entry: SoundEffectLibraryEntry): boolean {
+  return projectAssetIds.value.has(entry.id)
+}
+
+function addToProject(entry: SoundEffectLibraryEntry) {
+  void store.addSoundEffectFromLibraryEntry(entry)
+}
+
+function removeFromProject(entry: SoundEffectLibraryEntry) {
+  store.removeSoundEffectByAssetId(entry.id)
+}
+
+function entryStatusLabel(entry: SoundEffectLibraryEntry): string {
+  return isBuiltinSoundEffectId(entry.id)
+    ? t(S('settings.soundEffects.libraryBundledStatus'))
+    : t(S('settings.soundEffects.streamCopyReady'))
+}
 
 function entryFileTooltip(entry: SoundEffectLibraryEntry): string {
   const meta = soundEffectCardMetaFromLibrary(entry)
@@ -62,10 +77,8 @@ async function load() {
   loading.value = true
   try {
     entries.value = await listSoundEffectLibrary()
-    emit('updated', entries.value)
   } catch {
     entries.value = []
-    emit('updated', [])
   } finally {
     loading.value = false
   }
@@ -74,15 +87,26 @@ async function load() {
 defineExpose({ reload: load })
 
 async function onUpload(files: File[]) {
-  const file = files[0]
-  if (!file) return
+  if (files.length === 0) return
   uploadBusy.value = true
+  const errors: string[] = []
   try {
-    await uploadSoundEffectLibrary(file)
+    for (const file of files) {
+      try {
+        await uploadSoundEffectLibrary(file)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Upload failed.'
+        errors.push(`${file.name}: ${message}`)
+      }
+    }
     await load()
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Upload failed.'
-    window.alert(message)
+    if (errors.length > 0) {
+      window.alert(
+        errors.length === files.length
+          ? errors.join('\n')
+          : `${t(S('settings.soundEffects.libraryUploadPartial'))}\n${errors.join('\n')}`,
+      )
+    }
   } finally {
     uploadBusy.value = false
   }
@@ -103,7 +127,6 @@ async function removeEntry(id: string) {
   try {
     await archiveSoundEffectLibrary(id)
     entries.value = entries.value.filter((row) => row.id !== id)
-    emit('updated', entries.value)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Delete failed.'
     window.alert(message)
@@ -134,7 +157,7 @@ async function togglePreview(entry: SoundEffectLibraryEntry) {
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   const audio = audioEl.value
   if (!audio) return
-  audio.src = `/api/screensaver/audio/${entry.id}`
+  audio.src = `/api/screensaver/audio/${encodeURIComponent(entry.id)}`
   try {
     await audio.play()
     syncPreviewProgress()
@@ -154,16 +177,76 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-3">
-    <input
-      v-model="query"
-      type="search"
-      class="field w-full"
-      :placeholder="t(S('settings.soundEffects.librarySearch'))"
-    />
+    <p v-if="loading" class="text-xs text-zinc-500">{{ t('common.loading') }}</p>
+    <p v-else-if="entries.length === 0" class="text-xs text-zinc-500">
+      {{ t(S('settings.soundEffects.libraryEmptyList')) }}
+    </p>
+    <div v-else class="max-h-94 space-y-4 overflow-y-auto pr-1">
+      <section v-for="group in groupedEntries" :key="group.category" class="space-y-2">
+        <h4 class="section-label text-zinc-400">{{ group.category }}</h4>
+        <ul class="space-y-2">
+          <li v-for="entry in group.entries" :key="entry.id">
+            <AudioTrackCard
+              :title="entry.name"
+              :meta-line="soundEffectLibraryMetaLine(entry) || null"
+              status="ready"
+              :status-label="entryStatusLabel(entry)"
+              :status-tooltip="entryStatusLabel(entry)"
+              :status-aria-label="entryStatusLabel(entry)"
+              :format-file-name="entry.originalFilename"
+              :title-tooltip="entryFileTooltip(entry)"
+              :playing="previewId === entry.id"
+              :playback-progress="previewId === entry.id ? previewProgress : null"
+              show-play
+              :play-label="t(S('settings.soundEffects.previewPlay'))"
+              :pause-label="t(S('settings.soundEffects.previewStop'))"
+              @toggle-play="togglePreview(entry)"
+            >
+              <template #trailing>
+                <div class="flex items-center gap-0.5">
+                  <button
+                    v-if="isInProject(entry)"
+                    type="button"
+                    class="icon-action"
+                    :aria-label="t(S('settings.soundEffects.libraryRemoveFromProject'))"
+                    :title="t(S('settings.soundEffects.libraryRemoveFromProject'))"
+                    @click="removeFromProject(entry)"
+                  >
+                    <Minus :size="16" />
+                  </button>
+                  <button
+                    v-else
+                    type="button"
+                    class="icon-action"
+                    :aria-label="t(S('settings.soundEffects.libraryAddToProject'))"
+                    :title="t(S('settings.soundEffects.libraryAddToProject'))"
+                    :disabled="!canAddLayer"
+                    @click="addToProject(entry)"
+                  >
+                    <Plus :size="16" />
+                  </button>
+                  <button
+                    v-if="!isBuiltinSoundEffectId(entry.id)"
+                    type="button"
+                    class="icon-action icon-action--danger"
+                    :aria-label="t(S('settings.soundEffects.remove'))"
+                    :title="t(S('settings.soundEffects.remove'))"
+                    @click="removeEntry(entry.id)"
+                  >
+                    <Trash2 :size="16" />
+                  </button>
+                </div>
+              </template>
+            </AudioTrackCard>
+          </li>
+        </ul>
+      </section>
+    </div>
     <FileDropZone
       :label="t(S('settings.soundEffects.libraryUpload'))"
       :drop-label="t(S('settings.audio.dropToUpload'))"
       accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac"
+      :multiple="true"
       :compact="true"
       :disabled="uploadBusy"
       @files="onUpload"
@@ -175,42 +258,6 @@ onBeforeUnmount(() => {
       :status-label="t('common.loading')"
       show-status-row
     />
-    <p v-if="loading" class="text-xs text-zinc-500">{{ t('common.loading') }}</p>
-    <p v-else-if="filtered.length === 0" class="text-xs text-zinc-500">
-      {{ t(S('settings.soundEffects.libraryEmptyList')) }}
-    </p>
-    <ul v-else class="max-h-64 space-y-2 overflow-y-auto pr-1">
-      <li v-for="entry in filtered" :key="entry.id">
-        <AudioTrackCard
-          :title="entry.originalFilename"
-          :meta-line="soundEffectLibraryMetaLine(entry) || null"
-          status="ready"
-          :status-label="t(S('settings.soundEffects.streamCopyReady'))"
-          :status-tooltip="t(S('settings.soundEffects.streamCopyReady'))"
-          :status-aria-label="t(S('settings.soundEffects.streamCopyReady'))"
-          :format-file-name="entry.originalFilename"
-          :title-tooltip="entryFileTooltip(entry)"
-          :playing="previewId === entry.id"
-          :playback-progress="previewId === entry.id ? previewProgress : null"
-          show-play
-          :play-label="t(S('settings.soundEffects.previewPlay'))"
-          :pause-label="t(S('settings.soundEffects.previewStop'))"
-          @toggle-play="togglePreview(entry)"
-        >
-          <template #trailing>
-            <button
-              type="button"
-              class="icon-action icon-action--danger"
-              :aria-label="t(S('settings.soundEffects.remove'))"
-              :title="t(S('settings.soundEffects.remove'))"
-              @click="removeEntry(entry.id)"
-            >
-              <Trash2 :size="16" />
-            </button>
-          </template>
-        </AudioTrackCard>
-      </li>
-    </ul>
     <audio
       ref="audioEl"
       class="sr-only"

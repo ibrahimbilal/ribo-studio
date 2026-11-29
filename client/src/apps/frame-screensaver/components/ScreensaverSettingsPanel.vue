@@ -473,6 +473,7 @@ function onCustomMinutes() {
               v-model:fade-in="store.audioFadeIn"
               v-model:fade-out="store.audioFadeOut"
               v-model:loop="store.loopAudio"
+              :show-volume="false"
               volume-as-percent
               :volume-label="t(S('settings.audio.volume'))"
               :fade-in-label="t(S('settings.audio.fadeIn'))"

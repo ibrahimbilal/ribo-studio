@@ -10,6 +10,19 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.17.0] — 2026-11-30
+
+### Added
+
+- Screensaver: Sound Effects Library accepts multiple files in one upload or drop.
+- Screensaver: built-in ambience sound effects in `client/src/assets/SFX/`, grouped by category in the library (Rain, Fireplace, Nature, Wind, Water, Winter, Ambient).
+
+### Changed
+
+- Screensaver: background-audio and sound-effect volume sliders live on the canvas preview bars; settings keep fades and loop only.
+- Screensaver: library **+** / **−** adds or removes project layers (preview bars under the canvas); the redundant “This project” layer list in settings was removed.
+- Screensaver: sound-effect preview bars can play at the same time instead of stopping each other.
+
 ## [1.16.0] — 2026-11-29
 
 ### Added

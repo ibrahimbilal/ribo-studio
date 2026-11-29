@@ -252,7 +252,7 @@ export async function cloneLooperPlanOrderForScreensaver(
 }
 
 export function screensaverAudioUrl(id: string): string {
-  return `/api/screensaver/audio/${id}`
+  return `/api/screensaver/audio/${encodeURIComponent(id)}`
 }
 
 export function screensaverAudioTrackUrl(id: string, index: number): string {
@@ -274,22 +274,8 @@ export async function listScreensaverAudioLibrary(): Promise<ScreensaverAudioLib
   return data.assets ?? []
 }
 
-export interface SoundEffectLibraryEntry {
-  id: string
-  name: string
-  originalFilename: string
-  category: string
-  tags: string[]
-  duration: number
-  format: string
-  fileSize: number
-  bitrate: number
-  sampleRate: number
-  channels: number
-  createdAt: number
-  updatedAt: number
-  archivedAt?: number | null
-}
+import type { SoundEffectLibraryEntry } from '@shared/soundEffectLibrary'
+export type { SoundEffectLibraryEntry }
 
 export async function listSoundEffectLibrary(params: {
   q?: string
@@ -341,7 +327,7 @@ export async function archiveSoundEffectLibrary(id: string): Promise<void> {
 }
 
 export async function fetchScreensaverAudioMeta(id: string): Promise<ScreensaverAudioAsset | null> {
-  const response = await fetch(`/api/screensaver/audio/${id}?meta=1`)
+  const response = await fetch(`/api/screensaver/audio/${encodeURIComponent(id)}?meta=1`)
   if (response.status === 404) return null
   if (!response.ok) throw new Error(await readError(response))
   return (await response.json()) as ScreensaverAudioAsset

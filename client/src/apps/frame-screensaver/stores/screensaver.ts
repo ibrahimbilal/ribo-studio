@@ -843,6 +843,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         ? currentSoundEffects()
         : normalizeScreensaverSoundEffects(item.soundEffects)
     const enabled = settings.enabled
+    const inUse = settings.items.some((row) => Boolean(row.audioFileId))
     if (!enabled) {
       return {
         present: false as const,
@@ -854,6 +855,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         durationSec: null as number | null,
         enabled: false,
         layerCount: 0,
+        inUse: false,
       }
     }
     if (item.id === projectId.value) {
@@ -886,13 +888,14 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         durationSec: null,
         enabled: true,
         layerCount: settings.items.length,
+        inUse,
       }
     }
     const missing =
       settings.enabled &&
       settings.items.some((row) => row.enabled && !row.audioFileId)
     return {
-      present: settings.items.length > 0,
+      present: true as const,
       state: (missing ? 'missing' : 'available') as ScreensaverAudioCardStatus,
       progress: missing ? 0 : 1,
       error: missing ? 'The sound effect file is no longer available.' : null,
@@ -901,6 +904,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       durationSec: item.soundEffectDurationSec,
       enabled: settings.enabled,
       layerCount: settings.items.length,
+      inUse,
     }
   }
 
@@ -2308,6 +2312,43 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       volume: Number.isFinite(next) ? Math.max(0, Math.min(100, Math.round(next))) : soundEffectItems.value[idx]!.volume,
     }
     void persistMeta()
+  }
+
+  async function addSoundEffectFromLibraryEntry(entry: {
+    id: string
+    name: string
+    fileSize: number
+    duration: number
+    bitrate: number
+    sampleRate: number
+    channels: number
+  }) {
+    if (duplicateAssetId(soundEffectItems.value, entry.id)) return
+    if (!canAddSoundEffectLayer(soundEffectItems.value)) {
+      toast('You can add up to 8 sound effects.')
+      return
+    }
+    if (!soundEffectsEnabled.value) {
+      soundEffectsEnabled.value = true
+      if (projectId.value) syncSummarySoundEffects(projectId.value)
+    }
+    const layer = newSoundEffectItem()
+    soundEffectItems.value = [...soundEffectItems.value, layer]
+    soundEffectRuntime.value[layer.id] = createEmptySoundEffectRuntime()
+    await selectSoundEffectAssetForEntry(layer.id, {
+      id: entry.id,
+      name: entry.name,
+      size: entry.fileSize,
+      duration: entry.duration,
+      bitrate: entry.bitrate,
+      sampleRate: entry.sampleRate,
+      channels: entry.channels,
+    })
+  }
+
+  function removeSoundEffectByAssetId(assetId: string) {
+    const row = soundEffectItems.value.find((item) => item.audioFileId === assetId)
+    if (row) removeSoundEffectEntry(row.id)
   }
 
   async function selectSoundEffectAssetForEntry(
@@ -3945,6 +3986,8 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     soundEffectItems,
     soundEffectRuntime,
     addSoundEffectEntry,
+    addSoundEffectFromLibraryEntry,
+    removeSoundEffectByAssetId,
     removeSoundEffectEntry,
     setSoundEffectEntryEnabled,
     setSoundEffectEntryVolume,

@@ -1,11 +1,21 @@
 <script setup lang="ts">
-import { Pause, Play, SixteenthNotes, Volume2, VolumeX } from '@lucide/vue'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  AudioLines,
+  Pause,
+  Play,
+  Repeat,
+  SixteenthNotes,
+  Volume2,
+  VolumeX,
+} from '@lucide/vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import AudioPreviewVolumeSlider from '../../../components/audio/AudioPreviewVolumeSlider.vue'
 import * as api from '../../../lib/api'
 import { formatClock } from '../../../lib/format'
 import { useScreensaverStore } from '../stores/screensaver'
 import { useI18n } from '../../../i18n'
 import { S } from '../lib/screensaverI18n'
+import { DEFAULT_SCREENSAVER_SOUND_EFFECT_ITEM } from '@shared/screensaverSoundEffects'
 
 type PlaylistTrack = {
   index: number
@@ -22,11 +32,33 @@ type TimelineSegment = {
   length: number
 }
 
+type SfxBarUi = {
+  playing: boolean
+  volumeBeforeMute: number
+  previewLoop: boolean
+  ready: boolean
+  seeking: boolean
+  timelineTime: number
+  duration: number
+}
+
+function defaultSfxBarUi(): SfxBarUi {
+  return {
+    playing: false,
+    volumeBeforeMute: DEFAULT_SCREENSAVER_SOUND_EFFECT_ITEM.volume,
+    previewLoop: true,
+    ready: false,
+    seeking: false,
+    timelineTime: 0,
+    duration: 0,
+  }
+}
+
 const store = useScreensaverStore()
 const { t } = useI18n()
 const audioEl = ref<HTMLAudioElement | null>(null)
 const playing = ref(false)
-const muted = ref(false)
+const volumeBeforeMute = ref(100)
 const timelineTime = ref(0)
 const ready = ref(false)
 const seeking = ref(false)
@@ -34,12 +66,20 @@ const tracks = ref<PlaylistTrack[]>([])
 const trackIndex = ref(0)
 const playlistError = ref<string | null>(null)
 
+const sfxAudioEls = reactive<Record<string, HTMLAudioElement | null>>({})
+const sfxUi = reactive<Record<string, SfxBarUi>>({})
+
 let playlistLoadId = 0
 let advanceLock = false
 
 const visible = computed(
   () => store.audioMode === 'upload' && Boolean(store.audioUrl) && store.audioAvailability === 'available',
 )
+
+const previewItemIds = computed(() => {
+  if (!store.soundEffectsEnabled) return []
+  return store.soundEffectItems.map((item) => item.id)
+})
 
 const segments = computed<TimelineSegment[]>(() => {
   let offset = 0
@@ -67,6 +107,68 @@ const boundaryMarks = computed(() => {
 const label = computed(
   () => currentSegment.value?.track.name || store.audioFileName || t(S('previewAudio.fallbackLabel')),
 )
+
+const volumePercent = computed({
+  get: () => Math.round(Math.max(0, Math.min(1, store.audioVolume)) * 100),
+  set: (value: number) => {
+    const next = Number(value)
+    store.audioVolume = Number.isFinite(next) ? Math.max(0, Math.min(100, Math.round(next))) / 100 : store.audioVolume
+  },
+})
+
+const isMuted = computed(() => volumePercent.value <= 0)
+
+function ensureSfxUi(itemId: string): SfxBarUi {
+  if (!sfxUi[itemId]) sfxUi[itemId] = defaultSfxBarUi()
+  return sfxUi[itemId]
+}
+
+function sfxItem(itemId: string) {
+  return store.soundEffectItems.find((row) => row.id === itemId) ?? null
+}
+
+function sfxLayer(itemId: string) {
+  const row = sfxItem(itemId)
+  if (!row?.audioFileId) return null
+  const runtime = store.soundEffectRuntime[row.id]
+  if (runtime?.availability !== 'available' || !runtime.url) return null
+  return { item: row, url: runtime.url }
+}
+
+function sfxLabel(itemId: string) {
+  return sfxItem(itemId)?.fileName || t(S('previewSoundEffect.fallbackLabel'))
+}
+
+function sfxProgress(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  if (ui.duration <= 0) return 0
+  return Math.min(100, Math.max(0, (ui.timelineTime / ui.duration) * 100))
+}
+
+function sfxVolumePercent(itemId: string) {
+  return sfxItem(itemId)?.volume ?? 0
+}
+
+function setSfxVolumePercent(itemId: string, value: number) {
+  if (!sfxItem(itemId)) return
+  store.setSoundEffectEntryVolume(itemId, value)
+}
+
+function sfxVolumeDisabled(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  return !ui.ready || !sfxItem(itemId)?.audioFileId
+}
+
+function sfxIsMuted(itemId: string) {
+  return sfxVolumePercent(itemId) <= 0
+}
+
+function setSfxAudioRef(itemId: string, el: unknown) {
+  if (el instanceof HTMLAudioElement) {
+    sfxAudioEls[itemId] = el
+    bindSfxSource(itemId)
+  } else if (el == null) delete sfxAudioEls[itemId]
+}
 
 function trackWindow(track: PlaylistTrack): { start: number; end: number; length: number } {
   const start = track.trimStart
@@ -110,7 +212,7 @@ function applyPlaybackSettings() {
   const audio = audioEl.value
   if (!audio) return
   audio.loop = store.loopAudio && !isPlaylist.value
-  audio.volume = muted.value ? 0 : Math.max(0, Math.min(1, store.audioVolume))
+  audio.volume = Math.max(0, Math.min(1, store.audioVolume))
 }
 
 async function togglePlay() {
@@ -140,7 +242,12 @@ async function togglePlay() {
 }
 
 function toggleMute() {
-  muted.value = !muted.value
+  if (volumePercent.value > 0) {
+    volumeBeforeMute.value = volumePercent.value
+    volumePercent.value = 0
+  } else {
+    volumePercent.value = volumeBeforeMute.value > 0 ? volumeBeforeMute.value : 100
+  }
   applyPlaybackSettings()
 }
 
@@ -363,6 +470,162 @@ function onLoadedMetadata() {
   applyPlaybackSettings()
 }
 
+function applySfxPlaybackSettings(itemId: string) {
+  const audio = sfxAudioEls[itemId]
+  const layer = sfxLayer(itemId)
+  const item = sfxItem(itemId)
+  if (!audio || !layer || !item) return
+  const ui = ensureSfxUi(itemId)
+  audio.loop = ui.previewLoop
+  audio.volume = Math.max(0, Math.min(1, item.volume / 100))
+}
+
+function syncSfxFromElement(itemId: string) {
+  const audio = sfxAudioEls[itemId]
+  const ui = ensureSfxUi(itemId)
+  if (!audio || ui.seeking) return
+  if (Number.isFinite(audio.currentTime)) ui.timelineTime = audio.currentTime
+}
+
+function stopSfxPlayback(itemId: string) {
+  const audio = sfxAudioEls[itemId]
+  if (!audio) return
+  audio.pause()
+  ensureSfxUi(itemId).playing = false
+}
+
+async function toggleSfxPlay(itemId: string) {
+  const audio = sfxAudioEls[itemId]
+  const ui = ensureSfxUi(itemId)
+  if (!audio || !ui.ready) return
+  if (audio.paused) {
+    try {
+      await audio.play()
+      ui.playing = true
+    } catch {
+      ui.playing = false
+    }
+    return
+  }
+  stopSfxPlayback(itemId)
+}
+
+function toggleSfxMute(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  const current = sfxVolumePercent(itemId)
+  if (current > 0) {
+    ui.volumeBeforeMute = current
+    setSfxVolumePercent(itemId, 0)
+  } else {
+    const fallback = DEFAULT_SCREENSAVER_SOUND_EFFECT_ITEM.volume
+    setSfxVolumePercent(itemId, ui.volumeBeforeMute > 0 ? ui.volumeBeforeMute : fallback)
+  }
+  applySfxPlaybackSettings(itemId)
+}
+
+function toggleSfxLoop(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  ui.previewLoop = !ui.previewLoop
+  applySfxPlaybackSettings(itemId)
+}
+
+function onSfxSeekInput(itemId: string, event: Event) {
+  const target = event.target
+  if (!(target instanceof HTMLInputElement)) return
+  const ui = ensureSfxUi(itemId)
+  ui.seeking = true
+  ui.timelineTime = Number(target.value)
+  const audio = sfxAudioEls[itemId]
+  if (!audio) return
+  try {
+    audio.currentTime = ui.timelineTime
+  } catch {
+    // ignore
+  }
+}
+
+function onSfxSeekCommit(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  ui.seeking = false
+  syncSfxFromElement(itemId)
+}
+
+function onSfxLoadedMetadata(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  ui.ready = true
+  const audio = sfxAudioEls[itemId]
+  if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
+    ui.duration = audio.duration
+  }
+  applySfxPlaybackSettings(itemId)
+  syncSfxFromElement(itemId)
+}
+
+function onSfxEnded(itemId: string) {
+  const ui = ensureSfxUi(itemId)
+  if (ui.previewLoop) return
+  ui.playing = false
+  ui.timelineTime = 0
+}
+
+function bindSfxSource(itemId: string) {
+  const audio = sfxAudioEls[itemId]
+  const nextUrl = sfxLayer(itemId)?.url ?? null
+  const ui = ensureSfxUi(itemId)
+  if (!audio) return
+
+  if (!nextUrl) {
+    stopSfxPlayback(itemId)
+    ui.ready = false
+    ui.duration = 0
+    ui.timelineTime = 0
+    audio.removeAttribute('src')
+    audio.load()
+    return
+  }
+
+  try {
+    const current = new URL(audio.src, window.location.origin).pathname
+    const next = new URL(nextUrl, window.location.origin).pathname
+    if (current === next) {
+      applySfxPlaybackSettings(itemId)
+      return
+    }
+  } catch {
+    // load below
+  }
+
+  stopSfxPlayback(itemId)
+  ui.ready = false
+  ui.duration = 0
+  ui.timelineTime = 0
+  audio.src = nextUrl
+  audio.load()
+  applySfxPlaybackSettings(itemId)
+}
+
+function cleanupSfxBar(itemId: string) {
+  stopSfxPlayback(itemId)
+  const audio = sfxAudioEls[itemId]
+  if (audio) {
+    audio.removeAttribute('src')
+    audio.load()
+  }
+  delete sfxAudioEls[itemId]
+  delete sfxUi[itemId]
+}
+
+function syncSfxBars() {
+  const active = new Set(previewItemIds.value)
+  for (const id of Object.keys(sfxUi)) {
+    if (!active.has(id)) cleanupSfxBar(id)
+  }
+  for (const itemId of previewItemIds.value) {
+    ensureSfxUi(itemId)
+    bindSfxSource(itemId)
+  }
+}
+
 watch(
   () => [visible.value, store.audioUrl, store.audioAssetId, store.audioAvailability] as const,
   () => {
@@ -372,17 +635,40 @@ watch(
 )
 
 watch(
-  () => [store.audioVolume, store.loopAudio, muted.value, isPlaylist.value] as const,
+  () => [store.audioVolume, store.loopAudio, isPlaylist.value] as const,
   () => applyPlaybackSettings(),
+)
+
+watch(
+  () =>
+    previewItemIds.value.map((id) => ({
+      id,
+      url: sfxLayer(id)?.url ?? null,
+      volume: sfxItem(id)?.volume,
+    })),
+  () => syncSfxBars(),
+  { flush: 'post', immediate: true, deep: true },
+)
+
+watch(
+  () => store.soundEffectItems.map((item) => ({ id: item.id, volume: item.volume })),
+  () => {
+    for (const itemId of previewItemIds.value) applySfxPlaybackSettings(itemId)
+  },
+  { deep: true },
 )
 
 onBeforeUnmount(() => {
   playlistLoadId += 1
   stopPlayback()
   const audio = audioEl.value
-  if (!audio) return
-  audio.removeAttribute('src')
-  audio.load()
+  if (audio) {
+    audio.removeAttribute('src')
+    audio.load()
+  }
+  for (const itemId of [...previewItemIds.value, ...Object.keys(sfxUi)]) {
+    cleanupSfxBar(itemId)
+  }
 })
 </script>
 
@@ -400,16 +686,23 @@ onBeforeUnmount(() => {
         <Pause v-if="playing" :size="18" />
         <Play v-else :size="18" />
       </button>
-      <button
-        class="cursor-pointer"
-        type="button"
-        :aria-label="muted ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
-        :title="muted ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
-        @click="toggleMute"
-      >
-        <VolumeX v-if="muted" :size="18" />
-        <Volume2 v-else :size="18" />
-      </button>
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button
+          class="cursor-pointer"
+          type="button"
+          :aria-label="isMuted ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
+          :title="isMuted ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
+          @click="toggleMute"
+        >
+          <VolumeX v-if="isMuted" :size="18" />
+          <Volume2 v-else :size="18" />
+        </button>
+        <AudioPreviewVolumeSlider
+          v-model="volumePercent"
+          :ariaLabel="t(S('previewAudio.volume'))"
+          :disabled="!ready"
+        />
+      </div>
       <SixteenthNotes class="hidden size-4 shrink-0 text-zinc-500 sm:block" aria-hidden="true" />
       <span class="min-w-0 flex-1 truncate text-sm text-zinc-300" :title="label">{{ label }}</span>
       <span class="shrink-0 text-sm tabular-nums text-zinc-400">
@@ -455,6 +748,108 @@ onBeforeUnmount(() => {
       @ended="onEnded"
       @error="ready = false"
     />
+  </div>
+
+  <div v-if="store.soundEffectsEnabled" class="mt-2 flex shrink-0 flex-col gap-2">
+    <div
+      v-for="itemId in previewItemIds"
+      :key="itemId"
+      class="shrink-0 rounded-lg border border-line bg-elevated/90 px-3 py-2"
+    >
+      <div class="flex min-w-0 items-center gap-3 text-zinc-200">
+        <button
+          class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+          type="button"
+          :aria-label="
+            ensureSfxUi(itemId).playing ? t(S('previewAudio.pauseAria')) : t(S('previewAudio.playAria'))
+          "
+          :title="
+            ensureSfxUi(itemId).playing ? t(S('previewAudio.pauseTitle')) : t(S('previewAudio.playTitle'))
+          "
+          :disabled="!ensureSfxUi(itemId).ready"
+          @click="toggleSfxPlay(itemId)"
+        >
+          <Pause v-if="ensureSfxUi(itemId).playing" :size="18" />
+          <Play v-else :size="18" />
+        </button>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <button
+            class="cursor-pointer"
+            type="button"
+            :aria-label="sfxIsMuted(itemId) ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
+            :title="sfxIsMuted(itemId) ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
+            @click="toggleSfxMute(itemId)"
+          >
+            <VolumeX v-if="sfxIsMuted(itemId)" :size="18" />
+            <Volume2 v-else :size="18" />
+          </button>
+          <AudioPreviewVolumeSlider
+            :model-value="sfxVolumePercent(itemId)"
+            :ariaLabel="t(S('previewSoundEffect.volume'))"
+            :disabled="sfxVolumeDisabled(itemId)"
+            @update:model-value="setSfxVolumePercent(itemId, $event)"
+          />
+        </div>
+        <button
+          class="cursor-pointer rounded p-0.5 disabled:cursor-default disabled:opacity-40"
+          type="button"
+          :class="ensureSfxUi(itemId).previewLoop ? 'text-brand' : 'text-zinc-400 hover:text-zinc-200'"
+          :aria-label="
+            ensureSfxUi(itemId).previewLoop
+              ? t(S('previewSoundEffect.loopOffAria'))
+              : t(S('previewSoundEffect.loopOnAria'))
+          "
+          :title="
+            ensureSfxUi(itemId).previewLoop
+              ? t(S('previewSoundEffect.loopOffTitle'))
+              : t(S('previewSoundEffect.loopOnTitle'))
+          "
+          :disabled="!ensureSfxUi(itemId).ready"
+          @click="toggleSfxLoop(itemId)"
+        >
+          <Repeat :size="18" />
+        </button>
+        <AudioLines class="hidden size-4 shrink-0 text-zinc-500 sm:block" aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate text-sm text-zinc-300" :title="sfxLabel(itemId)">{{
+          sfxLabel(itemId)
+        }}</span>
+        <span class="shrink-0 text-sm tabular-nums text-zinc-400">
+          {{ formatClock(ensureSfxUi(itemId).timelineTime) }} /
+          {{ formatClock(ensureSfxUi(itemId).duration) }}
+        </span>
+      </div>
+      <div class="relative mt-2">
+        <input
+          class="preview-seek relative z-0"
+          type="range"
+          min="0"
+          :max="Math.max(ensureSfxUi(itemId).duration, 0.01)"
+          step="0.01"
+          :value="Math.min(ensureSfxUi(itemId).timelineTime, ensureSfxUi(itemId).duration || ensureSfxUi(itemId).timelineTime)"
+          :disabled="!ensureSfxUi(itemId).ready || ensureSfxUi(itemId).duration <= 0"
+          :style="{ '--progress': `${sfxProgress(itemId)}%` }"
+          :aria-label="t(S('previewSoundEffect.seekAria'))"
+          @pointerdown="ensureSfxUi(itemId).seeking = true"
+          @input="onSfxSeekInput(itemId, $event)"
+          @change="onSfxSeekCommit(itemId)"
+          @pointerup="onSfxSeekCommit(itemId)"
+          @pointercancel="onSfxSeekCommit(itemId)"
+        />
+      </div>
+      <audio
+        :ref="(el) => setSfxAudioRef(itemId, el)"
+        class="hidden"
+        preload="metadata"
+        @loadedmetadata="onSfxLoadedMetadata(itemId)"
+        @durationchange="onSfxLoadedMetadata(itemId)"
+        @timeupdate="syncSfxFromElement(itemId)"
+        @seeked="onSfxSeekCommit(itemId)"
+        @play="ensureSfxUi(itemId).playing = true"
+        @pause="ensureSfxUi(itemId).playing = false"
+        @ended="onSfxEnded(itemId)"
+        @error="ensureSfxUi(itemId).ready = false"
+      />
+    </div>
   </div>
 </template>
 

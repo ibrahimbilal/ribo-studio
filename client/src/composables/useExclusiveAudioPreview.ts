@@ -1,6 +1,6 @@
 let stopActivePreview: (() => void) | null = null
 
-/** Ensures only one in-app sound-effect preview plays at a time. */
+/** Ensures only one library/Looper inline preview plays at a time (canvas SFX bars are independent). */
 export function useExclusiveAudioPreview() {
   function register(stop: () => void) {
     stopActivePreview?.()

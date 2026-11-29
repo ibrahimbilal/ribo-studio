@@ -15,9 +15,11 @@ import {
   type SoundEffectLibraryCategory,
   type SoundEffectLibraryEntry,
 } from '../../shared/soundEffectLibrary'
+import { getBundledSoundEffectAsset, listBundledSoundEffectLibraryEntries } from './bundledSoundEffects'
 import { probeAudioDetails } from './probe'
 import { safeAudioExt, tmpDir } from './storage'
 import { audioDetailsToProbe } from './audioProcessing'
+import { compareSoundEffectLibraryEntries, isBuiltinSoundEffectId } from '../../shared/bundledSoundEffects'
 
 export const audioAssetsDir = path.join(tmpDir, 'audio-assets')
 const registryPath = path.join(tmpDir, 'audio-assets.json')
@@ -60,10 +62,12 @@ const retainCounts = new Map<string, number>()
 export async function ensureAudioAssets(): Promise<void> {
   await mkdir(audioAssetsDir, { recursive: true })
   await loadRegistry()
+  const { ensureBundledSoundEffects } = await import('./bundledSoundEffects')
+  await ensureBundledSoundEffects()
 }
 
 export function getAudioAsset(id: string): StoredAudioAsset | undefined {
-  return assets.get(id)
+  return assets.get(id) ?? getBundledSoundEffectAsset(id)
 }
 
 /** Single-file assets that can be used as a sound effect. Playlist recipes stay on the Audio Playlist. */
@@ -233,14 +237,15 @@ export function listSoundEffectLibraryEntries(options: {
   const query = options.query?.trim() ?? ''
   const category = options.category?.trim() ?? ''
   const tag = options.tag?.trim().toLowerCase() ?? ''
-  return [...assets.values()]
+  const uploaded = [...assets.values()]
     .map((stored) => soundEffectLibraryEntryFromAsset(stored))
     .filter((entry): entry is SoundEffectLibraryEntry => Boolean(entry))
+  const merged = [...listBundledSoundEffectLibraryEntries(), ...uploaded]
     .filter((entry) => (options.includeArchived ? true : !entry.archivedAt))
     .filter((entry) => !category || entry.category === normalizeSoundEffectCategory(category))
     .filter((entry) => !tag || entry.tags.includes(tag))
     .filter((entry) => soundEffectLibraryMatchesQuery(entry, query))
-    .sort((a, b) => b.updatedAt - a.updatedAt)
+  return merged.sort(compareSoundEffectLibraryEntries)
 }
 
 export function updateSoundEffectLibraryMeta(
@@ -272,6 +277,7 @@ export function updateSoundEffectLibraryMeta(
 }
 
 export async function archiveSoundEffectLibraryEntry(id: string): Promise<boolean> {
+  if (isBuiltinSoundEffectId(id)) return false
   const stored = assets.get(id)
   if (!stored || stored.origin !== 'sound-effect-library') return false
   if (audioAssetIsBusy(id)) return false
