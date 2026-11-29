@@ -83,12 +83,14 @@ onBeforeUnmount(() => {
       >
         <div
           ref="panelRef"
-          class="global-settings-modal"
+          class="global-settings-modal flex w-[min(56rem,calc(100vw-2rem))] max-h-[min(86vh,100%)] flex-col overflow-hidden rounded-xl border border-line bg-elevated shadow-[var(--shadow-overlay)]"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId"
         >
-          <header class="global-settings-modal__header">
+          <header
+            class="sticky top-0 z-[1] flex items-start justify-between gap-4 border-b border-line bg-elevated px-[1.1rem] py-4"
+          >
             <div>
               <h2 :id="titleId" class="text-lg font-bold text-ink">{{ t('settings.title') }}</h2>
               <p class="text-xs text-faint">{{ t('settings.subtitle') }}</p>
@@ -103,7 +105,7 @@ onBeforeUnmount(() => {
                 {{ saveLabel }}
               </span>
               <button
-                class="focus-ring grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-ghost hover:text-ink cursor-pointer"
+                class="focus-ring grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-faint hover:bg-ghost hover:text-ink"
                 type="button"
                 :aria-label="t('settings.close')"
                 @click="store.closeModal()"
@@ -113,8 +115,31 @@ onBeforeUnmount(() => {
             </div>
           </header>
 
-          <div class="global-settings-modal__body">
-            <div class="global-settings-modal__content">
+          <div
+            class="grid min-h-0 flex-1 grid-cols-[12.5rem_minmax(0,1fr)] max-[720px]:grid-cols-1"
+          >
+            <nav
+              class="flex flex-col justify-between sm:justify-start gap-0.5 sm:gap-2 overflow-y-auto border-e border-line p-3 max-[720px]:flex-row max-[720px]:flex-wrap max-[720px]:border-e-0 max-[720px]:border-b max-[720px]:border-b-white/6"
+              :aria-label="t('settings.categoriesNav')"
+            >
+              <button
+                v-for="item in categories"
+                :key="item.id"
+                class="focus-ring flex cursor-pointer items-center gap-[0.55rem] rounded-[0.55rem] p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold text-muted hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink"
+                type="button"
+                :class="
+                  store.activeCategory === item.id
+                    ? 'bg-[color-mix(in_srgb,var(--color-brand)_22%,transparent)] text-ink'
+                    : undefined
+                "
+                :aria-current="store.activeCategory === item.id ? 'page' : undefined"
+                @click="store.setCategory(item.id)"
+              >
+                <component :is="item.icon" :size="16" class="shrink-0" />
+                <span class="hidden sm:inline">{{ item.label }}</span>
+              </button>
+            </nav>
+            <div class="min-h-0 overflow-y-auto px-[1.1rem] pt-4 pb-5">
               <SettingsGeneralPanel v-if="store.activeCategory === 'general'" />
               <SettingsAppearancePanel v-else-if="store.activeCategory === 'appearance'" />
               <SettingsPerformancePanel v-else-if="store.activeCategory === 'performance'" />
@@ -124,26 +149,6 @@ onBeforeUnmount(() => {
               <SettingsBackupPanel v-else-if="store.activeCategory === 'backup'" />
               <SettingsAboutPanel v-else />
             </div>
-            <nav class="global-settings-modal__nav" :aria-label="t('settings.categoriesNav')">
-              <button
-                v-for="item in categories"
-                :key="item.id"
-                class="global-settings-modal__nav-item group focus-ring"
-                type="button"
-                :class="{ 'global-settings-modal__nav-item--active': store.activeCategory === item.id }"
-                :aria-current="store.activeCategory === item.id ? 'page' : undefined"
-                :aria-label="item.label"
-                @click="store.setCategory(item.id)"
-              >
-                <component :is="item.icon" :size="18" class="shrink-0" />
-                <span
-                  class="pointer-events-none absolute end-[calc(100%+0.5rem)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-                  role="tooltip"
-                >
-                  {{ item.label }}
-                </span>
-              </button>
-            </nav>
           </div>
         </div>
       </div>

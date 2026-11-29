@@ -16,6 +16,12 @@ const themes = computed(() => [
   { id: 'system' as const, label: t('appearance.themeSystem'), hint: t('appearance.themeSystemHint') },
 ])
 
+const themePreviewClass: Record<ThemePreference, string> = {
+  light: 'bg-[linear-gradient(135deg,#f4f4f5_55%,#ffffff_55%)]',
+  dark: 'bg-[linear-gradient(135deg,#101114_55%,#16181d_55%)]',
+  system: 'bg-[linear-gradient(90deg,#101114_50%,#f4f4f5_50%)]',
+}
+
 const densities = computed(() => [
   { id: 'comfortable' as const, label: t('appearance.densityComfortable') },
   { id: 'compact' as const, label: t('appearance.densityCompact') },
@@ -42,32 +48,48 @@ function setDensity(density: InterfaceDensity): void {
     </p>
 
     <SettingsRow :label="t('appearance.theme')" :hint="t('appearance.themeHint')">
-      <div class="appearance-theme-grid" role="radiogroup" :aria-label="t('appearance.theme')">
+      <div
+        class="grid w-full max-w-[22rem] grid-cols-3 gap-2"
+        role="radiogroup"
+        :aria-label="t('appearance.theme')"
+      >
         <button
           v-for="item in themes"
           :key="item.id"
           type="button"
-          class="appearance-theme-card"
-          :class="{ 'appearance-theme-card--active': store.appearance.theme === item.id }"
+          class="flex cursor-pointer flex-col gap-1 rounded-[0.55rem] border border-line bg-inset p-[0.45rem] text-start"
+          :class="
+            store.appearance.theme === item.id
+              ? 'border-brand shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-brand)_40%,transparent)]'
+              : undefined
+          "
           :aria-checked="store.appearance.theme === item.id"
           role="radio"
           @click="setTheme(item.id)"
         >
-          <span class="appearance-theme-card__preview" :data-preview="item.id" aria-hidden="true" />
-          <span class="appearance-theme-card__label">{{ item.label }}</span>
-          <span class="appearance-theme-card__hint">{{ item.hint }}</span>
+          <span
+            class="block h-9 rounded-[0.35rem] border border-line"
+            :class="themePreviewClass[item.id]"
+            aria-hidden="true"
+          />
+          <span class="text-xs font-[650] text-ink">{{ item.label }}</span>
+          <span class="text-[0.65rem] text-faint">{{ item.hint }}</span>
         </button>
       </div>
     </SettingsRow>
 
     <SettingsRow :label="t('appearance.accent')" :hint="t('appearance.accentHint')">
-      <div class="appearance-accent-grid" role="list">
+      <div class="flex flex-wrap justify-end gap-[0.4rem]" role="list">
         <button
           v-for="swatch in ACCENT_PALETTES"
           :key="swatch.id"
           type="button"
-          class="appearance-accent-swatch"
-          :class="{ 'appearance-accent-swatch--active': store.appearance.accent === swatch.id }"
+          class="size-[1.55rem] cursor-pointer rounded-full border-2 bg-[var(--swatch,var(--color-brand))]"
+          :class="
+            store.appearance.accent === swatch.id
+              ? 'border-ink shadow-[0_0_0_2px_var(--color-elevated),0_0_0_4px_var(--swatch,var(--color-brand))]'
+              : 'border-transparent'
+          "
           :title="swatch.label"
           :aria-label="swatch.label"
           :aria-pressed="store.appearance.accent === swatch.id"

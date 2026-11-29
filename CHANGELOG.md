@@ -10,6 +10,12 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.13.2] — 2026-11-29
+
+### Changed
+
+- Global Settings modal: category navigation restored to the pre-1.13.0 left sidebar with icon + label (studio app rails unchanged).
+
 ## [1.13.1] — 2026-11-29
 
 ### Fixed
