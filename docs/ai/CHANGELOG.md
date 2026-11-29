@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.13.2**).
+Version source of truth: root `package.json` (currently **1.14.0**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -13,6 +13,9 @@ Changes since the current `package.json` version. User-facing bullets also belon
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.14.0** (2026-11-29) — Subscribe animation on looping video exports; reuse one filtered video cycle for long loop exports (including hybrid subscribe gaps).
+- 2026-11-29 — Screensaver subscribe animation on looping video: client export/preview gates, `validateSubscribeAnimation` no longer static-only, hybrid path encodes video loop segments at export fps with PNG overlay bursts (`renderScreensaverHybrid.ts`, `renderScreensaver.ts` early hybrid before stream-copy).
+- 2026-11-29 — Screensaver video export reuses one filtered source cycle (stream-copy / concat-copy) when the export is at least twice the source length, including hybrid subscribe gaps; short or failed copies fall back to a full encode (`screensaverGraph.ts`, `renderScreensaver.ts`, `renderScreensaverHybrid.ts`).
 - Release **v1.13.2** (2026-11-29) — Global Settings modal left labeled category nav restored; Appearance theme/accent controls to Tailwind; drop unused global-settings modal CSS.
 - 2026-11-29 — Revert Global Settings modal nav to pre-v1.13.0 left labeled sidebar; layout moved to Tailwind on `GlobalSettingsModal.vue` (`global-settings-modal` class kept for dialog transition only); per-app `AppSettingsTabs` rails unchanged.
 - Release **v1.13.1** (2026-11-29) — Image Motion seek-on-select; shell chrome polish (version placement, temp button, icon buttons, Looper send icon).

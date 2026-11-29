@@ -167,3 +167,42 @@ function evenWithin(value: number, max: number): number {
 function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
+
+/**
+ * Hard-loop video exports that run at least two source playthroughs can encode
+ * one filtered cycle and copy it, the same way a still encodes once and loops.
+ * Shorter exports stay on a single full-duration encode.
+ */
+export function shouldReuseFilteredVideoCycle(sourceDuration: number, exportDuration: number): boolean {
+  if (!Number.isFinite(sourceDuration) || !Number.isFinite(exportDuration)) return false
+  if (sourceDuration < 0.5) return false
+  return exportDuration + 1e-3 >= sourceDuration * 2
+}
+
+/** Output frames in one filtered playthrough of the source. */
+export function videoLoopCycleFrameCount(sourceDuration: number, fps: number): number {
+  if (!Number.isFinite(sourceDuration) || !Number.isFinite(fps) || sourceDuration <= 0 || fps <= 0) return 0
+  return Math.max(1, Math.round(sourceDuration * fps))
+}
+
+/**
+ * Fill a static gap from whole copies of an already-filtered source cycle, plus
+ * an exact remainder encode. Returns null when that would not encode fewer
+ * frames than encoding the gap itself (no mid-GOP trim of the cycle).
+ */
+export function planVideoLoopCycleCoverage(
+  gapFrames: number,
+  cycleFrames: number,
+  cycleAlreadyEncoded: boolean,
+): { repeats: number; remainderFrames: number } | null {
+  if (!Number.isFinite(gapFrames) || !Number.isFinite(cycleFrames)) return null
+  const gap = Math.round(gapFrames)
+  const cycle = Math.round(cycleFrames)
+  if (cycle < 1 || gap < cycle) return null
+  const repeats = Math.floor(gap / cycle)
+  const remainderFrames = gap - repeats * cycle
+  if (repeats < 1) return null
+  const encodedFrames = (cycleAlreadyEncoded ? 0 : cycle) + remainderFrames
+  if (encodedFrames >= gap) return null
+  return { repeats, remainderFrames }
+}

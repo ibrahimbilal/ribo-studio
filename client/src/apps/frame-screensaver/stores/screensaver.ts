@@ -2523,7 +2523,8 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       onError: (text) => toast(text, 'error'),
       submit: async (signal, onUpdate) => {
         try {
-          const animationEnabled = snapshotAnimSettings.enabled && kind === 'image'
+          const animationEnabled =
+            snapshotAnimSettings.enabled && (kind === 'image' || kind === 'video')
           const reportPrepare = (
             steps: { composition: number; animation: number; upload: number },
             message: string,

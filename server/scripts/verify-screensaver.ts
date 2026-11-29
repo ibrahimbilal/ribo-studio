@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { applyColorAdjustments, defaultAdjustments } from '../../shared/screensaverAdjust'
+import { defaultSubscribeAnimation, subscribeAnimationFrameCount } from '../../shared/screensaverSubscribeAnimation'
 import { ffmpegBinary, ffprobeBinary } from '../src/binaries'
 import { renderScreensaver, type ScreensaverRenderRequest } from '../src/renderScreensaver'
 import { ensureStorage, outputsDir } from '../src/storage'
@@ -110,6 +111,130 @@ async function main(): Promise<void> {
   applyColorAdjustments(gray, grayAdjust)
   if (Math.abs(gray[4] - gray[5]) > 2) throw new Error('Grayscale left color in the pixel.')
   console.log('Adjustment pixel check OK')
+
+  const clip = path.join(tmp, 'loop.mp4')
+  await execFileAsync(ffmpegBinary(), [
+    '-y',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc=size=160x90:rate=15:duration=2',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    clip,
+  ])
+  const loopId = '00000000-0000-4000-8000-000000000003'
+  await renderScreensaver(
+    {
+      id: loopId,
+      mediaPath: clip,
+      mediaKind: 'video',
+      mode: 'loop',
+      width: 320,
+      height: 180,
+      fps: 15,
+      duration: 6,
+      fit: 'contain',
+      loopType: 'hard',
+      crossfadeSeconds: 0.5,
+      audioMode: 'none',
+      audioVolume: 0,
+      audioFadeIn: 0,
+      audioFadeOut: 0,
+      loopAudio: false,
+      backgroundColor: '#111111',
+      musicPath: null,
+      sourceDuration: 2,
+      sourceHasAudio: false,
+      sourceWidth: 160,
+      sourceHeight: 90,
+      sourceCodec: 'h264',
+      sourcePixFmt: 'yuv420p',
+      encoder: 'cpu',
+      profile: 'balanced',
+    },
+    quietHooks(),
+  )
+  const loopPath = path.join(outputsDir, `${loopId}.mp4`)
+  const loopProbe = await probeFile(loopPath)
+  if (loopProbe.width !== 320 || loopProbe.height !== 180) throw new Error('Filtered video loop size mismatch.')
+  if (loopProbe.duration < 5.5 || loopProbe.duration > 6.5) throw new Error(`Filtered video loop duration ${loopProbe.duration}`)
+  console.log('Video loop cycle verify OK:', { duration: loopProbe.duration, fps: loopProbe.fps })
+  await rm(loopPath, { force: true })
+
+  const animDir = path.join(tmp, 'anim')
+  await mkdir(animDir, { recursive: true })
+  const tile = path.join(tmp, 'tile.png')
+  await execFileAsync(ffmpegBinary(), [
+    '-y',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=red@0.5:s=32x16',
+    '-frames:v',
+    '1',
+    tile,
+  ])
+  const animation = defaultSubscribeAnimation()
+  animation.enabled = true
+  animation.startSec = 2
+  animation.durationSec = 1
+  animation.repeatEveryUnit = 'off'
+  const tileBytes = await readFile(tile)
+  const animFrames = subscribeAnimationFrameCount(animation.durationSec)
+  for (let index = 1; index <= animFrames; index += 1) {
+    await writeFile(path.join(animDir, `${String(index).padStart(4, '0')}.png`), tileBytes)
+  }
+  const hybridId = '00000000-0000-4000-8000-000000000004'
+  await renderScreensaver(
+    {
+      id: hybridId,
+      mediaPath: clip,
+      mediaKind: 'video',
+      mode: 'loop',
+      width: 320,
+      height: 180,
+      fps: 10,
+      duration: 8,
+      fit: 'contain',
+      loopType: 'hard',
+      crossfadeSeconds: 0.5,
+      audioMode: 'none',
+      audioVolume: 0,
+      audioFadeIn: 0,
+      audioFadeOut: 0,
+      loopAudio: false,
+      backgroundColor: '#111111',
+      musicPath: null,
+      sourceDuration: 2,
+      sourceHasAudio: false,
+      sourceWidth: 160,
+      sourceHeight: 90,
+      sourceCodec: 'h264',
+      sourcePixFmt: 'yuv420p',
+      encoder: 'cpu',
+      profile: 'balanced',
+      subscribeAnimation: animation,
+      animationDir: animDir,
+      animationOverlayX: 8,
+      animationOverlayY: 8,
+    },
+    quietHooks(),
+  )
+  const hybridPath = path.join(outputsDir, `${hybridId}.mp4`)
+  const hybridProbe = await probeFile(hybridPath)
+  if (hybridProbe.width !== 320 || hybridProbe.height !== 180) throw new Error('Hybrid video loop size mismatch.')
+  if (hybridProbe.duration < 7.5 || hybridProbe.duration > 8.5) throw new Error(`Hybrid video loop duration ${hybridProbe.duration}`)
+  console.log('Video subscribe hybrid verify OK:', { duration: hybridProbe.duration })
+  await rm(hybridPath, { force: true })
 
   await rm(tmp, { recursive: true, force: true })
 }

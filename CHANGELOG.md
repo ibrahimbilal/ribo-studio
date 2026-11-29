@@ -10,6 +10,16 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.14.0] — 2026-11-29
+
+### Added
+
+- Screensaver: subscribe animation can be exported on looping video projects (hybrid segment path), not only static images.
+
+### Changed
+
+- Screensaver video loops that run at least twice the source length encode one filtered playthrough and copy it for the rest of the export, including long gaps between subscribe animations.
+
 ## [1.13.2] — 2026-11-29
 
 ### Changed

@@ -1,6 +1,6 @@
 # Screensaver subscribe animation
 
-Optional subscribe overlay for **static image** Screensaver exports. When enabled, a short animated overlay is composited during export while the rest of the video stays on the project encode path (Fast VFR hybrid segments or Optimized CFR).
+Optional subscribe overlay for Screensaver exports (static images and looping video). When enabled, a short animated overlay is composited during export while the rest of the video stays on the project encode path (Fast VFR hybrid segments or Optimized CFR).
 
 ## Behavior
 
@@ -81,5 +81,5 @@ Export may send either `animationCacheKey` (no frame upload) or up to **`SUBSCRI
 ## Rendering
 
 - Preview canvas and export share `renderSubscribeAnimationAt()` with explicit `timeSec` (deterministic frames, not CSS transitions).
-- Hybrid encode: [`server/src/renderScreensaverHybrid.ts`](../server/src/renderScreensaverHybrid.ts) — segments A/C loop the composition PNG at 1 fps; segment B overlays the PNG sequence at animation fps; concat with copy or re-encode fallback; audio muxed once for full duration.
+- Hybrid encode: [`server/src/renderScreensaverHybrid.ts`](../server/src/renderScreensaverHybrid.ts) — static images use 1 fps still segments between animation bursts; **looping video** uses the composed video at export fps for gaps and `SUBSCRIBE_ANIMATION_FPS` when the overlay plays; concat with copy or re-encode fallback; audio muxed once for full duration.
 - Optimized CFR: [`server/src/screensaverCfr/`](../server/src/screensaverCfr/) — same PNG overlay for the dynamic region; job-local CFR segment cache unchanged.

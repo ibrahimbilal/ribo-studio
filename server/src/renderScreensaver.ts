@@ -12,8 +12,14 @@ import type { ScreensaverComposition } from '../../shared/screensaverComposition
 import { EncoderRejected, selectEncoder, type EncoderId } from './encoders'
 import { n, RenderCancelled, spawnFfmpeg, verifyVideoOutput, type FfmpegStats } from './ffmpegUtil'
 import { probeSourceDetails } from './probe'
-import { canStreamCopy, compositionFilterLines, legacyScaleFilter, type GraphJob } from './screensaverGraph'
-import { renderScreensaverHybrid } from './renderScreensaverHybrid'
+import {
+  canStreamCopy,
+  compositionFilterLines,
+  legacyScaleFilter,
+  shouldReuseFilteredVideoCycle,
+  type GraphJob,
+} from './screensaverGraph'
+import { renderScreensaverHybrid, type HybridJob } from './renderScreensaverHybrid'
 import { renderScreensaverCfr } from './screensaverCfr/renderScreensaverCfr'
 import { jobsDir, outputsDir } from './storage'
 
@@ -133,6 +139,24 @@ async function renderWithEncoder(
   let warning = inheritedWarning
   const expectAudio = wantsAudio(job)
 
+  if (canHybridSubscribe(job)) {
+    if (job.mode === 'loop' && job.loopType === 'smooth' && job.mediaKind === 'video') {
+      warning = joinWarning(
+        warning,
+        'Subscribe animation export uses a hard loop for segmented encoding (smooth crossfade is not applied).',
+      )
+    }
+    const hybridResult = await renderScreensaverHybrid(
+      hybridJobFromNormalized(job),
+      encoder,
+      outputPath,
+      workDir,
+      hooks,
+      warning,
+    )
+    return hybridResult
+  }
+
   if (canStreamCopy(job)) {
     try {
       await encodeCopy(job, outputPath, hooks)
@@ -213,37 +237,38 @@ async function renderWithEncoder(
     return cfrResult
   }
 
-  if (job.subscribeAnimation && job.animationDir && job.compositionPath && (job.mediaKind === 'image' || job.mode === 'static')) {
-    const hybridResult = await renderScreensaverHybrid(
-      {
-        id: job.id,
-        width: job.width,
-        height: job.height,
-        fps: job.fps,
-        duration: job.duration,
-        compositionPath: job.compositionPath,
-        musicPath: job.musicPath,
-        audioAssetId: job.audioAssetId,
-        mediaPath: job.mediaPath,
-        mediaKind: job.mediaKind,
-        audioMode: job.audioMode,
-        audioVolume: job.audioVolume,
-        audioFadeIn: job.audioFadeIn,
-        audioFadeOut: job.audioFadeOut,
-        loopAudio: job.loopAudio,
-        sourceHasAudio: job.sourceHasAudio,
-        subscribeAnimation: job.subscribeAnimation,
-        animationDir: job.animationDir,
-        animationOverlayX: job.animationOverlayX ?? 0,
-        animationOverlayY: job.animationOverlayY ?? 0,
-      },
-      encoder,
-      outputPath,
-      workDir,
-      hooks,
-      warning,
-    )
-    return hybridResult
+  if (
+    job.mediaKind === 'video' &&
+    job.mode === 'loop' &&
+    job.loopType === 'hard' &&
+    shouldReuseFilteredVideoCycle(job.sourceDuration, job.duration)
+  ) {
+    const cyclePath = path.join(workDir, 'filtered-cycle.mp4')
+    try {
+      hooks.onStatus('rendering', 'Encoding loop cycle')
+      await encodeFiltered(job, encoder, cyclePath, workDir, hooks, {
+        durationSec: job.sourceDuration,
+        videoOnly: true,
+        skipFaststart: true,
+      })
+      await encodeLoopCopy(cyclePath, outputPath, job, hooks, false)
+      try {
+        const verified = await verifyReady(outputPath, job, expectAudio)
+        return { ...verified, warning }
+      } catch (error) {
+        if (hooks.cancelled() || error instanceof RenderCancelled) throw error
+        warning = joinWarning(warning, 'The filtered loop could not be copied. It was re-encoded for the full duration.')
+        await rm(outputPath, { force: true }).catch(() => undefined)
+        await encodeFromCycle(job, encoder, cyclePath, outputPath, hooks)
+        const verified = await verifyReady(outputPath, job, expectAudio)
+        return { ...verified, warning }
+      }
+    } catch (error) {
+      if (hooks.cancelled() || error instanceof RenderCancelled) throw error
+      if (error instanceof EncoderRejected) throw error
+      warning = joinWarning(warning, 'Filtered loop cycle was not possible. Encoded the full duration.')
+      await rm(outputPath, { force: true }).catch(() => undefined)
+    }
   }
 
   await encodeFiltered(job, encoder, outputPath, workDir, hooks)
@@ -357,16 +382,19 @@ async function encodeFiltered(
   outputPath: string,
   workDir: string,
   hooks: ScreensaverRenderHooks,
+  options?: { durationSec?: number; videoOnly?: boolean; skipFaststart?: boolean },
 ): Promise<void> {
-  hooks.onStatus('rendering', 'Encoding')
+  if (!options?.videoOnly) hooks.onStatus('rendering', 'Encoding')
   const lines: string[] = []
   const args = ['-y', '-hide_banner', '-progress', 'pipe:1', '-nostats']
+  const span = options?.durationSec ?? job.duration
+  const limit = options?.videoOnly ? span : span + 0.05
   const precomposed = Boolean(job.compositionPath) && (job.mediaKind === 'image' || job.mode === 'static')
   if (precomposed && job.compositionPath) {
     args.push('-loop', '1', '-framerate', String(job.fps), '-i', job.compositionPath)
   } else if (job.mediaKind === 'image' || job.mode === 'static') {
     args.push('-loop', '1', '-framerate', '1', '-i', job.mediaPath)
-    lines.push(`[0:v]${legacyScaleFilter(job.width, job.height, job.fit, job.backgroundColor)},fps=${job.fps},trim=0:${n(job.duration)},setpts=PTS-STARTPTS[vout]`)
+    lines.push(`[0:v]${legacyScaleFilter(job.width, job.height, job.fit, job.backgroundColor)},fps=${job.fps},trim=0:${n(span)},setpts=PTS-STARTPTS[vout]`)
   } else if (job.composition && job.sourceWidth > 0) {
     args.push('-stream_loop', '-1', '-i', job.mediaPath)
     let maskIndex: number | null = null
@@ -389,22 +417,24 @@ async function encodeFiltered(
         width: job.width,
         height: job.height,
         fps: job.fps,
-        duration: job.duration,
+        duration: span,
         maskIndex,
         frameIndex,
       }),
     )
   } else {
     args.push('-stream_loop', '-1', '-i', job.mediaPath)
-    lines.push(`[0:v]${legacyScaleFilter(job.width, job.height, job.fit, job.backgroundColor)},fps=${job.fps},trim=0:${n(job.duration)},setpts=PTS-STARTPTS[vout]`)
+    lines.push(`[0:v]${legacyScaleFilter(job.width, job.height, job.fit, job.backgroundColor)},fps=${job.fps},trim=0:${n(span)},setpts=PTS-STARTPTS[vout]`)
   }
 
   const { aacEncodeArgs, buildScreensaverAudioFilter, canStreamCopyIntoMp4, planAndLog } = await import(
     './audioProcessing'
   )
-  const asset = job.audioAssetId ? (await import('./audioAssets')).getAudioAsset(job.audioAssetId) : undefined
+  const videoOnly = options?.videoOnly === true
+  const asset = !videoOnly && job.audioAssetId ? (await import('./audioAssets')).getAudioAsset(job.audioAssetId) : undefined
   const probeCodec = asset?.codec ?? (job.audioMode === 'source' ? job.sourceAudioCodec : null)
   const plain =
+    !videoOnly &&
     wantsAudio(job) &&
     canStreamCopyIntoMp4({
       codec: probeCodec,
@@ -414,7 +444,7 @@ async function encodeFiltered(
     })
   let audioCopyMapped = false
   const musicIndex = args.filter((arg) => arg === '-i').length
-  if (wantsAudio(job) && job.audioMode === 'upload' && job.musicPath) {
+  if (!videoOnly && wantsAudio(job) && job.audioMode === 'upload' && job.musicPath) {
     if (job.loopAudio) args.push('-stream_loop', '-1')
     args.push('-i', job.musicPath)
     if (!plain) {
@@ -434,7 +464,7 @@ async function encodeFiltered(
     } else {
       audioCopyMapped = true
     }
-  } else if (wantsAudio(job) && job.audioMode === 'source') {
+  } else if (!videoOnly && wantsAudio(job) && job.audioMode === 'source') {
     if (!plain) {
       lines.push(
         buildScreensaverAudioFilter({
@@ -463,8 +493,9 @@ async function encodeFiltered(
     if (audioCopyMapped && job.audioMode === 'upload') args.push('-map', `${musicIndex}:a:0`)
     if (audioCopyMapped && job.audioMode === 'source') args.push('-map', '0:a:0')
   }
-  args.push(...encoder.args, '-r', String(job.fps), '-t', n(job.duration + 0.05))
-  if (wantsAudio(job)) {
+  args.push(...encoder.args, '-r', String(job.fps), '-t', n(limit))
+  if (videoOnly) args.push('-frames:v', String(Math.max(1, Math.round(span * job.fps))))
+  if (!videoOnly && wantsAudio(job)) {
     const plan = planAndLog({
       sources: [
         {
@@ -496,8 +527,9 @@ async function encodeFiltered(
   } else {
     args.push('-an')
   }
-  args.push('-movflags', '+faststart', outputPath)
-  await spawnFfmpeg(args, job.duration, hooks)
+  if (!options?.skipFaststart) args.push('-movflags', '+faststart')
+  args.push(outputPath)
+  await spawnFfmpeg(args, span, hooks)
 }
 
 async function attachAudio(args: string[], job: NormalizedJob, videoHasAudio: boolean): Promise<void> {
@@ -631,4 +663,44 @@ function normalize(raw: ScreensaverRenderRequest & { id: string }): NormalizedJo
 
 function joinWarning(current: string | null, next: string): string {
   return current ? `${current} ${next}` : next
+}
+
+function canHybridSubscribe(job: NormalizedJob): boolean {
+  if (!job.subscribeAnimation?.enabled || !job.animationDir) return false
+  if (job.mediaKind === 'image' || job.mode === 'static') return Boolean(job.compositionPath)
+  return job.mediaKind === 'video' && job.mode === 'loop'
+}
+
+function hybridJobFromNormalized(job: NormalizedJob): HybridJob {
+  return {
+    id: job.id,
+    width: job.width,
+    height: job.height,
+    fps: job.fps,
+    duration: job.duration,
+    compositionPath: job.compositionPath,
+    musicPath: job.musicPath,
+    audioAssetId: job.audioAssetId,
+    mediaPath: job.mediaPath,
+    mediaKind: job.mediaKind,
+    mode: job.mode,
+    fit: job.fit,
+    backgroundColor: job.backgroundColor,
+    composition: job.composition,
+    framePath: job.framePath,
+    maskPath: job.maskPath,
+    sourceWidth: job.sourceWidth,
+    sourceHeight: job.sourceHeight,
+    audioMode: job.audioMode,
+    audioVolume: job.audioVolume,
+    audioFadeIn: job.audioFadeIn,
+    audioFadeOut: job.audioFadeOut,
+    loopAudio: job.loopAudio,
+    sourceHasAudio: job.sourceHasAudio,
+    subscribeAnimation: job.subscribeAnimation!,
+    animationDir: job.animationDir!,
+    animationOverlayX: job.animationOverlayX ?? 0,
+    animationOverlayY: job.animationOverlayY ?? 0,
+    sourceDuration: job.sourceDuration,
+  }
 }

@@ -32,7 +32,7 @@ export const screensaver = {
       accordion: 'Subscribe Animation',
       enable: 'Enable subscribe animation',
       enableAria: 'Enable subscribe animation',
-      hint: 'Static image exports only. Adds a {fps} fps overlay for {seconds} seconds (1 s pause between each click).',
+      hint: 'Adds a {fps} fps overlay for {seconds} seconds (1 s pause between each click) on static images and looping video.',
       style: 'Style',
       styles: {
         channelCard: 'Channel card',

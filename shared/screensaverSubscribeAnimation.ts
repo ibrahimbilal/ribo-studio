@@ -314,12 +314,9 @@ function resolveSubscribeSizePercent(
 export function validateSubscribeAnimation(
   settings: SubscribeAnimationSettings,
   exportDurationSec: number,
-  options?: { staticImage?: boolean },
+  _options?: { staticImage?: boolean },
 ): SubscribeAnimationValidation {
   if (!settings.enabled) return { ok: true, message: null }
-  if (options?.staticImage === false) {
-    return { ok: false, message: 'Subscribe animation is only supported for static image exports.' }
-  }
   if (!Number.isFinite(exportDurationSec) || exportDurationSec <= 0) {
     return { ok: false, message: 'Export duration is invalid.' }
   }

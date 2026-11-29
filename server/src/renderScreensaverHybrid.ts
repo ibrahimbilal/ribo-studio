@@ -6,10 +6,19 @@ import {
   subscribeAnimationOccurrences,
   type SubscribeAnimationSettings,
 } from '../../shared/screensaverSubscribeAnimation'
+import type { ScreensaverComposition } from '../../shared/screensaverComposition'
 import { resolveScreensaverMuxEligibility } from '../../shared/screensaverMuxStrategy'
 import type { EncoderId } from './encoders'
 import { n, RenderCancelled, spawnFfmpeg, verifyVideoOutput } from './ffmpegUtil'
+import { probeSourceDetails } from './probe'
 import type { ScreensaverRenderHooks } from './renderScreensaver'
+import {
+  compositionFilterLines,
+  legacyScaleFilter,
+  planVideoLoopCycleCoverage,
+  shouldReuseFilteredVideoCycle,
+  videoLoopCycleFrameCount,
+} from './screensaverGraph'
 import { muxScreensaverAudio } from './screensaverAudioMux'
 
 /**
@@ -26,11 +35,19 @@ export interface HybridJob {
   height: number
   fps: number
   duration: number
-  compositionPath: string
+  compositionPath: string | null
   musicPath: string | null
   audioAssetId?: string | null
   mediaPath: string
   mediaKind: 'image' | 'video'
+  mode: 'static' | 'loop'
+  fit: 'contain' | 'cover' | 'blur'
+  backgroundColor: string
+  composition: ScreensaverComposition | null
+  framePath: string | null
+  maskPath: string | null
+  sourceWidth: number
+  sourceHeight: number
   audioMode: 'none' | 'source' | 'upload'
   audioVolume: number
   audioFadeIn: number
@@ -41,6 +58,15 @@ export interface HybridJob {
   animationDir: string
   animationOverlayX: number
   animationOverlayY: number
+  /** Source media length. Used to encode one filtered loop cycle and copy it across long gaps. */
+  sourceDuration: number
+}
+
+interface VideoCycleReuse {
+  frames: number
+  path: string | null
+  remainders: Map<number, string>
+  scratch: string[]
 }
 
 interface ChosenEncoder {
@@ -76,6 +102,15 @@ export async function renderScreensaverHybrid(
   const concatList = path.join(workDir, 'segments.txt')
   const videoOnly = path.join(workDir, 'video-only.mp4')
   const tempFiles: string[] = [animPath, concatList, videoOnly]
+  const cycleReuse: VideoCycleReuse | null =
+    !usesStillBackground(job) && shouldReuseFilteredVideoCycle(job.sourceDuration, job.duration)
+      ? {
+          frames: videoLoopCycleFrameCount(job.sourceDuration, job.fps),
+          path: null,
+          remainders: new Map(),
+          scratch: tempFiles,
+        }
+      : null
   let warning = inheritedWarning
   const eligibility = resolveScreensaverMuxEligibility()
   const expectAudio = wantsAudio(job)
@@ -97,7 +132,16 @@ export async function renderScreensaverHybrid(
       const file = path.join(workDir, `seg-static-${staticIndex}.mp4`)
       staticIndex += 1
       tempFiles.push(file)
-      await encodeStaticSegment(job, encoder, file, durationSec, hooks, progressCap, eligibility.skipIntermediateFaststart)
+      await encodeStaticSegment(
+        job,
+        encoder,
+        file,
+        durationSec,
+        hooks,
+        progressCap,
+        eligibility.skipIntermediateFaststart,
+        cycleReuse,
+      )
       staticByDuration.set(key, file)
       return file
     }
@@ -210,6 +254,176 @@ export async function renderScreensaverHybrid(
   }
 }
 
+function usesStillBackground(job: HybridJob): boolean {
+  return Boolean(job.compositionPath) && (job.mediaKind === 'image' || job.mode === 'static')
+}
+
+function appendVideoLoopInputs(args: string[], job: HybridJob): { maskIndex: number | null; frameIndex: number | null } {
+  args.push('-stream_loop', '-1', '-i', job.mediaPath)
+  let maskIndex: number | null = null
+  let frameIndex: number | null = null
+  if (job.maskPath) {
+    args.push('-i', job.maskPath)
+    maskIndex = 1
+  }
+  if (job.framePath) {
+    args.push('-loop', '1', '-i', job.framePath)
+    frameIndex = maskIndex == null ? 1 : 2
+  }
+  return { maskIndex, frameIndex }
+}
+
+function videoLoopBackgroundLines(
+  job: HybridJob,
+  durationSec: number,
+  fps: number,
+  outputLabel: string,
+  maskIndex: number | null,
+  frameIndex: number | null,
+): string[] {
+  if (job.composition && job.sourceWidth > 0 && job.sourceHeight > 0) {
+    return compositionFilterLines({
+      composition: job.composition,
+      inputLabel: '0:v',
+      outputLabel,
+      sourceWidth: job.sourceWidth,
+      sourceHeight: job.sourceHeight,
+      width: job.width,
+      height: job.height,
+      fps,
+      duration: durationSec,
+      maskIndex,
+      frameIndex,
+    })
+  }
+  return [
+    `[0:v]${legacyScaleFilter(job.width, job.height, job.fit, job.backgroundColor)},fps=${fps},trim=0:${n(durationSec)},setpts=PTS-STARTPTS[${outputLabel}]`,
+  ]
+}
+
+async function encodeVideoLoopSegment(
+  job: HybridJob,
+  encoder: ChosenEncoder,
+  output: string,
+  durationSec: number,
+  fps: number,
+  hooks: ScreensaverRenderHooks,
+  progressCap: number,
+  skipFaststart: boolean,
+  overlay: { animationDir: string; overlayX: number; overlayY: number } | null,
+): Promise<void> {
+  const filterPath = path.join(path.dirname(output), overlay ? 'seg-anim-vid-filter.txt' : 'seg-static-vid-filter.txt')
+  const args = ['-y', '-hide_banner', '-progress', 'pipe:1', '-nostats']
+  const { maskIndex, frameIndex } = appendVideoLoopInputs(args, job)
+  const lines: string[] = []
+  const outLabel = overlay ? 'bg' : 'vout'
+  lines.push(...videoLoopBackgroundLines(job, durationSec, fps, outLabel, maskIndex, frameIndex))
+  if (overlay) {
+    const animIndex = args.filter((arg) => arg === '-i').length
+    const animFps = String(SUBSCRIBE_ANIMATION_FPS)
+    args.push('-framerate', animFps, '-start_number', '1', '-i', path.join(overlay.animationDir, '%04d.png'))
+    lines.push(`[${animIndex}:v]format=rgba,fps=${animFps}[ov]`)
+    lines.push(`[bg][ov]overlay=${overlay.overlayX}:${overlay.overlayY}:format=auto[vout]`)
+  }
+  await writeFile(filterPath, lines.join(';\n'))
+  args.push(
+    '-filter_complex_script',
+    filterPath,
+    '-map',
+    '[vout]',
+    '-an',
+    ...encoder.args,
+    '-r',
+    String(fps),
+    '-frames:v',
+    String(Math.max(1, Math.round(durationSec * fps))),
+    '-video_track_timescale',
+    String(VFR_TIMESCALE),
+  )
+  if (!skipFaststart) args.push('-movflags', '+faststart')
+  args.push(output)
+  await spawnFfmpeg(args, durationSec, wrapProgress(hooks, progressCap))
+}
+
+async function encodeVideoStaticGap(
+  job: HybridJob,
+  encoder: ChosenEncoder,
+  output: string,
+  durationSec: number,
+  hooks: ScreensaverRenderHooks,
+  progressCap: number,
+  skipFaststart: boolean,
+  cycleReuse: VideoCycleReuse | null,
+): Promise<void> {
+  const gapFrames = Math.max(1, Math.round(durationSec * job.fps))
+  const plan = cycleReuse
+    ? planVideoLoopCycleCoverage(gapFrames, cycleReuse.frames, cycleReuse.path != null)
+    : null
+  if (!cycleReuse || !plan || cycleReuse.frames < 1) {
+    await encodeVideoLoopSegment(job, encoder, output, durationSec, job.fps, hooks, progressCap, skipFaststart, null)
+    return
+  }
+  try {
+    if (!cycleReuse.path) {
+      hooks.onStatus('rendering', 'Encoding reusable video loop')
+      const cyclePath = path.join(path.dirname(output), 'seg-video-cycle.mp4')
+      cycleReuse.scratch.push(cyclePath)
+      await encodeVideoLoopSegment(
+        job,
+        encoder,
+        cyclePath,
+        cycleReuse.frames / job.fps,
+        job.fps,
+        hooks,
+        progressCap,
+        true,
+        null,
+      )
+      cycleReuse.path = cyclePath
+    }
+    const cyclePath = cycleReuse.path
+    if (!cyclePath) throw new Error('Reusable video loop was not encoded.')
+    const files: string[] = []
+    for (let index = 0; index < plan.repeats; index += 1) files.push(cyclePath)
+    if (plan.remainderFrames > 0) {
+      let remainder = cycleReuse.remainders.get(plan.remainderFrames)
+      if (!remainder) {
+        remainder = path.join(path.dirname(output), `seg-video-rem-${plan.remainderFrames}.mp4`)
+        cycleReuse.scratch.push(remainder)
+        await encodeVideoLoopSegment(
+          job,
+          encoder,
+          remainder,
+          plan.remainderFrames / job.fps,
+          job.fps,
+          hooks,
+          progressCap,
+          true,
+          null,
+        )
+        cycleReuse.remainders.set(plan.remainderFrames, remainder)
+      }
+      files.push(remainder)
+    }
+    const listPath = path.join(path.dirname(output), `seg-video-gap-${gapFrames}.ffconcat`)
+    cycleReuse.scratch.push(listPath)
+    const lines = ['ffconcat version 1.0', ...files.map((file) => `file '${escapeConcatPath(file)}'`)]
+    await writeFile(listPath, `${lines.join('\n')}\n`)
+    await concatCopy(listPath, output, durationSec, hooks, skipFaststart)
+    const copied = await probeSourceDetails(output)
+    const slack = Math.max(0.5, durationSec * 0.01)
+    if (copied.duration < durationSec - slack) {
+      throw new Error('Reused video loop was shorter than the static gap.')
+    }
+  } catch (error) {
+    if (hooks.cancelled() || error instanceof RenderCancelled) throw error
+    cycleReuse.path = null
+    cycleReuse.frames = 0
+    await rm(output, { force: true }).catch(() => undefined)
+    await encodeVideoLoopSegment(job, encoder, output, durationSec, job.fps, hooks, progressCap, skipFaststart, null)
+  }
+}
+
 async function encodeStaticSegment(
   job: HybridJob,
   encoder: ChosenEncoder,
@@ -218,7 +432,12 @@ async function encodeStaticSegment(
   hooks: ScreensaverRenderHooks,
   progressCap: number,
   skipFaststart = true,
+  cycleReuse: VideoCycleReuse | null = null,
 ): Promise<void> {
+  if (!usesStillBackground(job)) {
+    await encodeVideoStaticGap(job, encoder, output, durationSec, hooks, progressCap, skipFaststart, cycleReuse)
+    return
+  }
   const frameCount = Math.max(1, Math.round(durationSec))
   const args = [
     '-y',
@@ -231,7 +450,7 @@ async function encodeStaticSegment(
     '-framerate',
     '1',
     '-i',
-    job.compositionPath,
+    job.compositionPath!,
     '-vf',
     `fps=1`,
     '-frames:v',
@@ -257,6 +476,14 @@ async function encodeAnimationSegment(
   progressCap: number,
   skipFaststart = true,
 ): Promise<void> {
+  if (!usesStillBackground(job)) {
+    await encodeVideoLoopSegment(job, encoder, output, durationSec, SUBSCRIBE_ANIMATION_FPS, hooks, progressCap, skipFaststart, {
+      animationDir: job.animationDir,
+      overlayX: job.animationOverlayX,
+      overlayY: job.animationOverlayY,
+    })
+    return
+  }
   const filterPath = path.join(path.dirname(output), 'seg-b-filter.txt')
   const ox = job.animationOverlayX
   const oy = job.animationOverlayY
@@ -278,7 +505,7 @@ async function encodeAnimationSegment(
     '-framerate',
     animFps,
     '-i',
-    job.compositionPath,
+    job.compositionPath!,
     '-framerate',
     animFps,
     '-start_number',

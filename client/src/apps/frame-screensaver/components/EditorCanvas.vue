@@ -155,7 +155,7 @@ let subscribePreviewStarted = 0
 function showSubscribeOnCanvas(): boolean {
   return (
     Boolean(store.subscribeAnimation.enabled && store.subscribeAnimation.previewOnCanvas) &&
-    store.mediaKind === 'image' &&
+    (store.mediaKind === 'image' || store.mediaKind === 'video') &&
     Boolean(store.objectUrl) &&
     !store.cropEditing
   )
@@ -895,7 +895,7 @@ onBeforeUnmount(() => {
     </div>
     <p class="mt-2 text-xs text-zinc-500">
       {{ t(S('canvas.help')) }}
-      <span v-if="store.subscribeAnimation.enabled && store.subscribeAnimation.previewOnCanvas && store.mediaKind === 'image'">
+      <span v-if="store.subscribeAnimation.enabled && store.subscribeAnimation.previewOnCanvas && (store.mediaKind === 'image' || store.mediaKind === 'video')">
         {{ t(S('canvas.subscribeHelp')) }}
       </span>
     </p>

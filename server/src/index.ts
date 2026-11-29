@@ -738,10 +738,8 @@ app.post(
         let animationOverlayY = 0
         let animationCacheKey: string | null = project.animationCacheKey
         if (project.subscribeAnimation.enabled) {
-          if (project.kind !== 'image' || project.mode !== 'static') {
-            throw new ClientError(400, 'Subscribe animation is only supported for static image exports.')
-          }
-          if (!compositionPath) {
+          const stillExport = project.kind === 'image' || project.mode === 'static'
+          if (stillExport && !compositionPath) {
             throw new ClientError(400, 'Upload the composed image again before exporting with subscribe animation.')
           }
           const expectedFrames = subscribeAnimationFrameCount(project.subscribeAnimation.durationSec)
