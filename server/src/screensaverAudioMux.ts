@@ -54,10 +54,16 @@ import {
 import { n, spawnFfmpeg, type FfmpegHooks } from './ffmpegUtil'
 import { probeAudioDetails } from './probe'
 import { getAudioAsset, recipeSourcePaths, type StoredAudioAsset } from './audioAssets'
+import {
+  appendLoopedSoundEffect,
+  resolveSoundEffectMix,
+  SOUND_EFFECT_MIX_SAMPLE_RATE,
+  type SoundEffectJobFields,
+} from './screensaverSoundEffectMix'
 import { renderAudioLooper } from './renderAudioLooper'
 import { jobsDir } from './storage'
 
-export interface ScreensaverAudioJobLike {
+export interface ScreensaverAudioJobLike extends SoundEffectJobFields {
   id: string
   duration: number
   audioMode: string
@@ -785,7 +791,11 @@ export async function muxScreensaverAudio(opts: {
     // Timescale is applied on the output mapping below via -video_track_timescale.
   }
 
-  if (job.audioVolume <= 0.001 || (job.audioMode === 'upload' && !job.musicPath && !job.audioAssetId)) {
+  const soundEffect = resolveSoundEffectMix(job)
+  const playlistSilent =
+    job.audioVolume <= 0.001 || (job.audioMode === 'upload' && !job.musicPath && !job.audioAssetId)
+
+  if (playlistSilent && !soundEffect) {
     args.push('-map', '0:v:0', '-c:v', 'copy', '-an')
     if (video.kind === 'concat' && video.timescale != null) {
       args.push('-video_track_timescale', String(video.timescale))
@@ -802,6 +812,43 @@ export async function muxScreensaverAudio(opts: {
       losslessEncodeCount: 0,
       streamCopy: true,
       decodeRequired: false,
+    }
+  }
+
+  if (playlistSilent && soundEffect) {
+    const sfxLines: string[] = []
+    appendLoopedSoundEffect(args, sfxLines, soundEffect, durationSec, SOUND_EFFECT_MIX_SAMPLE_RATE)
+    const sfxFilterPath = path.join(workDir, 'screensaver-audio.txt')
+    await writeFile(sfxFilterPath, sfxLines.join(';\n'))
+    counter.recordDecode(1)
+    counter.recordLossyEncode(1)
+    args.push('-filter_complex_script', sfxFilterPath, '-map', '0:v:0', '-map', '[aout]', '-c:v', 'copy')
+    if (video.kind === 'concat' && video.timescale != null) {
+      args.push('-video_track_timescale', String(video.timescale))
+    }
+    args.push(
+      ...aacEncodeArgs({
+        bitrateKbps: 320,
+        sampleRate: SOUND_EFFECT_MIX_SAMPLE_RATE,
+        channels: 2,
+      }),
+      '-t',
+      n(durationSec + 0.02),
+      '-movflags',
+      '+faststart',
+      outputPath,
+    )
+    opts.onFaststartStatus?.()
+    await spawnFfmpeg(args, durationSec, hooks)
+    muxStage?.end({ ffmpegInvocations: 1, faststartOps: 1, notes: 'sound-effect-only' })
+    return {
+      processingStrategy: 'HIGH_QUALITY_REENCODE',
+      processingLabel: 'High-Quality Re-encoding',
+      processingReason: 'Sound effect',
+      lossyEncodeCount: counter.lossyEncodeCount,
+      losslessEncodeCount: counter.losslessEncodeCount,
+      streamCopy: false,
+      decodeRequired: true,
     }
   }
 
@@ -908,6 +955,22 @@ export async function muxScreensaverAudio(opts: {
     console.info(`[AudioExport] Strategy changed: ${strategyChangeReason}`)
   }
 
+  if (soundEffect && plan.strategy === 'STREAM_COPY') {
+    strategyChangeReason = 'Sound effect mix requires one audio encode'
+    console.info(`[AudioExport] Strategy changed: ${strategyChangeReason}`)
+    const sourceKbps = Math.round((originalSourceBitrate || 320000) / 1000)
+    plan = {
+      ...plan,
+      strategy: 'HIGH_QUALITY_REENCODE',
+      reason: strategyChangeReason,
+      reencodeRequired: true,
+      lossyEncodeBudget: 1,
+      userLabel: 'High-Quality Re-encoding',
+      bitratePolicy: 'preserve',
+      targetBitrateKbps: plan.targetBitrateKbps ?? Math.max(64, sourceKbps),
+    }
+  }
+
   logAudioPlan(plan, probes, {
     originalSourceBitrate,
     currentStreamBitrate,
@@ -920,7 +983,7 @@ export async function muxScreensaverAudio(opts: {
       args.push('-video_track_timescale', String(video.timescale))
     }
   }
-  if (plan.strategy === 'STREAM_COPY' && musicPath && plain && !wavMaterialized) {
+  if (plan.strategy === 'STREAM_COPY' && musicPath && plain && !wavMaterialized && !soundEffect) {
     if (job.audioMode === 'upload' || asset) {
       if (shouldLoopAudio) args.push('-stream_loop', '-1')
       args.push('-i', musicPath)
@@ -976,8 +1039,8 @@ export async function muxScreensaverAudio(opts: {
         duration: durationSec,
         sampleRate: plan.expectedSampleRate,
         channels: plan.expectedChannels,
-        forceResample: sampleRate > 0 && Math.round(sampleRate) !== plan.expectedSampleRate,
-        forceStereo: plan.expectedChannels === 2 && channels !== 2,
+        forceResample: Boolean(soundEffect) || (sampleRate > 0 && Math.round(sampleRate) !== plan.expectedSampleRate),
+        forceStereo: Boolean(soundEffect) || (plan.expectedChannels === 2 && channels !== 2),
       }),
     )
   } else if (job.audioMode === 'source' && job.mediaPath) {
@@ -994,6 +1057,16 @@ export async function muxScreensaverAudio(opts: {
         forceResample: true,
         forceStereo: true,
       }),
+    )
+  }
+
+  if (soundEffect) {
+    appendLoopedSoundEffect(
+      args,
+      lines,
+      soundEffect,
+      durationSec,
+      plan.expectedSampleRate || SOUND_EFFECT_MIX_SAMPLE_RATE,
     )
   }
 

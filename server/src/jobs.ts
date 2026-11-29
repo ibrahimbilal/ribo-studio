@@ -158,7 +158,8 @@ export function createScreensaverJob(
   }
   jobs.set(id, job)
   retainClips([input.mediaId])
-  if (input.audioAssetId) retainAudioAssets([input.audioAssetId])
+  const retainedAudio = [...new Set([input.audioAssetId, input.soundEffectAssetId].filter((id): id is string => Boolean(id)))]
+  if (retainedAudio.length) retainAudioAssets(retainedAudio)
   if (input.animationCacheKey) retainSubscribeAnimationCache([input.animationCacheKey])
   queue.push(id)
   void pump()
@@ -424,7 +425,8 @@ async function finish(job: Job): Promise<void> {
     releaseClips(job.clips.map((clip) => clip.id))
   } else if (job.kind === 'screensaver') {
     releaseClips([job.mediaId])
-    if (job.audioAssetId) releaseAudioAssets([job.audioAssetId])
+    const releasedAudio = [...new Set([job.audioAssetId, job.soundEffectAssetId].filter((id): id is string => Boolean(id)))]
+    if (releasedAudio.length) releaseAudioAssets(releasedAudio)
     if (job.animationCacheKey) releaseSubscribeAnimationCache([job.animationCacheKey])
   } else if (job.kind === 'image-motion') {
     releaseClips(job.mediaIds)

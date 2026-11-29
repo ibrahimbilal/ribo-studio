@@ -1,4 +1,4 @@
-import { AudioLines, ImagePlay, ListVideo, MonitorPlay } from '@lucide/vue'
+import { ImagePlay, ListVideo, MonitorPlay, SixteenthNotes } from '@lucide/vue'
 import type { Component } from 'vue'
 import type { AppLanguage } from '@shared/globalSettings'
 import { translate, type MessageKey } from '../i18n'
@@ -24,7 +24,7 @@ export const RENDER_APP_ROUTES: Record<RenderAppId, string> = {
 const APP_ICONS: Record<RenderAppId, Component> = {
   ranking: ListVideo,
   screensaver: MonitorPlay,
-  'audio-looper': AudioLines,
+  'audio-looper': SixteenthNotes,
   'image-motion': ImagePlay,
 }
 

@@ -28,6 +28,11 @@ import {
   type ScreensaverRenderMode,
 } from '@shared/screensaver'
 import {
+  DEFAULT_SCREENSAVER_SOUND_EFFECTS,
+  normalizeScreensaverSoundEffects,
+  type ScreensaverSoundEffects,
+} from '@shared/screensaverSoundEffects'
+import {
   defaultSubscribeAnimation,
   sanitizeSubscribeAnimation,
   SUBSCRIBE_ANIMATION_UPLOAD_BUDGET_BYTES,
@@ -135,7 +140,6 @@ import {
   getCopiedProjectSettings,
   setCopiedProjectSettings,
 } from '../lib/copyProjectSettings'
-
 function loadHtmlImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
@@ -194,6 +198,11 @@ interface ScreensaverProjectSummary {
   audioMode: ScreensaverAudioMode
   audioFileName: string | null
   audioAssetId: string | null
+  soundEffectAssetId: string | null
+  soundEffectsEnabled: boolean
+  soundEffectFileName: string | null
+  soundEffectFileSize: number | null
+  soundEffectDurationSec: number | null
   audioFileSize: number | null
   audioDurationSec: number | null
   configFingerprint: string
@@ -260,6 +269,7 @@ function defaultProject(): Omit<SavedScreensaverProject, 'version'> {
     backgroundColor: '#000000',
     audioFileName: null,
     audioAssetId: null,
+    soundEffects: { ...DEFAULT_SCREENSAVER_SOUND_EFFECTS },
     audioFileSize: null,
     audioDurationSec: null,
     renderingMode: DEFAULT_SCREENSAVER_RENDER_MODE,
@@ -368,6 +378,90 @@ export const useScreensaverStore = defineStore('screensaver', () => {
   const audioFileSize = ref<number | null>(null)
   const audioDurationSec = ref<number | null>(null)
   const audioAssetId = ref<string | null>(null)
+  const soundEffectsEnabled = ref(false)
+  const soundEffectAssetId = ref<string | null>(null)
+  const soundEffectVolume = ref(DEFAULT_SCREENSAVER_SOUND_EFFECTS.volume)
+  const soundEffectFileName = ref<string | null>(null)
+  const soundEffectFileSize = ref<number | null>(null)
+  const soundEffectDurationSec = ref<number | null>(null)
+  const soundEffectUrl = ref<string | null>(null)
+  const soundEffectAvailability = ref<ScreensaverAudioAvailability>('idle')
+  const soundEffectUploadProgress = ref(0)
+  const soundEffectError = ref<string | null>(null)
+  let soundEffectUploadAbort: AbortController | null = null
+
+  function currentSoundEffects(): ScreensaverSoundEffects {
+    return {
+      enabled: soundEffectsEnabled.value,
+      audioFileId: soundEffectAssetId.value,
+      volume: soundEffectVolume.value,
+      fileName: soundEffectFileName.value,
+    }
+  }
+
+  function applySoundEffectSettings(raw: unknown) {
+    const settings = normalizeScreensaverSoundEffects(raw)
+    soundEffectsEnabled.value = settings.enabled
+    soundEffectAssetId.value = settings.audioFileId
+    soundEffectVolume.value = settings.volume
+    soundEffectFileName.value = settings.fileName
+    soundEffectFileSize.value = null
+    soundEffectDurationSec.value = null
+    soundEffectUrl.value = settings.audioFileId ? api.screensaverAudioUrl(settings.audioFileId) : null
+    soundEffectAvailability.value = settings.audioFileId ? 'validating' : 'idle'
+    soundEffectError.value = null
+    soundEffectUploadProgress.value = 0
+  }
+
+  function patchSummarySoundEffectMedia(
+    id: string,
+    patch: { fileSize?: number | null; durationSec?: number | null; fileName?: string | null },
+  ) {
+    const summary = projects.value.find((item) => item.id === id)
+    if (!summary) return
+    upsertSummary({
+      ...summary,
+      soundEffectFileName: patch.fileName !== undefined ? patch.fileName : summary.soundEffectFileName,
+      soundEffectFileSize: patch.fileSize !== undefined ? patch.fileSize : summary.soundEffectFileSize,
+      soundEffectDurationSec: patch.durationSec !== undefined ? patch.durationSec : summary.soundEffectDurationSec,
+    })
+  }
+
+  async function refreshSoundEffectMeta() {
+    const id = soundEffectAssetId.value
+    const project = projectId.value
+    if (!id) {
+      soundEffectAvailability.value = 'idle'
+      soundEffectUrl.value = null
+      return
+    }
+    try {
+      const meta = await api.fetchScreensaverAudioMeta(id)
+      if (projectId.value !== project || soundEffectAssetId.value !== id) return
+      if (!meta || meta.hasRecipe) {
+        soundEffectAvailability.value = 'missing'
+        soundEffectError.value = meta?.hasRecipe
+          ? 'Sound effects need a single audio file, not a playlist recipe.'
+          : 'The sound effect file is no longer available.'
+        return
+      }
+      soundEffectFileName.value = meta.name
+      soundEffectFileSize.value = meta.size
+      soundEffectDurationSec.value = Number.isFinite(meta.duration) && meta.duration > 0 ? meta.duration : null
+      soundEffectUrl.value = api.screensaverAudioUrl(meta.id)
+      soundEffectAvailability.value = 'available'
+      soundEffectError.value = null
+      patchSummarySoundEffectMedia(project, {
+        fileName: meta.name,
+        fileSize: meta.size,
+        durationSec: soundEffectDurationSec.value,
+      })
+    } catch {
+      if (projectId.value !== project || soundEffectAssetId.value !== id) return
+      soundEffectAvailability.value = 'missing'
+      soundEffectError.value = 'The sound effect file is no longer available.'
+    }
+  }
   const audioAvailability = ref<ScreensaverAudioAvailability>('idle')
   const audioUploadProgress = ref(0)
   const audioError = ref<string | null>(null)
@@ -436,6 +530,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
             ? audioAvailability.value === 'missing'
             : !audioIds.value.includes(item.id) && !item.audioAssetId),
         audio: audioView(item),
+        soundEffect: soundEffectView(item),
         frameMissing: frameIsMissing(item.frameId),
         outputMissing: item.render.outputMissing,
         live: isLiveRenderStatus(item.render.status),
@@ -493,6 +588,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       loopAudio: loopAudio.value,
       backgroundColor: backgroundColor.value,
       audioAssetId: audioAssetId.value,
+      soundEffects: currentSoundEffects(),
       profile: profile.value,
       encoder: encoder.value,
       renderingMode: effectiveRenderingMode.value,
@@ -539,6 +635,15 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       }
     }
     if (audioMode.value === 'source' && !hasAudio.value) return tt('exportBlocker.videoNoAudio')
+    if (soundEffectsEnabled.value) {
+      if (soundEffectAvailability.value === 'uploading' || soundEffectAvailability.value === 'validating') {
+        return tt('exportBlocker.soundEffectBusy')
+      }
+      if (!soundEffectAssetId.value) return tt('exportBlocker.soundEffectChoose')
+      if (soundEffectAvailability.value === 'missing' || soundEffectAvailability.value === 'error') {
+        return tt('exportBlocker.soundEffectMissing')
+      }
+    }
     if (
       composition.value.frameId !== 'none' &&
       framesLoaded.value &&
@@ -581,6 +686,10 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       backgroundColor,
       audioFileName,
       audioAssetId,
+      soundEffectsEnabled,
+      soundEffectAssetId,
+      soundEffectVolume,
+      soundEffectFileName,
       profile,
       encoder,
       renderingMode,
@@ -652,6 +761,11 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       audioMode: project.audioMode,
       audioFileName: project.audioFileName,
       audioAssetId: project.audioAssetId ?? null,
+      soundEffectAssetId: project.soundEffects?.audioFileId ?? null,
+      soundEffectsEnabled: normalizeScreensaverSoundEffects(project.soundEffects).enabled,
+      soundEffectFileName: normalizeScreensaverSoundEffects(project.soundEffects).fileName,
+      soundEffectFileSize: null,
+      soundEffectDurationSec: null,
       audioFileSize: project.audioFileSize ?? null,
       audioDurationSec: project.audioDurationSec ?? null,
       configFingerprint: project.configFingerprint ?? '',
@@ -695,6 +809,45 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     }
   }
 
+  function soundEffectView(item: ScreensaverProjectSummary) {
+    const enabled = item.id === projectId.value ? soundEffectsEnabled.value : item.soundEffectsEnabled
+    if (!enabled) {
+      return {
+        present: false as const,
+        state: 'idle' as ScreensaverAudioCardStatus,
+        progress: 0,
+        error: null as string | null,
+        fileName: null as string | null,
+        fileSize: null as number | null,
+        durationSec: null as number | null,
+        enabled: false,
+      }
+    }
+    if (item.id === projectId.value) {
+      return {
+        present: true as const,
+        state: soundEffectAvailability.value,
+        progress: soundEffectUploadProgress.value,
+        error: soundEffectError.value,
+        fileName: soundEffectFileName.value || item.soundEffectFileName,
+        fileSize: soundEffectFileSize.value ?? item.soundEffectFileSize,
+        durationSec: soundEffectDurationSec.value ?? item.soundEffectDurationSec,
+        enabled: soundEffectsEnabled.value,
+      }
+    }
+    const missing = item.soundEffectsEnabled && !item.soundEffectAssetId
+    return {
+      present: true as const,
+      state: (missing ? 'missing' : 'available') as ScreensaverAudioCardStatus,
+      progress: missing ? 0 : 1,
+      error: missing ? 'The sound effect file is no longer available.' : null,
+      fileName: item.soundEffectFileName,
+      fileSize: item.soundEffectFileSize,
+      durationSec: item.soundEffectDurationSec,
+      enabled: item.soundEffectsEnabled,
+    }
+  }
+
   function buildExportProjectJsonFromSaved(project: SavedScreensaverProject): Record<string, unknown> {
     if (!project.serverId || !project.mediaKind) return {}
     const animSettings = project.subscribeAnimation
@@ -733,6 +886,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       loopAudio: project.loopAudio,
       backgroundColor: project.backgroundColor,
       audioAssetId: project.audioAssetId ?? null,
+      soundEffects: normalizeScreensaverSoundEffects(project.soundEffects),
       profile: project.profile ?? 'static-fast',
       encoder: project.encoder ?? 'cpu',
       renderingMode: project.renderingMode ?? 'fast-vfr',
@@ -1048,6 +1202,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     }
     seedEditStamp()
     applyingProject = false
+    void refreshSoundEffectMeta()
     if (frameNotice.value) await persistMeta()
     await projectLibrary.saveScreensaverActiveId(saved.id).catch(() => undefined)
     void hydrateSubscribeChannel()
@@ -1244,6 +1399,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     backgroundColor.value = saved.backgroundColor
     audioFileName.value = saved.audioFileName
     audioAssetId.value = saved.audioAssetId ?? null
+    applySoundEffectSettings(saved.soundEffects)
     audioFileSize.value = saved.audioFileSize ?? null
     audioDurationSec.value = saved.audioDurationSec ?? null
     audioAvailability.value =
@@ -1300,6 +1456,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       backgroundColor: backgroundColor.value,
       audioFileName: audioFileName.value,
       audioAssetId: audioAssetId.value,
+      soundEffects: currentSoundEffects(),
       audioFileSize: audioFileSize.value,
       audioDurationSec: audioDurationSec.value,
       profile: profile.value,
@@ -1687,6 +1844,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     audioFileSize.value = defaults.audioFileSize ?? null
     audioDurationSec.value = defaults.audioDurationSec ?? null
     audioAssetId.value = defaults.audioAssetId ?? null
+    applySoundEffectSettings(defaults.soundEffects)
     audioAvailability.value = 'idle'
     audioUploadProgress.value = 0
     audioError.value = null
@@ -1847,7 +2005,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         }
       }
       if (previousAssetId && previousAssetId !== uploaded.id) {
-        void api.deleteScreensaverAudio(previousAssetId).catch(() => undefined)
+        await maybeReleaseAudioAsset(previousAssetId)
       }
       toast('Background audio ready.', 'success')
     } catch (error) {
@@ -1864,13 +2022,18 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     }
   }
 
-  function audioRefProjects(): { id: string; audioAssetId: string | null }[] {
+  function audioRefProjects(): { id: string; audioAssetId: string | null; soundEffectAssetId: string | null }[] {
     const rows = projects.value.map((item) => ({
       id: item.id,
       audioAssetId: item.id === projectId.value ? audioAssetId.value : item.audioAssetId,
+      soundEffectAssetId: item.id === projectId.value ? soundEffectAssetId.value : item.soundEffectAssetId,
     }))
     if (projectId.value && !rows.some((item) => item.id === projectId.value)) {
-      rows.push({ id: projectId.value, audioAssetId: audioAssetId.value })
+      rows.push({
+        id: projectId.value,
+        audioAssetId: audioAssetId.value,
+        soundEffectAssetId: soundEffectAssetId.value,
+      })
     }
     return rows
   }
@@ -1916,7 +2079,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     }
     await persistMeta().catch(() => undefined)
     if (previousAssetId && previousAssetId !== asset.id) {
-      await maybeReleaseAudioAsset(previousAssetId, activeId)
+      await maybeReleaseAudioAsset(previousAssetId)
     }
     return true
   }
@@ -1990,7 +2153,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         const render = summary?.render ?? (await projectLibrary.loadScreensaverRenderState(id)) ?? draftRender()
         upsertSummary(summaryFrom(updated, render))
         if (previousAssetId && previousAssetId !== asset.id) {
-          await maybeReleaseAudioAsset(previousAssetId, id)
+          await maybeReleaseAudioAsset(previousAssetId)
         }
         result.ok.push(id)
       } catch (error) {
@@ -2033,8 +2196,122 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     }
     void (async () => {
       await persistMeta().catch(() => undefined)
-      if (previousAssetId) await maybeReleaseAudioAsset(previousAssetId, activeId)
+      if (previousAssetId) await maybeReleaseAudioAsset(previousAssetId)
     })()
+  }
+
+  async function setSoundEffectFile(file: File) {
+    const problem = validateScreensaverAudioFile(file)
+    if (problem) {
+      toast(problem)
+      return
+    }
+    soundEffectUploadAbort?.abort()
+    const abort = new AbortController()
+    soundEffectUploadAbort = abort
+    const previousAssetId = soundEffectAssetId.value
+    soundEffectAvailability.value = 'uploading'
+    soundEffectUploadProgress.value = 0
+    soundEffectError.value = null
+    try {
+      if (!serverOnline.value) await platform.refreshServer()
+      if (!serverOnline.value) throw new Error('The renderer is offline.')
+      const uploaded = await api.uploadScreensaverAudio(
+        file,
+        (fraction) => {
+          soundEffectUploadProgress.value = fraction
+        },
+        abort.signal,
+      )
+      if (abort.signal.aborted) return
+      if (uploaded.hasRecipe) throw new Error('Sound effects need a single audio file, not a playlist recipe.')
+      soundEffectAssetId.value = uploaded.id
+      soundEffectFileName.value = uploaded.name || file.name
+      soundEffectFileSize.value = uploaded.size
+      soundEffectDurationSec.value =
+        Number.isFinite(uploaded.duration) && uploaded.duration > 0 ? uploaded.duration : null
+      soundEffectUrl.value = api.screensaverAudioUrl(uploaded.id)
+      soundEffectAvailability.value = 'available'
+      soundEffectUploadProgress.value = 1
+      soundEffectError.value = null
+      if (projectId.value) {
+        patchSummarySoundEffectMedia(projectId.value, {
+          fileName: soundEffectFileName.value,
+          fileSize: soundEffectFileSize.value,
+          durationSec: soundEffectDurationSec.value,
+        })
+      }
+      await persistMeta().catch(() => undefined)
+      if (previousAssetId && previousAssetId !== uploaded.id) await maybeReleaseAudioAsset(previousAssetId)
+    } catch (error) {
+      if (abort.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+        soundEffectAvailability.value = previousAssetId ? 'available' : 'idle'
+        return
+      }
+      const message = error instanceof Error ? error.message : 'Audio upload failed.'
+      soundEffectError.value = message
+      soundEffectAvailability.value = 'error'
+      toast(message)
+    } finally {
+      if (soundEffectUploadAbort === abort) soundEffectUploadAbort = null
+    }
+  }
+
+  async function selectSoundEffectAsset(asset: api.ScreensaverAudioLibraryItem) {
+    const previousAssetId = soundEffectAssetId.value
+    if (previousAssetId === asset.id) return
+    soundEffectAssetId.value = asset.id
+    soundEffectFileName.value = asset.name
+    soundEffectFileSize.value = asset.size
+    soundEffectDurationSec.value =
+      Number.isFinite(asset.duration) && asset.duration > 0 ? asset.duration : null
+    soundEffectUrl.value = api.screensaverAudioUrl(asset.id)
+    soundEffectAvailability.value = 'available'
+    soundEffectError.value = null
+    soundEffectUploadProgress.value = 1
+    if (projectId.value) {
+      patchSummarySoundEffectMedia(projectId.value, {
+        fileName: asset.name,
+        fileSize: asset.size,
+        durationSec: soundEffectDurationSec.value,
+      })
+    }
+    await persistMeta().catch(() => undefined)
+    if (previousAssetId) await maybeReleaseAudioAsset(previousAssetId)
+  }
+
+  function clearSoundEffect() {
+    soundEffectUploadAbort?.abort()
+    soundEffectUploadAbort = null
+    const previousAssetId = soundEffectAssetId.value
+    soundEffectAssetId.value = null
+    soundEffectFileName.value = null
+    soundEffectFileSize.value = null
+    soundEffectDurationSec.value = null
+    soundEffectUrl.value = null
+    soundEffectAvailability.value = 'idle'
+    soundEffectError.value = null
+    soundEffectUploadProgress.value = 0
+    if (projectId.value) {
+      patchSummarySoundEffectMedia(projectId.value, {
+        fileName: null,
+        fileSize: null,
+        durationSec: null,
+      })
+    }
+    void (async () => {
+      await persistMeta().catch(() => undefined)
+      if (previousAssetId) await maybeReleaseAudioAsset(previousAssetId)
+    })()
+  }
+
+  function setSoundEffectsEnabled(enabled: boolean) {
+    soundEffectsEnabled.value = enabled
+  }
+
+  function setSoundEffectVolume(volume: number) {
+    const next = Number(volume)
+    soundEffectVolume.value = Number.isFinite(next) ? Math.max(0, Math.min(100, Math.round(next))) : soundEffectVolume.value
   }
 
   function placeForSource() {
@@ -2701,6 +2978,13 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         audioMode: card.audioMode,
         audioAvailable: card.audioMode !== 'upload' || audioAvailable,
         audioBusy,
+        soundEffectUnavailable: isActive && soundEffectsEnabled.value && (
+          soundEffectAvailability.value === 'uploading' ||
+          soundEffectAvailability.value === 'validating' ||
+          soundEffectAvailability.value === 'missing' ||
+          soundEffectAvailability.value === 'error' ||
+          !soundEffectAssetId.value
+        ),
         frameMissing: card.frameMissing,
         subscribeAnimation: isActive ? subscribeAnimation.value : undefined,
         duplicateExport: Boolean(
@@ -2734,6 +3018,20 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       }
     }
     const fingerprint = fingerprintForSaved(saved, null)
+    const soundEffects = normalizeScreensaverSoundEffects(saved.soundEffects)
+    let soundEffectUnavailable = false
+    if (soundEffects.enabled) {
+      if (!soundEffects.audioFileId) {
+        soundEffectUnavailable = true
+      } else {
+        try {
+          const effect = await api.fetchScreensaverAudioMeta(soundEffects.audioFileId)
+          soundEffectUnavailable = !effect || Boolean(effect.hasRecipe)
+        } catch {
+          soundEffectUnavailable = true
+        }
+      }
+    }
     return {
       ...candidate,
       mode: saved.mode,
@@ -2743,6 +3041,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       audioAvailable,
       audioBusy,
       subscribeAnimation: saved.subscribeAnimation,
+      soundEffectUnavailable,
       duplicateExport: Boolean(fingerprint && exportFingerprints.get(candidate.id) === fingerprint),
       frameMissing: frameIsMissing(saved.composition?.frameId ?? 'none'),
     }
@@ -3015,6 +3314,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       audioFadeIn.value = saved.audioFadeIn
       audioFadeOut.value = saved.audioFadeOut
       loopAudio.value = saved.loopAudio
+      applySoundEffectSettings(saved.soundEffects)
       backgroundColor.value = saved.backgroundColor
       composition.value = saved.composition
         ? clampComposition(saved.composition)
@@ -3029,6 +3329,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     } finally {
       applyingProject = false
     }
+    void refreshSoundEffectMeta()
     void syncFrameImage(composition.value.frameId)
     void ensureSelectedSubscribeAnimationPrepared(5)
   }
@@ -3055,6 +3356,7 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       if (id === projectId.value) await flushPersist()
       const saved = await projectLibrary.loadScreensaverProjectRecord(id)
       if (!saved?.id) continue
+      const previousSfx = normalizeScreensaverSoundEffects(saved.soundEffects).audioFileId
       const updated = applySettingsSnapshot(saved, snapshot)
       const now = Date.now()
       updated.updatedAt = now
@@ -3070,6 +3372,8 @@ export const useScreensaverStore = defineStore('screensaver', () => {
         applyPastedSettingsToEditor(updated)
         await persistMeta()
       }
+      const nextSfx = normalizeScreensaverSoundEffects(updated.soundEffects).audioFileId
+      if (previousSfx && previousSfx !== nextSfx) await maybeReleaseAudioAsset(previousSfx)
       applied += 1
     }
     if (applied === 0) {
@@ -3127,6 +3431,8 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     }
     const releasedAssetId =
       id === projectId.value ? audioAssetId.value : summary?.audioAssetId ?? null
+    const releasedSoundEffectId =
+      id === projectId.value ? soundEffectAssetId.value : summary?.soundEffectAssetId ?? null
     await projectLibrary.deleteScreensaverProjectData(id)
     forgetId(sourceIds, id)
     forgetId(audioIds, id)
@@ -3135,6 +3441,9 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     projects.value = projects.value.filter((item) => item.id !== id)
     exportFingerprints.delete(id)
     await maybeReleaseAudioAsset(releasedAssetId, id)
+    if (releasedSoundEffectId && releasedSoundEffectId !== releasedAssetId) {
+      await maybeReleaseAudioAsset(releasedSoundEffectId, id)
+    }
     if (id !== projectId.value) return
     const next = [...projects.value].sort((a, b) => b.updatedAt - a.updatedAt)[0]
     if (next) {
@@ -3170,7 +3479,9 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     const releasedAssets: { assetId: string; projectId: string }[] = []
     for (const item of removable) {
       const assetId = item.id === projectId.value ? audioAssetId.value : item.audioAssetId
+      const effectId = item.id === projectId.value ? soundEffectAssetId.value : item.soundEffectAssetId
       if (assetId) releasedAssets.push({ assetId, projectId: item.id })
+      if (effectId && effectId !== assetId) releasedAssets.push({ assetId: effectId, projectId: item.id })
       await projectLibrary.deleteScreensaverProjectData(item.id)
       forgetId(sourceIds, item.id)
       forgetId(audioIds, item.id)
@@ -3512,6 +3823,20 @@ export const useScreensaverStore = defineStore('screensaver', () => {
     resetAdjustments,
     setAudioFile,
     clearAudio,
+    soundEffectsEnabled,
+    soundEffectAssetId,
+    soundEffectVolume,
+    soundEffectFileName,
+    soundEffectFileSize,
+    soundEffectUrl,
+    soundEffectAvailability,
+    soundEffectUploadProgress,
+    soundEffectError,
+    setSoundEffectFile,
+    selectSoundEffectAsset,
+    clearSoundEffect,
+    setSoundEffectsEnabled,
+    setSoundEffectVolume,
     startExport,
     cancelExport,
     exportWithCpu,

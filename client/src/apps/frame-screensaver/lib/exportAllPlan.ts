@@ -30,6 +30,7 @@ export const EXPORT_ALL_SKIP_I18N: Record<ExportAllSkipReason, string> = {
   'subscribe-invalid': 'exportAll.skip.subscribeInvalid',
   'duplicate-export': 'exportAll.skip.duplicateExport',
   'queue-full': 'exportAll.skip.queueFull',
+  'sound-effect-unavailable': 'exportAll.skip.soundEffectUnavailable',
 }
 
 export type ExportAllSkipReason =
@@ -46,6 +47,7 @@ export type ExportAllSkipReason =
   | 'subscribe-invalid'
   | 'duplicate-export'
   | 'queue-full'
+  | 'sound-effect-unavailable'
 
 export type ExportAllCandidate = {
   id: string
@@ -62,6 +64,8 @@ export type ExportAllCandidate = {
   audioAvailable: boolean
   audioBusy: boolean
   frameMissing: boolean
+  /** Enabled sound effect is missing, still uploading, or not selected. */
+  soundEffectUnavailable?: boolean
   subscribeAnimation: SubscribeAnimationSettings | null | undefined
   duplicateExport: boolean
   alreadyQueuedInClient: boolean
@@ -99,6 +103,8 @@ export function skipReasonLabel(reason: ExportAllSkipReason): string {
       return DUPLICATE_EXPORT_SKIP_LABEL
     case 'queue-full':
       return `Export queue is full (${MAX_SCREENSAVER_EXPORT_JOBS} items)`
+    case 'sound-effect-unavailable':
+      return 'Choose a sound effect or turn sound effects off.'
   }
 }
 
@@ -132,6 +138,9 @@ export function evaluateExportCandidate(candidate: ExportAllCandidate): ExportAl
     candidate.durationSeconds > MAX_DURATION_SECONDS
   ) {
     return { id: candidate.id, name: candidate.name, kind: 'skipped', reason: 'invalid-duration' }
+  }
+  if (candidate.soundEffectUnavailable) {
+    return { id: candidate.id, name: candidate.name, kind: 'skipped', reason: 'sound-effect-unavailable' }
   }
   if (candidate.audioMode === 'upload') {
     if (candidate.audioBusy) {

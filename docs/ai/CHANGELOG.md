@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.14.0**).
+Version source of truth: root `package.json` (currently **1.15.0**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -13,6 +13,9 @@ Changes since the current `package.json` version. User-facing bullets also belon
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.15.0** (2026-11-29) — Screensaver optional sound-effect layer (looped under playlist); Looper/Screensaver audio icon updates; copy settings includes `soundEffects`.
+- 2026-11-29 — Screensaver sound effects: one optional looped audio-asset layer (default off, volume 30%) mixed under the playlist with `amix=normalize=0` (`shared/screensaverSoundEffects.ts`, `ScreensaverSoundEffectsFields.vue`, `screensaverSoundEffectMix.ts`, `screensaverAudioMux.ts`).
+- 2026-11-29 — Audio Looper app icon `SixteenthNotes`; Screensaver playlist/sound-effect UI uses `SixteenthNotes` / `AudioLines`; project cards show sound-effect icon (when enabled) with file tooltip; full **Copy settings** includes `soundEffects`.
 - Release **v1.14.0** (2026-11-29) — Subscribe animation on looping video exports; reuse one filtered video cycle for long loop exports (including hybrid subscribe gaps).
 - 2026-11-29 — Screensaver subscribe animation on looping video: client export/preview gates, `validateSubscribeAnimation` no longer static-only, hybrid path encodes video loop segments at export fps with PNG overlay bursts (`renderScreensaverHybrid.ts`, `renderScreensaver.ts` early hybrid before stream-copy).
 - 2026-11-29 — Screensaver video export reuses one filtered source cycle (stream-copy / concat-copy) when the export is at least twice the source length, including hybrid subscribe gaps; short or failed copies fall back to a full encode (`screensaverGraph.ts`, `renderScreensaver.ts`, `renderScreensaverHybrid.ts`).

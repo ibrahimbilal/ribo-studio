@@ -14,6 +14,7 @@ import {
   sanitizeSubscribeAnimation,
   type SubscribeAnimationSettings,
 } from '@shared/screensaverSubscribeAnimation'
+import { normalizeScreensaverSoundEffects, type ScreensaverSoundEffects } from '@shared/screensaverSoundEffects'
 import type { SavedScreensaverProject } from '../types'
 
 /** Editor / export settings only — no project ids, names, thumbnails, or media blobs. */
@@ -39,6 +40,7 @@ export interface ScreensaverProjectSettingsSnapshot {
   cfrQuality?: ScreensaverCfrQuality
   composition: ScreensaverComposition
   subscribeAnimation: SubscribeAnimationSettings
+  soundEffects: ScreensaverSoundEffects
 }
 
 let sessionCopiedSettings: ScreensaverProjectSettingsSnapshot | null = null
@@ -92,6 +94,7 @@ export function extractSettingsSnapshot(project: SavedScreensaverProject): Scree
     cfrQuality: project.cfrQuality,
     composition: cloneComposition(composition),
     subscribeAnimation: sanitizeSubscribeAnimation(project.subscribeAnimation ?? defaultSubscribeAnimation()),
+    soundEffects: normalizeScreensaverSoundEffects(project.soundEffects),
   }
 }
 
@@ -147,5 +150,6 @@ export function applySettingsSnapshot(
     cfrQuality: source.cfrQuality,
     composition: cloneComposition(source.composition),
     subscribeAnimation: sanitizeSubscribeAnimation(source.subscribeAnimation),
+    soundEffects: normalizeScreensaverSoundEffects(source.soundEffects),
   }
 }

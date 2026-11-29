@@ -10,6 +10,7 @@ import type {
   ScreensaverRenderMode,
 } from '@shared/screensaver'
 import type { SubscribeAnimationSettings } from '@shared/screensaverSubscribeAnimation'
+import type { ScreensaverSoundEffects } from '@shared/screensaverSoundEffects'
 
 export interface SavedScreensaverProject {
   version: 1 | 2 | 3
@@ -44,6 +45,8 @@ export interface SavedScreensaverProject {
   audioFileName: string | null
   /** Server audio-asset id for uploaded / transferred background audio. */
   audioAssetId?: string | null
+  /** Optional looped layer. Missing on projects saved before sound effects. */
+  soundEffects?: ScreensaverSoundEffects
   audioFileSize?: number | null
   audioDurationSec?: number | null
   profile?: ScreensaverProfile

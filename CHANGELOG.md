@@ -10,6 +10,16 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.15.0] — 2026-11-29
+
+### Added
+
+- Screensaver: optional sound-effect layer. Pick one file from the audio library, set its own volume, and export it as a loop under the playlist.
+
+### Changed
+
+- Audio Looper nav/source icon uses SixteenthNotes; Screensaver playlist and sound-effect UI use SixteenthNotes / AudioLines; project cards show a sound-effect indicator when enabled.
+
 ## [1.14.0] — 2026-11-29
 
 ### Added

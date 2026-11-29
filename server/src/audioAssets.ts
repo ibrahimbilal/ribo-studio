@@ -50,6 +50,13 @@ export function getAudioAsset(id: string): StoredAudioAsset | undefined {
   return assets.get(id)
 }
 
+/** Single-file assets that can be used as a sound effect. Playlist recipes stay on the Audio Playlist. */
+export function listSingleFileAudioAssets(): StoredAudioAsset[] {
+  return [...assets.values()]
+    .filter((asset) => asset.origin !== 'looper-plan' && !asset.recipe)
+    .sort((a, b) => b.createdAt - a.createdAt)
+}
+
 export function audioAssetIsBusy(id: string): boolean {
   return (retainCounts.get(id) ?? 0) > 0
 }

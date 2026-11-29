@@ -14,6 +14,7 @@ import { assertDiskSpace, estimateMuxOutputBytes } from '../diskSpace'
 import { n, RenderCancelled, spawnFfmpeg, verifyVideoOutput } from '../ffmpegUtil'
 import type { ScreensaverRenderHooks } from '../renderScreensaver'
 import { muxScreensaverAudio } from '../screensaverAudioMux'
+import { screensaverExportExpectsAudio } from '../screensaverSoundEffectMix'
 import { jobsDir } from '../storage'
 import {
   cfrLibx264Args,
@@ -53,6 +54,9 @@ export interface CfrJob {
   audioFadeIn: number
   audioFadeOut: number
   loopAudio: boolean
+  soundEffectsEnabled?: boolean
+  soundEffectAssetId?: string | null
+  soundEffectVolume?: number | null
   sourceHasAudio: boolean
   subscribeAnimation: SubscribeAnimationSettings | null
   animationDir: string | null
@@ -430,6 +434,9 @@ function audioJobSlice(job: CfrJob, durationSec: number) {
     audioFadeIn: job.audioFadeIn,
     audioFadeOut: job.audioFadeOut,
     loopAudio: job.loopAudio,
+    soundEffectsEnabled: job.soundEffectsEnabled,
+    soundEffectAssetId: job.soundEffectAssetId,
+    soundEffectVolume: job.soundEffectVolume,
     musicPath: job.musicPath,
     audioAssetId: job.audioAssetId,
     sourceHasAudio: job.sourceHasAudio,
@@ -696,10 +703,7 @@ async function muxAudio(
 }
 
 function wantsAudio(job: CfrJob): boolean {
-  if (job.audioVolume <= 0.001) return false
-  if (job.audioMode === 'upload') return Boolean(job.musicPath || job.audioAssetId)
-  if (job.audioMode === 'source') return job.sourceHasAudio && job.mediaKind === 'video'
-  return false
+  return screensaverExportExpectsAudio(job)
 }
 
 function report(hooks: ScreensaverRenderHooks, progress: number, message: string): void {

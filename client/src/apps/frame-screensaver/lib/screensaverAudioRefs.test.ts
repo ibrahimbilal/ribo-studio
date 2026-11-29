@@ -27,6 +27,22 @@ describe('screensaverAudioRefs', () => {
     assert.equal(canDeleteAudioAsset(projects, 'asset-a'), false)
   })
 
+  it('keeps an asset that is still used as a sound effect', () => {
+    const projects = [
+      { id: 'p1', audioAssetId: null, soundEffectAssetId: 'rain' },
+      { id: 'p2', audioAssetId: 'rain', soundEffectAssetId: null },
+    ]
+    assert.equal(countProjectsReferencingAudioAsset(projects, 'rain'), 2)
+    assert.equal(canDeleteAudioAsset(projects, 'rain', { exceptProjectId: 'p2' }), false)
+    assert.equal(
+      canDeleteAudioAsset(
+        [{ id: 'p1', audioAssetId: 'song', soundEffectAssetId: 'song' }],
+        'song',
+      ),
+      false,
+    )
+  })
+
   it('detects projects that already have background audio', () => {
     assert.equal(projectHasBackgroundAudio({ audioMode: 'upload', audioAssetId: 'x' }), true)
     assert.equal(projectHasBackgroundAudio({ audioMode: 'none', audioFileName: 'a.mp3' }), true)

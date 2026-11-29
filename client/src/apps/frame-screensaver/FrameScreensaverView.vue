@@ -12,6 +12,7 @@ import ScreensaverExportDetails from './components/ScreensaverExportDetails.vue'
 import EditorCanvas from './components/EditorCanvas.vue'
 import ScreensaverMediaPanel from './components/ScreensaverMediaPanel.vue'
 import ScreensaverPreviewAudio from './components/ScreensaverPreviewAudio.vue'
+import ScreensaverPreviewSoundEffect from './components/ScreensaverPreviewSoundEffect.vue'
 import ScreensaverProjectList from './components/ScreensaverProjectList.vue'
 import ScreensaverDiagnostics from './components/ScreensaverDiagnostics.vue'
 import ScreensaverSettingsPanel from './components/ScreensaverSettingsPanel.vue'
@@ -102,6 +103,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
         <EditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
         <ScreensaverPreviewAudio />
+        <ScreensaverPreviewSoundEffect />
       </div>
       <AppStudioExportBar :status="`${store.durationLabel} · ${store.outputWidth}×${store.outputHeight}`">
         <template #actions>

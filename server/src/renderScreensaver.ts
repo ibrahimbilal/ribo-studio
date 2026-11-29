@@ -22,6 +22,13 @@ import {
 import { renderScreensaverHybrid, type HybridJob } from './renderScreensaverHybrid'
 import { renderScreensaverCfr } from './screensaverCfr/renderScreensaverCfr'
 import { jobsDir, outputsDir } from './storage'
+import {
+  appendLoopedSoundEffect,
+  playlistAudioRequested,
+  resolveSoundEffectMix,
+  screensaverExportExpectsAudio,
+  SOUND_EFFECT_MIX_SAMPLE_RATE,
+} from './screensaverSoundEffectMix'
 
 export interface ScreensaverRenderRequest {
   mediaPath: string
@@ -65,6 +72,10 @@ export interface ScreensaverRenderRequest {
   animationOverlayY?: number
   /** Persistent subscribe-animation cache key retained for the job lifetime. */
   animationCacheKey?: string | null
+  soundEffectsEnabled?: boolean
+  soundEffectAssetId?: string | null
+  /** 0–100. Independent of audioVolume. */
+  soundEffectVolume?: number | null
 }
 
 export interface ScreensaverRenderHooks {
@@ -221,6 +232,9 @@ async function renderWithEncoder(
         audioFadeIn: job.audioFadeIn,
         audioFadeOut: job.audioFadeOut,
         loopAudio: job.loopAudio,
+        soundEffectsEnabled: job.soundEffectsEnabled,
+        soundEffectAssetId: job.soundEffectAssetId,
+        soundEffectVolume: job.soundEffectVolume,
         sourceHasAudio: job.sourceHasAudio,
         subscribeAnimation: job.subscribeAnimation ?? null,
         animationDir: job.animationDir ?? null,
@@ -431,11 +445,13 @@ async function encodeFiltered(
     './audioProcessing'
   )
   const videoOnly = options?.videoOnly === true
-  const asset = !videoOnly && job.audioAssetId ? (await import('./audioAssets')).getAudioAsset(job.audioAssetId) : undefined
+  const soundEffect = videoOnly ? null : resolveSoundEffectMix(job)
+  const playlist = !videoOnly && playlistAudioRequested(job)
+  const asset = playlist && job.audioAssetId ? (await import('./audioAssets')).getAudioAsset(job.audioAssetId) : undefined
   const probeCodec = asset?.codec ?? (job.audioMode === 'source' ? job.sourceAudioCodec : null)
   const plain =
-    !videoOnly &&
-    wantsAudio(job) &&
+    playlist &&
+    !soundEffect &&
     canStreamCopyIntoMp4({
       codec: probeCodec,
       volume: job.audioVolume,
@@ -444,7 +460,8 @@ async function encodeFiltered(
     })
   let audioCopyMapped = false
   const musicIndex = args.filter((arg) => arg === '-i').length
-  if (!videoOnly && wantsAudio(job) && job.audioMode === 'upload' && job.musicPath) {
+  const playlistDuration = soundEffect ? span : job.duration
+  if (playlist && job.audioMode === 'upload' && job.musicPath) {
     if (job.loopAudio) args.push('-stream_loop', '-1')
     args.push('-i', job.musicPath)
     if (!plain) {
@@ -454,17 +471,17 @@ async function encodeFiltered(
           volume: job.audioVolume,
           fadeIn: job.audioFadeIn,
           fadeOut: job.audioFadeOut,
-          duration: job.duration,
-          sampleRate: asset?.sampleRate ?? 48000,
+          duration: playlistDuration,
+          sampleRate: soundEffect ? SOUND_EFFECT_MIX_SAMPLE_RATE : (asset?.sampleRate ?? 48000),
           channels: asset?.channels ?? 2,
-          forceResample: false,
-          forceStereo: (asset?.channels ?? 2) !== 2,
+          forceResample: Boolean(soundEffect),
+          forceStereo: Boolean(soundEffect) || (asset?.channels ?? 2) !== 2,
         }),
       )
     } else {
       audioCopyMapped = true
     }
-  } else if (!videoOnly && wantsAudio(job) && job.audioMode === 'source') {
+  } else if (playlist && job.audioMode === 'source') {
     if (!plain) {
       lines.push(
         buildScreensaverAudioFilter({
@@ -472,7 +489,8 @@ async function encodeFiltered(
           volume: job.audioVolume,
           fadeIn: job.audioFadeIn,
           fadeOut: job.audioFadeOut,
-          duration: job.duration,
+          duration: playlistDuration,
+          sampleRate: SOUND_EFFECT_MIX_SAMPLE_RATE,
           forceResample: true,
           forceStereo: true,
         }),
@@ -480,6 +498,9 @@ async function encodeFiltered(
     } else {
       audioCopyMapped = true
     }
+  }
+  if (soundEffect) {
+    appendLoopedSoundEffect(args, lines, soundEffect, span, SOUND_EFFECT_MIX_SAMPLE_RATE)
   }
 
   if (lines.length) {
@@ -533,42 +554,48 @@ async function encodeFiltered(
 }
 
 async function attachAudio(args: string[], job: NormalizedJob, videoHasAudio: boolean): Promise<void> {
-  if (!wantsAudio(job)) {
+  const soundEffect = resolveSoundEffectMix(job)
+  const playlist = playlistAudioRequested(job)
+  if (!playlist && !soundEffect) {
     args.push('-map', '0:v:0', '-an')
     return
   }
   const { aacEncodeArgs, buildScreensaverAudioFilter, canStreamCopyIntoMp4, planAndLog } = await import(
     './audioProcessing'
   )
-  const asset = job.audioAssetId ? (await import('./audioAssets')).getAudioAsset(job.audioAssetId) : undefined
+  const asset = playlist && job.audioAssetId ? (await import('./audioAssets')).getAudioAsset(job.audioAssetId) : undefined
   const uploadCodec = asset?.codec ?? null
-  const plainUpload = canStreamCopyIntoMp4({
-    codec: uploadCodec,
-    volume: job.audioVolume,
-    fadeIn: job.audioFadeIn,
-    fadeOut: job.audioFadeOut,
-  })
-  const plainSource = canStreamCopyIntoMp4({
-    codec: job.sourceAudioCodec,
-    volume: job.audioVolume,
-    fadeIn: job.audioFadeIn,
-    fadeOut: job.audioFadeOut,
-  })
-  if (job.audioMode === 'source' && videoHasAudio && plainSource) {
+  const plainUpload =
+    !soundEffect &&
+    canStreamCopyIntoMp4({
+      codec: uploadCodec,
+      volume: job.audioVolume,
+      fadeIn: job.audioFadeIn,
+      fadeOut: job.audioFadeOut,
+    })
+  const plainSource =
+    !soundEffect &&
+    canStreamCopyIntoMp4({
+      codec: job.sourceAudioCodec,
+      volume: job.audioVolume,
+      fadeIn: job.audioFadeIn,
+      fadeOut: job.audioFadeOut,
+    })
+  if (playlist && job.audioMode === 'source' && videoHasAudio && plainSource) {
     args.push('-map', '0:v:0', '-map', '0:a:0', '-c:a', 'copy')
     return
   }
-  if (job.audioMode === 'upload' && job.musicPath && plainUpload) {
+  if (playlist && job.audioMode === 'upload' && job.musicPath && plainUpload) {
     if (job.loopAudio) args.push('-stream_loop', '-1')
     args.push('-i', job.musicPath, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'copy')
     return
   }
   let audioIndex = 0
-  if (job.audioMode === 'upload' && job.musicPath) {
+  if (playlist && job.audioMode === 'upload' && job.musicPath) {
     if (job.loopAudio) args.push('-stream_loop', '-1')
     args.push('-i', job.musicPath)
     audioIndex = 1
-  } else if (job.audioMode === 'source' && !videoHasAudio) {
+  } else if (playlist && job.audioMode === 'source' && !videoHasAudio) {
     args.push('-stream_loop', '-1', '-i', job.mediaPath)
     audioIndex = 1
   }
@@ -577,7 +604,7 @@ async function attachAudio(args: string[], job: NormalizedJob, videoHasAudio: bo
       {
         codec: uploadCodec ?? job.sourceAudioCodec ?? null,
         bitrate: asset?.bitrate ?? 0,
-        sampleRate: asset?.sampleRate ?? 48000,
+        sampleRate: soundEffect ? SOUND_EFFECT_MIX_SAMPLE_RATE : (asset?.sampleRate ?? 48000),
         channels: asset?.channels ?? 2,
         duration: job.duration,
       },
@@ -589,20 +616,28 @@ async function attachAudio(args: string[], job: NormalizedJob, videoHasAudio: bo
       muxFadeOut: job.audioFadeOut,
     },
   })
-  const filter = buildScreensaverAudioFilter({
-    inputLabel: `${audioIndex}:a`,
-    volume: job.audioVolume,
-    fadeIn: job.audioFadeIn,
-    fadeOut: job.audioFadeOut,
-    duration: job.duration,
-    sampleRate: plan.expectedSampleRate,
-    channels: Math.min(2, plan.expectedChannels) || 2,
-    forceResample: true,
-    forceStereo: true,
-  })
+  const lines: string[] = []
+  if (playlist) {
+    lines.push(
+      buildScreensaverAudioFilter({
+        inputLabel: `${audioIndex}:a`,
+        volume: job.audioVolume,
+        fadeIn: job.audioFadeIn,
+        fadeOut: job.audioFadeOut,
+        duration: job.duration,
+        sampleRate: soundEffect ? SOUND_EFFECT_MIX_SAMPLE_RATE : plan.expectedSampleRate,
+        channels: Math.min(2, plan.expectedChannels) || 2,
+        forceResample: true,
+        forceStereo: true,
+      }),
+    )
+  }
+  if (soundEffect) {
+    appendLoopedSoundEffect(args, lines, soundEffect, job.duration, SOUND_EFFECT_MIX_SAMPLE_RATE)
+  }
   const filterPath = path.join(jobsDir, job.id, 'audio.txt')
   await mkdir(path.dirname(filterPath), { recursive: true })
-  await writeFile(filterPath, filter)
+  await writeFile(filterPath, lines.join(';\n'))
   args.push(
     '-filter_complex_script',
     filterPath,
@@ -612,7 +647,7 @@ async function attachAudio(args: string[], job: NormalizedJob, videoHasAudio: bo
     '[aout]',
     ...aacEncodeArgs({
       bitrateKbps: plan.targetBitrateKbps ?? 320,
-      sampleRate: plan.expectedSampleRate,
+      sampleRate: soundEffect ? SOUND_EFFECT_MIX_SAMPLE_RATE : plan.expectedSampleRate,
       channels: Math.min(2, plan.expectedChannels) || 2,
     }),
   )
@@ -629,10 +664,7 @@ async function verifyReady(
 }
 
 function wantsAudio(job: NormalizedJob): boolean {
-  if (job.audioVolume <= 0.001) return false
-  if (job.audioMode === 'upload') return Boolean(job.musicPath || job.audioAssetId)
-  if (job.audioMode === 'source') return job.sourceHasAudio && job.mediaKind === 'video'
-  return false
+  return screensaverExportExpectsAudio(job)
 }
 
 type NormalizedJob = ScreensaverRenderRequest & { id: string; profile: ScreensaverProfile; encoder: EncoderChoice } & GraphJob
@@ -696,6 +728,9 @@ function hybridJobFromNormalized(job: NormalizedJob): HybridJob {
     audioFadeIn: job.audioFadeIn,
     audioFadeOut: job.audioFadeOut,
     loopAudio: job.loopAudio,
+    soundEffectsEnabled: job.soundEffectsEnabled,
+    soundEffectAssetId: job.soundEffectAssetId,
+    soundEffectVolume: job.soundEffectVolume,
     sourceHasAudio: job.sourceHasAudio,
     subscribeAnimation: job.subscribeAnimation!,
     animationDir: job.animationDir!,

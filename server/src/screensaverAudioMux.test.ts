@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { defaultAudioLooperSettings } from '../../shared/audioLooper'
 import {
   addAudioAssetFromLooperPlan,
+  addAudioAssetFromUpload,
   ensureAudioAssets,
   removeAudioAsset,
 } from './audioAssets'
 import { hashAudioPackets, pcmBitrateBps } from './audioProcessing'
 import { ffmpegBinary } from './binaries'
 import { moduleDir } from './moduleDir'
-import { probeAudioDetails } from './probe'
+import { probeAudioDetails, probeSourceDetails } from './probe'
 import { muxScreensaverAudio } from './screensaverAudioMux'
 import { ensureStorage, jobsDir } from './storage'
 
@@ -377,5 +378,143 @@ describe('screensaver audio mux stream-copy', () => {
     await rm(workDir, { recursive: true, force: true }).catch(() => undefined)
     await rm(tmpA, { recursive: true, force: true }).catch(() => undefined)
     await rm(tmpB, { recursive: true, force: true }).catch(() => undefined)
+  })
+})
+
+describe('screensaver sound effect mix', () => {
+  before(async () => {
+    await ensureStorage()
+    await ensureAudioAssets()
+    await mkdir(fixtures, { recursive: true })
+  })
+
+  it('mixes a looped sound effect at its own volume and keeps the video duration', async () => {
+    const stamp = Date.now()
+    const musicFile = path.join(fixtures, `music-${stamp}.mp3`)
+    const effectFile = path.join(fixtures, `rain-${stamp}.wav`)
+    const video = path.join(fixtures, `sfx-video-${stamp}.mp4`)
+    await makeMp3(musicFile, 1, 320)
+    await mkdir(path.dirname(effectFile), { recursive: true })
+    runFfmpeg([
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=180:duration=0.4',
+      '-ac',
+      '1',
+      '-ar',
+      '22050',
+      '-c:a',
+      'pcm_s16le',
+      effectFile,
+    ])
+    await makeSilentVideo(video, 2)
+    const music = await addAudioAssetFromUpload(musicFile, 'piano.mp3', 'audio/mpeg')
+    const effect = await addAudioAssetFromUpload(effectFile, 'rain.wav', 'audio/wav')
+
+    const hooks = {
+      cancelled: () => false,
+      onProgress: () => undefined,
+      registerKill: () => undefined,
+    }
+    const plainId = `mux-sfx-off-${stamp}`
+    const plainDir = path.join(jobsDir, plainId)
+    await mkdir(plainDir, { recursive: true })
+    const plainOut = path.join(plainDir, 'out.mp4')
+    const plain = await muxScreensaverAudio({
+      job: {
+        id: plainId,
+        duration: 2,
+        audioMode: 'upload',
+        audioVolume: 1,
+        audioFadeIn: 0,
+        audioFadeOut: 0,
+        loopAudio: true,
+        audioAssetId: music.id,
+        soundEffectsEnabled: false,
+        soundEffectAssetId: effect.id,
+        soundEffectVolume: 30,
+      },
+      videoPath: video,
+      outputPath: plainOut,
+      workDir: plainDir,
+      durationSec: 2,
+      hooks,
+      copyVideo: true,
+    })
+    assert.equal(plain.streamCopy, true)
+    assert.equal(plain.lossyEncodeCount, 0)
+
+    const mixedId = `mux-sfx-on-${stamp}`
+    const mixedDir = path.join(jobsDir, mixedId)
+    await mkdir(mixedDir, { recursive: true })
+    const mixedOut = path.join(mixedDir, 'out.mp4')
+    const mixed = await muxScreensaverAudio({
+      job: {
+        id: mixedId,
+        duration: 2,
+        audioMode: 'upload',
+        audioVolume: 1,
+        audioFadeIn: 0,
+        audioFadeOut: 0,
+        loopAudio: true,
+        audioAssetId: music.id,
+        soundEffectsEnabled: true,
+        soundEffectAssetId: effect.id,
+        soundEffectVolume: 30,
+      },
+      videoPath: video,
+      outputPath: mixedOut,
+      workDir: mixedDir,
+      durationSec: 2,
+      hooks,
+      copyVideo: true,
+    })
+    assert.equal(mixed.streamCopy, false)
+    assert.equal(mixed.processingStrategy, 'HIGH_QUALITY_REENCODE')
+    const graph = await readFile(path.join(mixedDir, 'screensaver-audio.txt'), 'utf8')
+    assert.match(graph, /volume=0\.300/)
+    assert.match(graph, /amix=inputs=2:duration=first:dropout_transition=0:normalize=0/)
+    assert.match(graph, /atrim=0:2\.000/)
+    assert.match(graph, /aresample=/)
+
+    const audio = await probeAudioDetails(mixedOut)
+    const picture = await probeSourceDetails(mixedOut)
+    assert.ok(audio.duration > 1.2, `sound effect was not looped (${audio.duration}s)`)
+    assert.ok(audio.duration < 2.6, `audio extended the video (${audio.duration}s)`)
+    assert.ok(Math.abs(picture.duration - 2) < 0.35, `video duration ${picture.duration}`)
+    assert.equal(audio.channels, 2)
+
+    await assert.rejects(
+      () =>
+        muxScreensaverAudio({
+          job: {
+            id: `mux-sfx-missing-${stamp}`,
+            duration: 2,
+            audioMode: 'upload',
+            audioVolume: 1,
+            audioFadeIn: 0,
+            audioFadeOut: 0,
+            loopAudio: true,
+            audioAssetId: music.id,
+            soundEffectsEnabled: true,
+            soundEffectAssetId: 'missing-sound-effect',
+            soundEffectVolume: 30,
+          },
+          videoPath: video,
+          outputPath: path.join(mixedDir, 'missing.mp4'),
+          workDir: mixedDir,
+          durationSec: 2,
+          hooks,
+          copyVideo: true,
+        }),
+      /no longer available/,
+    )
+
+    await removeAudioAsset(music.id)
+    await removeAudioAsset(effect.id)
+    await rm(plainDir, { recursive: true, force: true }).catch(() => undefined)
+    await rm(mixedDir, { recursive: true, force: true }).catch(() => undefined)
   })
 })

@@ -3,6 +3,7 @@
 export type AudioAssetRefProject = {
   id: string
   audioAssetId?: string | null
+  soundEffectAssetId?: string | null
   audioMode?: string | null
 }
 
@@ -17,6 +18,7 @@ export function countProjectsReferencingAudioAsset(
   for (const project of projects) {
     if (options.exceptProjectId && project.id === options.exceptProjectId) continue
     if (project.audioAssetId === assetId) count += 1
+    if (project.soundEffectAssetId === assetId && project.soundEffectAssetId !== project.audioAssetId) count += 1
   }
   return count
 }

@@ -22,6 +22,7 @@ import {
   type SubscribeRepeatUnit,
 } from '@shared/screensaverSubscribeAnimation'
 import AdvancedAudioControls from '../../../components/audio/AdvancedAudioControls.vue'
+import ScreensaverSoundEffectsFields from './ScreensaverSoundEffectsFields.vue'
 import AudioFileField from '../../../components/audio/AudioFileField.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import AppFramePickerList from '../../../components/ui/AppFramePickerList.vue'
@@ -479,6 +480,8 @@ function onCustomMinutes() {
               :loop-label="t(S('settings.audio.loopBackground'))"
             />
           </SettingsAccordion>
+
+          <ScreensaverSoundEffectsFields />
 
           <SettingsAccordion v-show="store.settingsInspector === 'style'" :title="t(S('settings.adjustments.accordion'))">
             <div

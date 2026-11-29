@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, Clock, FileOutput, MonitorPlay, Repeat, SlidersHorizontal } from '@lucide/vue'
+import { Clock, FileOutput, MonitorPlay, Repeat, SixteenthNotes, SlidersHorizontal } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
 import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
@@ -26,7 +26,7 @@ const inspectorTabs = computed(() => [
 const hasSource = computed(() => store.hasSource)
 const tab = ref<'source' | 'preview' | 'settings'>(store.hasSource ? 'preview' : 'source')
 const tabs = computed(() => [
-  { id: 'source' as const, label: t('looper.tabSource'), icon: AudioLines },
+  { id: 'source' as const, label: t('looper.tabSource'), icon: SixteenthNotes },
   { id: 'preview' as const, label: t('looper.tabPreview'), icon: MonitorPlay },
   { id: 'settings' as const, label: t('looper.tabSettings'), icon: SlidersHorizontal },
 ])

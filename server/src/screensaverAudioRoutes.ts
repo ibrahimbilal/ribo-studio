@@ -16,6 +16,7 @@ import {
   audioAssetTrackPath,
   cloneLooperPlanWithTrackOrder,
   getAudioAsset,
+  listSingleFileAudioAssets,
   removeAudioAsset,
 } from './audioAssets'
 import { getJob, jobOutput } from './jobs'
@@ -71,6 +72,18 @@ async function assertDiskSpace(neededBytes: number): Promise<void> {
 
 export function createScreensaverAudioRouter(): Router {
   const router = Router()
+
+  router.get('/audio-library', (_req, res) => {
+    res.json({
+      assets: listSingleFileAudioAssets().map((asset) => ({
+        id: asset.id,
+        name: asset.originalName,
+        size: asset.size,
+        duration: asset.duration,
+        origin: asset.origin,
+      })),
+    })
+  })
 
   router.post('/audio', (req, res) => {
     audioUpload.single('file')(req, res, async (err) => {

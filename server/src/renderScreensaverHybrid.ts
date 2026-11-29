@@ -20,6 +20,7 @@ import {
   videoLoopCycleFrameCount,
 } from './screensaverGraph'
 import { muxScreensaverAudio } from './screensaverAudioMux'
+import { screensaverExportExpectsAudio } from './screensaverSoundEffectMix'
 
 /**
  * Shared MP4 track timescale for hybrid VFR segments.
@@ -53,6 +54,9 @@ export interface HybridJob {
   audioFadeIn: number
   audioFadeOut: number
   loopAudio: boolean
+  soundEffectsEnabled?: boolean
+  soundEffectAssetId?: string | null
+  soundEffectVolume?: number | null
   sourceHasAudio: boolean
   subscribeAnimation: SubscribeAnimationSettings
   animationDir: string
@@ -210,6 +214,9 @@ export async function renderScreensaverHybrid(
             audioFadeIn: job.audioFadeIn,
             audioFadeOut: job.audioFadeOut,
             loopAudio: job.loopAudio,
+            soundEffectsEnabled: job.soundEffectsEnabled,
+            soundEffectAssetId: job.soundEffectAssetId,
+            soundEffectVolume: job.soundEffectVolume,
             musicPath: job.musicPath,
             audioAssetId: job.audioAssetId,
             sourceHasAudio: job.sourceHasAudio,
@@ -630,6 +637,9 @@ async function muxAudio(
       audioFadeIn: job.audioFadeIn,
       audioFadeOut: job.audioFadeOut,
       loopAudio: job.loopAudio,
+      soundEffectsEnabled: job.soundEffectsEnabled,
+      soundEffectAssetId: job.soundEffectAssetId,
+      soundEffectVolume: job.soundEffectVolume,
       musicPath: job.musicPath,
       audioAssetId: job.audioAssetId,
       sourceHasAudio: job.sourceHasAudio,
@@ -652,10 +662,7 @@ async function muxAudio(
 }
 
 function wantsAudio(job: HybridJob): boolean {
-  if (job.audioVolume <= 0.001) return false
-  if (job.audioMode === 'upload') return Boolean(job.musicPath || job.audioAssetId)
-  if (job.audioMode === 'source') return job.sourceHasAudio && job.mediaKind === 'video'
-  return false
+  return screensaverExportExpectsAudio(job)
 }
 
 function wrapProgress(hooks: ScreensaverRenderHooks, cap: number): ScreensaverRenderHooks {

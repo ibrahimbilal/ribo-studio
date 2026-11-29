@@ -349,6 +349,7 @@ export function buildScreensaverAudioFilter(opts: {
   channels?: number
   forceResample?: boolean
   forceStereo?: boolean
+  outputLabel?: string
 }): string {
   const parts: string[] = []
   const rate = opts.sampleRate && opts.sampleRate > 0 ? Math.round(opts.sampleRate) : 0
@@ -368,7 +369,7 @@ export function buildScreensaverAudioFilter(opts: {
   if (opts.fadeOut > 0.01) {
     parts.push(`afade=t=out:st=${n(Math.max(0, opts.duration - opts.fadeOut))}:d=${n(opts.fadeOut)}`)
   }
-  return `[${opts.inputLabel}]${parts.join(',')}[aout]`
+  return `[${opts.inputLabel}]${parts.join(',')}[${opts.outputLabel || 'aout'}]`
 }
 
 export function wantsScreensaverAudio(job: {

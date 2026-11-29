@@ -74,6 +74,11 @@ import { loadServerGlobalSettings, getServerGlobalSettings } from './globalSetti
 import { getStorageOverview, invalidateStorageOverviewCache } from './storageOverview'
 import { getSystemInfo, isLocalRequestHost, openLocalPath, resolveOpenTarget } from './systemInfo'
 import { getAudioAsset } from './audioAssets'
+import {
+  normalizeScreensaverSoundEffects,
+  type ScreensaverSoundEffects,
+} from '../../shared/screensaverSoundEffects'
+import { SOUND_EFFECT_MISSING_MESSAGE, SOUND_EFFECT_RECIPE_MESSAGE } from './screensaverSoundEffectMix'
 import { materializeCachedAnimation } from './subscribeAnimationCache'
 import { isValidCacheKeyHex } from '../../shared/subscribeAnimationCache'
 import {
@@ -807,6 +812,9 @@ app.post(
           backgroundColor: project.backgroundColor,
           musicPath,
           audioAssetId,
+          soundEffectsEnabled: project.soundEffects.enabled,
+          soundEffectAssetId: project.soundEffects.audioFileId,
+          soundEffectVolume: project.soundEffects.volume,
           sourceDuration: stored.duration || details.duration || project.duration,
           sourceHasAudio: stored.hasAudio,
           downloadName: safeDownloadName(project.filename),
@@ -1142,6 +1150,7 @@ interface ScreensaverProjectInput {
   loopAudio: boolean
   backgroundColor: string
   audioAssetId: string | null
+  soundEffects: ScreensaverSoundEffects
   profile: ScreensaverProfile
   encoder: EncoderChoice
   renderingMode: ScreensaverRenderMode
@@ -1190,6 +1199,17 @@ function parseScreensaverProject(raw: unknown): ScreensaverProjectInput {
     ? String((data as { audioAssetId?: string }).audioAssetId).trim()
     : ''
   const audioAssetId = audioAssetIdRaw && UUID.test(audioAssetIdRaw) ? audioAssetIdRaw : null
+  const soundEffects = normalizeScreensaverSoundEffects((data as { soundEffects?: unknown }).soundEffects)
+  if (soundEffects.audioFileId && !UUID.test(soundEffects.audioFileId)) soundEffects.audioFileId = null
+  if (soundEffects.enabled && soundEffects.audioFileId) {
+    const effectAsset = getAudioAsset(soundEffects.audioFileId)
+    if (!effectAsset) throw new ClientError(400, SOUND_EFFECT_MISSING_MESSAGE)
+    if (effectAsset.origin === 'looper-plan' || effectAsset.recipe) {
+      throw new ClientError(400, SOUND_EFFECT_RECIPE_MESSAGE)
+    }
+  } else if (soundEffects.enabled && !soundEffects.audioFileId) {
+    throw new ClientError(400, 'Choose a sound effect or turn sound effects off.')
+  }
   if (mode === 'static' && kind !== 'image') {
     throw new ClientError(400, 'Static art mode requires an image source.')
   }
@@ -1234,6 +1254,7 @@ function parseScreensaverProject(raw: unknown): ScreensaverProjectInput {
     loopAudio: Boolean(data.loopAudio),
     backgroundColor: String(data.backgroundColor),
     audioAssetId,
+    soundEffects,
     profile: isScreensaverProfile(data.profile) ? data.profile : 'balanced',
     encoder: isEncoderChoice(data.encoder) ? data.encoder : 'auto',
     renderingMode,

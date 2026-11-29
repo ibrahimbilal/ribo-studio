@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MAX_DURATION_SECONDS, MIN_DURATION_SECONDS } from '@shared/screensaver'
-import { Download, FileOutput, FolderOutput, Info, Music, RotateCcw, Trash2 } from '@lucide/vue'
+import { AudioLines, Download, FileOutput, FolderOutput, Info, RotateCcw, SixteenthNotes, Trash2 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { formatBytes, formatClock } from '../../../lib/format'
 import { formatDurationLabelI18n } from '../../../lib/formatDurationLabelI18n'
@@ -40,7 +40,7 @@ const exportingAll = ref(false)
 const exportAllEligible = ref<ExportAllDecision[]>([])
 const exportAllSkipped = ref<Extract<ExportAllDecision, { kind: 'skipped' }>[]>([])
 const exportAllSelectedIds = ref<string[]>([])
-const infoTip = ref<{ id: string; kind: 'source' | 'audio'; x: number; y: number; above: boolean } | null>(null)
+const infoTip = ref<{ id: string; kind: 'source' | 'audio' | 'soundEffect'; x: number; y: number; above: boolean } | null>(null)
 const cardSelectedIds = ref<string[]>([])
 const contextMenu = ref<{ projectId: string; x: number; y: number } | null>(null)
 
@@ -161,6 +161,19 @@ function audioStatusLabel(project: (typeof store.projects)[number]): string {
   return t(S('projects.audio.background'))
 }
 
+function soundEffectStatusLabel(project: (typeof store.projects)[number]): string {
+  const sfx = project.soundEffect
+  if (!sfx.present) return t(S('projects.soundEffect.off'))
+  if (sfx.state === 'uploading') {
+    return t(S('projects.soundEffect.uploading'), { percent: Math.round(sfx.progress * 100) })
+  }
+  if (sfx.state === 'validating') return t(S('projects.soundEffect.validating'))
+  if (sfx.state === 'missing') return t(S('projects.soundEffect.missing'))
+  if (sfx.state === 'error') return t(S('projects.soundEffect.failed'))
+  if (sfx.state === 'available') return sfx.enabled ? t(S('projects.soundEffect.ready')) : t(S('projects.soundEffect.disabled'))
+  return t(S('projects.soundEffect.off'))
+}
+
 function mediaKindLabel(kind: 'image' | 'video' | null): string {
   if (kind === 'image') return t(S('mediaKind.oneImage'))
   if (kind === 'video') return t(S('mediaKind.oneVideo'))
@@ -199,6 +212,15 @@ function audioMeta(project: (typeof store.projects)[number]): string {
   return parts.join(' · ')
 }
 
+function soundEffectMeta(project: (typeof store.projects)[number]): string {
+  const sfx = project.soundEffect
+  const parts: string[] = []
+  if (sfx.fileName) parts.push(audioFormatLabel(sfx.fileName))
+  if (sfx.fileSize != null && sfx.fileSize > 0) parts.push(formatBytes(sfx.fileSize))
+  if (sfx.durationSec != null && sfx.durationSec > 0) parts.push(formatClock(sfx.durationSec))
+  return parts.join(' · ')
+}
+
 function formatUpdated(timestamp: number): string {
   return new Date(timestamp).toLocaleString(undefined, {
     month: 'short',
@@ -208,7 +230,7 @@ function formatUpdated(timestamp: number): string {
   })
 }
 
-function showInfoTip(event: MouseEvent | FocusEvent, id: string, kind: 'source' | 'audio') {
+function showInfoTip(event: MouseEvent | FocusEvent, id: string, kind: 'source' | 'audio' | 'soundEffect') {
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const above = rect.bottom + 132 > window.innerHeight
   infoTip.value = {
@@ -543,7 +565,22 @@ function contextDeselectAll() {
             @blur="hideInfoTip"
             @click="openSoundSettingsFor(project.id)"
           >
-            <Music :size="16" />
+            <SixteenthNotes :size="16" />
+          </button>
+          <button
+            v-if="project.soundEffect.present"
+            class="icon-action"
+            :class="audioIconClass(project.soundEffect.state)"
+            type="button"
+            :aria-label="t(S('projects.openSoundEffects'))"
+            :title="t(S('projects.soundEffectSettings'))"
+            @mouseenter="showInfoTip($event, project.id, 'soundEffect')"
+            @mouseleave="hideInfoTip"
+            @focus="showInfoTip($event, project.id, 'soundEffect')"
+            @blur="hideInfoTip"
+            @click="openSoundSettingsFor(project.id)"
+          >
+            <AudioLines :size="16" />
           </button>
           <button
             v-if="project.render.outputUrl && !project.outputMissing"
@@ -630,11 +667,17 @@ function contextDeselectAll() {
           <p v-if="uploadMeta(infoProject)" class="mt-1 text-zinc-500">{{ uploadMeta(infoProject) }}</p>
           <p v-if="infoProject.upload.error" class="mt-1 text-red-300">{{ infoProject.upload.error }}</p>
         </template>
-        <template v-else>
+        <template v-else-if="infoTip.kind === 'audio'">
           <p class="font-semibold" :class="audioIconClass(infoProject.audio.state)">{{ audioStatusLabel(infoProject) }}</p>
           <p v-if="infoProject.audio.fileName" class="mt-1 truncate text-zinc-100">{{ infoProject.audio.fileName }}</p>
           <p v-if="audioMeta(infoProject)" class="mt-1 text-zinc-500">{{ audioMeta(infoProject) }}</p>
           <p v-if="infoProject.audio.error" class="mt-1 text-amber-200">{{ infoProject.audio.error }}</p>
+        </template>
+        <template v-else>
+          <p class="font-semibold" :class="audioIconClass(infoProject.soundEffect.state)">{{ soundEffectStatusLabel(infoProject) }}</p>
+          <p v-if="infoProject.soundEffect.fileName" class="mt-1 truncate text-zinc-100">{{ infoProject.soundEffect.fileName }}</p>
+          <p v-if="soundEffectMeta(infoProject)" class="mt-1 text-zinc-500">{{ soundEffectMeta(infoProject) }}</p>
+          <p v-if="infoProject.soundEffect.error" class="mt-1 text-amber-200">{{ infoProject.soundEffect.error }}</p>
         </template>
       </div>
     </Teleport>

@@ -35,6 +35,7 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 - **Download all** ready outputs as one ZIP — `storedZip.ts`, screensaver store.
 - Create Thumbnail / Send to Image Motion — `createThumbnail.ts`, `sendToImageMotion.ts`.
 - Background audio up to **1 GiB** via server audio-assets (`shared/screensaverAudio.ts`, `/api/screensaver/audio*`); multiple projects may share one `audioAssetId`. When a project has available upload audio, a compact player appears at the bottom of the preview stage (`ScreensaverPreviewAudio.vue`). Looper-plan recipes expose playlist tracks in audio meta + `GET /api/screensaver/audio/:id/track/:index`; the preview player uses one timeline for the full playlist duration with seek-bar markers at track boundaries (trims honored; export crossfade is not simulated).
+- **Sound effects** — one optional looped layer on top of the playlist (`shared/screensaverSoundEffects.ts`, `ScreensaverSoundEffectsFields.vue`). Settings `{ enabled, audioFileId, volume, fileName }` default off / 30%. The file is an existing audio-asset id (`GET /api/screensaver/audio-library` or the same upload route). Export loops it with `-stream_loop` and mixes with `amix=normalize=0` so the playlist level stays put (`screensaverSoundEffectMix.ts`).
 
 ## Thumbnail Studio
 

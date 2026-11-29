@@ -259,6 +259,21 @@ export function screensaverAudioTrackUrl(id: string, index: number): string {
   return `/api/screensaver/audio/${encodeURIComponent(id)}/track/${index}`
 }
 
+export interface ScreensaverAudioLibraryItem {
+  id: string
+  name: string
+  size: number
+  duration: number
+  origin: 'upload' | 'looper' | 'looper-plan'
+}
+
+export async function listScreensaverAudioLibrary(): Promise<ScreensaverAudioLibraryItem[]> {
+  const response = await fetch('/api/screensaver/audio-library')
+  if (!response.ok) throw new Error(await readError(response))
+  const data = (await response.json()) as { assets?: ScreensaverAudioLibraryItem[] }
+  return data.assets ?? []
+}
+
 export async function fetchScreensaverAudioMeta(id: string): Promise<ScreensaverAudioAsset | null> {
   const response = await fetch(`/api/screensaver/audio/${id}?meta=1`)
   if (response.status === 404) return null

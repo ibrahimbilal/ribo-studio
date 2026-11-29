@@ -1,4 +1,4 @@
-import { AudioLines, Image as ThumbnailIcon, Sparkles, LayoutDashboard, ListVideo, MonitorPlay } from '@lucide/vue'
+import { Image as ThumbnailIcon, SixteenthNotes, Sparkles, LayoutDashboard, ListVideo, MonitorPlay } from '@lucide/vue'
 import type { Component } from 'vue'
 
 export interface NavItem {
@@ -41,7 +41,7 @@ export const navItems: NavItem[] = [
   {
     path: '/looper',
     label: 'Audio Looper',
-    icon: AudioLines,
+    icon: SixteenthNotes,
     description:
       'Repeat one or more short audio files to an exact length (1 minute to 12 hours). Simple loop or Seamless crossfade between tracks.',
   },

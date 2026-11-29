@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Music, Pause, Play, Volume2, VolumeX } from '@lucide/vue'
+import { Pause, Play, SixteenthNotes, Volume2, VolumeX } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import * as api from '../../../lib/api'
 import { formatClock } from '../../../lib/format'
@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
         <VolumeX v-if="muted" :size="18" />
         <Volume2 v-else :size="18" />
       </button>
-      <Music class="hidden size-4 shrink-0 text-zinc-500 sm:block" aria-hidden="true" />
+      <SixteenthNotes class="hidden size-4 shrink-0 text-zinc-500 sm:block" aria-hidden="true" />
       <span class="min-w-0 flex-1 truncate text-sm text-zinc-300" :title="label">{{ label }}</span>
       <span class="shrink-0 text-sm tabular-nums text-zinc-400">
         {{ formatClock(timelineTime) }} / {{ formatClock(totalDuration) }}
