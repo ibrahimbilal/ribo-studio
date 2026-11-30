@@ -10,6 +10,12 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.17.1] — 2026-11-30
+
+### Changed
+
+- Audio Looper: maximum upload size per track raised from 100 MB to 512 MB.
+
 ## [1.17.0] — 2026-11-30
 
 ### Added

@@ -66,7 +66,7 @@ export interface AudioLooperLimits {
 }
 
 export const DEFAULT_AUDIO_LOOPER_LIMITS: AudioLooperLimits = {
-  maxFileBytes: 100 * 1024 * 1024,
+  maxFileBytes: 512 * 1024 * 1024,
 }
 
 export interface AudioLooperExportTrack {

@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.17.0**).
+Version source of truth: root `package.json` (currently **1.17.1**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -13,6 +13,7 @@ Changes since the current `package.json` version. User-facing bullets also belon
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.17.1** (2026-11-30) — Audio Looper per-track upload limit 100 MB → 512 MB (`DEFAULT_AUDIO_LOOPER_LIMITS.maxFileBytes`).
 - Release **v1.17.0** (2026-11-30) — Bundled ambience SFX + multi-file library upload; canvas volume sliders; library +/- for layers; simultaneous SFX preview play.
 - 2026-11-29 — Screensaver canvas sound-effect preview bars no longer use `exclusiveAudioPreview`; multiple layers can play together. Library/Looper previews stay exclusive.
 - 2026-11-29 — Sound Effects Library drop zone uses `multiple` and uploads each selected file sequentially via existing `POST /api/screensaver/sound-effects`.
