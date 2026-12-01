@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.17.1**).
+Version source of truth: root `package.json` (currently **1.18.0**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -13,6 +13,11 @@ Changes since the current `package.json` version. User-facing bullets also belon
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.18.0** (2026-12-01) — Screensaver fullscreen preview; shell export-status portal fix; Optimized CFR stills keep segment mux with subscribe/SFX; video preview subscribe overlay sync.
+- 2026-12-01 — Shell: export status `Teleport` targets `#export-status-portal` (sibling to routed content) instead of `main` + `defer`, so RouterView transitions no longer throw `insertBefore` / `parentNode` errors and a black main mid-export; overlay teleports only while open (`App.vue`, `AppExportStatusPanel.vue`).
+- 2026-12-01 — Optimized CFR stills (silent or with sound effects, including subscribe animation) are chosen before the Fast VFR hybrid path, so the export uses segment reuse and single-pass mux (`screensaverExportRoute.ts`, `renderScreensaver.ts`).
+- 2026-12-01 — Screensaver `EditorCanvas` fullscreen (native + immersive fallback); video preview RAF loop so subscribe overlay updates while playing; bake key includes video frame time.
+- 2026-12-01 — `storeChannelAvatar` accepts multer-style filenames via `path.extname` (not only bare `.png` / `.jpg`).
 - Release **v1.17.1** (2026-11-30) — Audio Looper per-track upload limit 100 MB → 512 MB (`DEFAULT_AUDIO_LOOPER_LIMITS.maxFileBytes`).
 - Release **v1.17.0** (2026-11-30) — Bundled ambience SFX + multi-file library upload; canvas volume sliders; library +/- for layers; simultaneous SFX preview play.
 - 2026-11-29 — Screensaver canvas sound-effect preview bars no longer use `exclusiveAudioPreview`; multiple layers can play together. Library/Looper previews stay exclusive.

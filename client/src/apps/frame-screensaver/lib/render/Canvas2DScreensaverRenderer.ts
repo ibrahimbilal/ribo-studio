@@ -65,7 +65,9 @@ export class Canvas2DScreensaverRenderer implements ScreensaverImageRenderer {
       this.bakeKey = ''
       return null
     }
-    const key = `${element.width}x${element.height}:${input.compareAdjustments}:${JSON.stringify(input.composition.adjustments)}:${JSON.stringify(input.composition.crop)}:${input.composition.width}:${input.composition.height}:${input.previewReducedQuality}`
+    const videoFrame =
+      source instanceof HTMLVideoElement && !source.paused ? source.currentTime.toFixed(4) : ''
+    const key = `${element.width}x${element.height}:${input.compareAdjustments}:${JSON.stringify(input.composition.adjustments)}:${JSON.stringify(input.composition.crop)}:${input.composition.width}:${input.composition.height}:${input.previewReducedQuality}:${videoFrame}`
     if (!this.baked || this.bakeKey !== key) {
       const composition = input.previewReducedQuality
         ? { ...input.composition, adjustments: { ...input.composition.adjustments, sharpness: 0, blur: Math.min(input.composition.adjustments.blur, 40) } }

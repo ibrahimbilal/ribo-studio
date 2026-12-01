@@ -5,6 +5,8 @@ import {
   Check,
   Crop,
   Expand,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   Redo2,
@@ -35,15 +37,45 @@ const { previewRenderer } = storeToRefs(store)
 const shell = ref<HTMLElement | null>(null)
 const shellHeight = ref(180)
 const desktopPreview = ref(false)
+const fullscreen = ref(false)
+/** In-app fullscreen when the browser blocks element.requestFullscreen (e.g. some embedded hosts). */
+const immersiveFullscreen = ref(false)
 let desktopPreviewMq: MediaQueryList | null = null
+
+function documentFullscreenElement(): Element | null {
+  const doc = document as Document & { webkitFullscreenElement?: Element | null }
+  return document.fullscreenElement ?? doc.webkitFullscreenElement ?? null
+}
+
+async function requestElementFullscreen(element: HTMLElement): Promise<void> {
+  if (element.requestFullscreen) {
+    await element.requestFullscreen()
+    return
+  }
+  const legacy = element as HTMLElement & { webkitRequestFullscreen?: () => void }
+  if (legacy.webkitRequestFullscreen) {
+    legacy.webkitRequestFullscreen()
+  }
+}
 
 function syncDesktopPreview(): void {
   desktopPreview.value = desktopPreviewMq?.matches ?? false
 }
 
+function previewHostBox(host: HTMLElement): { width: number; height: number } {
+  let width = host.clientWidth
+  let height = host.clientHeight
+  if (fullscreen.value && (width < 240 || height < 180)) {
+    width = window.innerWidth
+    height = window.innerHeight
+  }
+  return { width, height }
+}
+
 function previewPixelSize(boxW: number, boxH: number): { width: number; height: number } {
   const widthCap = Math.max(240, boxW)
-  if (!desktopPreview.value || boxH < 120) {
+  const useLargeLayout = fullscreen.value || (desktopPreview.value && boxH >= 120)
+  if (!useLargeLayout) {
     const height = Math.round((widthCap * 9) / 16)
     return { width: widthCap, height }
   }
@@ -166,6 +198,15 @@ function stopSubscribePreviewLoop() {
   subscribePreviewRaf = 0
 }
 
+function advanceSubscribePreviewTime(now = performance.now()): void {
+  const duration = store.subscribeAnimation.durationSec
+  subscribePreviewTime.value = duration > 0 ? ((now - subscribePreviewStarted) / 1000) % duration : 0
+}
+
+function subscribeVideoPlaying(): boolean {
+  return Boolean(previewVideo && !previewVideo.paused)
+}
+
 function startSubscribePreviewLoop() {
   stopSubscribePreviewLoop()
   if (!showSubscribeOnCanvas()) return
@@ -175,9 +216,11 @@ function startSubscribePreviewLoop() {
       stopSubscribePreviewLoop()
       return
     }
-    const duration = store.subscribeAnimation.durationSec
-    subscribePreviewTime.value = duration > 0 ? ((now - subscribePreviewStarted) / 1000) % duration : 0
-    redrawSubscribePreviewOverlayOnly()
+    advanceSubscribePreviewTime(now)
+    // While video is playing, the video RAF drives overlay via `draw()`; when paused or on stills, redraw here.
+    if (store.mediaKind !== 'video' || !subscribeVideoPlaying()) {
+      redrawSubscribePreviewOverlayOnly()
+    }
     subscribePreviewRaf = requestAnimationFrame(tick)
   }
   subscribePreviewRaf = requestAnimationFrame(tick)
@@ -217,13 +260,39 @@ function redrawSubscribePreviewOverlayOnly() {
   drawPreviewOverlayContents(ctx, overlay)
 }
 
+let videoPreviewRaf = 0
+
+function stopVideoPreviewLoop() {
+  cancelAnimationFrame(videoPreviewRaf)
+  videoPreviewRaf = 0
+}
+
+function startVideoPreviewLoop(video: HTMLVideoElement) {
+  stopVideoPreviewLoop()
+  const tick = () => {
+    if (video !== previewVideo || video.paused) {
+      stopVideoPreviewLoop()
+      return
+    }
+    advanceSubscribePreviewTime()
+    draw()
+    videoPreviewRaf = requestAnimationFrame(tick)
+  }
+  videoPreviewRaf = requestAnimationFrame(tick)
+}
+
 function togglePlay() {
   const video = media.value
   if (!(video instanceof HTMLVideoElement)) return
-  if (video.paused) void video.play().then(() => (playing.value = true))
-  else {
+  if (video.paused) {
+    void video.play().then(() => {
+      playing.value = true
+      startVideoPreviewLoop(video)
+    })
+  } else {
     video.pause()
     playing.value = false
+    stopVideoPreviewLoop()
   }
 }
 
@@ -232,6 +301,7 @@ let previewVideo: HTMLVideoElement | null = null
 
 function loadMedia(url: string | null, kind: 'image' | 'video' | null) {
   const loadId = ++mediaLoadId
+  stopVideoPreviewLoop()
   if (previewVideo) {
     previewVideo.pause()
     previewVideo.removeAttribute('src')
@@ -272,16 +342,60 @@ function loadMedia(url: string | null, kind: 'image' | 'video' | null) {
     mediaWidth.value = video.videoWidth
     mediaHeight.value = video.videoHeight
     draw()
-  }
-  video.onplay = () => {
-    const tick = () => {
-      if (video.paused) return
-      draw()
-      requestAnimationFrame(tick)
-    }
-    tick()
+    void video.play().then(() => {
+      if (loadId !== mediaLoadId) return
+      playing.value = true
+      syncSubscribePreviewLoop()
+      startVideoPreviewLoop(video)
+    })
   }
   video.src = url
+}
+
+function syncFullscreenState() {
+  const host = shell.value
+  const native = Boolean(host && documentFullscreenElement() === host)
+  fullscreen.value = native || immersiveFullscreen.value
+}
+
+function exitPreviewFullscreen() {
+  const host = shell.value
+  if (host && documentFullscreenElement() === host) void document.exitFullscreen()
+  if (immersiveFullscreen.value) {
+    immersiveFullscreen.value = false
+    syncFullscreenState()
+    void nextTick(() => {
+      resize()
+      requestAnimationFrame(resize)
+    })
+  }
+}
+
+async function toggleFullscreen() {
+  const host = shell.value
+  if (!host) return
+  if (documentFullscreenElement() === host || immersiveFullscreen.value) {
+    exitPreviewFullscreen()
+    return
+  }
+  try {
+    await requestElementFullscreen(host)
+  } catch {
+    immersiveFullscreen.value = true
+    syncFullscreenState()
+    void nextTick(() => {
+      resize()
+      requestAnimationFrame(resize)
+    })
+  }
+}
+
+function onFullscreenChange() {
+  syncFullscreenState()
+  void nextTick(() => {
+    resize()
+    requestAnimationFrame(resize)
+  })
 }
 
 function resize() {
@@ -289,7 +403,8 @@ function resize() {
   const overlay = overlayCanvas.value
   const host = shell.value
   if (!preview || !overlay || !host) return
-  const { width, height } = previewPixelSize(host.clientWidth, host.clientHeight)
+  const box = previewHostBox(host)
+  const { width, height } = previewPixelSize(box.width, box.height)
   shellHeight.value = height
   const ratio = Math.min(2, window.devicePixelRatio || 1)
   const pixelWidth = Math.round(width * ratio)
@@ -323,9 +438,9 @@ function draw() {
   if (!preview || !overlay) return
   const octx = overlay.getContext('2d')
   if (!octx) return
-  octx.setTransform(1, 0, 0, 1, 0, 0)
-  octx.clearRect(0, 0, overlay.width, overlay.height)
   if (store.cropEditing && media.value) {
+    octx.setTransform(1, 0, 0, 1, 0, 0)
+    octx.clearRect(0, 0, overlay.width, overlay.height)
     const pctx = preview.getContext('2d')
     pctx?.clearRect(0, 0, preview.width, preview.height)
     drawCrop(octx, overlay)
@@ -334,6 +449,8 @@ function draw() {
   scheduler.scheduleDraw(() => buildRenderInput(), () => {
     const ctx = overlay.getContext('2d')
     if (!ctx) return
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, overlay.width, overlay.height)
     drawPreviewOverlayContents(ctx, overlay)
   })
 }
@@ -780,8 +897,12 @@ onMounted(() => {
   if (shell.value) observer.observe(shell.value)
   shell.value?.addEventListener('wheel', onWheel, { passive: false })
   window.addEventListener('keydown', nudge)
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange)
+  window.addEventListener('keydown', onImmersiveKey)
 })
 onBeforeUnmount(() => {
+  stopVideoPreviewLoop()
   stopSubscribePreviewLoop()
   desktopPreviewMq?.removeEventListener('change', syncDesktopPreview)
   desktopPreviewMq = null
@@ -791,7 +912,18 @@ onBeforeUnmount(() => {
   observer?.disconnect()
   shell.value?.removeEventListener('wheel', onWheel)
   window.removeEventListener('keydown', nudge)
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+  document.removeEventListener('webkitfullscreenchange', onFullscreenChange)
+  window.removeEventListener('keydown', onImmersiveKey)
+  exitPreviewFullscreen()
 })
+
+function onImmersiveKey(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !immersiveFullscreen.value) return
+  if (documentFullscreenElement()) return
+  event.preventDefault()
+  exitPreviewFullscreen()
+}
 </script>
 
 <template>
@@ -875,16 +1007,24 @@ onBeforeUnmount(() => {
       </template>
       <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.resetCrop()">{{ t(S('canvas.cropAspects.reset')) }}</button>
     </div>
-    <div
-      ref="shell"
-      class="preview-well relative flex w-full max-w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line max-lg:aspect-video max-lg:max-h-[min(52vh,56vw)] max-lg:shrink-0 max-lg:min-h-[160px] lg:min-h-[180px] lg:min-h-0 lg:flex-1"
-      style="touch-action: none"
-      tabindex="0"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @pointerup="onPointerUp"
-      @pointercancel="onPointerUp"
-    >
+    <Teleport to="body" :disabled="!immersiveFullscreen">
+      <div
+        ref="shell"
+        class="preview-well relative flex w-full max-w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line max-lg:aspect-video max-lg:max-h-[min(52vh,56vw)] max-lg:shrink-0 max-lg:min-h-[160px] lg:min-h-[180px] lg:min-h-0 lg:flex-1"
+        :class="
+          immersiveFullscreen
+            ? 'fixed inset-0 z-[300] h-[100dvh] w-[100vw] max-h-none max-w-none border-0'
+            : fullscreen
+              ? 'max-lg:aspect-auto max-lg:max-h-none max-lg:min-h-0 lg:min-h-0 rounded-none border-0'
+              : ''
+        "
+        style="touch-action: none"
+        tabindex="0"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+      >
       <canvas
         :key="previewCanvasKey"
         ref="previewCanvas"
@@ -892,7 +1032,19 @@ onBeforeUnmount(() => {
       />
       <canvas ref="overlayCanvas" class="absolute top-1/2 left-1/2 block max-h-full max-w-full -translate-x-1/2 -translate-y-1/2 touch-none" />
       <p v-if="!store.objectUrl" class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-zinc-500">{{ t(S('canvas.uploadMedia')) }}</p>
-    </div>
+      <button
+        class="absolute right-3 bottom-3 z-10 btn btn-ghost cursor-pointer border border-line bg-zinc-900/75 px-2 py-1 backdrop-blur-sm"
+        type="button"
+        :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
+        :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
+        @pointerdown.stop
+        @click.stop="toggleFullscreen"
+      >
+        <Minimize v-if="fullscreen" :size="16" />
+        <Maximize v-else :size="16" />
+      </button>
+      </div>
+    </Teleport>
     <p class="mt-2 text-xs text-zinc-500">
       {{ t(S('canvas.help')) }}
       <span v-if="store.subscribeAnimation.enabled && store.subscribeAnimation.previewOnCanvas && (store.mediaKind === 'image' || store.mediaKind === 'video')">

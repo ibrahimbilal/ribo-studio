@@ -21,6 +21,7 @@ import {
 } from './screensaverGraph'
 import { renderScreensaverHybrid, type HybridJob } from './renderScreensaverHybrid'
 import { renderScreensaverCfr } from './screensaverCfr/renderScreensaverCfr'
+import { usesOptimizedCfrExport } from './screensaverExportRoute'
 import { jobsDir, outputsDir } from './storage'
 import type { ScreensaverSoundEffects } from '../../shared/screensaverSoundEffects'
 import {
@@ -154,6 +155,41 @@ async function renderWithEncoder(
   let warning = inheritedWarning
   const expectAudio = wantsAudio(job)
 
+  if (usesOptimizedCfrExport(job) && job.compositionPath) {
+    const cfrResult = await renderScreensaverCfr(
+      {
+        id: job.id,
+        width: job.width,
+        height: job.height,
+        fps: job.fps,
+        duration: job.duration,
+        compositionPath: job.compositionPath,
+        musicPath: job.musicPath,
+        audioAssetId: job.audioAssetId,
+        mediaPath: job.mediaPath,
+        mediaKind: job.mediaKind,
+        audioMode: job.audioMode,
+        audioVolume: job.audioVolume,
+        audioFadeIn: job.audioFadeIn,
+        audioFadeOut: job.audioFadeOut,
+        loopAudio: job.loopAudio,
+        soundEffects: job.soundEffects,
+        sourceHasAudio: job.sourceHasAudio,
+        subscribeAnimation: job.subscribeAnimation ?? null,
+        animationDir: job.animationDir ?? null,
+        animationOverlayX: job.animationOverlayX ?? 0,
+        animationOverlayY: job.animationOverlayY ?? 0,
+        cfrQuality: job.cfrQuality ?? 'balanced',
+      },
+      encoder,
+      outputPath,
+      workDir,
+      hooks,
+      warning,
+    )
+    return cfrResult
+  }
+
   if (canHybridSubscribe(job)) {
     if (job.mode === 'loop' && job.loopType === 'smooth' && job.mediaKind === 'video') {
       warning = joinWarning(
@@ -211,46 +247,6 @@ async function renderWithEncoder(
     } else {
       warning = joinWarning(warning, 'Smooth loop was not possible for this clip. Used a hard loop instead.')
     }
-  }
-
-  const useOptimizedCfr =
-    job.renderingMode === 'optimized-cfr' &&
-    job.compositionPath &&
-    (job.mediaKind === 'image' || job.mode === 'static')
-
-  if (useOptimizedCfr) {
-    const cfrResult = await renderScreensaverCfr(
-      {
-        id: job.id,
-        width: job.width,
-        height: job.height,
-        fps: job.fps,
-        duration: job.duration,
-        compositionPath: job.compositionPath!,
-        musicPath: job.musicPath,
-        audioAssetId: job.audioAssetId,
-        mediaPath: job.mediaPath,
-        mediaKind: job.mediaKind,
-        audioMode: job.audioMode,
-        audioVolume: job.audioVolume,
-        audioFadeIn: job.audioFadeIn,
-        audioFadeOut: job.audioFadeOut,
-        loopAudio: job.loopAudio,
-        soundEffects: job.soundEffects,
-        sourceHasAudio: job.sourceHasAudio,
-        subscribeAnimation: job.subscribeAnimation ?? null,
-        animationDir: job.animationDir ?? null,
-        animationOverlayX: job.animationOverlayX ?? 0,
-        animationOverlayY: job.animationOverlayY ?? 0,
-        cfrQuality: job.cfrQuality ?? 'balanced',
-      },
-      encoder,
-      outputPath,
-      workDir,
-      hooks,
-      warning,
-    )
-    return cfrResult
   }
 
   if (

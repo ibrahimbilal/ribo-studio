@@ -66,6 +66,12 @@ describe('subscribe animation persistent cache', () => {
     const file = await getSubscribeChannelAvatarFile(channelId)
     assert.ok(file)
     assert.equal(file!.contentType, 'image/png')
+
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9])
+    const fromFilename = await storeChannelAvatar(channelId, jpeg, 'avatar.jpg')
+    assert.ok(fromFilename.relativePath.endsWith('.jpg'))
+    const jpegFile = await getSubscribeChannelAvatarFile(channelId)
+    assert.equal(jpegFile?.contentType, 'image/jpeg')
   })
 
   it('stores static and dynamic entries under separate trees and reuses by key', async () => {

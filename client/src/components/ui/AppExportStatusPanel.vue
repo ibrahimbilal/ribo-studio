@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '@lucide/vue'
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from '../../i18n'
 
 const { t } = useI18n()
@@ -23,6 +24,10 @@ const props = withDefaults(
 const emit = defineEmits<{
   toggle: []
 }>()
+
+const route = useRoute()
+/** Teleport overlay must drop immediately on route leave — leave transitions can orphan the scrim on `main`. */
+const overlayAlive = ref(true)
 
 const fraction = computed(() => {
   if (props.tone === 'done') return 1
@@ -56,14 +61,27 @@ function onKey(event: KeyboardEvent) {
 watch(
   () => props.open,
   (open) => {
-    if (open) window.addEventListener('keydown', onKey)
-    else window.removeEventListener('keydown', onKey)
+    if (open) {
+      overlayAlive.value = true
+      window.addEventListener('keydown', onKey)
+    } else {
+      window.removeEventListener('keydown', onKey)
+    }
   },
 )
 
+function tearDownOverlay(): void {
+  overlayAlive.value = false
+}
+
+watch(() => route.path, tearDownOverlay)
+
 onBeforeUnmount(() => {
+  tearDownOverlay()
   window.removeEventListener('keydown', onKey)
 })
+
+const showOverlay = computed(() => props.open && overlayAlive.value)
 </script>
 
 <template>
@@ -93,9 +111,9 @@ onBeforeUnmount(() => {
     <div v-else class="studio-panel h-full w-full" aria-hidden="true" />
   </aside>
 
-  <Teleport defer to="main">
+  <Teleport v-if="showOverlay" to="#export-status-portal">
     <Transition name="export-status">
-      <div v-if="open" class="absolute inset-0 z-30">
+      <div key="export-status-overlay" class="pointer-events-auto absolute inset-0">
         <button
           type="button"
           class="export-status-scrim absolute inset-0 cursor-pointer border-0 bg-black/60 p-0"

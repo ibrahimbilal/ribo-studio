@@ -10,6 +10,18 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.18.0] — 2026-12-01
+
+### Added
+
+- Screensaver: fullscreen preview for the canvas (native Fullscreen API, with an in-app immersive fallback when the browser blocks it).
+
+### Fixed
+
+- Shell: Switching apps during an export no longer leaves a blank black main view or Vue `insertBefore` console errors — export status UI no longer teleports into the same `main` node as `RouterView`.
+- Screensaver: Optimized CFR image exports with subscribe animation stay on the fast segment mux, including silent video and sound-effect exports.
+- Screensaver: looping-video preview keeps the subscribe-animation overlay updating while playback runs.
+
 ## [1.17.1] — 2026-11-30
 
 ### Changed

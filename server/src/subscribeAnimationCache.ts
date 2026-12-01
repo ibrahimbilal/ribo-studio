@@ -313,18 +313,25 @@ export function listSubscribeChannelMetas(): SubscribeAnimationChannelCacheMeta[
     .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
 }
 
+/** Accept `.png` or a multer filename such as `avatar.jpg`. */
+function avatarFileExtension(extensionOrName: string): string {
+  const raw = extensionOrName.trim().toLowerCase()
+  const dotted = raw.startsWith('.') && !raw.slice(1).includes('.') ? raw : path.extname(raw)
+  return dotted === '.jpeg' ? '.jpg' : dotted
+}
+
 export async function storeChannelAvatar(
   channelId: string,
   bytes: Buffer,
   extension: string,
 ): Promise<{ contentHash: string; relativePath: string }> {
   if (!isYoutubeChannelId(channelId)) throw new Error('Invalid YouTube channel ID.')
-  const ext = extension.startsWith('.') ? extension.toLowerCase() : `.${extension.toLowerCase()}`
-  if (!['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) throw new Error('Avatar must be PNG, JPEG, or WebP.')
+  const ext = avatarFileExtension(extension)
+  if (!['.png', '.jpg', '.webp'].includes(ext)) throw new Error('Avatar must be PNG, JPEG, or WebP.')
   const contentHash = createHash('sha256').update(bytes).digest('hex')
   const dir = path.join(channelDir(channelId), 'assets')
   await mkdir(dir, { recursive: true })
-  const fileName = `${contentHash}${ext === '.jpeg' ? '.jpg' : ext}`
+  const fileName = `${contentHash}${ext}`
   const dest = path.join(dir, fileName)
   try {
     await stat(dest)

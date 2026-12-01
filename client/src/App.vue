@@ -59,11 +59,15 @@ function onCloseNav() {
     <div class="flex min-w-0 flex-1 flex-col">
       <AppHeader @open-nav="onOpenNav" />
       <main class="relative min-h-0 flex-1 overflow-hidden">
-        <RouterView v-slot="{ Component }">
-          <Transition name="page" mode="out-in">
-            <component :is="Component" :key="route.path" class="h-full" />
-          </Transition>
-        </RouterView>
+        <div class="relative h-full min-h-0 w-full">
+          <RouterView v-slot="{ Component }">
+            <Transition name="page">
+              <component :is="Component" :key="route.path" class="h-full" />
+            </Transition>
+          </RouterView>
+        </div>
+        <!-- Export status overlay target — must not share `main` with RouterView (Teleport + transition caused insertBefore errors). -->
+        <div id="export-status-portal" class="pointer-events-none absolute inset-0 z-30" />
       </main>
     </div>
     <MobileNavDrawer :open="platform.mobileNavOpen" :trigger="navTrigger" @close="onCloseNav" />

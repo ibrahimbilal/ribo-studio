@@ -517,6 +517,30 @@ input[type='color'] {
     background: var(--color-preview-well);
   }
 
+  .preview-well:fullscreen {
+    display: flex !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    border-radius: 0;
+    border-width: 0;
+  }
+
+  .preview-well:-webkit-full-screen {
+    display: flex !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    border-radius: 0;
+    border-width: 0;
+  }
+
   .toast {
     pointer-events: auto;
     border-radius: 0.375rem;

@@ -59,7 +59,7 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 | --- | --- |
 | Ranking preview/export paint | `client/src/lib/drawOverlay.ts`, `format.ts`, `shared/frame.ts`, `shared/timeline.ts`, `server/src/render.ts` |
 | Ranking editor state | `client/src/stores/project.ts` |
-| Screensaver encode | `server/src/renderScreensaver.ts`, `renderScreensaverHybrid.ts`, `screensaverCfr/` |
+| Screensaver encode | `server/src/renderScreensaver.ts`, `renderScreensaverHybrid.ts`, `screensaverCfr/`, `screensaverExportRoute.ts` |
 | Screensaver subscribe animation cache | `shared/subscribeAnimationCache*.ts`, `shared/subscribeAnimationTemplates.ts`, `server/src/subscribeAnimationCache*.ts` |
 | Screensaver background audio | `shared/screensaverAudio.ts`, `server/src/audioAssets.ts`, `screensaverAudioRoutes.ts`, `screensaverAudioMux.ts`; preview playlist `ScreensaverPreviewAudio.vue` + `GET /api/screensaver/audio/:id/track/:index` |
 | Screensaver sound effects | `shared/screensaverSoundEffects.ts`, `shared/soundEffectLibrary.ts`, `shared/bundledSoundEffects.ts`, `client/src/assets/SFX/`, `ScreensaverSoundEffectsFields.vue` + library section, preview bars in `ScreensaverPreviewAudio.vue`, `server/src/bundledSoundEffects.ts`, `screensaverSoundEffectMix.ts`; library `GET/POST /api/screensaver/sound-effects` |
