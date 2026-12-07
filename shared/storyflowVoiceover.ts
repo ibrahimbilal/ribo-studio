@@ -128,9 +128,68 @@ export function effectiveTrimDurationSec(trim: StoryflowAudioTrim, assetDuration
   return Math.max(0, end - start)
 }
 
+export interface StoryflowBackgroundMusic extends StoryflowVoiceoverBinding {
+  label: string
+  startSec: number
+  endSec: number | null
+  fadeInSec: number
+  fadeOutSec: number
+}
+
+export function defaultBackgroundMusic(assetId: string, source: StoryflowAudioSource, label = 'Music'): StoryflowBackgroundMusic {
+  return {
+    ...defaultVoiceoverBinding(assetId, source),
+    label: label.slice(0, 80),
+    startSec: 0,
+    endSec: null,
+    fadeInSec: 0.5,
+    fadeOutSec: 0.5,
+  }
+}
+
+export function parseBackgroundMusic(raw: unknown): StoryflowBackgroundMusic | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  const base = parseVoiceoverBinding(raw)
+  if (!base) return null
+  const startSec = Math.max(0, numberOr(data.startSec, 0))
+  const endRaw = data.endSec
+  const endSec =
+    endRaw === null || endRaw === undefined
+      ? null
+      : typeof endRaw === 'number' && Number.isFinite(endRaw)
+        ? Math.max(startSec, endRaw)
+        : null
+  return {
+    ...base,
+    label: typeof data.label === 'string' && data.label.trim() ? data.label.trim().slice(0, 80) : 'Music',
+    startSec,
+    endSec,
+    fadeInSec: Math.min(30, Math.max(0, numberOr(data.fadeInSec, 0.5))),
+    fadeOutSec: Math.min(30, Math.max(0, numberOr(data.fadeOutSec, 0.5))),
+  }
+}
+
+export function sanitizeBackgroundMusic(
+  music: StoryflowBackgroundMusic,
+  assetDurationSec: number,
+): StoryflowBackgroundMusic {
+  const base = sanitizeVoiceoverBinding(music, assetDurationSec)
+  return {
+    ...music,
+    ...base,
+    label: music.label.slice(0, 80),
+    startSec: Math.max(0, music.startSec),
+    endSec: music.endSec === null ? null : Math.max(music.startSec, music.endSec),
+    fadeInSec: Math.min(30, Math.max(0, music.fadeInSec)),
+    fadeOutSec: Math.min(30, Math.max(0, music.fadeOutSec)),
+  }
+}
+
 export function audioAssetIdsInDocument(doc: {
   scenes: { voiceover?: StoryflowVoiceoverBinding | null }[]
   continuousVoiceover?: StoryflowContinuousVoiceover | null
+  backgroundMusic?: StoryflowBackgroundMusic | null
 }): string[] {
   const ids: string[] = []
   for (const scene of doc.scenes) {
@@ -139,6 +198,8 @@ export function audioAssetIdsInDocument(doc: {
   }
   const continuousId = doc.continuousVoiceover?.assetId
   if (continuousId) ids.push(continuousId)
+  const musicId = doc.backgroundMusic?.assetId
+  if (musicId) ids.push(musicId)
   return [...new Set(ids)]
 }
 

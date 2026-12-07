@@ -9,10 +9,15 @@ import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowPreviewControls from './StoryflowPreviewControls.vue'
 import StoryflowSceneContextMenu from './StoryflowSceneContextMenu.vue'
+import type { StoryflowTimelineAudioClip as AudioTimelineClip } from '@shared/storyflowAudioTimeline'
+import type { StoryflowBackgroundMusic } from '@shared/storyflowProject'
+import type { StoryflowVoiceoverBinding } from '@shared/storyflowVoiceover'
 import StoryflowTimelineClip, {
   type TimelineClipGestureMode,
   type TimelineElementClip,
 } from './StoryflowTimelineClip.vue'
+import StoryflowTimelineAudioClip from './StoryflowTimelineAudioClip.vue'
+import StoryflowTimelineAudioContextMenu from './StoryflowTimelineAudioContextMenu.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -103,6 +108,35 @@ const elementLanes = computed((): TimelineElementClip[] => {
   }
   return lanes
 })
+
+const voiceoverClips = computed(() =>
+  store.timelineAudioClips.filter((clip) => clip.kind === 'scene-voiceover' || clip.kind === 'continuous'),
+)
+
+const musicClips = computed(() => store.timelineAudioClips.filter((clip) => clip.kind === 'background'))
+
+const SNAP_THRESHOLD_SEC = 0.12
+
+function snapTime(sec: number, ignoreSceneId?: string): number {
+  const candidates: number[] = [0, durationSec.value]
+  for (const segment of store.sceneSegments) {
+    candidates.push(segment.startSec, segment.endSec)
+  }
+  for (const clip of elementLanes.value) {
+    if (clip.sceneId === ignoreSceneId) continue
+    candidates.push(clip.globalStart, clip.globalEnd)
+  }
+  let best = sec
+  let bestDist = SNAP_THRESHOLD_SEC
+  for (const candidate of candidates) {
+    const dist = Math.abs(candidate - sec)
+    if (dist < bestDist) {
+      bestDist = dist
+      best = candidate
+    }
+  }
+  return best
+}
 
 const elementKindGroups = computed((): ElementKindGroup[] => {
   const byKind = (kind: StoryflowElement['kind']) =>
@@ -249,15 +283,213 @@ function applyClipGesture(event: PointerEvent): void {
   const { mode, sceneId, elementId, originStart, originEnd, sceneDuration } = clipGesture
   if (mode === 'move') {
     const span = originEnd - originStart
-    const start = Math.max(0, Math.min(originStart + deltaSec, sceneDuration - span))
+    let start = Math.max(0, Math.min(originStart + deltaSec, sceneDuration - span))
+    const segment = store.sceneSegments.find((item) => item.sceneId === sceneId)
+    if (segment) start = snapTime(segment.startSec + start, sceneId) - segment.startSec
     store.updateElementTiming(sceneId, elementId, { startTime: start, endTime: start + span })
     return
   }
   if (mode === 'resize-start') {
-    store.updateElementTiming(sceneId, elementId, { startTime: originStart + deltaSec })
+    let start = originStart + deltaSec
+    const segment = store.sceneSegments.find((item) => item.sceneId === sceneId)
+    if (segment) start = snapTime(segment.startSec + start, sceneId) - segment.startSec
+    store.updateElementTiming(sceneId, elementId, { startTime: start })
     return
   }
-  store.updateElementTiming(sceneId, elementId, { endTime: originEnd + deltaSec })
+  let end = originEnd + deltaSec
+  const segment = store.sceneSegments.find((item) => item.sceneId === sceneId)
+  if (segment) end = snapTime(segment.startSec + end, sceneId) - segment.startSec
+  store.updateElementTiming(sceneId, elementId, { endTime: end })
+}
+
+const MIN_AUDIO_CLIP_DURATION_SEC = 0.1
+
+function roundTimelineSec(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+function audioAssetDurationSec(clip: AudioTimelineClip): number {
+  return store.projectAudioAssets.find((item) => item.id === clip.assetId)?.durationSec ?? 0
+}
+
+function voiceoverBindingFromClip(clip: AudioTimelineClip): StoryflowVoiceoverBinding {
+  return clip.binding as StoryflowVoiceoverBinding
+}
+
+function resolvedTrimEnd(trimEnd: number | null, assetDur: number): number {
+  return trimEnd === null ? assetDur : trimEnd
+}
+
+interface AudioGesture {
+  mode: TimelineClipGestureMode
+  clip: AudioTimelineClip
+  pointerStartX: number
+  segmentStartSec: number
+  originTimelineStart: number
+  originTrimStart: number
+  originTrimEnd: number | null
+  assetDurationSec: number
+}
+
+let audioGesture: AudioGesture | null = null
+
+function onAudioGestureStart(clip: AudioTimelineClip, mode: TimelineClipGestureMode, event: PointerEvent): void {
+  const assetDur = audioAssetDurationSec(clip)
+  if (assetDur <= 0) return
+  if (clip.kind === 'scene-voiceover' && clip.sceneId) {
+    store.setActiveScene(clip.sceneId, { seek: 'keep' })
+  }
+  const binding = voiceoverBindingFromClip(clip)
+  const segment =
+    clip.kind === 'scene-voiceover' && clip.sceneId
+      ? store.sceneSegments.find((item) => item.sceneId === clip.sceneId)
+      : null
+  const segmentStartSec = segment?.startSec ?? 0
+  const originTimelineStart =
+    clip.kind === 'background' ? (clip.binding as StoryflowBackgroundMusic).startSec : binding.startOffsetSec
+
+  audioGesture = {
+    mode,
+    clip,
+    pointerStartX: event.clientX,
+    segmentStartSec,
+    originTimelineStart,
+    originTrimStart: binding.trim.startSec,
+    originTrimEnd: binding.trim.endSec,
+    assetDurationSec: assetDur,
+  }
+  const target = event.currentTarget
+  if (target instanceof HTMLElement) target.setPointerCapture(event.pointerId)
+}
+
+function applyVoiceoverLikeGesture(gesture: AudioGesture, deltaSec: number): void {
+  const {
+    mode,
+    segmentStartSec,
+    originTimelineStart,
+    originTrimStart,
+    originTrimEnd,
+    assetDurationSec: assetDur,
+  } = gesture
+  const minDur = MIN_AUDIO_CLIP_DURATION_SEC
+  const trimEndResolved = resolvedTrimEnd(originTrimEnd, assetDur)
+
+  let timelineStart = originTimelineStart
+  let trimStart = originTrimStart
+  let trimEnd: number | null = originTrimEnd
+
+  if (mode === 'move') {
+    timelineStart = Math.max(0, originTimelineStart + deltaSec)
+    const snappedGlobal = snapTime(segmentStartSec + timelineStart)
+    timelineStart = Math.max(0, snappedGlobal - segmentStartSec)
+  } else if (mode === 'resize-start') {
+    const applied = Math.max(-originTimelineStart, Math.min(deltaSec, trimEndResolved - originTrimStart - minDur))
+    timelineStart = originTimelineStart + applied
+    trimStart = originTrimStart + applied
+    const globalStart = segmentStartSec + timelineStart
+    const snapped = snapTime(globalStart)
+    const snapShift = snapped - globalStart
+    if (Math.abs(snapShift) > 0.0001) {
+      const snappedApplied = Math.max(
+        -originTimelineStart,
+        Math.min(applied + snapShift, trimEndResolved - originTrimStart - minDur),
+      )
+      timelineStart = originTimelineStart + snappedApplied
+      trimStart = originTrimStart + snappedApplied
+    }
+    timelineStart = Math.max(0, timelineStart)
+    trimStart = Math.max(0, trimStart)
+  } else {
+    trimStart = originTrimStart
+    let endSec = trimEndResolved + deltaSec
+    endSec = Math.max(trimStart + minDur, Math.min(endSec, assetDur))
+    const globalStart = segmentStartSec + originTimelineStart
+    const globalEnd = globalStart + (endSec - trimStart)
+    const snappedEnd = snapTime(globalEnd)
+    const duration = Math.max(minDur, snappedEnd - globalStart)
+    endSec = Math.min(assetDur, trimStart + duration)
+    trimEnd = endSec >= assetDur - 0.001 ? null : endSec
+  }
+
+  const patch = {
+    startOffsetSec: roundTimelineSec(timelineStart),
+    trim: {
+      startSec: roundTimelineSec(trimStart),
+      endSec: trimEnd === null ? null : roundTimelineSec(trimEnd),
+    },
+  }
+
+  const { clip } = gesture
+  if (clip.kind === 'scene-voiceover' && clip.sceneId) {
+    store.updateSceneVoiceoverSettings(clip.sceneId, patch)
+  } else if (clip.kind === 'continuous') {
+    store.updateContinuousVoiceoverSettings(patch)
+  }
+}
+
+function applyBackgroundMusicGesture(gesture: AudioGesture, deltaSec: number): void {
+  const { mode, originTimelineStart, originTrimStart, originTrimEnd, assetDurationSec: assetDur } = gesture
+  const minDur = MIN_AUDIO_CLIP_DURATION_SEC
+  const trimEndResolved = resolvedTrimEnd(originTrimEnd, assetDur)
+
+  let startSec = originTimelineStart
+  let trimStart = originTrimStart
+  let trimEnd: number | null = originTrimEnd
+
+  if (mode === 'move') {
+    startSec = Math.max(0, originTimelineStart + deltaSec)
+    startSec = snapTime(startSec)
+  } else if (mode === 'resize-start') {
+    const applied = Math.max(-originTimelineStart, Math.min(deltaSec, trimEndResolved - originTrimStart - minDur))
+    startSec = Math.max(0, originTimelineStart + applied)
+    trimStart = originTrimStart + applied
+    const snapped = snapTime(startSec)
+    const snapShift = snapped - startSec
+    if (Math.abs(snapShift) > 0.0001) {
+      const snappedApplied = Math.max(
+        -originTimelineStart,
+        Math.min(applied + snapShift, trimEndResolved - originTrimStart - minDur),
+      )
+      startSec = Math.max(0, originTimelineStart + snappedApplied)
+      trimStart = originTrimStart + snappedApplied
+    }
+    trimStart = Math.max(0, trimStart)
+  } else {
+    trimStart = originTrimStart
+    let endSec = trimEndResolved + deltaSec
+    endSec = Math.max(trimStart + minDur, Math.min(endSec, assetDur))
+    const globalEnd = originTimelineStart + (endSec - trimStart)
+    const snappedEnd = snapTime(globalEnd)
+    const duration = Math.max(minDur, snappedEnd - originTimelineStart)
+    endSec = Math.min(assetDur, trimStart + duration)
+    trimEnd = endSec >= assetDur - 0.001 ? null : endSec
+  }
+
+  store.updateBackgroundMusicSettings({
+    startSec: roundTimelineSec(startSec),
+    trim: {
+      startSec: roundTimelineSec(trimStart),
+      endSec: trimEnd === null ? null : roundTimelineSec(trimEnd),
+    },
+  })
+}
+
+function applyAudioGesture(event: PointerEvent): void {
+  if (!audioGesture) return
+  const deltaSec = (event.clientX - audioGesture.pointerStartX) / pixelsPerSec.value
+  if (Math.abs(deltaSec) < 0.0001) return
+
+  const { clip } = audioGesture
+  if (clip.kind === 'background') {
+    applyBackgroundMusicGesture(audioGesture, deltaSec)
+  } else {
+    applyVoiceoverLikeGesture(audioGesture, deltaSec)
+  }
+}
+
+function onWindowPointerUpWithAudio(): void {
+  onWindowPointerUp()
+  audioGesture = null
 }
 
 function onWindowPointerMove(event: PointerEvent): void {
@@ -284,19 +516,41 @@ function onLeftRailScroll(): void {
   syncingVerticalScroll = false
 }
 
-const elementContextMenu = ref({ open: false, x: 0, y: 0 })
+const elementContextMenu = ref({
+  open: false,
+  x: 0,
+  y: 0,
+  sceneId: null as string | null,
+  globalStart: null as number | null,
+})
 const sceneContextMenu = ref({ open: false, x: 0, y: 0, sceneId: null as string | null })
+const audioContextMenu = ref({ open: false, x: 0, y: 0, clipId: null as string | null })
+
+const audioContextClip = computed(() =>
+  store.timelineAudioClips.find((clip) => clip.id === audioContextMenu.value.clipId) ?? null,
+)
+
+function closeOtherContextMenus(except: 'element' | 'scene' | 'audio' | 'none'): void {
+  if (except !== 'element') elementContextMenu.value.open = false
+  if (except !== 'scene') sceneContextMenu.value.open = false
+  if (except !== 'audio') audioContextMenu.value.open = false
+}
+
+function onWindowPointerMoveWrapped(event: PointerEvent): void {
+  onWindowPointerMove(event)
+  if (audioGesture) applyAudioGesture(event)
+}
 
 onMounted(() => {
-  window.addEventListener('pointermove', onWindowPointerMove)
-  window.addEventListener('pointerup', onWindowPointerUp)
-  window.addEventListener('pointercancel', onWindowPointerUp)
+  window.addEventListener('pointermove', onWindowPointerMoveWrapped)
+  window.addEventListener('pointerup', onWindowPointerUpWithAudio)
+  window.addEventListener('pointercancel', onWindowPointerUpWithAudio)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('pointermove', onWindowPointerMove)
-  window.removeEventListener('pointerup', onWindowPointerUp)
-  window.removeEventListener('pointercancel', onWindowPointerUp)
+  window.removeEventListener('pointermove', onWindowPointerMoveWrapped)
+  window.removeEventListener('pointerup', onWindowPointerUpWithAudio)
+  window.removeEventListener('pointercancel', onWindowPointerUpWithAudio)
 })
 
 function elementLabel(el: StoryflowElement): string {
@@ -328,8 +582,8 @@ function onSceneClick(sceneId: string): void {
 function onSceneContextMenu(sceneId: string, event: MouseEvent): void {
   event.preventDefault()
   event.stopPropagation()
+  closeOtherContextMenus('scene')
   sceneContextMenu.value = { open: true, x: event.clientX, y: event.clientY, sceneId }
-  elementContextMenu.value.open = false
   const segment = store.sceneSegments.find((item) => item.sceneId === sceneId)
   const global = store.playback.timeSec
   const keepPlayhead =
@@ -338,9 +592,27 @@ function onSceneContextMenu(sceneId: string, event: MouseEvent): void {
 }
 
 function onClipContextMenu(clip: TimelineElementClip, event: MouseEvent): void {
+  event.preventDefault()
+  event.stopPropagation()
   store.selectElement(clip.element.id, { sceneId: clip.sceneId })
-  elementContextMenu.value = { open: true, x: event.clientX, y: event.clientY }
-  sceneContextMenu.value.open = false
+  closeOtherContextMenus('element')
+  elementContextMenu.value = {
+    open: true,
+    x: event.clientX,
+    y: event.clientY,
+    sceneId: clip.sceneId,
+    globalStart: clip.globalStart,
+  }
+}
+
+function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): void {
+  event.preventDefault()
+  event.stopPropagation()
+  if (clip.kind === 'scene-voiceover' && clip.sceneId) {
+    store.setActiveScene(clip.sceneId, { seek: 'keep' })
+  }
+  closeOtherContextMenus('audio')
+  audioContextMenu.value = { open: true, x: event.clientX, y: event.clientY, clipId: clip.id }
 }
 </script>
 
@@ -377,16 +649,16 @@ function onClipContextMenu(clip: TimelineElementClip, event: MouseEvent): void {
         <div
           class="flex shrink-0 items-center justify-center border-b border-zinc-800/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
-          :title="t('storyflow.timeline.track.sfx')"
+          :title="t('storyflow.timeline.track.voiceover')"
         >
-          <Music2 class="size-4" aria-hidden="true" />
+          <Mic class="size-4" aria-hidden="true" />
         </div>
         <div
           class="flex shrink-0 items-center justify-center border-b border-zinc-800/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
-          :title="t('storyflow.timeline.track.voiceover')"
+          :title="t('storyflow.timeline.track.sfx')"
         >
-          <Mic class="size-4" aria-hidden="true" />
+          <Music2 class="size-4" aria-hidden="true" />
         </div>
       </div>
 
@@ -480,15 +752,38 @@ function onClipContextMenu(clip: TimelineElementClip, event: MouseEvent): void {
                 {{ t(group.emptyKey) }}
               </div>
             </div>
-
             <div class="relative border-b border-zinc-800/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
-              <div class="flex h-full items-center px-2 text-[10px] text-zinc-600">
-                {{ t('storyflow.timeline.trackComingSoon') }}
+              <template v-if="voiceoverClips.length">
+                <StoryflowTimelineAudioClip
+                  v-for="clip in voiceoverClips"
+                  :key="clip.id"
+                  :clip="clip"
+                  :pixels-per-sec="pixelsPerSec"
+                  :dimmed="clip.kind === 'scene-voiceover' && clip.sceneId !== store.doc.activeSceneId"
+                  :label="clip.label"
+                  @gesture-start="(mode, event) => onAudioGestureStart(clip, mode, event)"
+                  @contextmenu="onAudioClipContextMenu(clip, $event)"
+                />
+              </template>
+              <div v-else class="flex h-full items-center px-2 text-[10px] text-zinc-600">
+                {{ t('storyflow.timeline.noVoiceover') }}
               </div>
             </div>
+
             <div class="relative border-b border-zinc-800/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
-              <div class="flex h-full items-center px-2 text-[10px] text-zinc-600">
-                {{ t('storyflow.timeline.trackComingSoon') }}
+              <template v-if="musicClips.length">
+                <StoryflowTimelineAudioClip
+                  v-for="clip in musicClips"
+                  :key="clip.id"
+                  :clip="clip"
+                  :pixels-per-sec="pixelsPerSec"
+                  :label="clip.label"
+                  @gesture-start="(mode, event) => onAudioGestureStart(clip, mode, event)"
+                  @contextmenu="onAudioClipContextMenu(clip, $event)"
+                />
+              </template>
+              <div v-else class="flex h-full items-center px-2 text-[10px] text-zinc-600">
+                {{ t('storyflow.timeline.noMusic') }}
               </div>
             </div>
           </div>
@@ -514,7 +809,16 @@ function onClipContextMenu(clip: TimelineElementClip, event: MouseEvent): void {
       :open="elementContextMenu.open && Boolean(store.selectedElementId)"
       :x="elementContextMenu.x"
       :y="elementContextMenu.y"
+      :timeline-scene-id="elementContextMenu.sceneId"
+      :timeline-global-start-sec="elementContextMenu.globalStart"
       @close="elementContextMenu.open = false"
+    />
+    <StoryflowTimelineAudioContextMenu
+      :open="audioContextMenu.open"
+      :x="audioContextMenu.x"
+      :y="audioContextMenu.y"
+      :clip="audioContextClip"
+      @close="audioContextMenu.open = false"
     />
     <StoryflowSceneContextMenu
       :open="sceneContextMenu.open"

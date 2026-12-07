@@ -39,6 +39,16 @@ let resizeObserver: ResizeObserver | null = null
 const exportW = computed(() => store.doc.export.width)
 const exportH = computed(() => store.doc.export.height)
 const elements = computed(() => [...store.scene.elements].sort((a, b) => a.zIndex - b.zIndex))
+const blendScene = computed(() => {
+  const blendId = store.transitionState?.blendSceneId
+  if (!blendId) return null
+  return store.doc.scenes.find((item) => item.id === blendId) ?? null
+})
+const blendElements = computed(() =>
+  blendScene.value ? [...blendScene.value.elements].sort((a, b) => a.zIndex - b.zIndex) : [],
+)
+const blendMix = computed(() => store.transitionState?.blendMix ?? 0)
+const transitionOverlay = computed(() => store.transitionState)
 const previewActive = computed(() => store.playback.previewMode !== 'edit')
 const reducedMotion = ref(false)
 
@@ -49,7 +59,7 @@ function handleCursor(handle: string): string {
   return 'ew-resize'
 }
 
-function animPresentation(el: StoryflowElement) {
+function animPresentationFor(sceneDuration: number, localTimeSec: number, el: StoryflowElement) {
   if (!previewActive.value) {
     return presentationForElement(
       {
@@ -84,8 +94,16 @@ function animPresentation(el: StoryflowElement) {
       reducedMotion.value,
     )
   }
-  const state = elementVisualStateAt(store.sceneLocalTimeSec, store.scene.durationSec, el)
+  const state = elementVisualStateAt(localTimeSec, sceneDuration, el)
   return presentationForElement(state, store.playback.playing, reducedMotion.value)
+}
+
+function animPresentation(el: StoryflowElement) {
+  return animPresentationFor(store.scene.durationSec, store.sceneLocalTimeSec, el)
+}
+
+function blendAnimPresentation(el: StoryflowElement) {
+  return animPresentationFor(blendScene.value?.durationSec ?? 0, store.blendSceneLocalTimeSec, el)
 }
 
 function canEditCanvas(): boolean {
@@ -328,6 +346,11 @@ watch(() => store.selectedElementId, (id) => {
       }"
       @pointerdown="onStagePointerDown"
     >
+      <div
+        class="absolute inset-0"
+        :class="previewActive ? 'pointer-events-none' : ''"
+        :style="{ opacity: previewActive ? 1 - blendMix : 1 }"
+      >
       <p
         v-if="!elements.length"
         class="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-sm text-zinc-400"
@@ -406,6 +429,49 @@ watch(() => store.selectedElementId, (id) => {
           />
         </template>
       </div>
+      </div>
+      <div
+        v-if="blendScene && previewActive && blendMix > 0"
+        class="pointer-events-none absolute inset-0"
+        :style="{ opacity: blendMix }"
+      >
+        <div
+          v-for="el in blendElements"
+          :key="`blend-${el.id}`"
+          class="absolute touch-none select-none"
+          :style="elementStyle(el)"
+        >
+          <div
+            class="h-full w-full origin-center"
+            :class="blendAnimPresentation(el).classNames"
+            :style="blendAnimPresentation(el).style"
+          >
+            <img
+              v-if="el.kind === 'image' && store.assetUrls[el.assetId]"
+              :src="store.assetUrls[el.assetId]"
+              class="pointer-events-none h-full w-full object-contain"
+              alt=""
+            />
+            <div
+              v-else-if="el.kind === 'text'"
+              class="flex h-full w-full items-center overflow-hidden px-1 leading-tight"
+              :class="el.textAlign === 'center' ? 'justify-center text-center' : el.textAlign === 'right' ? 'justify-end text-right' : 'justify-start text-left'"
+              :style="textStyle(el)"
+            >
+              {{ el.content }}
+            </div>
+            <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
+          </div>
+        </div>
+      </div>
+      <div
+        v-if="transitionOverlay?.overlayColor && previewActive && transitionOverlay.overlayOpacity > 0"
+        class="pointer-events-none absolute inset-0"
+        :style="{
+          backgroundColor: transitionOverlay.overlayColor,
+          opacity: transitionOverlay.overlayOpacity,
+        }"
+      />
     </div>
 
     <StoryflowElementContextMenu

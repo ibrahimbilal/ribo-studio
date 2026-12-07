@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Pencil, Trash2 } from '@lucide/vue'
+import { Copy, Pencil, Target, Trash2 } from '@lucide/vue'
 import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
 import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
 import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
@@ -45,10 +45,24 @@ function deleteScene(): void {
   store.deleteSceneById(props.sceneId)
   emit('close')
 }
+
+function seekToScene(): void {
+  if (!props.sceneId) return
+  const segment = store.sceneSegments.find((item) => item.sceneId === props.sceneId)
+  if (!segment) return
+  store.playback.seek(segment.startSec)
+  emit('close')
+}
 </script>
 
 <template>
   <AppStudioContextMenu :open="open && Boolean(sceneId)" :x="x" :y="y" @close="emit('close')">
+    <AppStudioContextMenuItem
+      :label="t('storyflow.timeline.contextMenu.seekToClip')"
+      :icon="Target"
+      @select="seekToScene"
+    />
+    <AppStudioContextMenuSeparator />
     <AppStudioContextMenuItem :label="t('storyflow.scenes.rename')" :icon="Pencil" @select="renameScene" />
     <AppStudioContextMenuItem :label="t('storyflow.scenes.duplicate')" :icon="Copy" @select="duplicateScene" />
     <AppStudioContextMenuSeparator />

@@ -5,6 +5,8 @@ import {
   ArrowDown,
   ArrowUp,
   Copy,
+  FolderOpen,
+  Target,
   Trash2,
 } from '@lucide/vue'
 import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
@@ -13,10 +15,12 @@ import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioConte
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   x: number
   y: number
+  timelineSceneId?: string | null
+  timelineGlobalStartSec?: number | null
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -28,10 +32,36 @@ function run(action: () => void): void {
   action()
   emit('close')
 }
+
+function seekToClip(): void {
+  if (props.timelineGlobalStartSec == null) return
+  store.playback.seek(props.timelineGlobalStartSec)
+}
+
+function openScene(): void {
+  if (!props.timelineSceneId) return
+  store.setActiveScene(props.timelineSceneId, { seek: 'keep' })
+  if (props.timelineGlobalStartSec != null) store.playback.seek(props.timelineGlobalStartSec)
+}
+
+const fromTimeline = () => Boolean(props.timelineSceneId)
 </script>
 
 <template>
   <AppStudioContextMenu :open="open" :x="x" :y="y" @close="emit('close')">
+    <template v-if="fromTimeline()">
+      <AppStudioContextMenuItem
+        :label="t('storyflow.timeline.contextMenu.seekToClip')"
+        :icon="Target"
+        @select="run(seekToClip)"
+      />
+      <AppStudioContextMenuItem
+        :label="t('storyflow.timeline.contextMenu.openScene')"
+        :icon="FolderOpen"
+        @select="run(openScene)"
+      />
+      <AppStudioContextMenuSeparator />
+    </template>
     <AppStudioContextMenuItem
       :label="t('storyflow.inspector.alignCenterH')"
       :icon="AlignHorizontalJustifyCenter"

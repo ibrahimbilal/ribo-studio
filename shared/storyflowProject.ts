@@ -6,15 +6,28 @@ import {
 } from './storyflowAnimation'
 import { clampElementGeometry } from './storyflowLayout'
 import {
+  parseBackgroundMusic,
   parseContinuousVoiceover,
   parseVoiceoverBinding,
+  type StoryflowBackgroundMusic,
   type StoryflowContinuousVoiceover,
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
+import {
+  clampTransitionDuration,
+  DEFAULT_TRANSITION_DURATION_SEC,
+  parseSceneTransition,
+  type StoryflowSceneTransition,
+} from './storyflowTransition'
 
-export type { StoryflowContinuousVoiceover, StoryflowVoiceoverBinding } from './storyflowVoiceover'
+export type {
+  StoryflowBackgroundMusic,
+  StoryflowContinuousVoiceover,
+  StoryflowVoiceoverBinding,
+} from './storyflowVoiceover'
+export type { StoryflowSceneTransition } from './storyflowTransition'
 
-export const STORYFLOW_DOCUMENT_VERSION = 1
+export const STORYFLOW_DOCUMENT_VERSION = 2
 export const STORYFLOW_CANVAS_COLOR = '#ffffff'
 export const STORYFLOW_EXPORT_WIDTH = 1920
 export const STORYFLOW_EXPORT_HEIGHT = 1080
@@ -87,6 +100,8 @@ export interface StoryflowScene {
   durationSec: number
   elements: StoryflowElement[]
   voiceover?: StoryflowVoiceoverBinding | null
+  transition?: StoryflowSceneTransition
+  transitionDurationSec?: number
 }
 
 export interface StoryflowExportSettings {
@@ -96,7 +111,7 @@ export interface StoryflowExportSettings {
 }
 
 export interface StoryflowDocument {
-  version: 1
+  version: 2
   id: string
   name: string
   scenes: StoryflowScene[]
@@ -104,6 +119,7 @@ export interface StoryflowDocument {
   export: StoryflowExportSettings
   updatedAt: number
   continuousVoiceover?: StoryflowContinuousVoiceover | null
+  backgroundMusic?: StoryflowBackgroundMusic | null
 }
 
 function newId(): string {
@@ -229,12 +245,18 @@ function parseScene(raw: unknown): StoryflowScene | null {
   }
   elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
   const voiceover = parseVoiceoverBinding(data.voiceover)
+  const transition = parseSceneTransition(data.transition)
+  const transitionDurationSec =
+    transition === 'cut'
+      ? 0
+      : clampTransitionDuration(numberOr(data.transitionDurationSec, DEFAULT_TRANSITION_DURATION_SEC), durationSec)
   return {
     id: data.id.trim(),
     name: typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 80) : 'Scene',
     durationSec,
     elements,
     ...(voiceover ? { voiceover } : {}),
+    ...(transition !== 'cut' ? { transition, transitionDurationSec } : {}),
   }
 }
 
@@ -269,7 +291,7 @@ export function createStoryflowDocument(name = DEFAULT_STORYFLOW_PROJECT_NAME): 
 export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   if (!raw || typeof raw !== 'object') return null
   const data = raw as Record<string, unknown>
-  if (data.version !== STORYFLOW_DOCUMENT_VERSION) return null
+  if (data.version !== 1 && data.version !== STORYFLOW_DOCUMENT_VERSION) return null
   if (typeof data.id !== 'string' || !data.id.trim()) return null
   const fallback = createStoryflowDocument()
   const scenes: StoryflowScene[] = []
@@ -284,8 +306,9 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   if (!scenes.some((s) => s.id === activeSceneId)) activeSceneId = scenes[0]!.id
   const exp = data.export && typeof data.export === 'object' ? (data.export as Record<string, unknown>) : {}
   const continuousVoiceover = parseContinuousVoiceover(data.continuousVoiceover)
+  const backgroundMusic = parseBackgroundMusic(data.backgroundMusic)
   return {
-    version: 1,
+    version: STORYFLOW_DOCUMENT_VERSION,
     id: data.id.trim(),
     name:
       typeof data.name === 'string' && data.name.trim()
@@ -300,6 +323,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     },
     updatedAt: numberOr(data.updatedAt, Date.now()),
     ...(continuousVoiceover ? { continuousVoiceover } : {}),
+    ...(backgroundMusic ? { backgroundMusic } : {}),
   }
 }
 
@@ -372,11 +396,32 @@ export function reorderScenes(doc: StoryflowDocument, fromIndex: number, toIndex
   doc.scenes.splice(toIndex, 0, item)
 }
 
+export interface SceneDurationConflict {
+  elementId: string
+  kind: StoryflowElementKind
+  endTime: number
+}
+
+export function sceneDurationConflicts(scene: StoryflowScene, durationSec: number): SceneDurationConflict[] {
+  const next = clampSceneDuration(durationSec)
+  const conflicts: SceneDurationConflict[] = []
+  for (const el of scene.elements) {
+    if (el.endTime > next + 0.001 || el.startTime > next) {
+      conflicts.push({ elementId: el.id, kind: el.kind, endTime: el.endTime })
+    }
+  }
+  return conflicts
+}
+
 export function setSceneDuration(scene: StoryflowScene, durationSec: number): void {
+  const previousDuration = scene.durationSec
   scene.durationSec = clampSceneDuration(durationSec)
   for (const el of scene.elements) {
     el.startTime = Math.min(el.startTime, scene.durationSec)
-    el.endTime = scene.durationSec
+    el.endTime =
+      scene.durationSec > previousDuration
+        ? scene.durationSec
+        : Math.min(el.endTime, scene.durationSec)
     el.animation = sanitizeAnimation(el.animation, scene.durationSec, el.startTime, el.endTime)
   }
 }

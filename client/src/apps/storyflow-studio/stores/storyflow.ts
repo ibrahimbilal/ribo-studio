@@ -15,6 +15,7 @@ import {
   duplicateScene,
   moveElementLayer,
   reorderScenes,
+  sceneDurationConflicts,
   setSceneDuration,
   updateElementGeometry,
   type StoryflowDocument,
@@ -32,14 +33,20 @@ import {
 import { defineStore } from 'pinia'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useStoryflowScenePlayback } from '../lib/useStoryflowScenePlayback'
+import { useStoryflowProjectAudio } from '../lib/useStoryflowProjectAudio'
 import { usePlatformStore } from '../../../stores/platform'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import {
   audioAssetIdsInDocument,
+  defaultBackgroundMusic,
   defaultVoiceoverBinding,
+  sanitizeBackgroundMusic,
   sanitizeVoiceoverBinding,
+  type StoryflowBackgroundMusic,
   type StoryflowContinuousVoiceover,
 } from '@shared/storyflowVoiceover'
+import { sceneTransitionAt } from '@shared/storyflowTransition'
+import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
 import type { StoredImageAsset, StoredStoryflowAudioAsset } from '../../../lib/idb'
 import * as projectLibrary from '../lib/storyflowProjectLibrary'
 import * as assetStore from '../lib/assetStore'
@@ -68,6 +75,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   let savedAssetIds: string[] = []
   let savedAudioAssetIds: string[] = []
   let saveTimer = 0
+  let saveInFlight: Promise<void> | null = null
   let initPromise: Promise<void> | null = null
   let applyingProject = false
 
@@ -81,21 +89,40 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   const playback = useStoryflowScenePlayback(() => totalDurationSec.value)
 
-  const sceneLocalTimeSec = computed(() => {
-    const located = storyflowLocateSceneAtTime(sceneSegments.value, playback.timeSec.value)
-    return located?.localTimeSec ?? 0
-  })
+  useStoryflowProjectAudio(
+    doc,
+    projectAudioAssets,
+    audioUrls,
+    computed(() => playback.timeSec.value),
+    computed(() => playback.playing.value),
+  )
+
+  const transitionState = computed(() =>
+    sceneTransitionAt(playback.timeSec.value, sceneSegments.value, doc.value.scenes),
+  )
+
+  const sceneLocalTimeSec = computed(() => transitionState.value?.primaryLocalTimeSec ?? 0)
+
+  const blendSceneLocalTimeSec = computed(() => transitionState.value?.blendLocalTimeSec ?? 0)
+
+  const timelineAudioClips = computed(() =>
+    storyflowTimelineAudioClips(
+      doc.value,
+      projectAudioAssets.value.map((item) => ({ id: item.id, durationSec: item.durationSec })),
+    ),
+  )
 
   let syncingSceneFromPlayback = false
 
   watch(
     () => playback.timeSec.value,
     (globalSec) => {
-      const located = storyflowLocateSceneAtTime(sceneSegments.value, globalSec)
-      if (!located || located.sceneId === doc.value.activeSceneId) return
+      const located = sceneTransitionAt(globalSec, sceneSegments.value, doc.value.scenes)
+      const sceneId = located?.primarySceneId
+      if (!sceneId || sceneId === doc.value.activeSceneId) return
       syncingSceneFromPlayback = true
       edit((draft) => {
-        draft.activeSceneId = located.sceneId
+        draft.activeSceneId = sceneId
       })
       selectedElementId.value = null
       void nextTick(() => {
@@ -169,16 +196,24 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   async function saveNow(): Promise<void> {
     window.clearTimeout(saveTimer)
-    const nextIds = assetIdsInDocument(doc.value)
-    const nextAudioIds = audioAssetIdsInDocument(doc.value)
-    await assetStore.syncProjectAssets(doc.value.id, savedAssetIds, nextIds)
-    await audioAssetStore.syncProjectAudioAssets(doc.value.id, savedAudioAssetIds, nextAudioIds)
-    savedAssetIds = nextIds
-    savedAudioAssetIds = nextAudioIds
-    await projectLibrary.saveStoryflowProjectRecord(doc.value)
-    await projectLibrary.saveStoryflowProjectMeta(doc.value.id, { updatedAt: doc.value.updatedAt })
-    await projectLibrary.saveStoryflowActiveId(doc.value.id)
-    await refreshProjectAssets()
+    if (saveInFlight) await saveInFlight
+    saveInFlight = (async () => {
+      const nextIds = assetIdsInDocument(doc.value)
+      await assetStore.syncProjectAssets(doc.value.id, savedAssetIds, nextIds)
+      savedAssetIds = nextIds
+      const nextAudioIds = audioAssetIdsInDocument(doc.value)
+      await audioAssetStore.syncProjectAudioAssets(doc.value.id, savedAudioAssetIds, nextAudioIds)
+      savedAudioAssetIds = nextAudioIds
+      await projectLibrary.saveStoryflowProjectRecord(doc.value)
+      await projectLibrary.saveStoryflowProjectMeta(doc.value.id, { updatedAt: doc.value.updatedAt })
+      await projectLibrary.saveStoryflowActiveId(doc.value.id)
+      await refreshProjectAssets()
+    })()
+    try {
+      await saveInFlight
+    } finally {
+      saveInFlight = null
+    }
   }
 
   async function loadProjectIntoEditor(project: StoryflowDocument): Promise<void> {
@@ -334,11 +369,37 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   }
 
   function setActiveSceneDuration(durationSec: number): void {
+    const sceneRow = doc.value.scenes.find((item) => item.id === doc.value.activeSceneId)
+    if (!sceneRow) return
+    const conflicts = sceneDurationConflicts(sceneRow, durationSec)
+    if (conflicts.length > 0) {
+      const ok = window.confirm(msg('storyflow.scenes.durationTrimWarning'))
+      if (!ok) return
+    }
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (s) setSceneDuration(s, durationSec)
     })
     playback.seek(Math.min(playback.timeSec.value, totalDurationSec.value))
+  }
+
+  function patchSceneTransition(
+    sceneId: string,
+    patch: { transition?: import('@shared/storyflowTransition').StoryflowSceneTransition; transitionDurationSec?: number },
+  ): void {
+    edit((draft) => {
+      const target = draft.scenes.find((item) => item.id === sceneId)
+      if (!target) return
+      if (patch.transition !== undefined) {
+        target.transition = patch.transition
+        if (patch.transition === 'cut') {
+          delete target.transitionDurationSec
+        }
+      }
+      if (patch.transitionDurationSec !== undefined && target.transition !== 'cut') {
+        target.transitionDurationSec = patch.transitionDurationSec
+      }
+    })
   }
 
   function patchAnimationSelected(patch: {
@@ -593,6 +654,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     source: 'recorded' | 'imported',
     mime?: string,
     replace = false,
+    durationHintSec?: number,
   ): Promise<void> {
     try {
       if (replace) {
@@ -600,10 +662,17 @@ export const useStoryflowStore = defineStore('storyflow', () => {
         const previousId = sceneRow?.voiceover?.assetId
         if (previousId && !window.confirm(msg('storyflow.voiceover.replaceConfirm'))) return
       }
-      const record = await audioAssetStore.storeAudioBlob(blob, name, doc.value.id, source, mime)
+      const record = await audioAssetStore.storeAudioBlob(
+        blob,
+        name,
+        doc.value.id,
+        source,
+        mime,
+        durationHintSec,
+      )
       const binding = sanitizeVoiceoverBinding(defaultVoiceoverBinding(record.id, source), record.durationSec)
       patchSceneVoiceover(sceneId, binding)
-      await refreshProjectAssets()
+      await saveNow()
       platform.toast(msg('storyflow.voiceover.saved'), 'success')
     } catch (error) {
       platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
@@ -616,15 +685,23 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     source: 'recorded' | 'imported',
     mime?: string,
     replace = false,
+    durationHintSec?: number,
   ): Promise<void> {
     try {
       if (replace && doc.value.continuousVoiceover?.assetId && !window.confirm(msg('storyflow.voiceover.replaceConfirm'))) {
         return
       }
-      const record = await audioAssetStore.storeAudioBlob(blob, name, doc.value.id, source, mime)
+      const record = await audioAssetStore.storeAudioBlob(
+        blob,
+        name,
+        doc.value.id,
+        source,
+        mime,
+        durationHintSec,
+      )
       const base = sanitizeVoiceoverBinding(defaultVoiceoverBinding(record.id, source), record.durationSec)
       patchContinuousVoiceover({ ...base, enabled: true })
-      await refreshProjectAssets()
+      await saveNow()
       platform.toast(msg('storyflow.voiceover.saved'), 'success')
     } catch (error) {
       platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
@@ -663,6 +740,61 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     patchContinuousVoiceover(null)
   }
 
+  function patchBackgroundMusic(music: StoryflowBackgroundMusic | null): void {
+    edit((draft) => {
+      draft.backgroundMusic = music
+    })
+  }
+
+  async function persistBackgroundMusicBlob(
+    blob: Blob,
+    name: string,
+    source: 'recorded' | 'imported',
+    mime?: string,
+  ): Promise<void> {
+    try {
+      if (doc.value.backgroundMusic?.assetId && !window.confirm(msg('storyflow.music.replaceConfirm'))) return
+      const record = await audioAssetStore.storeAudioBlob(blob, name, doc.value.id, source, mime)
+      const base = sanitizeBackgroundMusic(defaultBackgroundMusic(record.id, source, name), record.durationSec)
+      patchBackgroundMusic(base)
+      await saveNow()
+      platform.toast(msg('storyflow.music.saved'), 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
+    }
+  }
+
+  function updateBackgroundMusicSettings(patch: Partial<StoryflowBackgroundMusic>): void {
+    edit((draft) => {
+      if (!draft.backgroundMusic) return
+      const asset = projectAudioAssets.value.find((item) => item.id === draft.backgroundMusic!.assetId)
+      draft.backgroundMusic = sanitizeBackgroundMusic({ ...draft.backgroundMusic, ...patch }, asset?.durationSec ?? 0)
+    })
+  }
+
+  function clearBackgroundMusic(): void {
+    if (!window.confirm(msg('storyflow.music.deleteConfirm'))) return
+    patchBackgroundMusic(null)
+  }
+
+  function updateSceneVoiceoverOffset(sceneId: string, startOffsetSec: number): void {
+    updateSceneVoiceoverSettings(sceneId, { startOffsetSec })
+  }
+
+  function seekToPreviousScene(): void {
+    const index = doc.value.scenes.findIndex((item) => item.id === doc.value.activeSceneId)
+    if (index <= 0) return
+    const prev = doc.value.scenes[index - 1]!
+    setActiveScene(prev.id, { seek: 'start' })
+  }
+
+  function seekToNextScene(): void {
+    const index = doc.value.scenes.findIndex((item) => item.id === doc.value.activeSceneId)
+    if (index < 0 || index >= doc.value.scenes.length - 1) return
+    const next = doc.value.scenes[index + 1]!
+    setActiveScene(next.id, { seek: 'start' })
+  }
+
   function audioAssetForId(assetId: string | null | undefined): StoredStoryflowAudioAsset | null {
     if (!assetId) return null
     return projectAudioAssets.value.find((item) => item.id === assetId) ?? null
@@ -676,6 +808,9 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     totalDurationSec,
     activeSceneSegment,
     sceneLocalTimeSec,
+    blendSceneLocalTimeSec,
+    transitionState,
+    timelineAudioClips,
     selectedElementId,
     selectedElement,
     projectAssets,
@@ -724,5 +859,13 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     clearSceneVoiceover,
     clearContinuousVoiceover,
     audioAssetForId,
+    patchSceneTransition,
+    patchBackgroundMusic,
+    persistBackgroundMusicBlob,
+    updateBackgroundMusicSettings,
+    clearBackgroundMusic,
+    updateSceneVoiceoverOffset,
+    seekToPreviousScene,
+    seekToNextScene,
   }
 })

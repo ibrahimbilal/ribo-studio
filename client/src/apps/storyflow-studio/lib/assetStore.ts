@@ -9,13 +9,17 @@ import {
 } from '../../../lib/idb'
 import { STORYFLOW_MAX_IMAGE_BYTES } from '@shared/storyflowProject'
 
-const ALLOWED = new Set(['image/png', 'image/svg+xml'])
+const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/svg+xml'])
 
 function normalizeImageMime(declared: string, header: Uint8Array): string | null {
-  if (declared === 'image/svg+xml') return 'image/svg+xml'
-  if (declared === 'image/png') return 'image/png'
+  const normalizedDeclared =
+    declared === 'image/jpg' ? 'image/jpeg' : declared
+  if (normalizedDeclared === 'image/svg+xml') return 'image/svg+xml'
+  if (normalizedDeclared === 'image/png') return 'image/png'
+  if (normalizedDeclared === 'image/jpeg') return 'image/jpeg'
   const pngSig = [137, 80, 78, 71, 13, 10, 26, 10]
   if (pngSig.every((byte, index) => header[index] === byte)) return 'image/png'
+  if (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) return 'image/jpeg'
   const text = new TextDecoder().decode(header.slice(0, 256)).trimStart()
   if (text.startsWith('<svg') || text.includes('<svg')) return 'image/svg+xml'
   return null
@@ -49,7 +53,7 @@ export async function storeImageBlob(blob: Blob, name: string, projectId: string
   }
   const header = new Uint8Array(await blob.slice(0, 256).arrayBuffer())
   const mime = normalizeImageMime(blob.type, header)
-  if (!mime || !ALLOWED.has(mime)) throw new Error('Use a PNG or SVG image.')
+  if (!mime || !ALLOWED.has(mime)) throw new Error('Use a PNG, JPEG, or SVG image.')
   const sha256 = await sha256Hex(blob)
   const existing = await findImageAssetByHash(sha256)
   if (existing) {

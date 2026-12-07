@@ -35,7 +35,7 @@ function onAddShape(event: Event): void {
   <div class="space-y-3 border-b border-zinc-800 p-4">
     <span class="section-label block">{{ t('storyflow.assets.section') }}</span>
     <FileDropZone
-      accept="image/png,image/svg+xml,.png,.svg"
+      accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"
       :disabled="uploading"
       :label="t('storyflow.assets.drop')"
       :hint="t('storyflow.assets.formats')"

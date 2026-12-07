@@ -20,15 +20,30 @@ export async function measureAudioDurationSec(blob: Blob): Promise<number> {
   try {
     const duration = await new Promise<number>((resolve, reject) => {
       const audio = new Audio()
-      audio.preload = 'metadata'
-      audio.onloadedmetadata = () => {
+      audio.preload = 'auto'
+      let settled = false
+      const finish = (): void => {
+        if (settled) return
         const value = audio.duration
-        resolve(Number.isFinite(value) ? value : 0)
+        if (Number.isFinite(value) && value > 0 && value !== Number.POSITIVE_INFINITY) {
+          settled = true
+          resolve(value)
+          return
+        }
       }
-      audio.onerror = () => reject(new Error('Could not read audio duration.'))
+      audio.onloadedmetadata = finish
+      audio.oncanplaythrough = finish
+      audio.onerror = () => {
+        if (!settled) reject(new Error('Could not read audio duration.'))
+      }
       audio.src = url
+      window.setTimeout(() => {
+        if (!settled) reject(new Error('Could not read audio duration.'))
+      }, 8000)
     })
     return Math.max(0, duration)
+  } catch {
+    return 0
   } finally {
     URL.revokeObjectURL(url)
   }
@@ -40,6 +55,7 @@ export async function storeAudioBlob(
   projectId: string,
   source: StoryflowAudioSource,
   mimeOverride?: string,
+  durationHintSec?: number,
 ): Promise<StoredStoryflowAudioAsset> {
   if (blob.size > STORYFLOW_MAX_AUDIO_BYTES) {
     throw new Error('Audio file is too large.')
@@ -50,11 +66,20 @@ export async function storeAudioBlob(
   const existing = await findStoryflowAudioAssetByHash(sha256)
   if (existing) {
     const refs = existing.refs.includes(projectId) ? existing.refs : [...existing.refs, projectId]
-    const next = { ...existing, refs }
+    let durationSec = existing.durationSec
+    if ((!durationSec || !Number.isFinite(durationSec)) && durationHintSec && durationHintSec > 0) {
+      durationSec = durationHintSec
+    } else if (!durationSec || !Number.isFinite(durationSec)) {
+      durationSec = await measureAudioDurationSec(blob)
+    }
+    const next = { ...existing, refs, durationSec: Math.max(0, durationSec) }
     await saveStoryflowAudioAsset(next)
     return next
   }
-  const durationSec = await measureAudioDurationSec(blob)
+  let durationSec = await measureAudioDurationSec(blob)
+  if ((!durationSec || !Number.isFinite(durationSec)) && durationHintSec && durationHintSec > 0) {
+    durationSec = durationHintSec
+  }
   const record: StoredStoryflowAudioAsset = {
     id: crypto.randomUUID(),
     name: name.trim() || 'audio',

@@ -120,7 +120,7 @@ describe('backward compatibility', () => {
     const legacy = JSON.parse(JSON.stringify(text)) as Record<string, unknown>
     delete legacy.animation
     const doc = {
-      version: 1,
+      version: 2,
       id: 'p1',
       name: 'Untitled story',
       scenes: [{ id: 's1', name: 'Scene', durationSec: 5, elements: [legacy] }],

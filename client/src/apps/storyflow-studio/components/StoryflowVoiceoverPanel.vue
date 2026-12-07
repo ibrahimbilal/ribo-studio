@@ -175,9 +175,24 @@ async function onSaveDraft(): Promise<void> {
   if (!take) return
   const replace = Boolean(savedBinding.value?.assetId)
   if (mode.value === 'scene') {
-    await store.persistAudioBlobForScene(activeSceneId.value, take.blob, take.fileName, 'recorded', take.mime, replace)
+    await store.persistAudioBlobForScene(
+      activeSceneId.value,
+      take.blob,
+      take.fileName,
+      'recorded',
+      take.mime,
+      replace,
+      take.durationSec,
+    )
   } else {
-    await store.persistAudioBlobForContinuous(take.blob, take.fileName, 'recorded', take.mime, replace)
+    await store.persistAudioBlobForContinuous(
+      take.blob,
+      take.fileName,
+      'recorded',
+      take.mime,
+      replace,
+      take.durationSec,
+    )
   }
   recorder.value.discardTake()
   setDraftPreview(null)

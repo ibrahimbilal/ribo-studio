@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play, RotateCcw, Square } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { formatClock } from '../../../lib/format'
 import { useI18n } from '../../../i18n'
@@ -52,6 +52,28 @@ function onSeekCommit(): void {
         @click="store.playback.restart()"
       >
         <RotateCcw :size="18" />
+      </button>
+      <button
+        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+        type="button"
+        :aria-label="t('storyflow.preview.previousScene')"
+        :title="t('storyflow.preview.previousScene')"
+        :disabled="store.doc.scenes.findIndex((s) => s.id === store.doc.activeSceneId) <= 0"
+        @click="store.seekToPreviousScene()"
+      >
+        <ChevronLeft :size="18" />
+      </button>
+      <button
+        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+        type="button"
+        :aria-label="t('storyflow.preview.nextScene')"
+        :title="t('storyflow.preview.nextScene')"
+        :disabled="
+          store.doc.scenes.findIndex((s) => s.id === store.doc.activeSceneId) >= store.doc.scenes.length - 1
+        "
+        @click="store.seekToNextScene()"
+      >
+        <ChevronRight :size="18" />
       </button>
       <button
         v-if="inPreview"
