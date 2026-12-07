@@ -31,6 +31,32 @@ const opacityPercent = computed({
           suffix="%"
         />
       </div>
+      <div class="mb-4 grid grid-cols-2 gap-3">
+        <label class="block">
+          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.startTime') }}</span>
+          <input
+            class="field w-full text-sm"
+            type="number"
+            min="0"
+            :max="el.endTime"
+            step="0.05"
+            :value="el.startTime"
+            @input="store.updateSelectedElementTiming({ startTime: Number(($event.target as HTMLInputElement).value) })"
+          />
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.endTime') }}</span>
+          <input
+            class="field w-full text-sm"
+            type="number"
+            :min="el.startTime"
+            :max="store.scene.durationSec"
+            step="0.05"
+            :value="el.endTime"
+            @input="store.updateSelectedElementTiming({ endTime: Number(($event.target as HTMLInputElement).value) })"
+          />
+        </label>
+      </div>
       <template v-if="el.kind === 'text'">
         <label class="block">
           <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.textContent') }}</span>

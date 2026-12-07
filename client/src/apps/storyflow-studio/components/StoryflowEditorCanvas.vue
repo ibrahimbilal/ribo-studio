@@ -7,6 +7,7 @@ import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
+import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -83,12 +84,29 @@ function animPresentation(el: StoryflowElement) {
       reducedMotion.value,
     )
   }
-  const state = elementVisualStateAt(store.playback.timeSec, store.scene.durationSec, el)
+  const state = elementVisualStateAt(store.sceneLocalTimeSec, store.scene.durationSec, el)
   return presentationForElement(state, store.playback.playing, reducedMotion.value)
 }
 
 function canEditCanvas(): boolean {
   return !previewActive.value && !store.playback.playing
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+}
+
+function onKeyDown(event: KeyboardEvent): void {
+  if (event.key !== 'Delete' && event.key !== 'Backspace') return
+  if (!canEditCanvas() || editingTextId.value) return
+  if (isTypingTarget(event.target)) return
+  if (!store.selectedElementId) return
+  event.preventDefault()
+  finishTextEdit()
+  contextMenu.value.open = false
+  store.deleteSelected()
 }
 
 function resize(): void {
@@ -123,15 +141,6 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
     fontWeight: String(el.fontWeight),
     color: el.color,
     textAlign: el.textAlign,
-  }
-}
-
-function shapeStyle(el: StoryflowElement & { kind: 'shape' }): Record<string, string> {
-  const borderW = Math.max(1, el.strokeWidth * scale.value)
-  return {
-    backgroundColor: el.fill,
-    border: `${borderW}px solid ${el.stroke}`,
-    borderRadius: el.shapeKind === 'ellipse' ? '50%' : '0',
   }
 }
 
@@ -277,6 +286,7 @@ onMounted(() => {
   window.addEventListener('pointermove', onPointerMove)
   window.addEventListener('pointerup', onPointerUp)
   window.addEventListener('pointercancel', onPointerUp)
+  window.addEventListener('keydown', onKeyDown)
 })
 
 watch(
@@ -295,6 +305,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('pointerup', onPointerUp)
   window.removeEventListener('pointercancel', onPointerUp)
+  window.removeEventListener('keydown', onKeyDown)
 })
 
 watch(() => store.doc.activeSceneId, () => {
@@ -339,7 +350,7 @@ watch(() => store.selectedElementId, (id) => {
           class="h-full w-full origin-center"
           :class="animPresentation(el).classNames"
           :style="animPresentation(el).style"
-          :key="`${el.id}-${store.playback.timeSec}-${store.playback.playing}-${previewActive}`"
+          :key="`${el.id}-${store.sceneLocalTimeSec}-${store.playback.playing}-${previewActive}`"
         >
           <img
             v-if="el.kind === 'image' && store.assetUrls[el.assetId]"
@@ -369,7 +380,7 @@ watch(() => store.selectedElementId, (id) => {
           >
             {{ el.content }}
           </div>
-          <div v-else-if="el.kind === 'shape'" class="h-full w-full box-border" :style="shapeStyle(el)" />
+          <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
         </div>
         <template v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id">
           <span

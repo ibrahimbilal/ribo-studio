@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Square, Type } from '@lucide/vue'
+import { STORYFLOW_SHAPE_KINDS, type StoryflowShapeKind } from '@shared/storyflowProject'
+import { Shapes, Type } from '@lucide/vue'
 import { ref } from 'vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import { useI18n } from '../../../i18n'
@@ -18,6 +19,16 @@ async function onFiles(files: File[]): Promise<void> {
     uploading.value = false
   }
 }
+
+const shapeKinds = STORYFLOW_SHAPE_KINDS
+
+function onAddShape(event: Event): void {
+  const select = event.target as HTMLSelectElement
+  const value = select.value as StoryflowShapeKind
+  if (!value) return
+  store.addShape(value)
+  select.value = ''
+}
 </script>
 
 <template>
@@ -31,19 +42,23 @@ async function onFiles(files: File[]): Promise<void> {
       multiple
       @files="onFiles"
     />
-    <div class="flex flex-wrap gap-2">
-      <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.addText()">
-        <Type class="mr-1 inline size-3.5" />
+    <div class="flex flex-col gap-2">
+      <button class="btn btn-ghost w-full cursor-pointer justify-start text-xs" type="button" @click="store.addText()">
+        <Type class="mr-1.5 inline size-3.5" />
         {{ t('storyflow.assets.addText') }}
       </button>
-      <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.addShape('rect')">
-        <Square class="mr-1 inline size-3.5" />
-        {{ t('storyflow.assets.addRect') }}
-      </button>
-      <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.addShape('ellipse')">
-        <Square class="mr-1 inline size-3.5 rounded-full" />
-        {{ t('storyflow.assets.addEllipse') }}
-      </button>
+      <label class="block">
+        <span class="mb-1 flex items-center gap-1.5 text-xs text-zinc-400">
+          <Shapes class="size-3.5" />
+          {{ t('storyflow.assets.addShape') }}
+        </span>
+        <select class="field w-full text-xs" @change="onAddShape">
+          <option value="" selected disabled>{{ t('storyflow.assets.chooseShape') }}</option>
+          <option v-for="kind in shapeKinds" :key="kind" :value="kind">
+            {{ t(`storyflow.assets.shape.${kind}`) }}
+          </option>
+        </select>
+      </label>
     </div>
     <ul v-if="store.projectAssets.length" class="grid grid-cols-2 gap-2">
       <li v-for="asset in store.projectAssets" :key="asset.id">

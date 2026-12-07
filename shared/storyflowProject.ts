@@ -23,7 +23,12 @@ export const STORYFLOW_FONT_FAMILIES = ['Inter', 'Montserrat', 'Oswald', 'Anton'
 export type StoryflowFontFamily = (typeof STORYFLOW_FONT_FAMILIES)[number]
 
 export type StoryflowTextAlign = 'left' | 'center' | 'right'
-export type StoryflowShapeKind = 'rect' | 'ellipse'
+export const STORYFLOW_SHAPE_KINDS = ['rect', 'ellipse', 'triangle', 'arrow', 'line'] as const
+export type StoryflowShapeKind = (typeof STORYFLOW_SHAPE_KINDS)[number]
+
+export function isStoryflowShapeKind(value: unknown): value is StoryflowShapeKind {
+  return typeof value === 'string' && (STORYFLOW_SHAPE_KINDS as readonly string[]).includes(value)
+}
 export type StoryflowElementKind = 'image' | 'text' | 'shape'
 
 export interface StoryflowElementBase {
@@ -130,7 +135,7 @@ function parseTextAlign(value: unknown): StoryflowTextAlign {
 }
 
 function parseShapeKind(value: unknown): StoryflowShapeKind {
-  return value === 'ellipse' ? 'ellipse' : 'rect'
+  return isStoryflowShapeKind(value) ? value : 'rect'
 }
 
 function parseElementBase(raw: Record<string, unknown>, durationSec: number): Omit<StoryflowElementBase, 'kind'> | null {
@@ -387,9 +392,24 @@ export function createDefaultTextElement(scene: StoryflowScene): StoryflowTextEl
   return el
 }
 
+function defaultShapeSize(shapeKind: StoryflowShapeKind): { w: number; h: number } {
+  switch (shapeKind) {
+    case 'line':
+      return { w: 480, h: 12 }
+    case 'triangle':
+      return { w: 260, h: 220 }
+    case 'arrow':
+      return { w: 360, h: 140 }
+    case 'ellipse':
+      return { w: 320, h: 200 }
+    case 'rect':
+    default:
+      return { w: 320, h: 200 }
+  }
+}
+
 export function createDefaultShapeElement(scene: StoryflowScene, shapeKind: StoryflowShapeKind = 'rect'): StoryflowShapeElement {
-  const w = 320
-  const h = 200
+  const { w, h } = defaultShapeSize(shapeKind)
   const el: StoryflowShapeElement = {
     id: newId(),
     kind: 'shape',

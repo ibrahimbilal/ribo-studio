@@ -23,8 +23,13 @@ import {
 } from '@shared/storyflowProject'
 import { sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
 import { alignElementCenterHorizontal, alignElementCenterVertical } from '@shared/storyflowLayout'
+import {
+  storyflowLocateSceneAtTime,
+  storyflowSceneSegments,
+  storyflowTotalDurationSec,
+} from '@shared/storyflowTimeline'
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useStoryflowScenePlayback } from '../lib/useStoryflowScenePlayback'
 import { usePlatformStore } from '../../../stores/platform'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
@@ -56,12 +61,43 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   const scene = computed(() => activeScene(doc.value))
   const selectedElement = computed(() => scene.value.elements.find((e) => e.id === selectedElementId.value) ?? null)
+  const sceneSegments = computed(() => storyflowSceneSegments(doc.value.scenes))
+  const totalDurationSec = computed(() => storyflowTotalDurationSec(doc.value.scenes))
+  const activeSceneSegment = computed(
+    () => sceneSegments.value.find((segment) => segment.sceneId === doc.value.activeSceneId) ?? null,
+  )
 
-  const playback = useStoryflowScenePlayback(() => scene.value.durationSec)
+  const playback = useStoryflowScenePlayback(() => totalDurationSec.value)
+
+  const sceneLocalTimeSec = computed(() => {
+    const located = storyflowLocateSceneAtTime(sceneSegments.value, playback.timeSec.value)
+    return located?.localTimeSec ?? 0
+  })
+
+  let syncingSceneFromPlayback = false
+
+  watch(
+    () => playback.timeSec.value,
+    (globalSec) => {
+      const located = storyflowLocateSceneAtTime(sceneSegments.value, globalSec)
+      if (!located || located.sceneId === doc.value.activeSceneId) return
+      syncingSceneFromPlayback = true
+      edit((draft) => {
+        draft.activeSceneId = located.sceneId
+      })
+      selectedElementId.value = null
+      void nextTick(() => {
+        syncingSceneFromPlayback = false
+      })
+    },
+  )
 
   watch(
     () => doc.value.activeSceneId,
-    () => playback.resetForSceneChange(),
+    () => {
+      if (syncingSceneFromPlayback) return
+      playback.resetForSceneChange()
+    },
   )
 
   function scheduleSave(): void {
@@ -197,11 +233,20 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function setActiveScene(sceneId: string): void {
+  function setActiveScene(sceneId: string, options?: { seek?: 'start' | 'keep' }): void {
     edit((draft) => {
       if (draft.scenes.some((s) => s.id === sceneId)) draft.activeSceneId = sceneId
     })
     selectedElementId.value = null
+    if (options?.seek === 'keep') return
+    const segment = sceneSegments.value.find((item) => item.sceneId === sceneId)
+    if (segment) playback.seek(segment.startSec)
+  }
+
+  function seekSceneLocal(localSec: number): void {
+    const segment = activeSceneSegment.value
+    if (!segment) return
+    playback.seek(segment.startSec + localSec)
   }
 
   function addNewScene(): void {
@@ -236,7 +281,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (s) setSceneDuration(s, durationSec)
     })
-    playback.seek(Math.min(playback.timeSec.value, scene.value.durationSec))
+    playback.seek(Math.min(playback.timeSec.value, totalDurationSec.value))
   }
 
   function patchAnimationSelected(patch: {
@@ -263,8 +308,13 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   function previewSelectedElement(): void {
     const id = selectedElementId.value
-    if (!id) return
+    const element = selectedElement.value
+    const segment = activeSceneSegment.value
+    if (!id || !element || !segment) return
+    const localSec = element.animation.entrance.startSec || element.startTime
     playback.previewElement(id)
+    playback.seek(segment.startSec + localSec)
+    playback.play()
   }
 
   function renameScene(sceneId: string, name: string): void {
@@ -274,7 +324,14 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function selectElement(elementId: string | null): void {
+  function selectElement(elementId: string | null, options?: { sceneId?: string }): void {
+    if (elementId && options?.sceneId) {
+      edit((draft) => {
+        if (draft.scenes.some((scene) => scene.id === options.sceneId)) {
+          draft.activeSceneId = options.sceneId!
+        }
+      })
+    }
     selectedElementId.value = elementId
   }
 
@@ -323,6 +380,34 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     } catch (error) {
       platform.toast(error instanceof Error ? error.message : 'Upload failed', 'error')
     }
+  }
+
+  const MIN_ELEMENT_TIMELINE_DURATION_SEC = 0.1
+
+  function updateElementTiming(
+    sceneId: string,
+    elementId: string,
+    patch: { startTime?: number; endTime?: number },
+  ): void {
+    edit((draft) => {
+      const scene = draft.scenes.find((item) => item.id === sceneId)
+      const el = scene?.elements.find((item) => item.id === elementId)
+      if (!scene || !el) return
+      const minDur = MIN_ELEMENT_TIMELINE_DURATION_SEC
+      let start = patch.startTime ?? el.startTime
+      let end = patch.endTime ?? el.endTime
+      start = Math.max(0, Math.min(start, scene.durationSec - minDur))
+      end = Math.max(start + minDur, Math.min(end, scene.durationSec))
+      el.startTime = Math.round(start * 100) / 100
+      el.endTime = Math.round(end * 100) / 100
+      el.animation = sanitizeAnimation(el.animation, scene.durationSec, el.startTime, el.endTime)
+    })
+  }
+
+  function updateSelectedElementTiming(patch: { startTime?: number; endTime?: number }): void {
+    const id = selectedElementId.value
+    if (!id) return
+    updateElementTiming(doc.value.activeSceneId, id, patch)
   }
 
   function patchSelectedElement(patch: Partial<StoryflowElement>): void {
@@ -434,6 +519,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     doc,
     hydrated,
     scene,
+    sceneSegments,
+    totalDurationSec,
+    activeSceneSegment,
+    sceneLocalTimeSec,
     selectedElementId,
     selectedElement,
     projectAssets,
@@ -442,6 +531,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     setName,
     newProject,
     setActiveScene,
+    seekSceneLocal,
     addNewScene,
     duplicateSceneById,
     deleteSceneById,
@@ -462,6 +552,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     alignSelectedVertical,
     patchShapeSelected,
     updateElementFromCanvas,
+    updateElementTiming,
+    updateSelectedElementTiming,
     patchAnimationSelected,
     previewSelectedElement,
     playback,

@@ -50,7 +50,7 @@ function onEntranceEnabled(value: boolean): void {
     patch.startSec = el.value.startTime
   }
   store.patchAnimationSelected({ entrance: patch })
-  if (value) store.playback.seek(patch.startSec ?? el.value.animation.entrance.startSec)
+  if (value) store.seekSceneLocal(patch.startSec ?? el.value.animation.entrance.startSec)
 }
 
 function onExitEnabled(value: boolean): void {

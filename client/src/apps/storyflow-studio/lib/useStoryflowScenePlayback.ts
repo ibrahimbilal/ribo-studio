@@ -1,9 +1,10 @@
-import { advancePlaybackClock, seekPlaybackClock } from '@shared/storyflowAnimationTimeline'
+import { advancePlaybackClock } from '@shared/storyflowAnimationTimeline'
+import { seekStoryflowGlobalTime } from '@shared/storyflowTimeline'
 import { onScopeDispose, readonly, ref } from 'vue'
 
 export type StoryflowPreviewMode = 'edit' | 'scene' | 'element'
 
-export function useStoryflowScenePlayback(getSceneDuration: () => number) {
+export function useStoryflowScenePlayback(getTotalDuration: () => number) {
   const timeSec = ref(0)
   const playing = ref(false)
   const loop = ref(false)
@@ -24,7 +25,7 @@ export function useStoryflowScenePlayback(getSceneDuration: () => number) {
     if (!lastTickMs) lastTickMs = now
     const deltaSec = (now - lastTickMs) / 1000
     lastTickMs = now
-    const duration = getSceneDuration()
+    const duration = getTotalDuration()
     const next = advancePlaybackClock(timeSec.value, deltaSec, duration, loop.value)
     timeSec.value = next
     if (!loop.value && next >= duration) {
@@ -37,7 +38,7 @@ export function useStoryflowScenePlayback(getSceneDuration: () => number) {
 
   function play(): void {
     if (previewMode.value === 'edit') previewMode.value = 'scene'
-    const duration = getSceneDuration()
+    const duration = getTotalDuration()
     if (timeSec.value >= duration) timeSec.value = 0
     playing.value = true
     stopRaf()
@@ -57,7 +58,7 @@ export function useStoryflowScenePlayback(getSceneDuration: () => number) {
   }
 
   function seek(sec: number): void {
-    timeSec.value = seekPlaybackClock(sec, getSceneDuration())
+    timeSec.value = seekStoryflowGlobalTime(sec, getTotalDuration())
     if (playing.value) {
       stopRaf()
       rafId = requestAnimationFrame(tick)
@@ -79,15 +80,12 @@ export function useStoryflowScenePlayback(getSceneDuration: () => number) {
   function previewElement(elementId: string): void {
     isolateElementId.value = elementId
     previewMode.value = 'element'
-    restart()
-    play()
+    pause()
   }
 
   function resetForSceneChange(): void {
-    pause()
-    timeSec.value = 0
     isolateElementId.value = null
-    if (previewMode.value !== 'edit') previewMode.value = 'scene'
+    if (previewMode.value === 'element') previewMode.value = 'scene'
   }
 
   onScopeDispose(() => stopRaf())
