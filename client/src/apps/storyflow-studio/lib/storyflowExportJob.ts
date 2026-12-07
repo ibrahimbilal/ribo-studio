@@ -1,6 +1,6 @@
 import {
   storyflowExportFrameCount,
-  storyflowFrameTimestampSec,
+  storyflowExportFrameTimestampSec,
   type StoryflowExportRequest,
 } from '@shared/storyflowExport'
 import type { StoryflowDocument } from '@shared/storyflowProject'
@@ -85,7 +85,7 @@ export async function submitStoryflowExport(input: StoryflowExportInput): Promis
   const frames: Blob[] = []
   for (let index = 0; index < frameCount; index += 1) {
     if (input.signal.aborted) throw new DOMException('The export was cancelled.', 'AbortError')
-    const timeSec = storyflowFrameTimestampSec(index, settings.fps)
+    const timeSec = storyflowExportFrameTimestampSec(index, settings.fps)
     renderStoryflowExportFrame(ctx, doc, timeSec, settings.width, settings.height, images)
     frames.push(await canvasToJpegBlob(canvas, 0.92))
     input.onUpdate({

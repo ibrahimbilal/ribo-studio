@@ -12,6 +12,9 @@ export const outputsDir = path.join(tmpDir, 'outputs')
 export const incomingDir = path.join(tmpDir, 'incoming')
 /** Multer staging for StoryFlow frame/audio uploads before they are moved into a job folder. */
 export const storyflowUploadDir = path.join(jobsDir, '_storyflow-upload')
+
+/** Non-job folders under `jobs/` that must survive startup sweeps and purgeJobDirs. */
+export const PRESERVED_JOB_DIR_NAMES = new Set(['_storyflow-upload'])
 export const upscalerDir = path.join(tmpDir, 'upscaler')
 export const looperPreviewDir = path.join(tmpDir, 'looper-previews')
 const registryPath = path.join(tmpDir, 'registry.json')
@@ -135,6 +138,7 @@ export async function purgeJobDirs(keepIds: ReadonlySet<string> = new Set()): Pr
   }
   for (const name of names) {
     if (keepIds.has(name)) continue
+    if (PRESERVED_JOB_DIR_NAMES.has(name)) continue
     await rm(path.join(jobsDir, name), { recursive: true, force: true }).catch(() => undefined)
   }
 }
@@ -327,6 +331,7 @@ async function deleteOlder(directory: string, olderThan: number): Promise<void> 
     return
   }
   for (const name of names) {
+    if (directory === jobsDir && PRESERVED_JOB_DIR_NAMES.has(name)) continue
     const full = path.join(directory, name)
     try {
       const info = await stat(full)

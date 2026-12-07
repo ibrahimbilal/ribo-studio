@@ -1,5 +1,5 @@
 import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
-import { presentationForElement } from '@shared/storyflowPresentation'
+import { exportElementPaint } from '@shared/storyflowExportPaint'
 import { previewScaleForBox } from '@shared/storyflowLayout'
 import {
   STORYFLOW_CANVAS_COLOR,
@@ -11,6 +11,36 @@ import {
 } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
+
+let sceneScratchCanvas: HTMLCanvasElement | null = null
+
+function sceneScratchContext(width: number, height: number): CanvasRenderingContext2D {
+  if (!sceneScratchCanvas) sceneScratchCanvas = document.createElement('canvas')
+  if (sceneScratchCanvas.width !== width) sceneScratchCanvas.width = width
+  if (sceneScratchCanvas.height !== height) sceneScratchCanvas.height = height
+  const ctx = sceneScratchCanvas.getContext('2d')
+  if (!ctx) throw new Error('Could not render a StoryFlow scene layer.')
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  return ctx
+}
+
+function paintSceneLayer(
+  ctx: CanvasRenderingContext2D,
+  scene: StoryflowScene,
+  localTimeSec: number,
+  layoutScale: number,
+  width: number,
+  height: number,
+  images: Map<string, HTMLImageElement>,
+): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  ctx.clearRect(0, 0, width, height)
+  ctx.fillStyle = STORYFLOW_CANVAS_COLOR
+  ctx.fillRect(0, 0, width, height)
+  drawScene(ctx, scene, localTimeSec, layoutScale, images)
+}
 
 export async function preloadStoryflowExportImages(
   assetUrls: Record<string, string>,
@@ -55,17 +85,40 @@ export function renderStoryflowExportFrame(
     ? (doc.scenes.find((scene) => scene.id === transition.blendSceneId) ?? null)
     : null
   const blendMix = transition?.blendMix ?? 0
-
-  ctx.save()
-  ctx.globalAlpha = 1 - blendMix
-  drawScene(ctx, primaryScene, transition?.primaryLocalTimeSec ?? 0, layoutScale, images)
-  ctx.restore()
+  const primaryAlpha = 1 - blendMix
+  const scratch = sceneScratchContext(width, height)
 
   if (blendScene && blendMix > 0) {
+    paintSceneLayer(
+      scratch,
+      primaryScene,
+      transition?.primaryLocalTimeSec ?? 0,
+      layoutScale,
+      width,
+      height,
+      images,
+    )
+    ctx.save()
+    ctx.globalAlpha = primaryAlpha
+    ctx.drawImage(scratch.canvas, 0, 0)
+    ctx.restore()
+
+    paintSceneLayer(scratch, blendScene, transition?.blendLocalTimeSec ?? 0, layoutScale, width, height, images)
     ctx.save()
     ctx.globalAlpha = blendMix
-    drawScene(ctx, blendScene, transition?.blendLocalTimeSec ?? 0, layoutScale, images)
+    ctx.drawImage(scratch.canvas, 0, 0)
     ctx.restore()
+  } else {
+    paintSceneLayer(
+      scratch,
+      primaryScene,
+      transition?.primaryLocalTimeSec ?? 0,
+      layoutScale,
+      width,
+      height,
+      images,
+    )
+    ctx.drawImage(scratch.canvas, 0, 0)
   }
 
   if (transition?.overlayColor && transition.overlayOpacity > 0) {
@@ -87,28 +140,19 @@ function drawScene(
   const sorted = [...scene.elements].sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
   for (const element of sorted) {
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
-    const presentation = presentationForElement(state, false, false)
-    if (presentation.hidden) continue
-    drawElement(ctx, element, presentation.style, layoutScale, images)
+    const paint = exportElementPaint(state, element.opacity)
+    if (paint.opacity <= 0.0001) continue
+    drawElement(ctx, element, paint, layoutScale, images)
   }
-}
-
-function elementOpacity(style: Record<string, string>, element: StoryflowElement): number {
-  const parsed = Number(style.opacity)
-  const base = Number.isFinite(parsed) ? parsed : element.opacity
-  return Math.min(1, Math.max(0, base))
 }
 
 function drawElement(
   ctx: CanvasRenderingContext2D,
   element: StoryflowElement,
-  presentationStyle: Record<string, string>,
+  paint: { opacity: number; translateX: number; translateY: number; scale: number },
   layoutScale: number,
   images: Map<string, HTMLImageElement>,
 ): void {
-  const opacity = elementOpacity(presentationStyle, element)
-  if (opacity <= 0.0001) return
-
   const width = element.width * layoutScale
   const height = element.height * layoutScale
   const x = element.x * layoutScale
@@ -117,9 +161,11 @@ function drawElement(
   const centerY = y + height / 2
 
   ctx.save()
-  ctx.globalAlpha = opacity * ctx.globalAlpha
+  ctx.globalAlpha = paint.opacity * ctx.globalAlpha
   ctx.translate(centerX, centerY)
   ctx.rotate((element.rotation * Math.PI) / 180)
+  ctx.translate(paint.translateX * width, paint.translateY * height)
+  ctx.scale(paint.scale, paint.scale)
   ctx.translate(-width / 2, -height / 2)
 
   if (element.kind === 'image') {

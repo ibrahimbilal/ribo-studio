@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
         class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
         :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
       >
-        <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" class="border-b border-zinc-800" />
+        <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
         <StoryflowElementInspector v-show="inspector === 'element'" />
         <StoryflowVoiceoverPanel v-show="inspector === 'voiceover'" class="min-h-0 flex-1" />
         <div v-show="inspector === 'scene'" class="space-y-4 p-4 text-sm">

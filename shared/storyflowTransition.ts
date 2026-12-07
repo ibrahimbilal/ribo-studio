@@ -39,7 +39,7 @@ export function sceneTransitionAt(
   scenes: StoryflowScene[],
 ): SceneTransitionBlend | null {
   if (!segments.length) return null
-  const located = locateWithNext(globalTimeSec, segments)
+  const located = locateWithNext(globalTimeSec, segments, scenes)
   if (!located) return null
   const scene = scenes.find((item) => item.id === located.segment.sceneId)
   const nextScene = located.next ? scenes.find((item) => item.id === located.next!.sceneId) : null
@@ -85,15 +85,29 @@ export function sceneTransitionAt(
   }
 }
 
+const SEGMENT_BOUNDARY_EPSILON_SEC = 1e-4
+
 function locateWithNext(
   globalTimeSec: number,
   segments: StoryflowSceneSegment[],
+  scenes: StoryflowScene[],
 ): { segment: StoryflowSceneSegment; next: StoryflowSceneSegment | null; localTimeSec: number } | null {
   const clamped = Math.max(0, globalTimeSec)
   for (let index = 0; index < segments.length; index++) {
     const segment = segments[index]!
     const isLast = index === segments.length - 1
-    if (clamped < segment.endSec || isLast) {
+    const scene = scenes.find((item) => item.id === segment.sceneId)
+    const transition = scene?.transition ?? 'cut'
+    const transitionDuration =
+      transition === 'cut'
+        ? 0
+        : clampTransitionDuration(scene?.transitionDurationSec ?? DEFAULT_TRANSITION_DURATION_SEC, segment.durationSec)
+    const onOutgoingTransitionBoundary =
+      !isLast &&
+      transitionDuration > 0 &&
+      clamped >= segment.endSec - SEGMENT_BOUNDARY_EPSILON_SEC &&
+      clamped <= segment.endSec + SEGMENT_BOUNDARY_EPSILON_SEC
+    if (clamped < segment.endSec || isLast || onOutgoingTransitionBoundary) {
       const localTimeSec = Math.min(segment.durationSec, Math.max(0, clamped - segment.startSec))
       const next = isLast ? null : segments[index + 1]!
       return { segment, next, localTimeSec }

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { copyFile, mkdir, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import type { Express, Request, Response } from 'express'
-import multer from 'multer'
+import multer, { type StorageEngine } from 'multer'
 import { storyflowExportFrameCount } from '../../shared/storyflowExport'
 import { parseStoryflowDocument } from '../../shared/storyflowProject'
 import { FRAME_FILE_LIMIT } from '../../shared/screensaverFrames'
@@ -12,8 +12,16 @@ import { jobsDir, storyflowUploadDir } from './storage'
 
 const STORYFLOW_FRAME_CAP = 20_000
 
+const storage: StorageEngine = multer.diskStorage({
+  destination(_req, _file, callback) {
+    void mkdir(storyflowUploadDir, { recursive: true })
+      .then(() => callback(null, storyflowUploadDir))
+      .catch((error) => callback(error as Error, storyflowUploadDir))
+  },
+})
+
 const upload = multer({
-  dest: storyflowUploadDir,
+  storage,
   limits: { fileSize: FRAME_FILE_LIMIT, files: STORYFLOW_FRAME_CAP + 32 },
 })
 
@@ -110,6 +118,8 @@ async function handleStoryflowExport(req: Request, res: Response): Promise<void>
     res.json(view)
   } catch (error) {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined)
+    for (const file of frameFiles) await rm(file.path, { force: true }).catch(() => undefined)
+    for (const file of audioFiles) await rm(file.path, { force: true }).catch(() => undefined)
     res.status(400).json({ error: error instanceof Error ? error.message : 'StoryFlow export failed.' })
   }
 }

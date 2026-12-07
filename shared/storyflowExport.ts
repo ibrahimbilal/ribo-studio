@@ -41,6 +41,12 @@ export function storyflowFrameTimestampSec(frameIndex: number, fps: number): num
   return frameIndex / fps
 }
 
+/** Sample time at the middle of each export frame for smoother scene transitions. */
+export function storyflowExportFrameTimestampSec(frameIndex: number, fps: number): number {
+  if (fps <= 0) return 0
+  return (frameIndex + 0.5) / fps
+}
+
 export function defaultStoryflowExportRequest(doc: StoryflowDocument): StoryflowExportRequest {
   return {
     width: doc.export.width === 3840 ? 3840 : 1920,
