@@ -5,6 +5,14 @@ import {
   type ElementAnimationConfig,
 } from './storyflowAnimation'
 import { clampElementGeometry } from './storyflowLayout'
+import {
+  parseContinuousVoiceover,
+  parseVoiceoverBinding,
+  type StoryflowContinuousVoiceover,
+  type StoryflowVoiceoverBinding,
+} from './storyflowVoiceover'
+
+export type { StoryflowContinuousVoiceover, StoryflowVoiceoverBinding } from './storyflowVoiceover'
 
 export const STORYFLOW_DOCUMENT_VERSION = 1
 export const STORYFLOW_CANVAS_COLOR = '#ffffff'
@@ -78,6 +86,7 @@ export interface StoryflowScene {
   name: string
   durationSec: number
   elements: StoryflowElement[]
+  voiceover?: StoryflowVoiceoverBinding | null
 }
 
 export interface StoryflowExportSettings {
@@ -94,6 +103,7 @@ export interface StoryflowDocument {
   activeSceneId: string
   export: StoryflowExportSettings
   updatedAt: number
+  continuousVoiceover?: StoryflowContinuousVoiceover | null
 }
 
 function newId(): string {
@@ -218,11 +228,13 @@ function parseScene(raw: unknown): StoryflowScene | null {
     }
   }
   elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
+  const voiceover = parseVoiceoverBinding(data.voiceover)
   return {
     id: data.id.trim(),
     name: typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 80) : 'Scene',
     durationSec,
     elements,
+    ...(voiceover ? { voiceover } : {}),
   }
 }
 
@@ -271,6 +283,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   let activeSceneId = typeof data.activeSceneId === 'string' ? data.activeSceneId : scenes[0]!.id
   if (!scenes.some((s) => s.id === activeSceneId)) activeSceneId = scenes[0]!.id
   const exp = data.export && typeof data.export === 'object' ? (data.export as Record<string, unknown>) : {}
+  const continuousVoiceover = parseContinuousVoiceover(data.continuousVoiceover)
   return {
     version: 1,
     id: data.id.trim(),
@@ -286,6 +299,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
       fps: Math.min(60, Math.max(24, Math.round(numberOr(exp.fps, STORYFLOW_DEFAULT_FPS)))),
     },
     updatedAt: numberOr(data.updatedAt, Date.now()),
+    ...(continuousVoiceover ? { continuousVoiceover } : {}),
   }
 }
 
@@ -327,6 +341,7 @@ export function duplicateScene(doc: StoryflowDocument, sceneId: string): Storyfl
   if (!source || doc.scenes.length >= STORYFLOW_MAX_SCENES) return null
   const copy = createStoryflowScene(`${source.name} copy`)
   copy.durationSec = source.durationSec
+  copy.voiceover = source.voiceover ? (JSON.parse(JSON.stringify(source.voiceover)) as StoryflowVoiceoverBinding) : undefined
   copy.elements = source.elements.map((el) => ({
     ...JSON.parse(JSON.stringify(el)) as StoryflowElement,
     id: newId(),

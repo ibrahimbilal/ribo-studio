@@ -4,7 +4,7 @@ import type { PersistedClip, PresetId, ProjectStyle, TitleSpan } from '../types'
 const DB_NAME = 'ribo'
 /** Pre-rebrand IndexedDB name; copied once into `ribo` then deleted. */
 const LEGACY_DB_NAME = 'vvr'
-const DB_VERSION = 6
+const DB_VERSION = 7
 const IMAGE_MOTION_META_KEY = 'project'
 const IMAGE_MOTION_SCREENSAVER_LINKS_KEY = 'screensaver-links'
 const IMAGE_MOTION_MUSIC_KEY = 'music'
@@ -20,6 +20,7 @@ const STORE_NAMES = [
   'thumbnail',
   'image-motion',
   'storyflow',
+  'storyflow-audio',
 ] as const
 
 let legacyDbMigration: Promise<void> | null = null
@@ -58,6 +59,10 @@ function openDbRaw(name: string, version: number): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('thumbnail')) db.createObjectStore('thumbnail')
       if (!db.objectStoreNames.contains('image-motion')) db.createObjectStore('image-motion')
       if (!db.objectStoreNames.contains('storyflow')) db.createObjectStore('storyflow')
+      if (!db.objectStoreNames.contains('storyflow-audio')) {
+        const audio = db.createObjectStore('storyflow-audio', { keyPath: 'id' })
+        audio.createIndex('sha256', 'sha256', { unique: false })
+      }
       const oldVersion = event.oldVersion
       if (oldVersion > 0 && oldVersion < 6) {
         const tx = request.transaction
@@ -743,6 +748,80 @@ export async function listImageAssetsForRef(projectRef: string): Promise<StoredI
   try {
     const all = await requestToPromise<StoredImageAsset[]>(
       db.transaction('assets', 'readonly').objectStore('assets').getAll(),
+    )
+    return all.filter((asset) => asset.refs.includes(projectRef))
+  } finally {
+    db.close()
+  }
+}
+
+export type StoryflowAudioAssetSource = 'recorded' | 'imported'
+
+export interface StoredStoryflowAudioAsset {
+  id: string
+  name: string
+  mime: string
+  byteLength: number
+  durationSec: number
+  sha256: string
+  refs: string[]
+  blob: Blob
+  createdAt: number
+  source: StoryflowAudioAssetSource
+}
+
+export async function getStoryflowAudioAsset(id: string): Promise<StoredStoryflowAudioAsset | null> {
+  const db = await openDb()
+  try {
+    const saved = await requestToPromise(
+      db.transaction('storyflow-audio', 'readonly').objectStore('storyflow-audio').get(id),
+    )
+    return (saved as StoredStoryflowAudioAsset | undefined) ?? null
+  } finally {
+    db.close()
+  }
+}
+
+export async function findStoryflowAudioAssetByHash(sha256: string): Promise<StoredStoryflowAudioAsset | null> {
+  const db = await openDb()
+  try {
+    const index = db.transaction('storyflow-audio', 'readonly').objectStore('storyflow-audio').index('sha256')
+    const saved = await requestToPromise(index.get(sha256))
+    return (saved as StoredStoryflowAudioAsset | undefined) ?? null
+  } finally {
+    db.close()
+  }
+}
+
+export async function saveStoryflowAudioAsset(asset: StoredStoryflowAudioAsset): Promise<void> {
+  const db = await openDb()
+  try {
+    const transaction = db.transaction('storyflow-audio', 'readwrite')
+    transaction.objectStore('storyflow-audio').put(asset)
+    await transactionDone(transaction)
+  } catch (error) {
+    throw storageError(error)
+  } finally {
+    db.close()
+  }
+}
+
+export async function deleteStoryflowAudioAsset(id: string): Promise<void> {
+  const db = await openDb()
+  try {
+    const transaction = db.transaction('storyflow-audio', 'readwrite')
+    transaction.objectStore('storyflow-audio').delete(id)
+    await transactionDone(transaction)
+  } finally {
+    db.close()
+  }
+}
+
+export async function listStoryflowAudioAssetsForRef(projectRef: string): Promise<StoredStoryflowAudioAsset[]> {
+  const db = await openDb()
+  try {
+    const all = await requestToPromise<StoredStoryflowAudioAsset[]>(
+      db.transaction('storyflow-audio', 'readonly').objectStore('storyflow-audio').getAll(),
     )
     return all.filter((asset) => asset.refs.includes(projectRef))
   } finally {

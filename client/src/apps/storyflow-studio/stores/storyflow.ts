@@ -3,6 +3,7 @@ import {
   addElement,
   addScene,
   assetIdsInDocument,
+  type StoryflowVoiceoverBinding,
   createDefaultShapeElement,
   createDefaultTextElement,
   createStoryflowDocument,
@@ -33,9 +34,16 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useStoryflowScenePlayback } from '../lib/useStoryflowScenePlayback'
 import { usePlatformStore } from '../../../stores/platform'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
-import type { StoredImageAsset } from '../../../lib/idb'
+import {
+  audioAssetIdsInDocument,
+  defaultVoiceoverBinding,
+  sanitizeVoiceoverBinding,
+  type StoryflowContinuousVoiceover,
+} from '@shared/storyflowVoiceover'
+import type { StoredImageAsset, StoredStoryflowAudioAsset } from '../../../lib/idb'
 import * as projectLibrary from '../lib/storyflowProjectLibrary'
 import * as assetStore from '../lib/assetStore'
+import * as audioAssetStore from '../lib/audioAssetStore'
 import { translate, type MessageKey } from '../../../i18n'
 
 function cloneDocument(document: StoryflowDocument): StoryflowDocument {
@@ -53,8 +61,12 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   const hydrated = ref(false)
   const selectedElementId = ref<string | null>(null)
   const projectAssets = ref<StoredImageAsset[]>([])
+  const projectAudioAssets = ref<StoredStoryflowAudioAsset[]>([])
   const assetUrls = ref<Record<string, string>>({})
+  const audioUrls = ref<Record<string, string>>({})
+  const voiceoverSessionActive = ref(false)
   let savedAssetIds: string[] = []
+  let savedAudioAssetIds: string[] = []
   let saveTimer = 0
   let initPromise: Promise<void> | null = null
   let applyingProject = false
@@ -131,16 +143,38 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     assetUrls.value = next
   }
 
+  async function refreshAudioUrls(): Promise<void> {
+    const ids = new Set([...audioAssetIdsInDocument(doc.value), ...projectAudioAssets.value.map((a) => a.id)])
+    const next: Record<string, string> = {}
+    for (const id of ids) {
+      if (audioUrls.value[id]) {
+        next[id] = audioUrls.value[id]!
+        continue
+      }
+      const url = await audioAssetStore.getAudioAssetObjectUrl(id)
+      if (url) next[id] = url
+    }
+    for (const [id, url] of Object.entries(audioUrls.value)) {
+      if (!ids.has(id)) URL.revokeObjectURL(url)
+    }
+    audioUrls.value = next
+  }
+
   async function refreshProjectAssets(): Promise<void> {
     projectAssets.value = await assetStore.listProjectAssets(doc.value.id)
+    projectAudioAssets.value = await audioAssetStore.listProjectAudioAssets(doc.value.id)
     await refreshAssetUrls()
+    await refreshAudioUrls()
   }
 
   async function saveNow(): Promise<void> {
     window.clearTimeout(saveTimer)
     const nextIds = assetIdsInDocument(doc.value)
+    const nextAudioIds = audioAssetIdsInDocument(doc.value)
     await assetStore.syncProjectAssets(doc.value.id, savedAssetIds, nextIds)
+    await audioAssetStore.syncProjectAudioAssets(doc.value.id, savedAudioAssetIds, nextAudioIds)
     savedAssetIds = nextIds
+    savedAudioAssetIds = nextAudioIds
     await projectLibrary.saveStoryflowProjectRecord(doc.value)
     await projectLibrary.saveStoryflowProjectMeta(doc.value.id, { updatedAt: doc.value.updatedAt })
     await projectLibrary.saveStoryflowActiveId(doc.value.id)
@@ -152,6 +186,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     selectedElementId.value = null
     doc.value = cloneDocument(project)
     savedAssetIds = assetIdsInDocument(project)
+    savedAudioAssetIds = audioAssetIdsInDocument(project)
     await refreshProjectAssets()
     applyingProject = false
   }
@@ -189,6 +224,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       if (!activeId) {
         doc.value = createStoryflowDocument()
         savedAssetIds = []
+        savedAudioAssetIds = []
         await projectLibrary.saveStoryflowProjectRecord(doc.value)
         await projectLibrary.saveStoryflowActiveId(doc.value.id)
       } else {
@@ -200,6 +236,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       platform.toast(error instanceof Error ? error.message : 'Could not load storyflow projects.', 'error')
       doc.value = createStoryflowDocument()
       savedAssetIds = []
+      savedAudioAssetIds = []
     } finally {
       hydrated.value = true
     }
@@ -211,16 +248,19 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
     const previousId = doc.value.id
     const previousAssetIds = [...savedAssetIds]
+    const previousAudioAssetIds = [...savedAudioAssetIds]
 
     applyingProject = true
     selectedElementId.value = null
     playback.exitPreview()
     doc.value = createStoryflowDocument()
     savedAssetIds = []
+    savedAudioAssetIds = []
     applyingProject = false
 
     if (previousId !== doc.value.id) {
       await assetStore.syncProjectAssets(previousId, previousAssetIds, [])
+      await audioAssetStore.syncProjectAudioAssets(previousId, previousAudioAssetIds, [])
       await projectLibrary.deleteStoryflowProjectData(previousId)
     }
     await saveNow()
@@ -233,7 +273,24 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function setActiveScene(sceneId: string, options?: { seek?: 'start' | 'keep' }): void {
+  function setVoiceoverSessionActive(active: boolean): void {
+    voiceoverSessionActive.value = active
+  }
+
+  function canLeaveVoiceoverSession(): boolean {
+    if (!voiceoverSessionActive.value) return true
+    return window.confirm(msg('storyflow.voiceover.leaveWhileRecording'))
+  }
+
+  function setActiveScene(sceneId: string, options?: { seek?: 'start' | 'keep'; skipVoiceoverGuard?: boolean }): void {
+    if (
+      !options?.skipVoiceoverGuard &&
+      sceneId !== doc.value.activeSceneId &&
+      !canLeaveVoiceoverSession()
+    ) {
+      return
+    }
+    if (sceneId !== doc.value.activeSceneId) setVoiceoverSessionActive(false)
     edit((draft) => {
       if (draft.scenes.some((s) => s.id === sceneId)) draft.activeSceneId = sceneId
     })
@@ -515,6 +572,102 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
+  function patchSceneVoiceover(sceneId: string, binding: StoryflowVoiceoverBinding | null): void {
+    edit((draft) => {
+      const target = draft.scenes.find((item) => item.id === sceneId)
+      if (!target) return
+      target.voiceover = binding
+    })
+  }
+
+  function patchContinuousVoiceover(binding: StoryflowContinuousVoiceover | null): void {
+    edit((draft) => {
+      draft.continuousVoiceover = binding
+    })
+  }
+
+  async function persistAudioBlobForScene(
+    sceneId: string,
+    blob: Blob,
+    name: string,
+    source: 'recorded' | 'imported',
+    mime?: string,
+    replace = false,
+  ): Promise<void> {
+    try {
+      if (replace) {
+        const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
+        const previousId = sceneRow?.voiceover?.assetId
+        if (previousId && !window.confirm(msg('storyflow.voiceover.replaceConfirm'))) return
+      }
+      const record = await audioAssetStore.storeAudioBlob(blob, name, doc.value.id, source, mime)
+      const binding = sanitizeVoiceoverBinding(defaultVoiceoverBinding(record.id, source), record.durationSec)
+      patchSceneVoiceover(sceneId, binding)
+      await refreshProjectAssets()
+      platform.toast(msg('storyflow.voiceover.saved'), 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
+    }
+  }
+
+  async function persistAudioBlobForContinuous(
+    blob: Blob,
+    name: string,
+    source: 'recorded' | 'imported',
+    mime?: string,
+    replace = false,
+  ): Promise<void> {
+    try {
+      if (replace && doc.value.continuousVoiceover?.assetId && !window.confirm(msg('storyflow.voiceover.replaceConfirm'))) {
+        return
+      }
+      const record = await audioAssetStore.storeAudioBlob(blob, name, doc.value.id, source, mime)
+      const base = sanitizeVoiceoverBinding(defaultVoiceoverBinding(record.id, source), record.durationSec)
+      patchContinuousVoiceover({ ...base, enabled: true })
+      await refreshProjectAssets()
+      platform.toast(msg('storyflow.voiceover.saved'), 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
+    }
+  }
+
+  function updateSceneVoiceoverSettings(sceneId: string, patch: Partial<StoryflowVoiceoverBinding>): void {
+    edit((draft) => {
+      const target = draft.scenes.find((item) => item.id === sceneId)
+      if (!target?.voiceover) return
+      const asset = projectAudioAssets.value.find((item) => item.id === target.voiceover!.assetId)
+      const duration = asset?.durationSec ?? 0
+      target.voiceover = sanitizeVoiceoverBinding({ ...target.voiceover, ...patch }, duration)
+    })
+  }
+
+  function updateContinuousVoiceoverSettings(patch: Partial<StoryflowContinuousVoiceover>): void {
+    edit((draft) => {
+      if (!draft.continuousVoiceover) return
+      const asset = projectAudioAssets.value.find((item) => item.id === draft.continuousVoiceover!.assetId)
+      const duration = asset?.durationSec ?? 0
+      draft.continuousVoiceover = {
+        ...sanitizeVoiceoverBinding({ ...draft.continuousVoiceover, ...patch }, duration),
+        enabled: patch.enabled ?? draft.continuousVoiceover.enabled,
+      }
+    })
+  }
+
+  function clearSceneVoiceover(sceneId: string): void {
+    if (!window.confirm(msg('storyflow.voiceover.deleteConfirm'))) return
+    patchSceneVoiceover(sceneId, null)
+  }
+
+  function clearContinuousVoiceover(): void {
+    if (!window.confirm(msg('storyflow.voiceover.deleteConfirm'))) return
+    patchContinuousVoiceover(null)
+  }
+
+  function audioAssetForId(assetId: string | null | undefined): StoredStoryflowAudioAsset | null {
+    if (!assetId) return null
+    return projectAudioAssets.value.find((item) => item.id === assetId) ?? null
+  }
+
   return {
     doc,
     hydrated,
@@ -526,7 +679,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     selectedElementId,
     selectedElement,
     projectAssets,
+    projectAudioAssets,
     assetUrls,
+    audioUrls,
+    voiceoverSessionActive,
     init,
     setName,
     newProject,
@@ -558,5 +714,15 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     previewSelectedElement,
     playback,
     flushSave: saveNow,
+    setVoiceoverSessionActive,
+    patchSceneVoiceover,
+    patchContinuousVoiceover,
+    persistAudioBlobForScene,
+    persistAudioBlobForContinuous,
+    updateSceneVoiceoverSettings,
+    updateContinuousVoiceoverSettings,
+    clearSceneVoiceover,
+    clearContinuousVoiceover,
+    audioAssetForId,
   }
 })

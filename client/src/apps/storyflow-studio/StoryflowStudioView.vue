@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clapperboard, MonitorPlay, PanelsTopLeft, SlidersHorizontal } from '@lucide/vue'
+import { Clapperboard, Mic, MonitorPlay, PanelsTopLeft, SlidersHorizontal } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
 import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
@@ -8,11 +8,12 @@ import { useI18n } from '../../i18n'
 import StoryflowAssetPanel from './components/StoryflowAssetPanel.vue'
 import StoryflowEditorCanvas from './components/StoryflowEditorCanvas.vue'
 import StoryflowElementInspector from './components/StoryflowElementInspector.vue'
+import StoryflowVoiceoverPanel from './components/StoryflowVoiceoverPanel.vue'
 import StoryflowSceneList from './components/StoryflowSceneList.vue'
 import StoryflowTimeline from './components/StoryflowTimeline.vue'
 import { useStoryflowStore } from './stores/storyflow'
 
-const STORYFLOW_INSPECTOR_TABS = ['scene', 'element'] as const
+const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover'] as const
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -21,6 +22,7 @@ const inspector = usePersistedSettingsTab('storyflow', STORYFLOW_INSPECTOR_TABS,
 const inspectorTabs = computed(() => [
   { id: 'scene' as const, label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
   { id: 'element' as const, label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
+  { id: 'voiceover' as const, label: t('storyflow.settings.tabVoiceover'), icon: Mic },
 ])
 const tabs = computed(() => [
   { id: 'source' as const, label: t('storyflow.tabSource'), icon: Clapperboard },
@@ -78,6 +80,7 @@ onBeforeUnmount(() => {
       >
         <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" class="border-b border-zinc-800" />
         <StoryflowElementInspector v-show="inspector === 'element'" />
+        <StoryflowVoiceoverPanel v-show="inspector === 'voiceover'" class="min-h-0 flex-1" />
         <div v-show="inspector === 'scene'" class="space-y-4 p-4 text-sm">
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.scenes.duration') }}</span>

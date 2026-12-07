@@ -7,6 +7,7 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+- 2026-12-07 — **StoryFlow Phase 3 voiceover:** per-scene + continuous narration; MediaRecorder + import; IndexedDB `storyflow-audio`; Voiceover settings tab; `shared/storyflowVoiceover.ts`; DB v7.
 - 2026-12-07 — **StoryFlow full rename:** `explainer*` → `storyflow*` (app path, shared modules, Pinia, i18n namespace, components); IndexedDB v6 migrates `explainer` → `storyflow` store; redirects from `/explainer`.
 - 2026-12-07 — **StoryFlow Phase 2:** `shared/storyflowAnimation*.ts` timeline + Animate.css presets; per-element entrance/exit in `storyflowProject` v1; client preview + inspector controls; `npm run test:storyflow`.
 - 2026-12-07 — **StoryFlow Phase 1:** scene editor, IDB multi-project library, `shared/storyflowProject.ts`.
