@@ -1,0 +1,407 @@
+<script setup lang="ts">
+import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
+import { STORYFLOW_CANVAS_COLOR, type StoryflowElement } from '@shared/storyflowProject'
+import { previewScaleForBox } from '@shared/storyflowLayout'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from '../../../i18n'
+import { presentationForElement } from '../lib/storyflowAnimationStyle'
+import { useStoryflowStore } from '../stores/storyflow'
+import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
+
+const store = useStoryflowStore()
+const { t } = useI18n()
+const shell = ref<HTMLElement | null>(null)
+const scale = ref(0.4)
+const displaySize = ref({ width: 768, height: 432 })
+const editingTextId = ref<string | null>(null)
+const textEditorRef = ref<HTMLTextAreaElement | null>(null)
+const contextMenu = ref({ open: false, x: 0, y: 0 })
+
+type Gesture =
+  | { kind: 'move'; id: string; startX: number; startY: number; originX: number; originY: number }
+  | {
+      kind: 'resize'
+      id: string
+      handle: string
+      startX: number
+      startY: number
+      originX: number
+      originY: number
+      originW: number
+      originH: number
+    }
+  | { kind: 'rotate'; id: string; cx: number; cy: number; startAngle: number; originRot: number }
+
+let gesture: Gesture | null = null
+let resizeObserver: ResizeObserver | null = null
+
+const exportW = computed(() => store.doc.export.width)
+const exportH = computed(() => store.doc.export.height)
+const elements = computed(() => [...store.scene.elements].sort((a, b) => a.zIndex - b.zIndex))
+const previewActive = computed(() => store.playback.previewMode !== 'edit')
+const reducedMotion = ref(false)
+
+function handleCursor(handle: string): string {
+  if (handle === 'nw' || handle === 'se') return 'nwse-resize'
+  if (handle === 'ne' || handle === 'sw') return 'nesw-resize'
+  if (handle === 'n' || handle === 's') return 'ns-resize'
+  return 'ew-resize'
+}
+
+function animPresentation(el: StoryflowElement) {
+  if (!previewActive.value) {
+    return presentationForElement(
+      {
+        lifecycle: 'hold',
+        activeSlot: 'none',
+        presetId: null,
+        durationSec: 0,
+        easing: 'ease',
+        localSec: 0,
+        opacityMultiplier: el.opacity,
+        hidden: false,
+        entranceComplete: true,
+      },
+      false,
+      reducedMotion.value,
+    )
+  }
+  if (store.playback.isolateElementId && store.playback.isolateElementId !== el.id) {
+    return presentationForElement(
+      {
+        lifecycle: 'hidden',
+        activeSlot: 'none',
+        presetId: null,
+        durationSec: 0,
+        easing: 'ease',
+        localSec: 0,
+        opacityMultiplier: 0,
+        hidden: true,
+        entranceComplete: false,
+      },
+      store.playback.playing,
+      reducedMotion.value,
+    )
+  }
+  const state = elementVisualStateAt(store.playback.timeSec, store.scene.durationSec, el)
+  return presentationForElement(state, store.playback.playing, reducedMotion.value)
+}
+
+function canEditCanvas(): boolean {
+  return !previewActive.value && !store.playback.playing
+}
+
+function resize(): void {
+  if (!shell.value) return
+  const boxW = shell.value.clientWidth
+  const boxH = shell.value.clientHeight
+  const s = previewScaleForBox(exportW.value, exportH.value, boxW, boxH)
+  scale.value = s
+  displaySize.value = {
+    width: Math.round(exportW.value * s),
+    height: Math.round(exportH.value * s),
+  }
+}
+
+function elementStyle(el: StoryflowElement): Record<string, string> {
+  const s = scale.value
+  return {
+    left: `${el.x * s}px`,
+    top: `${el.y * s}px`,
+    width: `${el.width * s}px`,
+    height: `${el.height * s}px`,
+    transform: `rotate(${el.rotation}deg)`,
+    opacity: previewActive.value ? '1' : String(el.opacity),
+    zIndex: String(el.zIndex),
+  }
+}
+
+function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, string> {
+  return {
+    fontFamily: el.fontFamily,
+    fontSize: `${el.fontSize * scale.value}px`,
+    fontWeight: String(el.fontWeight),
+    color: el.color,
+    textAlign: el.textAlign,
+  }
+}
+
+function shapeStyle(el: StoryflowElement & { kind: 'shape' }): Record<string, string> {
+  const borderW = Math.max(1, el.strokeWidth * scale.value)
+  return {
+    backgroundColor: el.fill,
+    border: `${borderW}px solid ${el.stroke}`,
+    borderRadius: el.shapeKind === 'ellipse' ? '50%' : '0',
+  }
+}
+
+function onStagePointerDown(event: PointerEvent): void {
+  if (event.target === event.currentTarget) {
+    finishTextEdit()
+    store.selectElement(null)
+  }
+}
+
+function onElementPointerDown(event: PointerEvent, el: StoryflowElement): void {
+  if (!canEditCanvas() || editingTextId.value === el.id) return
+  event.stopPropagation()
+  store.selectElement(el.id)
+  gesture = {
+    kind: 'move',
+    id: el.id,
+    startX: event.clientX,
+    startY: event.clientY,
+    originX: el.x,
+    originY: el.y,
+  }
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+}
+
+function onElementContextMenu(event: MouseEvent, el: StoryflowElement): void {
+  if (!canEditCanvas()) return
+  event.preventDefault()
+  event.stopPropagation()
+  finishTextEdit()
+  store.selectElement(el.id)
+  contextMenu.value = { open: true, x: event.clientX, y: event.clientY }
+}
+
+function onTextDblClick(event: MouseEvent, el: StoryflowElement): void {
+  if (!canEditCanvas() || el.kind !== 'text') return
+  event.stopPropagation()
+  gesture = null
+  store.selectElement(el.id)
+  editingTextId.value = el.id
+}
+
+async function focusTextEditor(): Promise<void> {
+  await nextTick()
+  const field = textEditorRef.value
+  if (!field) return
+  field.focus()
+  field.select()
+}
+
+function finishTextEdit(): void {
+  editingTextId.value = null
+}
+
+function onResizePointerDown(event: PointerEvent, el: StoryflowElement, handle: string): void {
+  event.stopPropagation()
+  store.selectElement(el.id)
+  gesture = {
+    kind: 'resize',
+    id: el.id,
+    handle,
+    startX: event.clientX,
+    startY: event.clientY,
+    originX: el.x,
+    originY: el.y,
+    originW: el.width,
+    originH: el.height,
+  }
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+}
+
+function onRotatePointerDown(event: PointerEvent, el: StoryflowElement): void {
+  event.stopPropagation()
+  const parent = (event.currentTarget as HTMLElement).parentElement
+  const rect = parent?.getBoundingClientRect()
+  if (!rect) return
+  const cx = rect.left + rect.width / 2
+  const cy = rect.top + rect.height / 2
+  const startAngle = Math.atan2(event.clientY - cy, event.clientX - cx)
+  gesture = {
+    kind: 'rotate',
+    id: el.id,
+    cx,
+    cy,
+    startAngle,
+    originRot: el.rotation,
+  }
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+}
+
+function onPointerMove(event: PointerEvent): void {
+  if (!gesture) return
+  const s = scale.value
+  if (gesture.kind === 'move') {
+    const dx = (event.clientX - gesture.startX) / s
+    const dy = (event.clientY - gesture.startY) / s
+    store.updateElementFromCanvas(gesture.id, {
+      x: Math.round(gesture.originX + dx),
+      y: Math.round(gesture.originY + dy),
+    })
+    return
+  }
+  if (gesture.kind === 'rotate') {
+    const angle = Math.atan2(event.clientY - gesture.cy, event.clientX - gesture.cx)
+    const deg = gesture.originRot + ((angle - gesture.startAngle) * 180) / Math.PI
+    store.updateElementFromCanvas(gesture.id, { rotation: Math.round(deg) })
+    return
+  }
+  const dx = (event.clientX - gesture.startX) / s
+  const dy = (event.clientY - gesture.startY) / s
+  let x = gesture.originX
+  let y = gesture.originY
+  let w = gesture.originW
+  let h = gesture.originH
+  if (gesture.handle.includes('e')) w = gesture.originW + dx
+  if (gesture.handle.includes('s')) h = gesture.originH + dy
+  if (gesture.handle.includes('w')) {
+    w = gesture.originW - dx
+    x = gesture.originX + dx
+  }
+  if (gesture.handle.includes('n')) {
+    h = gesture.originH - dy
+    y = gesture.originY + dy
+  }
+  store.updateElementFromCanvas(gesture.id, {
+    x: Math.round(x),
+    y: Math.round(y),
+    width: Math.round(Math.max(8, w)),
+    height: Math.round(Math.max(8, h)),
+  })
+}
+
+function onPointerUp(): void {
+  gesture = null
+}
+
+onMounted(() => {
+  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  resize()
+  resizeObserver = new ResizeObserver(() => resize())
+  if (shell.value) resizeObserver.observe(shell.value)
+  requestAnimationFrame(() => resize())
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('pointercancel', onPointerUp)
+})
+
+watch(
+  () => store.hydrated,
+  (ready) => {
+    if (ready) requestAnimationFrame(() => resize())
+  },
+)
+
+watch(editingTextId, (id) => {
+  if (id) void focusTextEditor()
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerUp)
+})
+
+watch(() => store.doc.activeSceneId, () => {
+  store.selectElement(null)
+  finishTextEdit()
+})
+watch(() => store.selectedElementId, (id) => {
+  if (!id) finishTextEdit()
+})
+</script>
+
+<template>
+  <div ref="shell" class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+    <div
+      class="relative overflow-hidden shadow-lg ring-1 ring-zinc-700"
+      :style="{
+        width: `${displaySize.width}px`,
+        height: `${displaySize.height}px`,
+        backgroundColor: STORYFLOW_CANVAS_COLOR,
+      }"
+      @pointerdown="onStagePointerDown"
+    >
+      <p
+        v-if="!elements.length"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-sm text-zinc-400"
+      >
+        {{ t('storyflow.canvas.empty') }}
+      </p>
+      <div
+        v-for="el in elements"
+        :key="el.id"
+        class="absolute touch-none select-none"
+        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-sky-500' : ''"
+        :style="{
+          ...elementStyle(el),
+          cursor: canEditCanvas() && editingTextId !== el.id ? 'move' : 'default',
+        }"
+        @pointerdown="(e) => onElementPointerDown(e, el)"
+        @contextmenu="(e) => onElementContextMenu(e, el)"
+      >
+        <div
+          class="h-full w-full origin-center"
+          :class="animPresentation(el).classNames"
+          :style="animPresentation(el).style"
+          :key="`${el.id}-${store.playback.timeSec}-${store.playback.playing}-${previewActive}`"
+        >
+          <img
+            v-if="el.kind === 'image' && store.assetUrls[el.assetId]"
+            :src="store.assetUrls[el.assetId]"
+            class="pointer-events-none h-full w-full object-contain"
+            alt=""
+          />
+          <textarea
+            v-else-if="el.kind === 'text' && editingTextId === el.id"
+            ref="textEditorRef"
+            class="field h-full w-full resize-none border-0 bg-transparent p-1 leading-tight shadow-none outline-none"
+            :class="el.textAlign === 'center' ? 'text-center' : el.textAlign === 'right' ? 'text-right' : 'text-left'"
+            :style="textStyle(el)"
+            :value="el.content"
+            @input="store.patchTextSelected({ content: ($event.target as HTMLTextAreaElement).value })"
+            @blur="finishTextEdit"
+            @keydown.escape.prevent="finishTextEdit"
+            @pointerdown.stop
+            @dblclick.stop
+          />
+          <div
+            v-else-if="el.kind === 'text'"
+            class="flex h-full w-full items-center overflow-hidden px-1 leading-tight"
+            :class="el.textAlign === 'center' ? 'justify-center text-center' : el.textAlign === 'right' ? 'justify-end text-right' : 'justify-start text-left'"
+            :style="textStyle(el)"
+            @dblclick.stop="(e) => onTextDblClick(e, el)"
+          >
+            {{ el.content }}
+          </div>
+          <div v-else-if="el.kind === 'shape'" class="h-full w-full box-border" :style="shapeStyle(el)" />
+        </div>
+        <template v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id">
+          <span
+            v-for="handle in ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']"
+            :key="handle"
+            class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-sky-500"
+            :class="{
+              'left-0 top-0': handle === 'nw',
+              'left-1/2 top-0': handle === 'n',
+              'left-full top-0': handle === 'ne',
+              'left-full top-1/2': handle === 'e',
+              'left-full top-full': handle === 'se',
+              'left-1/2 top-full': handle === 's',
+              'left-0 top-full': handle === 'sw',
+              'left-0 top-1/2': handle === 'w',
+            }"
+            :style="{ cursor: handleCursor(handle) }"
+            @pointerdown.stop="(e) => onResizePointerDown(e, el, handle)"
+          />
+          <span
+            class="absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-[150%] cursor-grab rounded-full border border-white bg-amber-400 active:cursor-grabbing"
+            @pointerdown.stop="(e) => onRotatePointerDown(e, el)"
+          />
+        </template>
+      </div>
+    </div>
+
+    <StoryflowElementContextMenu
+      :open="contextMenu.open && Boolean(store.selectedElementId)"
+      :x="contextMenu.x"
+      :y="contextMenu.y"
+      @close="contextMenu.open = false"
+    />
+  </div>
+</template>

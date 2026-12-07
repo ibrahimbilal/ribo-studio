@@ -1,0 +1,470 @@
+import {
+  activeScene,
+  addElement,
+  addScene,
+  assetIdsInDocument,
+  createDefaultShapeElement,
+  createDefaultTextElement,
+  createStoryflowDocument,
+  DEFAULT_STORYFLOW_PROJECT_NAME,
+  createImageElement,
+  deleteElement,
+  deleteScene,
+  duplicateElement,
+  duplicateScene,
+  moveElementLayer,
+  reorderScenes,
+  setSceneDuration,
+  updateElementGeometry,
+  type StoryflowDocument,
+  type StoryflowElement,
+  type StoryflowShapeKind,
+  type StoryflowTextElement,
+} from '@shared/storyflowProject'
+import { sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
+import { alignElementCenterHorizontal, alignElementCenterVertical } from '@shared/storyflowLayout'
+import { defineStore } from 'pinia'
+import { computed, ref, watch } from 'vue'
+import { useStoryflowScenePlayback } from '../lib/useStoryflowScenePlayback'
+import { usePlatformStore } from '../../../stores/platform'
+import { useGlobalSettingsStore } from '../../../stores/globalSettings'
+import type { StoredImageAsset } from '../../../lib/idb'
+import * as projectLibrary from '../lib/storyflowProjectLibrary'
+import * as assetStore from '../lib/assetStore'
+import { translate, type MessageKey } from '../../../i18n'
+
+function cloneDocument(document: StoryflowDocument): StoryflowDocument {
+  return JSON.parse(JSON.stringify(document)) as StoryflowDocument
+}
+
+export const useStoryflowStore = defineStore('storyflow', () => {
+  const platform = usePlatformStore()
+  const globalSettings = useGlobalSettingsStore()
+
+  function msg(key: MessageKey): string {
+    return translate(globalSettings.general.language, key)
+  }
+  const doc = ref<StoryflowDocument>(createStoryflowDocument())
+  const hydrated = ref(false)
+  const selectedElementId = ref<string | null>(null)
+  const projectAssets = ref<StoredImageAsset[]>([])
+  const assetUrls = ref<Record<string, string>>({})
+  let savedAssetIds: string[] = []
+  let saveTimer = 0
+  let initPromise: Promise<void> | null = null
+  let applyingProject = false
+
+  const scene = computed(() => activeScene(doc.value))
+  const selectedElement = computed(() => scene.value.elements.find((e) => e.id === selectedElementId.value) ?? null)
+
+  const playback = useStoryflowScenePlayback(() => scene.value.durationSec)
+
+  watch(
+    () => doc.value.activeSceneId,
+    () => playback.resetForSceneChange(),
+  )
+
+  function scheduleSave(): void {
+    if (!hydrated.value || applyingProject) return
+    window.clearTimeout(saveTimer)
+    saveTimer = window.setTimeout(() => void saveNow(), 400)
+  }
+
+  function edit(mutator: (draft: StoryflowDocument) => void): void {
+    const draft = cloneDocument(doc.value)
+    mutator(draft)
+    draft.updatedAt = Date.now()
+    doc.value = draft
+    scheduleSave()
+  }
+
+  async function refreshAssetUrls(): Promise<void> {
+    const ids = new Set([...assetIdsInDocument(doc.value), ...projectAssets.value.map((a) => a.id)])
+    const next: Record<string, string> = {}
+    for (const id of ids) {
+      if (assetUrls.value[id]) {
+        next[id] = assetUrls.value[id]!
+        continue
+      }
+      const url = await assetStore.getAssetObjectUrl(id)
+      if (url) next[id] = url
+    }
+    for (const [id, url] of Object.entries(assetUrls.value)) {
+      if (!ids.has(id)) URL.revokeObjectURL(url)
+    }
+    assetUrls.value = next
+  }
+
+  async function refreshProjectAssets(): Promise<void> {
+    projectAssets.value = await assetStore.listProjectAssets(doc.value.id)
+    await refreshAssetUrls()
+  }
+
+  async function saveNow(): Promise<void> {
+    window.clearTimeout(saveTimer)
+    const nextIds = assetIdsInDocument(doc.value)
+    await assetStore.syncProjectAssets(doc.value.id, savedAssetIds, nextIds)
+    savedAssetIds = nextIds
+    await projectLibrary.saveStoryflowProjectRecord(doc.value)
+    await projectLibrary.saveStoryflowProjectMeta(doc.value.id, { updatedAt: doc.value.updatedAt })
+    await projectLibrary.saveStoryflowActiveId(doc.value.id)
+    await refreshProjectAssets()
+  }
+
+  async function loadProjectIntoEditor(project: StoryflowDocument): Promise<void> {
+    applyingProject = true
+    selectedElementId.value = null
+    doc.value = cloneDocument(project)
+    savedAssetIds = assetIdsInDocument(project)
+    await refreshProjectAssets()
+    applyingProject = false
+  }
+
+  function isPristineDraft(): boolean {
+    if (doc.value.name.trim() !== DEFAULT_STORYFLOW_PROJECT_NAME) return false
+    if (doc.value.scenes.length !== 1) return false
+    const only = doc.value.scenes[0]
+    return Boolean(only && only.elements.length === 0)
+  }
+
+  function hasProjectContent(): boolean {
+    return !isPristineDraft()
+  }
+
+  async function init(): Promise<void> {
+    if (hydrated.value) return
+    if (initPromise) return initPromise
+    initPromise = restore()
+    try {
+      await initPromise
+    } finally {
+      initPromise = null
+    }
+  }
+
+  async function restore(): Promise<void> {
+    try {
+      const library = await projectLibrary.loadStoryflowLibrary()
+
+      let activeId = library.activeId
+      if (!activeId || !library.projects.some((p) => p.id === activeId)) {
+        activeId = library.projects[0]?.id ?? null
+      }
+      if (!activeId) {
+        doc.value = createStoryflowDocument()
+        savedAssetIds = []
+        await projectLibrary.saveStoryflowProjectRecord(doc.value)
+        await projectLibrary.saveStoryflowActiveId(doc.value.id)
+      } else {
+        const loaded = library.projects.find((p) => p.id === activeId)
+        if (loaded) await loadProjectIntoEditor(loaded)
+      }
+      await refreshProjectAssets()
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : 'Could not load storyflow projects.', 'error')
+      doc.value = createStoryflowDocument()
+      savedAssetIds = []
+    } finally {
+      hydrated.value = true
+    }
+  }
+
+  async function newProject(): Promise<void> {
+    await saveNow()
+    if (hasProjectContent() && !window.confirm(msg('storyflow.newProjectConfirm'))) return
+
+    const previousId = doc.value.id
+    const previousAssetIds = [...savedAssetIds]
+
+    applyingProject = true
+    selectedElementId.value = null
+    playback.exitPreview()
+    doc.value = createStoryflowDocument()
+    savedAssetIds = []
+    applyingProject = false
+
+    if (previousId !== doc.value.id) {
+      await assetStore.syncProjectAssets(previousId, previousAssetIds, [])
+      await projectLibrary.deleteStoryflowProjectData(previousId)
+    }
+    await saveNow()
+    await refreshProjectAssets()
+  }
+
+  function setName(name: string): void {
+    edit((draft) => {
+      draft.name = name.slice(0, 80)
+    })
+  }
+
+  function setActiveScene(sceneId: string): void {
+    edit((draft) => {
+      if (draft.scenes.some((s) => s.id === sceneId)) draft.activeSceneId = sceneId
+    })
+    selectedElementId.value = null
+  }
+
+  function addNewScene(): void {
+    edit((draft) => {
+      addScene(draft)
+    })
+  }
+
+  function duplicateSceneById(sceneId: string): void {
+    edit((draft) => {
+      duplicateScene(draft, sceneId)
+    })
+  }
+
+  function deleteSceneById(sceneId: string): boolean {
+    let ok = false
+    edit((draft) => {
+      ok = deleteScene(draft, sceneId)
+    })
+    selectedElementId.value = null
+    return ok
+  }
+
+  function reorderSceneList(fromIndex: number, toIndex: number): void {
+    edit((draft) => {
+      reorderScenes(draft, fromIndex, toIndex)
+    })
+  }
+
+  function setActiveSceneDuration(durationSec: number): void {
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (s) setSceneDuration(s, durationSec)
+    })
+    playback.seek(Math.min(playback.timeSec.value, scene.value.durationSec))
+  }
+
+  function patchAnimationSelected(patch: {
+    entrance?: Partial<ElementAnimationSlot>
+    exit?: Partial<ElementAnimationSlot>
+  }): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      const el = s?.elements.find((item) => item.id === id)
+      if (!s || !el) return
+      el.animation = sanitizeAnimation(
+        {
+          entrance: { ...el.animation.entrance, ...patch.entrance },
+          exit: { ...el.animation.exit, ...patch.exit },
+        },
+        s.durationSec,
+        el.startTime,
+        el.endTime,
+      )
+    })
+  }
+
+  function previewSelectedElement(): void {
+    const id = selectedElementId.value
+    if (!id) return
+    playback.previewElement(id)
+  }
+
+  function renameScene(sceneId: string, name: string): void {
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === sceneId)
+      if (s) s.name = name.slice(0, 80)
+    })
+  }
+
+  function selectElement(elementId: string | null): void {
+    selectedElementId.value = elementId
+  }
+
+  function addText(): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = createDefaultTextElement(s)
+      addElement(s, el)
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function addShape(shapeKind: StoryflowShapeKind): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = createDefaultShapeElement(s, shapeKind)
+      addElement(s, el)
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function addImageFromAsset(asset: StoredImageAsset): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = createImageElement(s, asset.id, asset.width, asset.height)
+      if (!el) return
+      addElement(s, el)
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  async function uploadAsset(file: File): Promise<void> {
+    try {
+      const record = await assetStore.storeImageBlob(file, file.name, doc.value.id)
+      await refreshProjectAssets()
+      platform.toast(`${record.name} uploaded`, 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : 'Upload failed', 'error')
+    }
+  }
+
+  function patchSelectedElement(patch: Partial<StoryflowElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = s.elements.find((item) => item.id === id)
+      if (!el) return
+      Object.assign(el, patch)
+      if (
+        patch.x !== undefined ||
+        patch.y !== undefined ||
+        patch.width !== undefined ||
+        patch.height !== undefined ||
+        patch.rotation !== undefined ||
+        patch.opacity !== undefined
+      ) {
+        updateElementGeometry(s, id, patch)
+      }
+    })
+  }
+
+  function patchTextSelected(patch: Partial<StoryflowTextElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      const el = s?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'text') return
+      Object.assign(el, patch)
+    })
+  }
+
+  function deleteSelected(): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (s) deleteElement(s, id)
+    })
+    selectedElementId.value = null
+  }
+
+  function duplicateSelected(): void {
+    const id = selectedElementId.value
+    if (!id) return
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const copy = duplicateElement(s, id)
+      if (copy) newId = copy.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function layerSelected(direction: 'up' | 'down'): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (s) moveElementLayer(s, id, direction)
+    })
+  }
+
+  function alignSelectedHorizontal(): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el) return
+      el.x = alignElementCenterHorizontal(el.width, draft.export.width)
+    })
+  }
+
+  function alignSelectedVertical(): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el) return
+      el.y = alignElementCenterVertical(el.height, draft.export.height)
+    })
+  }
+
+  function patchShapeSelected(patch: Partial<{ fill: string; stroke: string; strokeWidth: number }>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'shape') return
+      Object.assign(el, patch)
+    })
+  }
+
+  function updateElementFromCanvas(
+    elementId: string,
+    patch: Partial<Pick<StoryflowElement, 'x' | 'y' | 'width' | 'height' | 'rotation'>>,
+  ): void {
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (s) updateElementGeometry(s, elementId, patch)
+    })
+  }
+
+  return {
+    doc,
+    hydrated,
+    scene,
+    selectedElementId,
+    selectedElement,
+    projectAssets,
+    assetUrls,
+    init,
+    setName,
+    newProject,
+    setActiveScene,
+    addNewScene,
+    duplicateSceneById,
+    deleteSceneById,
+    reorderSceneList,
+    setActiveSceneDuration,
+    renameScene,
+    selectElement,
+    addText,
+    addShape,
+    addImageFromAsset,
+    uploadAsset,
+    patchSelectedElement,
+    patchTextSelected,
+    deleteSelected,
+    duplicateSelected,
+    layerSelected,
+    alignSelectedHorizontal,
+    alignSelectedVertical,
+    patchShapeSelected,
+    updateElementFromCanvas,
+    patchAnimationSelected,
+    previewSelectedElement,
+    playback,
+    flushSave: saveNow,
+  }
+})

@@ -13,6 +13,7 @@ import { useI18n } from '../../i18n'
 import { usePlatformStore } from '../../stores/platform'
 import { useProjectStore } from '../../stores/project'
 import { useImageMotionStore } from '../../apps/image-motion-shorts/stores/imageMotion'
+import { useStoryflowStore } from '../../apps/storyflow-studio/stores/storyflow'
 import { loadShortsMode } from '../../apps/image-motion-shorts/lib/shortsMode'
 import { NAV_LABEL_KEYS } from '../../lib/navLabels'
 
@@ -25,6 +26,7 @@ const screensaver = useScreensaverStore()
 const thumbnail = useThumbnailStore()
 const upscaler = useImageUpscalerStore()
 const audioLooper = useAudioLooperStore()
+const storyflow = useStoryflowStore()
 
 const title = computed(() => {
   const key = NAV_LABEL_KEYS[route.path]
@@ -37,7 +39,8 @@ const showNewProject = computed(() =>
   route.name === 'screensaver' ||
   route.name === 'thumbnails' ||
   route.name === 'upscale' ||
-  route.name === 'looper',
+  route.name === 'looper' ||
+  route.name === 'storyflow',
 )
 
 function startNewProject(): void {
@@ -49,6 +52,7 @@ function startNewProject(): void {
   else if (route.name === 'thumbnails') void thumbnail.newProject()
   else if (route.name === 'upscale') void upscaler.newProject()
   else if (route.name === 'looper') audioLooper.newProject()
+  else if (route.name === 'storyflow') void storyflow.newProject()
 }
 
 const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()

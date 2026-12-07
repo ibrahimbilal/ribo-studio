@@ -1,4 +1,12 @@
-import { Image as ThumbnailIcon, SixteenthNotes, Sparkles, LayoutDashboard, ListVideo, MonitorPlay } from '@lucide/vue'
+import {
+  Clapperboard,
+  Image as ThumbnailIcon,
+  SixteenthNotes,
+  Sparkles,
+  LayoutDashboard,
+  ListVideo,
+  MonitorPlay,
+} from '@lucide/vue'
 import type { Component } from 'vue'
 
 export interface NavItem {
@@ -44,5 +52,12 @@ export const navItems: NavItem[] = [
     icon: SixteenthNotes,
     description:
       'Repeat one or more short audio files to an exact length (1 minute to 12 hours). Simple loop or Seamless crossfade between tracks.',
+  },
+  {
+    path: '/storyflow',
+    label: 'StoryFlow',
+    icon: Clapperboard,
+    description:
+      'Create animated 16:9 stories with scenes, images, text, shapes, and CSS entrance and exit effects.',
   },
 ]

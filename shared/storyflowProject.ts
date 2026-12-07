@@ -1,0 +1,509 @@
+import {
+  defaultElementAnimation,
+  parseAnimation,
+  sanitizeAnimation,
+  type ElementAnimationConfig,
+} from './storyflowAnimation'
+import { clampElementGeometry } from './storyflowLayout'
+
+export const STORYFLOW_DOCUMENT_VERSION = 1
+export const STORYFLOW_CANVAS_COLOR = '#ffffff'
+export const STORYFLOW_EXPORT_WIDTH = 1920
+export const STORYFLOW_EXPORT_HEIGHT = 1080
+export const STORYFLOW_DEFAULT_FPS = 30
+export const STORYFLOW_MAX_SCENES = 50
+export const STORYFLOW_MAX_ELEMENTS_PER_SCENE = 100
+export const STORYFLOW_MAX_IMAGE_BYTES = 40 * 1024 * 1024
+export const DEFAULT_SCENE_DURATION_SEC = 5
+export const DEFAULT_STORYFLOW_PROJECT_NAME = 'Untitled story'
+export const MIN_SCENE_DURATION_SEC = 0.5
+export const MAX_SCENE_DURATION_SEC = 600
+
+export const STORYFLOW_FONT_FAMILIES = ['Inter', 'Montserrat', 'Oswald', 'Anton', 'Bebas Neue'] as const
+export type StoryflowFontFamily = (typeof STORYFLOW_FONT_FAMILIES)[number]
+
+export type StoryflowTextAlign = 'left' | 'center' | 'right'
+export type StoryflowShapeKind = 'rect' | 'ellipse'
+export type StoryflowElementKind = 'image' | 'text' | 'shape'
+
+export interface StoryflowElementBase {
+  id: string
+  kind: StoryflowElementKind
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation: number
+  opacity: number
+  zIndex: number
+  startTime: number
+  endTime: number
+  animation: ElementAnimationConfig
+}
+
+export interface StoryflowImageElement extends StoryflowElementBase {
+  kind: 'image'
+  assetId: string
+  sourceWidth: number
+  sourceHeight: number
+}
+
+export interface StoryflowTextElement extends StoryflowElementBase {
+  kind: 'text'
+  content: string
+  fontFamily: StoryflowFontFamily
+  fontSize: number
+  fontWeight: number
+  color: string
+  textAlign: StoryflowTextAlign
+}
+
+export interface StoryflowShapeElement extends StoryflowElementBase {
+  kind: 'shape'
+  shapeKind: StoryflowShapeKind
+  fill: string
+  stroke: string
+  strokeWidth: number
+}
+
+export type StoryflowElement = StoryflowImageElement | StoryflowTextElement | StoryflowShapeElement
+
+export interface StoryflowScene {
+  id: string
+  name: string
+  durationSec: number
+  elements: StoryflowElement[]
+}
+
+export interface StoryflowExportSettings {
+  width: number
+  height: number
+  fps: number
+}
+
+export interface StoryflowDocument {
+  version: 1
+  id: string
+  name: string
+  scenes: StoryflowScene[]
+  activeSceneId: string
+  export: StoryflowExportSettings
+  updatedAt: number
+}
+
+function newId(): string {
+  return crypto.randomUUID()
+}
+
+function clampOpacity(value: number): number {
+  if (!Number.isFinite(value)) return 1
+  return Math.min(1, Math.max(0, value))
+}
+
+function clampRotation(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  let r = value % 360
+  if (r > 180) r -= 360
+  if (r < -180) r += 360
+  return r
+}
+
+function clampSceneDuration(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_SCENE_DURATION_SEC
+  return Math.min(MAX_SCENE_DURATION_SEC, Math.max(MIN_SCENE_DURATION_SEC, value))
+}
+
+function numberOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+function parseFontFamily(value: unknown): StoryflowFontFamily {
+  if (typeof value === 'string' && (STORYFLOW_FONT_FAMILIES as readonly string[]).includes(value)) {
+    return value as StoryflowFontFamily
+  }
+  return 'Inter'
+}
+
+function parseTextAlign(value: unknown): StoryflowTextAlign {
+  if (value === 'center' || value === 'right') return value
+  return 'left'
+}
+
+function parseShapeKind(value: unknown): StoryflowShapeKind {
+  return value === 'ellipse' ? 'ellipse' : 'rect'
+}
+
+function parseElementBase(raw: Record<string, unknown>, durationSec: number): Omit<StoryflowElementBase, 'kind'> | null {
+  if (typeof raw.id !== 'string' || !raw.id.trim()) return null
+  const geom = clampElementGeometry(
+    numberOr(raw.x, 0),
+    numberOr(raw.y, 0),
+    numberOr(raw.width, 120),
+    numberOr(raw.height, 80),
+  )
+  const startTime = Math.max(0, numberOr(raw.startTime, 0))
+  const endTime = Math.min(durationSec, Math.max(startTime, numberOr(raw.endTime, durationSec)))
+  const animation = sanitizeAnimation(parseAnimation(raw.animation, durationSec), durationSec, startTime, endTime)
+  return {
+    id: raw.id.trim(),
+    x: geom.x,
+    y: geom.y,
+    width: geom.width,
+    height: geom.height,
+    rotation: clampRotation(numberOr(raw.rotation, 0)),
+    opacity: clampOpacity(numberOr(raw.opacity, 1)),
+    zIndex: Math.round(numberOr(raw.zIndex, 0)),
+    startTime,
+    endTime,
+    animation,
+  }
+}
+
+function parseElement(raw: unknown, durationSec: number): StoryflowElement | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  const base = parseElementBase(data, durationSec)
+  if (!base) return null
+  const kind = data.kind
+  if (kind === 'image') {
+    if (typeof data.assetId !== 'string' || !data.assetId.trim()) return null
+    return {
+      ...base,
+      kind: 'image',
+      assetId: data.assetId.trim(),
+      sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
+      sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
+    }
+  }
+  if (kind === 'text') {
+    return {
+      ...base,
+      kind: 'text',
+      content: typeof data.content === 'string' ? data.content : 'Text',
+      fontFamily: parseFontFamily(data.fontFamily),
+      fontSize: Math.min(400, Math.max(8, Math.round(numberOr(data.fontSize, 48)))),
+      fontWeight: Math.min(900, Math.max(100, Math.round(numberOr(data.fontWeight, 600)))),
+      color: typeof data.color === 'string' && data.color ? data.color : '#111827',
+      textAlign: parseTextAlign(data.textAlign),
+    }
+  }
+  if (kind === 'shape') {
+    return {
+      ...base,
+      kind: 'shape',
+      shapeKind: parseShapeKind(data.shapeKind),
+      fill: typeof data.fill === 'string' ? data.fill : '#e5e7eb',
+      stroke: typeof data.stroke === 'string' ? data.stroke : '#9ca3af',
+      strokeWidth: Math.min(48, Math.max(0, Math.round(numberOr(data.strokeWidth, 2)))),
+    }
+  }
+  return null
+}
+
+function parseScene(raw: unknown): StoryflowScene | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  if (typeof data.id !== 'string' || !data.id.trim()) return null
+  const durationSec = clampSceneDuration(numberOr(data.durationSec, DEFAULT_SCENE_DURATION_SEC))
+  const elements: StoryflowElement[] = []
+  if (Array.isArray(data.elements)) {
+    for (const item of data.elements) {
+      const el = parseElement(item, durationSec)
+      if (el) elements.push(el)
+    }
+  }
+  elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
+  return {
+    id: data.id.trim(),
+    name: typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 80) : 'Scene',
+    durationSec,
+    elements,
+  }
+}
+
+export function createStoryflowScene(name = 'Scene'): StoryflowScene {
+  const durationSec = DEFAULT_SCENE_DURATION_SEC
+  return {
+    id: newId(),
+    name: name.slice(0, 80),
+    durationSec,
+    elements: [],
+  }
+}
+
+export function createStoryflowDocument(name = DEFAULT_STORYFLOW_PROJECT_NAME): StoryflowDocument {
+  const scene = createStoryflowScene('Scene 1')
+  const now = Date.now()
+  return {
+    version: STORYFLOW_DOCUMENT_VERSION,
+    id: newId(),
+    name: name.slice(0, 80),
+    scenes: [scene],
+    activeSceneId: scene.id,
+    export: {
+      width: STORYFLOW_EXPORT_WIDTH,
+      height: STORYFLOW_EXPORT_HEIGHT,
+      fps: STORYFLOW_DEFAULT_FPS,
+    },
+    updatedAt: now,
+  }
+}
+
+export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  if (data.version !== STORYFLOW_DOCUMENT_VERSION) return null
+  if (typeof data.id !== 'string' || !data.id.trim()) return null
+  const fallback = createStoryflowDocument()
+  const scenes: StoryflowScene[] = []
+  if (Array.isArray(data.scenes)) {
+    for (const item of data.scenes) {
+      const scene = parseScene(item)
+      if (scene) scenes.push(scene)
+    }
+  }
+  if (scenes.length === 0) scenes.push(createStoryflowScene('Scene 1'))
+  let activeSceneId = typeof data.activeSceneId === 'string' ? data.activeSceneId : scenes[0]!.id
+  if (!scenes.some((s) => s.id === activeSceneId)) activeSceneId = scenes[0]!.id
+  const exp = data.export && typeof data.export === 'object' ? (data.export as Record<string, unknown>) : {}
+  return {
+    version: 1,
+    id: data.id.trim(),
+    name:
+      typeof data.name === 'string' && data.name.trim()
+        ? data.name.trim().slice(0, 80)
+        : DEFAULT_STORYFLOW_PROJECT_NAME,
+    scenes: scenes.slice(0, STORYFLOW_MAX_SCENES),
+    activeSceneId,
+    export: {
+      width: exp.width === 3840 ? 3840 : STORYFLOW_EXPORT_WIDTH,
+      height: exp.height === 2160 ? 2160 : STORYFLOW_EXPORT_HEIGHT,
+      fps: Math.min(60, Math.max(24, Math.round(numberOr(exp.fps, STORYFLOW_DEFAULT_FPS)))),
+    },
+    updatedAt: numberOr(data.updatedAt, Date.now()),
+  }
+}
+
+export function assetIdsInDocument(doc: StoryflowDocument): string[] {
+  const ids: string[] = []
+  for (const scene of doc.scenes) {
+    for (const el of scene.elements) {
+      if (el.kind === 'image' && el.assetId) ids.push(el.assetId)
+    }
+  }
+  return [...new Set(ids)]
+}
+
+export function activeScene(doc: StoryflowDocument): StoryflowScene {
+  return doc.scenes.find((s) => s.id === doc.activeSceneId) ?? doc.scenes[0]!
+}
+
+export function nextZIndex(scene: StoryflowScene): number {
+  if (scene.elements.length === 0) return 0
+  return Math.max(...scene.elements.map((e) => e.zIndex)) + 1
+}
+
+function touchSceneTiming(el: StoryflowElement, durationSec: number): void {
+  el.startTime = 0
+  el.endTime = durationSec
+  el.animation = sanitizeAnimation(el.animation ?? defaultElementAnimation(), durationSec, el.startTime, el.endTime)
+}
+
+export function addScene(doc: StoryflowDocument, name?: string): StoryflowScene | null {
+  if (doc.scenes.length >= STORYFLOW_MAX_SCENES) return null
+  const scene = createStoryflowScene(name ?? `Scene ${doc.scenes.length + 1}`)
+  doc.scenes.push(scene)
+  doc.activeSceneId = scene.id
+  return scene
+}
+
+export function duplicateScene(doc: StoryflowDocument, sceneId: string): StoryflowScene | null {
+  const source = doc.scenes.find((s) => s.id === sceneId)
+  if (!source || doc.scenes.length >= STORYFLOW_MAX_SCENES) return null
+  const copy = createStoryflowScene(`${source.name} copy`)
+  copy.durationSec = source.durationSec
+  copy.elements = source.elements.map((el) => ({
+    ...JSON.parse(JSON.stringify(el)) as StoryflowElement,
+    id: newId(),
+  }))
+  for (const el of copy.elements) touchSceneTiming(el, copy.durationSec)
+  doc.scenes.push(copy)
+  doc.activeSceneId = copy.id
+  return copy
+}
+
+export function deleteScene(doc: StoryflowDocument, sceneId: string): boolean {
+  if (doc.scenes.length <= 1) return false
+  const index = doc.scenes.findIndex((s) => s.id === sceneId)
+  if (index === -1) return false
+  doc.scenes.splice(index, 1)
+  if (doc.activeSceneId === sceneId) {
+    doc.activeSceneId = doc.scenes[Math.min(index, doc.scenes.length - 1)]!.id
+  }
+  return true
+}
+
+export function reorderScenes(doc: StoryflowDocument, fromIndex: number, toIndex: number): void {
+  if (fromIndex < 0 || fromIndex >= doc.scenes.length) return
+  if (toIndex < 0 || toIndex >= doc.scenes.length) return
+  if (fromIndex === toIndex) return
+  const [item] = doc.scenes.splice(fromIndex, 1)
+  if (!item) return
+  doc.scenes.splice(toIndex, 0, item)
+}
+
+export function setSceneDuration(scene: StoryflowScene, durationSec: number): void {
+  scene.durationSec = clampSceneDuration(durationSec)
+  for (const el of scene.elements) {
+    el.startTime = Math.min(el.startTime, scene.durationSec)
+    el.endTime = scene.durationSec
+    el.animation = sanitizeAnimation(el.animation, scene.durationSec, el.startTime, el.endTime)
+  }
+}
+
+export function createDefaultTextElement(scene: StoryflowScene): StoryflowTextElement {
+  const w = 640
+  const h = 120
+  const el: StoryflowTextElement = {
+    id: newId(),
+    kind: 'text',
+    x: Math.round((STORYFLOW_EXPORT_WIDTH - w) / 2),
+    y: Math.round((STORYFLOW_EXPORT_HEIGHT - h) / 2),
+    width: w,
+    height: h,
+    rotation: 0,
+    opacity: 1,
+    zIndex: nextZIndex(scene),
+    startTime: 0,
+    endTime: scene.durationSec,
+    animation: defaultElementAnimation(),
+    content: 'Your text here',
+    fontFamily: 'Inter',
+    fontSize: 48,
+    fontWeight: 600,
+    color: '#111827',
+    textAlign: 'center',
+  }
+  return el
+}
+
+export function createDefaultShapeElement(scene: StoryflowScene, shapeKind: StoryflowShapeKind = 'rect'): StoryflowShapeElement {
+  const w = 320
+  const h = 200
+  const el: StoryflowShapeElement = {
+    id: newId(),
+    kind: 'shape',
+    x: Math.round((STORYFLOW_EXPORT_WIDTH - w) / 2),
+    y: Math.round((STORYFLOW_EXPORT_HEIGHT - h) / 2),
+    width: w,
+    height: h,
+    rotation: 0,
+    opacity: 1,
+    zIndex: nextZIndex(scene),
+    startTime: 0,
+    endTime: scene.durationSec,
+    animation: defaultElementAnimation(),
+    shapeKind,
+    fill: '#dbeafe',
+    stroke: '#3b82f6',
+    strokeWidth: 2,
+  }
+  return el
+}
+
+export function createImageElement(
+  scene: StoryflowScene,
+  assetId: string,
+  sourceWidth: number,
+  sourceHeight: number,
+): StoryflowImageElement | null {
+  if (scene.elements.length >= STORYFLOW_MAX_ELEMENTS_PER_SCENE) return null
+  const maxW = STORYFLOW_EXPORT_WIDTH * 0.6
+  const maxH = STORYFLOW_EXPORT_HEIGHT * 0.6
+  const scale = Math.min(1, maxW / sourceWidth, maxH / sourceHeight)
+  const width = Math.max(32, Math.round(sourceWidth * scale))
+  const height = Math.max(32, Math.round(sourceHeight * scale))
+  const el: StoryflowImageElement = {
+    id: newId(),
+    kind: 'image',
+    x: Math.round((STORYFLOW_EXPORT_WIDTH - width) / 2),
+    y: Math.round((STORYFLOW_EXPORT_HEIGHT - height) / 2),
+    width,
+    height,
+    rotation: 0,
+    opacity: 1,
+    zIndex: nextZIndex(scene),
+    startTime: 0,
+    endTime: scene.durationSec,
+    animation: defaultElementAnimation(),
+    assetId,
+    sourceWidth: Math.max(1, sourceWidth),
+    sourceHeight: Math.max(1, sourceHeight),
+  }
+  return el
+}
+
+export function addElement(scene: StoryflowScene, element: StoryflowElement): boolean {
+  if (scene.elements.length >= STORYFLOW_MAX_ELEMENTS_PER_SCENE) return false
+  scene.elements.push(element)
+  scene.elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
+  return true
+}
+
+export function deleteElement(scene: StoryflowScene, elementId: string): boolean {
+  const index = scene.elements.findIndex((e) => e.id === elementId)
+  if (index === -1) return false
+  scene.elements.splice(index, 1)
+  return true
+}
+
+export function duplicateElement(scene: StoryflowScene, elementId: string): StoryflowElement | null {
+  const source = scene.elements.find((e) => e.id === elementId)
+  if (!source || scene.elements.length >= STORYFLOW_MAX_ELEMENTS_PER_SCENE) return null
+  const copy = {
+    ...(JSON.parse(JSON.stringify(source)) as StoryflowElement),
+    id: newId(),
+    x: source.x + 24,
+    y: source.y + 24,
+    zIndex: nextZIndex(scene),
+  }
+  touchSceneTiming(copy, scene.durationSec)
+  scene.elements.push(copy)
+  scene.elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
+  return copy
+}
+
+export function moveElementLayer(scene: StoryflowScene, elementId: string, direction: 'up' | 'down'): void {
+  const sorted = [...scene.elements].sort((a, b) => a.zIndex - b.zIndex)
+  const index = sorted.findIndex((e) => e.id === elementId)
+  if (index === -1) return
+  const swapIndex = direction === 'up' ? index + 1 : index - 1
+  if (swapIndex < 0 || swapIndex >= sorted.length) return
+  const current = sorted[index]!
+  const other = sorted[swapIndex]!
+  const tmp = current.zIndex
+  current.zIndex = other.zIndex
+  other.zIndex = tmp
+  scene.elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
+}
+
+export function updateElementGeometry(
+  scene: StoryflowScene,
+  elementId: string,
+  patch: Partial<Pick<StoryflowElement, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'opacity'>>,
+): void {
+  const el = scene.elements.find((e) => e.id === elementId)
+  if (!el) return
+  const geom = clampElementGeometry(
+    patch.x ?? el.x,
+    patch.y ?? el.y,
+    patch.width ?? el.width,
+    patch.height ?? el.height,
+  )
+  el.x = geom.x
+  el.y = geom.y
+  el.width = geom.width
+  el.height = geom.height
+  if (patch.rotation !== undefined) el.rotation = clampRotation(patch.rotation)
+  if (patch.opacity !== undefined) el.opacity = clampOpacity(patch.opacity)
+}

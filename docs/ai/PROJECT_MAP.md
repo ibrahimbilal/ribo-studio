@@ -19,6 +19,7 @@ Concise navigation for Ribo Studio (repo `ibrahimbilal/ribo-studio`). Deep detai
 | Thumbnails | `/thumbnails` | `client/src/apps/thumbnail-studio/` | `shared/thumbnail*.ts` | Browser-only export (no FFmpeg) |
 | Image Upscaler | `/upscale` | `client/src/apps/image-upscaler/` | `shared/imageUpscaler.ts` | `server/src/imageUpscaler*.ts`, `realesrgan*.ts` |
 | Audio Looper | `/looper` | `client/src/apps/audio-looper/` | `shared/audioLooper*.ts`, `shared/audioProcessingPlan.ts`, `shared/audioExecutionPlan.ts`, `shared/audioCompatibility.ts` | `server/src/renderAudioLooper.ts`, `audioLooperRoutes.ts`, `audioProcessing.ts`, `encodeOnceLoopCopy.ts`, `audioPeriodCache.ts`, `screensaverAudioMux.ts` |
+| StoryFlow | `/storyflow` | `client/src/apps/storyflow-studio/` | `shared/storyflowProject.ts`, `shared/storyflowLayout.ts`, `shared/storyflowAssets.ts`, `shared/storyflowAnimation*.ts` | Browser-only (Animate.css preview; no FFmpeg yet) |
 
 Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 
@@ -73,6 +74,7 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 | Settings inspector tabs / rails | `client/src/components/ui/AppSettingsTabs.vue` |
 | Upscaler engine rail | `client/src/apps/image-upscaler/components/UpscaleEngineRail.vue` |
 | Shared UI look | `client/src/style.css`, `client/src/components/ui/` |
+| StoryFlow scene editor / animations / persistence | `client/src/apps/storyflow-studio/`, `shared/storyflowProject.ts`, `shared/storyflowAnimation*.ts`, IndexedDB store `storyflow` (not cleared on session boot) |
 | New app route | `router.ts`, `navigation.ts`, new `client/src/apps/<name>/` |
 
 ## Context docs

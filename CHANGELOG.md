@@ -10,6 +10,14 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Added
+
+- **StoryFlow** (UI name for `/storyflow`; Phase 2): Animate.css entrance and exit presets per element, scene preview with play/pause/seek, and animation settings in the element inspector. Projects still persist in the browser; voiceover, timeline editor, and video export are not included yet.
+
+### Changed
+
+- **StoryFlow** replaces the former explainer module name end-to-end: route `/storyflow`, app folder `storyflow-studio`, Pinia store `storyflow`, shared `storyflow*` contracts, and IndexedDB object store `storyflow` (v6 migration copies legacy `explainer` data). Old URLs `/explainer` and `/explainer-studio` redirect.
+
 ## [1.18.0] — 2026-12-01
 
 ### Added

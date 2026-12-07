@@ -5,6 +5,7 @@ import FrameScreensaverView from '../apps/frame-screensaver/FrameScreensaverView
 import ThumbnailStudioView from '../apps/thumbnail-studio/ThumbnailStudioView.vue'
 import ImageUpscalerView from '../apps/image-upscaler/ImageUpscalerView.vue'
 import AudioLooperView from '../apps/audio-looper/AudioLooperView.vue'
+import StoryflowStudioView from '../apps/storyflow-studio/StoryflowStudioView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -45,11 +46,20 @@ export const router = createRouter({
       component: AudioLooperView,
       meta: { title: 'Audio Looper' },
     },
+    {
+      path: '/storyflow',
+      name: 'storyflow',
+      component: StoryflowStudioView,
+      meta: { title: 'StoryFlow' },
+    },
     { path: '/ranking-videos', redirect: '/shorts' },
     { path: '/frame-screensaver', redirect: '/screensaver' },
     { path: '/thumbs', redirect: '/thumbnails' },
     { path: '/thumbnail-studio', redirect: '/thumbnails' },
     { path: '/image-upscaler', redirect: '/upscale' },
     { path: '/audio-looper', redirect: '/looper' },
+    { path: '/storyflow-studio', redirect: '/storyflow' },
+    { path: '/explainer', redirect: '/storyflow' },
+    { path: '/explainer-studio', redirect: '/storyflow' },
   ],
 })
