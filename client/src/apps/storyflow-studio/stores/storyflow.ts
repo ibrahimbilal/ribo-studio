@@ -7,6 +7,7 @@ import {
   createDefaultShapeElement,
   createDefaultTextElement,
   createStoryflowDocument,
+  normalizeStoryflowDocument,
   DEFAULT_STORYFLOW_PROJECT_NAME,
   createImageElement,
   createVideoElement,
@@ -21,6 +22,7 @@ import {
   updateElementGeometry,
   type StoryflowDocument,
   type StoryflowElement,
+  type StoryflowScene,
   type StoryflowShapeKind,
   type StoryflowTextElement,
 } from '@shared/storyflowProject'
@@ -39,12 +41,17 @@ import { usePlatformStore } from '../../../stores/platform'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import {
   audioAssetIdsInDocument,
+  createSceneVoiceover,
+  ensureSceneVoiceovers,
   defaultBackgroundMusic,
   defaultVoiceoverBinding,
+  effectiveTrimDurationSec,
   sanitizeBackgroundMusic,
+  sanitizeSceneVoiceover,
   sanitizeVoiceoverBinding,
   type StoryflowBackgroundMusic,
   type StoryflowContinuousVoiceover,
+  type StoryflowSceneVoiceover,
 } from '@shared/storyflowVoiceover'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
@@ -55,7 +62,7 @@ import * as audioAssetStore from '../lib/audioAssetStore'
 import { translate, type MessageKey } from '../../../i18n'
 
 function cloneDocument(document: StoryflowDocument): StoryflowDocument {
-  return JSON.parse(JSON.stringify(document)) as StoryflowDocument
+  return normalizeStoryflowDocument(JSON.parse(JSON.stringify(document)) as StoryflowDocument)
 }
 
 export const useStoryflowStore = defineStore('storyflow', () => {
@@ -73,6 +80,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   const assetUrls = ref<Record<string, string>>({})
   const audioUrls = ref<Record<string, string>>({})
   const voiceoverSessionActive = ref(false)
+  const focusedSceneVoiceoverId = ref<string | null>(null)
   let savedAssetIds: string[] = []
   let savedAudioAssetIds: string[] = []
   let saveTimer = 0
@@ -80,7 +88,11 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   let initPromise: Promise<void> | null = null
   let applyingProject = false
 
-  const scene = computed(() => activeScene(doc.value))
+  const scene = computed(() => {
+    const active = activeScene(doc.value)
+    ensureSceneVoiceovers(active.id, active)
+    return active
+  })
   const selectedElement = computed(() => scene.value.elements.find((e) => e.id === selectedElementId.value) ?? null)
   const sceneSegments = computed(() => storyflowSceneSegments(doc.value.scenes))
   const totalDurationSec = computed(() => storyflowTotalDurationSec(doc.value.scenes))
@@ -274,6 +286,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       savedAssetIds = []
       savedAudioAssetIds = []
     } finally {
+      doc.value = normalizeStoryflowDocument(cloneDocument(doc.value))
       hydrated.value = true
     }
   }
@@ -655,12 +668,29 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function patchSceneVoiceover(sceneId: string, binding: StoryflowVoiceoverBinding | null): void {
+  function nextSceneVoiceoverStartOffset(scene: StoryflowScene): number {
+    ensureSceneVoiceovers(scene.id, scene)
+    let maxEnd = 0
+    for (const vo of scene.voiceovers) {
+      const asset = projectAudioAssets.value.find((item) => item.id === vo.assetId)
+      const trimmed = effectiveTrimDurationSec(vo.trim, asset?.durationSec ?? 0)
+      maxEnd = Math.max(maxEnd, vo.startOffsetSec + trimmed)
+    }
+    return Math.min(maxEnd, scene.durationSec)
+  }
+
+  function appendSceneVoiceover(sceneId: string, track: StoryflowSceneVoiceover): void {
     edit((draft) => {
       const target = draft.scenes.find((item) => item.id === sceneId)
       if (!target) return
-      target.voiceover = binding
+      ensureSceneVoiceovers(target.id, target)
+      target.voiceovers.push(track)
     })
+  }
+
+  function focusSceneVoiceover(sceneId: string, voiceoverId: string): void {
+    focusedSceneVoiceoverId.value = voiceoverId
+    setActiveScene(sceneId, { seek: 'keep' })
   }
 
   function patchContinuousVoiceover(binding: StoryflowContinuousVoiceover | null): void {
@@ -675,15 +705,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     name: string,
     source: 'recorded' | 'imported',
     mime?: string,
-    replace = false,
+    _replace = false,
     durationHintSec?: number,
-  ): Promise<void> {
+  ): Promise<boolean> {
     try {
-      if (replace) {
-        const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
-        const previousId = sceneRow?.voiceover?.assetId
-        if (previousId && !window.confirm(msg('storyflow.voiceover.replaceConfirm'))) return
-      }
       const record = await audioAssetStore.storeAudioBlob(
         blob,
         name,
@@ -692,12 +717,30 @@ export const useStoryflowStore = defineStore('storyflow', () => {
         mime,
         durationHintSec,
       )
-      const binding = sanitizeVoiceoverBinding(defaultVoiceoverBinding(record.id, source), record.durationSec)
-      patchSceneVoiceover(sceneId, binding)
+      if (!projectAudioAssets.value.some((item) => item.id === record.id)) {
+        projectAudioAssets.value = [...projectAudioAssets.value, record]
+      }
+      const previewUrl = await audioAssetStore.getAudioAssetObjectUrl(record.id)
+      if (previewUrl) {
+        audioUrls.value = { ...audioUrls.value, [record.id]: previewUrl }
+      }
+      const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
+      if (sceneRow) ensureSceneVoiceovers(sceneRow.id, sceneRow)
+      const startOffsetSec = sceneRow ? nextSceneVoiceoverStartOffset(sceneRow) : 0
+      const durationSec =
+        record.durationSec > 0 ? record.durationSec : Math.max(0, durationHintSec ?? 0)
+      const track = sanitizeSceneVoiceover(
+        createSceneVoiceover(record.id, source, startOffsetSec),
+        durationSec,
+      )
+      appendSceneVoiceover(sceneId, track)
+      focusedSceneVoiceoverId.value = track.id
       await saveNow()
       platform.toast(msg('storyflow.voiceover.saved'), 'success')
+      return true
     } catch (error) {
       platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
+      return false
     }
   }
 
@@ -730,13 +773,22 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     }
   }
 
-  function updateSceneVoiceoverSettings(sceneId: string, patch: Partial<StoryflowVoiceoverBinding>): void {
+  function updateSceneVoiceoverSettings(
+    sceneId: string,
+    voiceoverId: string,
+    patch: Partial<StoryflowVoiceoverBinding>,
+  ): void {
     edit((draft) => {
       const target = draft.scenes.find((item) => item.id === sceneId)
-      if (!target?.voiceover) return
-      const asset = projectAudioAssets.value.find((item) => item.id === target.voiceover!.assetId)
+      if (!target) return
+      ensureSceneVoiceovers(target.id, target)
+      const vo = target.voiceovers.find((item) => item.id === voiceoverId)
+      if (!vo) return
+      const asset = projectAudioAssets.value.find((item) => item.id === vo.assetId)
       const duration = asset?.durationSec ?? 0
-      target.voiceover = sanitizeVoiceoverBinding({ ...target.voiceover, ...patch }, duration)
+      const next = sanitizeSceneVoiceover({ ...vo, ...patch }, duration)
+      const index = target.voiceovers.findIndex((item) => item.id === voiceoverId)
+      if (index >= 0) target.voiceovers[index] = next
     })
   }
 
@@ -752,9 +804,17 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function clearSceneVoiceover(sceneId: string): void {
+  function clearSceneVoiceover(sceneId: string, voiceoverId: string): void {
     if (!window.confirm(msg('storyflow.voiceover.deleteConfirm'))) return
-    patchSceneVoiceover(sceneId, null)
+    edit((draft) => {
+      const target = draft.scenes.find((item) => item.id === sceneId)
+      if (!target) return
+      ensureSceneVoiceovers(target.id, target)
+      target.voiceovers = target.voiceovers.filter((item) => item.id !== voiceoverId)
+    })
+    if (focusedSceneVoiceoverId.value === voiceoverId) {
+      focusedSceneVoiceoverId.value = null
+    }
   }
 
   function clearContinuousVoiceover(): void {
@@ -799,8 +859,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     patchBackgroundMusic(null)
   }
 
-  function updateSceneVoiceoverOffset(sceneId: string, startOffsetSec: number): void {
-    updateSceneVoiceoverSettings(sceneId, { startOffsetSec })
+  function updateSceneVoiceoverOffset(sceneId: string, voiceoverId: string, startOffsetSec: number): void {
+    updateSceneVoiceoverSettings(sceneId, voiceoverId, { startOffsetSec })
   }
 
   function seekToPreviousScene(): void {
@@ -840,6 +900,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     assetUrls,
     audioUrls,
     voiceoverSessionActive,
+    focusedSceneVoiceoverId,
     init,
     setName,
     newProject,
@@ -874,8 +935,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     playback,
     flushSave: saveNow,
     setVoiceoverSessionActive,
-    patchSceneVoiceover,
     patchContinuousVoiceover,
+    focusSceneVoiceover,
     persistAudioBlobForScene,
     persistAudioBlobForContinuous,
     updateSceneVoiceoverSettings,

@@ -33,10 +33,39 @@ interface ElementKindGroup {
   labelKey: MessageKey
   emptyKey: MessageKey
   clips: TimelineElementClip[]
+  lanes: TimelineElementClip[][]
 }
 
 function groupBlockHeightPx(laneCount: number): number {
   return Math.max(1, laneCount) * LANE_HEIGHT_PX
+}
+
+function clipsOverlapOnTimeline(a: TimelineElementClip, b: TimelineElementClip): boolean {
+  return a.globalStart < b.globalEnd && b.globalStart < a.globalEnd
+}
+
+/** Pack clips into the fewest rows; overlapping global ranges get separate rows. */
+function packClipsIntoLanes(clips: TimelineElementClip[]): TimelineElementClip[][] {
+  if (clips.length === 0) return []
+  const sorted = [...clips].sort(
+    (a, b) =>
+      a.globalStart - b.globalStart ||
+      a.globalEnd - b.globalEnd ||
+      a.element.id.localeCompare(b.element.id),
+  )
+  const lanes: TimelineElementClip[][] = []
+  for (const clip of sorted) {
+    let placed = false
+    for (const lane of lanes) {
+      if (!lane.some((existing) => clipsOverlapOnTimeline(existing, clip))) {
+        lane.push(clip)
+        placed = true
+        break
+      }
+    }
+    if (!placed) lanes.push([clip])
+  }
+  return lanes
 }
 
 const timelineScrollRef = ref<HTMLElement | null>(null)
@@ -141,28 +170,20 @@ function snapTime(sec: number, ignoreSceneId?: string): number {
 const elementKindGroups = computed((): ElementKindGroup[] => {
   const byKind = (kind: StoryflowElement['kind']) =>
     elementLanes.value.filter((clip) => clip.element.kind === kind)
+  const group = (
+    id: ElementKindGroupId,
+    icon: Component,
+    labelKey: MessageKey,
+    emptyKey: MessageKey,
+    kind: StoryflowElement['kind'],
+  ): ElementKindGroup => {
+    const clips = byKind(kind)
+    return { id, icon, labelKey, emptyKey, clips, lanes: packClipsIntoLanes(clips) }
+  }
   return [
-    {
-      id: 'text',
-      icon: Type,
-      labelKey: 'storyflow.timeline.track.text',
-      emptyKey: 'storyflow.timeline.noText',
-      clips: byKind('text'),
-    },
-    {
-      id: 'image',
-      icon: ImageIcon,
-      labelKey: 'storyflow.timeline.track.images',
-      emptyKey: 'storyflow.timeline.noImages',
-      clips: byKind('image'),
-    },
-    {
-      id: 'shape',
-      icon: Shapes,
-      labelKey: 'storyflow.timeline.track.shapes',
-      emptyKey: 'storyflow.timeline.noShapes',
-      clips: byKind('shape'),
-    },
+    group('text', Type, 'storyflow.timeline.track.text', 'storyflow.timeline.noText', 'text'),
+    group('image', ImageIcon, 'storyflow.timeline.track.images', 'storyflow.timeline.noImages', 'image'),
+    group('shape', Shapes, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
   ]
 })
 
@@ -420,8 +441,8 @@ function applyVoiceoverLikeGesture(gesture: AudioGesture, deltaSec: number): voi
   }
 
   const { clip } = gesture
-  if (clip.kind === 'scene-voiceover' && clip.sceneId) {
-    store.updateSceneVoiceoverSettings(clip.sceneId, patch)
+  if (clip.kind === 'scene-voiceover' && clip.sceneId && clip.voiceoverId) {
+    store.updateSceneVoiceoverSettings(clip.sceneId, clip.voiceoverId, patch)
   } else if (clip.kind === 'continuous') {
     store.updateContinuousVoiceoverSettings(patch)
   }
@@ -642,7 +663,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           v-for="group in elementKindGroups"
           :key="`rail-${group.id}`"
           class="flex shrink-0 flex-col items-center justify-center gap-1 border-b border-zinc-700/60 bg-zinc-900/35 px-0.5 text-zinc-500"
-          :style="{ height: `${groupBlockHeightPx(group.clips.length)}px` }"
+          :style="{ height: `${groupBlockHeightPx(group.lanes.length)}px` }"
           :title="t(group.labelKey)"
         >
           <component :is="group.icon" class="size-4 shrink-0" aria-hidden="true" />
@@ -730,14 +751,16 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
               :key="`lanes-${group.id}`"
               class="relative border-b border-zinc-700/50 bg-zinc-900/25 ring-1 ring-inset ring-zinc-800/40"
             >
-              <template v-if="group.clips.length">
+              <template v-if="group.lanes.length">
                 <div
-                  v-for="clip in group.clips"
-                  :key="`${clip.sceneId}:${clip.element.id}`"
+                  v-for="(lane, laneIndex) in group.lanes"
+                  :key="`${group.id}-lane-${laneIndex}`"
                   class="relative border-b border-zinc-800/30 last:border-b-0"
                   :class="LANE_HEIGHT_CLASS"
                 >
                   <StoryflowTimelineClip
+                    v-for="clip in lane"
+                    :key="`${clip.sceneId}:${clip.element.id}`"
                     :clip="clip"
                     :pixels-per-sec="pixelsPerSec"
                     :selected="clipIsSelected(clip)"

@@ -8,9 +8,11 @@ import { clampElementGeometry } from './storyflowLayout'
 import {
   parseBackgroundMusic,
   parseContinuousVoiceover,
-  parseVoiceoverBinding,
+  ensureSceneVoiceovers,
+  parseSceneVoiceovers,
   type StoryflowBackgroundMusic,
   type StoryflowContinuousVoiceover,
+  type StoryflowSceneVoiceover,
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
 import {
@@ -23,6 +25,7 @@ import {
 export type {
   StoryflowBackgroundMusic,
   StoryflowContinuousVoiceover,
+  StoryflowSceneVoiceover,
   StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
 export type { StoryflowSceneTransition } from './storyflowTransition'
@@ -108,7 +111,7 @@ export interface StoryflowScene {
   name: string
   durationSec: number
   elements: StoryflowElement[]
-  voiceover?: StoryflowVoiceoverBinding | null
+  voiceovers: StoryflowSceneVoiceover[]
   transition?: StoryflowSceneTransition
   transitionDurationSec?: number
 }
@@ -264,18 +267,19 @@ function parseScene(raw: unknown): StoryflowScene | null {
     }
   }
   elements.sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
-  const voiceover = parseVoiceoverBinding(data.voiceover)
+  const sceneId = data.id.trim()
+  const voiceovers = parseSceneVoiceovers(sceneId, data.voiceovers, data.voiceover)
   const transition = parseSceneTransition(data.transition)
   const transitionDurationSec =
     transition === 'cut'
       ? 0
       : clampTransitionDuration(numberOr(data.transitionDurationSec, DEFAULT_TRANSITION_DURATION_SEC), durationSec)
   return {
-    id: data.id.trim(),
+    id: sceneId,
     name: typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 80) : 'Scene',
     durationSec,
     elements,
-    ...(voiceover ? { voiceover } : {}),
+    voiceovers,
     ...(transition !== 'cut' ? { transition, transitionDurationSec } : {}),
   }
 }
@@ -287,6 +291,7 @@ export function createStoryflowScene(name = 'Scene'): StoryflowScene {
     name: name.slice(0, 80),
     durationSec,
     elements: [],
+    voiceovers: [],
   }
 }
 
@@ -327,7 +332,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   const exp = data.export && typeof data.export === 'object' ? (data.export as Record<string, unknown>) : {}
   const continuousVoiceover = parseContinuousVoiceover(data.continuousVoiceover)
   const backgroundMusic = parseBackgroundMusic(data.backgroundMusic)
-  return {
+  const document: StoryflowDocument = {
     version: STORYFLOW_DOCUMENT_VERSION,
     id: data.id.trim(),
     name:
@@ -345,6 +350,17 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     ...(continuousVoiceover ? { continuousVoiceover } : {}),
     ...(backgroundMusic ? { backgroundMusic } : {}),
   }
+  for (const scene of document.scenes) {
+    ensureSceneVoiceovers(scene.id, scene)
+  }
+  return document
+}
+
+export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
+  for (const scene of document.scenes) {
+    ensureSceneVoiceovers(scene.id, scene)
+  }
+  return document
 }
 
 export function assetIdsInDocument(doc: StoryflowDocument): string[] {
@@ -385,7 +401,11 @@ export function duplicateScene(doc: StoryflowDocument, sceneId: string): Storyfl
   if (!source || doc.scenes.length >= STORYFLOW_MAX_SCENES) return null
   const copy = createStoryflowScene(`${source.name} copy`)
   copy.durationSec = source.durationSec
-  copy.voiceover = source.voiceover ? (JSON.parse(JSON.stringify(source.voiceover)) as StoryflowVoiceoverBinding) : undefined
+  ensureSceneVoiceovers(source.id, source)
+  copy.voiceovers = source.voiceovers.map((vo) => ({
+    ...(JSON.parse(JSON.stringify(vo)) as StoryflowSceneVoiceover),
+    id: newId(),
+  }))
   copy.elements = source.elements.map((el) => ({
     ...JSON.parse(JSON.stringify(el)) as StoryflowElement,
     id: newId(),

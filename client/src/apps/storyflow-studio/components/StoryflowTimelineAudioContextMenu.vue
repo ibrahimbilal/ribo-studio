@@ -47,14 +47,22 @@ function openScene(): void {
 
 function openSettings(): void {
   if (isMusic.value) focusInspector?.('music')
-  else focusInspector?.('voiceover')
+  else {
+    const clip = props.clip
+    if (clip?.kind === 'scene-voiceover' && clip.sceneId && clip.voiceoverId) {
+      store.focusSceneVoiceover(clip.sceneId, clip.voiceoverId)
+    }
+    focusInspector?.('voiceover')
+  }
 }
 
 function removeAudio(): void {
   if (!props.clip) return
   if (isMusic.value) store.clearBackgroundMusic()
   else if (isContinuous.value) store.clearContinuousVoiceover()
-  else if (props.clip.sceneId) store.clearSceneVoiceover(props.clip.sceneId)
+  else if (props.clip.sceneId && props.clip.voiceoverId) {
+    store.clearSceneVoiceover(props.clip.sceneId, props.clip.voiceoverId)
+  }
 }
 </script>
 

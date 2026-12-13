@@ -30,6 +30,10 @@ export interface StoryflowVoiceoverBinding {
   source: StoryflowAudioSource
 }
 
+export interface StoryflowSceneVoiceover extends StoryflowVoiceoverBinding {
+  id: string
+}
+
 export interface StoryflowContinuousVoiceover extends StoryflowVoiceoverBinding {
   enabled: boolean
 }
@@ -76,6 +80,73 @@ function parseTrim(raw: unknown): StoryflowAudioTrim {
 
 function parseSource(value: unknown): StoryflowAudioSource {
   return value === 'imported' ? 'imported' : 'recorded'
+}
+
+export function parseSceneVoiceover(raw: unknown): StoryflowSceneVoiceover | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  const binding = parseVoiceoverBinding(raw)
+  if (!binding) return null
+  const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : crypto.randomUUID()
+  return { id, ...binding }
+}
+
+export function ensureSceneVoiceovers(
+  sceneId: string,
+  scene: {
+    voiceovers?: StoryflowSceneVoiceover[]
+    voiceover?: StoryflowVoiceoverBinding | null
+  },
+): StoryflowSceneVoiceover[] {
+  if (Array.isArray(scene.voiceovers) && scene.voiceovers.length > 0) {
+    return scene.voiceovers
+  }
+  const migrated = parseSceneVoiceovers(sceneId, scene.voiceovers, scene.voiceover)
+  scene.voiceovers = migrated
+  if ('voiceover' in scene) {
+    delete scene.voiceover
+  }
+  return migrated
+}
+
+export function parseSceneVoiceovers(
+  sceneId: string,
+  rawVoiceovers: unknown,
+  legacyVoiceover: unknown,
+): StoryflowSceneVoiceover[] {
+  if (Array.isArray(rawVoiceovers)) {
+    const list: StoryflowSceneVoiceover[] = []
+    for (const item of rawVoiceovers) {
+      const vo = parseSceneVoiceover(item)
+      if (vo) list.push(vo)
+    }
+    if (list.length > 0) return list
+  }
+  const legacy = parseVoiceoverBinding(legacyVoiceover)
+  if (legacy) {
+    return [{ id: `${sceneId}-legacy-vo`, ...legacy }]
+  }
+  return []
+}
+
+export function createSceneVoiceover(
+  assetId: string,
+  source: StoryflowAudioSource,
+  startOffsetSec = 0,
+): StoryflowSceneVoiceover {
+  return {
+    id: crypto.randomUUID(),
+    ...defaultVoiceoverBinding(assetId, source),
+    startOffsetSec: Math.max(0, startOffsetSec),
+  }
+}
+
+export function sanitizeSceneVoiceover(
+  track: StoryflowSceneVoiceover,
+  assetDurationSec: number,
+): StoryflowSceneVoiceover {
+  const { id, ...binding } = track
+  return { id, ...sanitizeVoiceoverBinding(binding, assetDurationSec) }
 }
 
 export function parseVoiceoverBinding(raw: unknown): StoryflowVoiceoverBinding | null {
@@ -187,14 +258,15 @@ export function sanitizeBackgroundMusic(
 }
 
 export function audioAssetIdsInDocument(doc: {
-  scenes: { voiceover?: StoryflowVoiceoverBinding | null }[]
+  scenes: { voiceovers?: StoryflowSceneVoiceover[] }[]
   continuousVoiceover?: StoryflowContinuousVoiceover | null
   backgroundMusic?: StoryflowBackgroundMusic | null
 }): string[] {
   const ids: string[] = []
   for (const scene of doc.scenes) {
-    const id = scene.voiceover?.assetId
-    if (id) ids.push(id)
+    for (const vo of scene.voiceovers ?? []) {
+      if (vo.assetId) ids.push(vo.assetId)
+    }
   }
   const continuousId = doc.continuousVoiceover?.assetId
   if (continuousId) ids.push(continuousId)
@@ -203,8 +275,8 @@ export function audioAssetIdsInDocument(doc: {
   return [...new Set(ids)]
 }
 
-export function sceneVoiceoverAssetId(scene: { voiceover?: StoryflowVoiceoverBinding | null }): string | null {
-  return scene.voiceover?.assetId ?? null
+export function sceneVoiceoverAssetIds(scene: { voiceovers?: StoryflowSceneVoiceover[] }): string[] {
+  return (scene.voiceovers ?? []).map((vo) => vo.assetId).filter(Boolean)
 }
 
 export function extensionLooksLikeAudio(name: string): boolean {

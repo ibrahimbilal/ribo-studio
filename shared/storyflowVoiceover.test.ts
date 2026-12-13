@@ -4,6 +4,7 @@ import {
   audioAssetIdsInDocument,
   defaultVoiceoverBinding,
   effectiveTrimDurationSec,
+  ensureSceneVoiceovers,
   normalizeImportAudioMime,
   parseVoiceoverBinding,
   sanitizeVoiceoverBinding,
@@ -22,12 +23,12 @@ describe('storyflow voiceover', () => {
     assert.ok(binding)
     assert.equal(binding!.source, 'imported')
     const doc = createStoryflowDocument()
-    doc.scenes[0]!.voiceover = binding!
+    doc.scenes[0]!.voiceovers = [{ id: 'vo1', ...binding! }]
     doc.continuousVoiceover = { ...binding!, enabled: true }
     const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
-    assert.ok(parsed?.scenes[0]?.voiceover)
+    assert.equal(parsed?.scenes[0]?.voiceovers.length, 1)
     assert.ok(parsed?.continuousVoiceover?.enabled)
-    assert.deepEqual(audioAssetIdsInDocument(parsed!), ['a1'])
+    assert.deepEqual(audioAssetIdsInDocument(parsed!).sort(), ['a1'])
   })
 
   it('sanitizes trim and volume', () => {
@@ -44,10 +45,31 @@ describe('storyflow voiceover', () => {
     assert.equal(normalizeImportAudioMime('text/plain', 'notes.txt'), null)
   })
 
+  it('ensureSceneVoiceovers repairs scenes missing voiceovers array', () => {
+    const binding = defaultVoiceoverBinding('repair-asset', 'recorded')
+    const scene = { id: 'scene-1', voiceover: binding }
+    const list = ensureSceneVoiceovers(scene.id, scene)
+    assert.equal(list.length, 1)
+    assert.equal(list[0]?.assetId, 'repair-asset')
+  })
+
+  it('migrates legacy single scene voiceover to voiceovers array', () => {
+    const binding = defaultVoiceoverBinding('legacy-asset', 'recorded')
+    const doc = createStoryflowDocument()
+    const sceneId = doc.scenes[0]!.id
+    const legacy = JSON.parse(JSON.stringify(doc)) as ReturnType<typeof createStoryflowDocument>
+    ;(legacy.scenes[0] as { voiceover?: unknown; voiceovers?: unknown }).voiceover = binding
+    delete (legacy.scenes[0] as { voiceovers?: unknown }).voiceovers
+    const parsed = parseStoryflowDocument(legacy)
+    assert.equal(parsed?.scenes[0]?.voiceovers.length, 1)
+    assert.equal(parsed?.scenes[0]?.voiceovers[0]?.assetId, 'legacy-asset')
+    assert.equal(parsed?.scenes[0]?.voiceovers[0]?.id, `${sceneId}-legacy-vo`)
+  })
+
   it('round-trips projects without voiceover', () => {
     const doc = createStoryflowDocument()
     const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
     assert.ok(parsed)
-    assert.equal(parsed!.scenes[0]!.voiceover, undefined)
+    assert.deepEqual(parsed!.scenes[0]!.voiceovers, [])
   })
 })

@@ -20,6 +20,7 @@ export interface StoryflowTimelineAudioClip {
   globalEndSec: number
   binding: StoryflowVoiceoverBinding | StoryflowContinuousVoiceover | StoryflowBackgroundMusic
   sceneId?: string
+  voiceoverId?: string
 }
 
 function clipFromBinding(
@@ -30,6 +31,7 @@ function clipFromBinding(
   assetDurationSec: number,
   globalStartSec: number,
   sceneId?: string,
+  voiceoverId?: string,
 ): StoryflowTimelineAudioClip | null {
   const trimmed = effectiveTrimDurationSec(binding.trim, assetDurationSec)
   if (trimmed <= 0) return null
@@ -43,6 +45,7 @@ function clipFromBinding(
     globalEndSec: start + trimmed,
     binding,
     sceneId,
+    voiceoverId,
   }
 }
 
@@ -55,21 +58,26 @@ export function storyflowTimelineAudioClips(
   const clips: StoryflowTimelineAudioClip[] = []
 
   for (const scene of doc.scenes) {
-    const binding = scene.voiceover
-    if (!binding) continue
-    const assetDur = durationById.get(binding.assetId) ?? 0
+    const trackList = Array.isArray(scene.voiceovers) ? scene.voiceovers : []
+    if (trackList.length === 0) continue
     const segment = segments.find((item) => item.sceneId === scene.id)
     if (!segment) continue
-    const clip = clipFromBinding(
-      `scene-vo-${scene.id}`,
-      'scene-voiceover',
-      scene.name,
-      binding,
-      assetDur,
-      segment.startSec,
-      scene.id,
-    )
-    if (clip) clips.push(clip)
+    trackList.forEach((track, index) => {
+      const assetDur = durationById.get(track.assetId) ?? 0
+      const label =
+        trackList.length > 1 ? `${scene.name} #${index + 1}` : scene.name
+      const clip = clipFromBinding(
+        `scene-vo-${scene.id}-${track.id}`,
+        'scene-voiceover',
+        label,
+        track,
+        assetDur,
+        segment.startSec,
+        scene.id,
+        track.id,
+      )
+      if (clip) clips.push(clip)
+    })
   }
 
   const continuous = doc.continuousVoiceover

@@ -57,7 +57,7 @@ function onSceneContextMenu(event: MouseEvent, sceneId: string): void {
           <span class="text-xs text-zinc-500">{{ index + 1 }}</span>
           <span class="min-w-0 flex-1 truncate">{{ scene.name }}</span>
           <span
-            v-if="scene.voiceover"
+            v-if="(scene.voiceovers?.length ?? 0) > 0"
             class="size-2 shrink-0 rounded-full bg-emerald-500/90"
             :title="t('storyflow.voiceover.sceneHasAudio')"
           />

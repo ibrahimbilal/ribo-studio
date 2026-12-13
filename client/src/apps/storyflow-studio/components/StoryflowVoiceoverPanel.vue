@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Circle,
+  Loader2,
   Mic,
   Pause,
   Play,
@@ -39,11 +40,20 @@ const selectedMicId = ref('')
 const micError = ref<string | null>(null)
 const micPermission = ref<'unknown' | 'granted' | 'denied' | 'unsupported'>('unknown')
 const draftPreviewUrl = ref<string | null>(null)
+const savingAudio = ref(false)
 
 const activeSceneId = computed(() => store.doc.activeSceneId)
-const sceneBinding = computed(() => store.scene.voiceover ?? null)
+const sceneVoiceovers = computed(() => store.scene.voiceovers)
 const continuousBinding = computed(() => store.doc.continuousVoiceover ?? null)
-const savedBinding = computed(() => (mode.value === 'scene' ? sceneBinding.value : continuousBinding.value))
+const selectedSceneVoiceoverId = ref<string | null>(null)
+const selectedSceneVoiceover = computed(() =>
+  selectedSceneVoiceoverId.value
+    ? (sceneVoiceovers.value.find((item) => item.id === selectedSceneVoiceoverId.value) ?? null)
+    : null,
+)
+const savedBinding = computed(() =>
+  mode.value === 'scene' ? selectedSceneVoiceover.value : continuousBinding.value,
+)
 
 const savedAsset = computed(() => store.audioAssetForId(savedBinding.value?.assetId))
 const savedAssetDuration = computed(() => savedAsset.value?.durationSec ?? 0)
@@ -172,47 +182,71 @@ function onDiscardDraft(): void {
 
 async function onSaveDraft(): Promise<void> {
   const take = recorder.value.getTake()
-  if (!take) return
-  const replace = Boolean(savedBinding.value?.assetId)
-  if (mode.value === 'scene') {
-    await store.persistAudioBlobForScene(
-      activeSceneId.value,
-      take.blob,
-      take.fileName,
-      'recorded',
-      take.mime,
-      replace,
-      take.durationSec,
-    )
-  } else {
-    await store.persistAudioBlobForContinuous(
-      take.blob,
-      take.fileName,
-      'recorded',
-      take.mime,
-      replace,
-      take.durationSec,
-    )
+  if (!take || savingAudio.value) return
+  savingAudio.value = true
+  try {
+    let saved = false
+    if (mode.value === 'scene') {
+      saved = await store.persistAudioBlobForScene(
+        activeSceneId.value,
+        take.blob,
+        take.fileName,
+        'recorded',
+        take.mime,
+        false,
+        take.durationSec,
+      )
+      if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
+    } else {
+      const replace = Boolean(continuousBinding.value?.assetId)
+      await store.persistAudioBlobForContinuous(
+        take.blob,
+        take.fileName,
+        'recorded',
+        take.mime,
+        replace,
+        take.durationSec,
+      )
+      saved = true
+    }
+    if (saved) {
+      recorder.value.discardTake()
+      setDraftPreview(null)
+    }
+  } finally {
+    savingAudio.value = false
   }
-  recorder.value.discardTake()
-  setDraftPreview(null)
 }
 
 async function onImportFiles(files: File[]): Promise<void> {
   const file = files[0]
-  if (!file) return
-  const replace = Boolean(savedBinding.value?.assetId)
-  if (mode.value === 'scene') {
-    await store.persistAudioBlobForScene(activeSceneId.value, file, file.name, 'imported', file.type, replace)
-  } else {
-    await store.persistAudioBlobForContinuous(file, file.name, 'imported', file.type, replace)
+  if (!file || savingAudio.value) return
+  savingAudio.value = true
+  try {
+    let saved = false
+    if (mode.value === 'scene') {
+      saved = await store.persistAudioBlobForScene(activeSceneId.value, file, file.name, 'imported', file.type)
+      if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
+    } else {
+      const replace = Boolean(continuousBinding.value?.assetId)
+      await store.persistAudioBlobForContinuous(file, file.name, 'imported', file.type, replace)
+      saved = true
+    }
+  } finally {
+    savingAudio.value = false
   }
+}
+
+function patchSelectedSceneVoiceover(patch: Parameters<typeof store.updateSceneVoiceoverSettings>[2]): void {
+  const id = selectedSceneVoiceoverId.value
+  if (!id) return
+  store.updateSceneVoiceoverSettings(activeSceneId.value, id, patch)
 }
 
 function onTrimStartInput(value: number): void {
   if (!savedBinding.value) return
   if (mode.value === 'scene') {
-    store.updateSceneVoiceoverSettings(activeSceneId.value, {
+    patchSelectedSceneVoiceover({
       trim: { ...savedBinding.value.trim, startSec: value },
     })
   } else {
@@ -225,7 +259,7 @@ function onTrimStartInput(value: number): void {
 function onTrimEndInput(value: number): void {
   if (!savedBinding.value) return
   if (mode.value === 'scene') {
-    store.updateSceneVoiceoverSettings(activeSceneId.value, {
+    patchSelectedSceneVoiceover({
       trim: { ...savedBinding.value.trim, endSec: value },
     })
   } else {
@@ -238,7 +272,7 @@ function onTrimEndInput(value: number): void {
 function onVolumeInput(value: number): void {
   if (!savedBinding.value) return
   if (mode.value === 'scene') {
-    store.updateSceneVoiceoverSettings(activeSceneId.value, { volume: value })
+    patchSelectedSceneVoiceover({ volume: value })
   } else {
     store.updateContinuousVoiceoverSettings({ volume: value })
   }
@@ -247,7 +281,7 @@ function onVolumeInput(value: number): void {
 function onOffsetInput(value: number): void {
   if (!savedBinding.value) return
   if (mode.value === 'scene') {
-    store.updateSceneVoiceoverSettings(activeSceneId.value, { startOffsetSec: value })
+    patchSelectedSceneVoiceover({ startOffsetSec: value })
   } else {
     store.updateContinuousVoiceoverSettings({ startOffsetSec: value })
   }
@@ -259,13 +293,43 @@ function onContinuousEnabled(enabled: boolean): void {
 }
 
 function onDeleteSaved(): void {
-  if (mode.value === 'scene') store.clearSceneVoiceover(activeSceneId.value)
-  else store.clearContinuousVoiceover()
+  if (mode.value === 'scene') {
+    const id = selectedSceneVoiceoverId.value
+    if (!id) return
+    store.clearSceneVoiceover(activeSceneId.value, id)
+    selectedSceneVoiceoverId.value = null
+  } else store.clearContinuousVoiceover()
 }
+
+function selectSceneVoiceover(voiceoverId: string | null): void {
+  selectedSceneVoiceoverId.value = voiceoverId
+  store.focusedSceneVoiceoverId = voiceoverId
+  player.stop()
+}
+
+function sceneVoiceoverTrackLabel(voiceoverId: string, index: number): string {
+  const asset = store.audioAssetForId(
+    sceneVoiceovers.value.find((item) => item.id === voiceoverId)?.assetId,
+  )
+  const name = asset?.name?.trim()
+  if (name) return name.length > 28 ? `${name.slice(0, 25)}…` : name
+  return t('storyflow.voiceover.trackLabel', { index: index + 1 })
+}
+
+watch(
+  () => store.focusedSceneVoiceoverId,
+  (id) => {
+    if (id && store.doc.activeSceneId === activeSceneId.value) {
+      selectedSceneVoiceoverId.value = id
+    }
+  },
+)
 
 watch(
   activeSceneId,
   () => {
+    selectedSceneVoiceoverId.value = null
+    store.focusedSceneVoiceoverId = null
     if (recordingState.value === 'recording' || recordingState.value === 'paused') return
     recorder.value.discardTake()
     setDraftPreview(null)
@@ -320,6 +384,32 @@ const trimmedDuration = computed(() =>
           : t('storyflow.voiceover.continuousHint')
       }}
     </p>
+
+    <div v-if="mode === 'scene'" class="space-y-2">
+      <span class="section-label block">{{ t('storyflow.voiceover.sceneTracksTitle') }}</span>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="btn cursor-pointer text-xs"
+          :class="selectedSceneVoiceoverId === null ? 'btn-primary' : 'btn-ghost'"
+          @click="selectSceneVoiceover(null)"
+        >
+          {{ t('storyflow.voiceover.newTrack') }}
+        </button>
+        <button
+          v-for="(vo, index) in sceneVoiceovers"
+          :key="vo.id"
+          type="button"
+          class="btn max-w-[12rem] cursor-pointer truncate text-xs"
+          :class="selectedSceneVoiceoverId === vo.id ? 'btn-primary' : 'btn-ghost'"
+          :title="sceneVoiceoverTrackLabel(vo.id, index)"
+          @click="selectSceneVoiceover(vo.id)"
+        >
+          {{ sceneVoiceoverTrackLabel(vo.id, index) }}
+        </button>
+      </div>
+      <p v-if="sceneVoiceovers.length === 0" class="text-xs text-zinc-500">{{ t('storyflow.voiceover.noSceneTracks') }}</p>
+    </div>
 
     <div v-if="mode === 'continuous' && store.doc.continuousVoiceover" class="flex items-center justify-between gap-2">
       <span class="section-label">{{ t('storyflow.voiceover.enableContinuous') }}</span>
@@ -401,21 +491,39 @@ const trimmedDuration = computed(() =>
         <button
           v-if="recordingState === 'ready'"
           type="button"
-          class="btn btn-primary cursor-pointer"
+          class="btn btn-primary cursor-pointer disabled:cursor-wait"
+          :disabled="savingAudio"
           @click="onSaveDraft"
         >
-          {{ t('storyflow.voiceover.save') }}
+          <Loader2 v-if="savingAudio" class="size-4 animate-spin" aria-hidden="true" />
+          {{
+            savingAudio
+              ? t('storyflow.voiceover.saving')
+              : mode === 'scene'
+                ? t('storyflow.voiceover.addToScene')
+                : t('storyflow.voiceover.save')
+          }}
         </button>
         <button
           v-if="recordingState === 'ready'"
           type="button"
           class="btn btn-ghost cursor-pointer"
+          :disabled="savingAudio"
           @click="onDiscardDraft"
         >
           <Trash2 class="size-4" />
           {{ t('storyflow.voiceover.discardDraft') }}
         </button>
       </div>
+    </div>
+
+    <div
+      v-if="savingAudio"
+      class="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900/50 px-3 py-2 text-xs text-zinc-400"
+      role="status"
+    >
+      <Loader2 class="size-4 shrink-0 animate-spin text-sky-400" aria-hidden="true" />
+      <span>{{ t('storyflow.voiceover.saving') }}</span>
     </div>
 
     <div
@@ -437,6 +545,8 @@ const trimmedDuration = computed(() =>
     <FileDropZone
       accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm"
       :label="t('storyflow.voiceover.import')"
+      :disabled="savingAudio"
+      :busy-label="t('storyflow.voiceover.saving')"
       class="rounded-lg border border-dashed border-zinc-700 p-3"
       @files="onImportFiles"
     >
@@ -567,11 +677,13 @@ const trimmedDuration = computed(() =>
         <span class="truncate" :class="row.id === activeSceneId ? 'text-sky-300' : 'text-zinc-400'">{{ row.name }}</span>
         <span class="shrink-0 text-zinc-500">
           {{
-            row.voiceover
-              ? row.voiceover.source === 'imported'
-                ? t('storyflow.voiceover.statusBadge.imported')
-                : t('storyflow.voiceover.statusBadge.ready')
-              : t('storyflow.voiceover.statusBadge.none')
+            row.voiceovers.length === 0
+              ? t('storyflow.voiceover.statusBadge.none')
+              : row.voiceovers.length === 1
+                ? row.voiceovers[0]!.source === 'imported'
+                  ? t('storyflow.voiceover.statusBadge.imported')
+                  : t('storyflow.voiceover.statusBadge.ready')
+                : t('storyflow.voiceover.statusBadge.count', { count: row.voiceovers.length })
           }}
         </span>
       </li>

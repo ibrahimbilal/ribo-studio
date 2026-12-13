@@ -78,7 +78,8 @@ export function useStoryflowProjectAudio(
     const trimStart = binding.trim.startSec
     const trimEnd = binding.trim.endSec ?? assetDurationSec
     const playable = effectiveTrimDurationSec(binding.trim, assetDurationSec)
-  const localGlobal = t - globalStart - binding.startOffsetSec
+    // globalStart is clip.globalStartSec (scene segment + startOffset already applied).
+    const localGlobal = t - globalStart
     if (localGlobal < 0 || localGlobal > playable + 0.02) {
       if (!el.paused) el.pause()
       return

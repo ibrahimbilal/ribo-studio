@@ -7,6 +7,7 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+- 2026-12-13 — **StoryFlow:** scenes support multiple `voiceovers[]` clips (legacy single `voiceover` migrates on load); `ensureSceneVoiceovers` on load/save fixes projects missing `voiceovers` after HMR; timeline gets immediate audio meta after save.
 - 2026-12-07 — **StoryFlow Phase 4–5:** timeline voiceover/music tracks, unified project audio playback, scene transitions (document v2), background music, MP4 export (client frame capture + server FFmpeg), `shared/storyflowPresentation.ts`, `storyflowAudioTimeline.ts`, `storyflowExport.ts`, `renderStoryflow.ts`.
 - 2026-12-07 — **StoryFlow Phase 3 voiceover:** per-scene + continuous narration; MediaRecorder + import; IndexedDB `storyflow-audio`; Voiceover settings tab; `shared/storyflowVoiceover.ts`; DB v7.
 - 2026-12-07 — **StoryFlow full rename:** `explainer*` → `storyflow*` (app path, shared modules, Pinia, i18n namespace, components); IndexedDB v6 migrates `explainer` → `storyflow` store; redirects from `/explainer`.
