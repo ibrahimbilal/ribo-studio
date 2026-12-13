@@ -627,7 +627,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
     <div class="flex min-h-0 flex-1 overflow-hidden">
       <div
         ref="leftRailRef"
-        class="flex w-11 shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-zinc-800/80 bg-zinc-900/50"
+        class="flex w-11 shrink-0 flex-col overflow-x-hidden overflow-y-auto !scrollbar-none border-r border-zinc-800/80 bg-zinc-900/50"
         @scroll="onLeftRailScroll"
       >
         <div class="h-7 shrink-0 border-b border-zinc-800/40" aria-hidden="true" />
