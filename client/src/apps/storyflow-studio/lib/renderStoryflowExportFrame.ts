@@ -1,8 +1,8 @@
 import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
-import { previewScaleForBox } from '@shared/storyflowLayout'
+import { drawImageCover, previewScaleForBox } from '@shared/storyflowLayout'
 import {
-  STORYFLOW_CANVAS_COLOR,
+  sceneBackgroundColor,
   type StoryflowDocument,
   type StoryflowElement,
   type StoryflowScene,
@@ -38,9 +38,9 @@ function paintSceneLayer(
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   ctx.clearRect(0, 0, width, height)
-  ctx.fillStyle = STORYFLOW_CANVAS_COLOR
+  ctx.fillStyle = sceneBackgroundColor(scene)
   ctx.fillRect(0, 0, width, height)
-  drawScene(ctx, scene, localTimeSec, layoutScale, media)
+  drawScene(ctx, scene, localTimeSec, layoutScale, width, height, media)
 }
 
 export interface StoryflowExportMedia {
@@ -161,10 +161,6 @@ export function renderStoryflowExportFrame(
   height: number,
   media: StoryflowExportMedia,
 ): void {
-  ctx.clearRect(0, 0, width, height)
-  ctx.fillStyle = STORYFLOW_CANVAS_COLOR
-  ctx.fillRect(0, 0, width, height)
-
   const segments = storyflowSceneSegments(doc.scenes)
   const transition = sceneTransitionAt(globalTimeSec, segments, doc.scenes)
   const layoutScale = previewScaleForBox(doc.export.width, doc.export.height, width, height)
@@ -172,6 +168,10 @@ export function renderStoryflowExportFrame(
   const primaryScene =
     doc.scenes.find((scene) => scene.id === (transition?.primarySceneId ?? doc.scenes[0]?.id)) ?? doc.scenes[0]
   if (!primaryScene) return
+
+  ctx.clearRect(0, 0, width, height)
+  ctx.fillStyle = sceneBackgroundColor(primaryScene)
+  ctx.fillRect(0, 0, width, height)
 
   const blendScene = transition?.blendSceneId
     ? (doc.scenes.find((scene) => scene.id === transition.blendSceneId) ?? null)
@@ -227,8 +227,14 @@ function drawScene(
   scene: StoryflowScene,
   localTimeSec: number,
   layoutScale: number,
+  width: number,
+  height: number,
   media: StoryflowExportMedia,
 ): void {
+  if (scene.backgroundAssetId) {
+    const image = media.images.get(scene.backgroundAssetId)
+    if (image) drawImageCover(ctx, image, 0, 0, width, height)
+  }
   const sorted = [...scene.elements].sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
   for (const element of sorted) {
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)

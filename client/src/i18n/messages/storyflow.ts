@@ -26,6 +26,11 @@ export const storyflow = {
     transition_fade: 'Fade',
     transition_fadeWhite: 'Fade through white',
     transitionDuration: 'Transition duration (s)',
+    background: 'Scene background',
+    backgroundColor: 'Background color',
+    backgroundImage: 'Background image',
+    backgroundUpload: 'Upload image',
+    backgroundClear: 'Remove image',
   },
   assets: {
     section: 'Assets',

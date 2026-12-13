@@ -32,6 +32,17 @@ export type { StoryflowSceneTransition } from './storyflowTransition'
 
 export const STORYFLOW_DOCUMENT_VERSION = 2
 export const STORYFLOW_CANVAS_COLOR = '#ffffff'
+
+export function sceneBackgroundColor(scene: Pick<StoryflowScene, 'backgroundColor'>): string {
+  const value = scene.backgroundColor
+  if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim())) return value.trim().toLowerCase()
+  return STORYFLOW_CANVAS_COLOR
+}
+
+function parseSceneBackgroundColor(raw: unknown): string {
+  if (typeof raw !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(raw.trim())) return STORYFLOW_CANVAS_COLOR
+  return raw.trim().toLowerCase()
+}
 export const STORYFLOW_EXPORT_WIDTH = 1920
 export const STORYFLOW_EXPORT_HEIGHT = 1080
 export const STORYFLOW_DEFAULT_FPS = 30
@@ -112,6 +123,10 @@ export interface StoryflowScene {
   durationSec: number
   elements: StoryflowElement[]
   voiceovers: StoryflowSceneVoiceover[]
+  /** Solid fill behind elements (and behind `backgroundAssetId` image). */
+  backgroundColor?: string
+  /** Full-scene background image from the project's background asset library. */
+  backgroundAssetId?: string
   transition?: StoryflowSceneTransition
   transitionDurationSec?: number
 }
@@ -132,6 +147,8 @@ export interface StoryflowDocument {
   updatedAt: number
   continuousVoiceover?: StoryflowContinuousVoiceover | null
   backgroundMusic?: StoryflowBackgroundMusic | null
+  /** Image asset ids uploaded as scene backgrounds (IndexedDB refs). */
+  backgroundAssetIds?: string[]
 }
 
 function newId(): string {
@@ -274,12 +291,17 @@ function parseScene(raw: unknown): StoryflowScene | null {
     transition === 'cut'
       ? 0
       : clampTransitionDuration(numberOr(data.transitionDurationSec, DEFAULT_TRANSITION_DURATION_SEC), durationSec)
+  const backgroundAssetId =
+    typeof data.backgroundAssetId === 'string' && data.backgroundAssetId.trim() ? data.backgroundAssetId.trim() : undefined
+  const backgroundColor = parseSceneBackgroundColor(data.backgroundColor)
   return {
     id: sceneId,
     name: typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 80) : 'Scene',
     durationSec,
     elements,
     voiceovers,
+    backgroundColor,
+    ...(backgroundAssetId ? { backgroundAssetId } : {}),
     ...(transition !== 'cut' ? { transition, transitionDurationSec } : {}),
   }
 }
@@ -292,6 +314,7 @@ export function createStoryflowScene(name = 'Scene'): StoryflowScene {
     durationSec,
     elements: [],
     voiceovers: [],
+    backgroundColor: STORYFLOW_CANVAS_COLOR,
   }
 }
 
@@ -332,6 +355,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   const exp = data.export && typeof data.export === 'object' ? (data.export as Record<string, unknown>) : {}
   const continuousVoiceover = parseContinuousVoiceover(data.continuousVoiceover)
   const backgroundMusic = parseBackgroundMusic(data.backgroundMusic)
+  const backgroundAssetIds = parseIdList(data.backgroundAssetIds)
   const document: StoryflowDocument = {
     version: STORYFLOW_DOCUMENT_VERSION,
     id: data.id.trim(),
@@ -349,6 +373,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     updatedAt: numberOr(data.updatedAt, Date.now()),
     ...(continuousVoiceover ? { continuousVoiceover } : {}),
     ...(backgroundMusic ? { backgroundMusic } : {}),
+    ...(backgroundAssetIds.length > 0 ? { backgroundAssetIds } : {}),
   }
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
@@ -356,16 +381,35 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   return document
 }
 
+function parseIdList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const ids: string[] = []
+  for (const item of raw) {
+    if (typeof item !== 'string' || !item.trim()) continue
+    const id = item.trim()
+    if (!ids.includes(id)) ids.push(id)
+  }
+  return ids
+}
+
 export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
+    if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
+    scene.backgroundColor = sceneBackgroundColor(scene)
+  }
+  if (document.backgroundAssetIds?.length) {
+    document.backgroundAssetIds = parseIdList(document.backgroundAssetIds)
+    if (document.backgroundAssetIds.length === 0) delete document.backgroundAssetIds
   }
   return document
 }
 
 export function assetIdsInDocument(doc: StoryflowDocument): string[] {
   const ids: string[] = []
+  if (doc.backgroundAssetIds?.length) ids.push(...doc.backgroundAssetIds)
   for (const scene of doc.scenes) {
+    if (scene.backgroundAssetId) ids.push(scene.backgroundAssetId)
     for (const el of scene.elements) {
       if ((el.kind === 'image' || el.kind === 'video') && el.assetId) ids.push(el.assetId)
     }
@@ -411,6 +455,8 @@ export function duplicateScene(doc: StoryflowDocument, sceneId: string): Storyfl
     id: newId(),
   }))
   for (const el of copy.elements) touchSceneTiming(el, copy.durationSec)
+  if (source.backgroundAssetId) copy.backgroundAssetId = source.backgroundAssetId
+  copy.backgroundColor = sceneBackgroundColor(source)
   doc.scenes.push(copy)
   doc.activeSceneId = copy.id
   return copy

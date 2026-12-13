@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
-import { STORYFLOW_CANVAS_COLOR, type StoryflowDocument, type StoryflowElement } from '@shared/storyflowProject'
+import { sceneBackgroundColor, type StoryflowDocument, type StoryflowElement } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { previewScaleForBox } from '@shared/storyflowLayout'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
@@ -51,6 +51,16 @@ const blendLayers = computed(() =>
 )
 const blendMix = computed(() => transition.value?.blendMix ?? 0)
 
+function sceneBackgroundUrl(sceneId: string | undefined): string | null {
+  if (!sceneId) return null
+  const scene = props.doc.scenes.find((item) => item.id === sceneId)
+  const assetId = scene?.backgroundAssetId
+  return assetId ? (props.assetUrls[assetId] ?? null) : null
+}
+
+const primaryBackgroundUrl = computed(() => sceneBackgroundUrl(primaryScene.value.id))
+const blendBackgroundUrl = computed(() => sceneBackgroundUrl(blendScene.value?.id))
+
 const designWidth = computed(() => props.doc.export.width)
 const designHeight = computed(() => props.doc.export.height)
 const layoutScale = computed(() =>
@@ -59,8 +69,13 @@ const layoutScale = computed(() =>
 const outerStyle = computed(() => ({
   width: `${props.width}px`,
   height: `${props.height}px`,
-  backgroundColor: STORYFLOW_CANVAS_COLOR,
+  backgroundColor: sceneBackgroundColor(primaryScene.value),
 }))
+
+const primarySceneBackgroundColor = computed(() => sceneBackgroundColor(primaryScene.value))
+const blendSceneBackgroundColor = computed(() =>
+  blendScene.value ? sceneBackgroundColor(blendScene.value) : primarySceneBackgroundColor.value,
+)
 
 function scalePx(value: number): number {
   return value * layoutScale.value
@@ -90,7 +105,16 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
 
 <template>
   <div class="relative overflow-hidden" :style="outerStyle">
-    <div class="absolute inset-0" :style="{ opacity: 1 - blendMix }">
+    <div
+      class="absolute inset-0"
+      :style="{ backgroundColor: primarySceneBackgroundColor, opacity: 1 - blendMix }"
+    >
+      <img
+        v-if="primaryBackgroundUrl"
+        :src="primaryBackgroundUrl"
+        alt=""
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
       <div
         v-for="{ el, presentation: pres } in primaryLayers"
         v-show="!pres.hidden"
@@ -126,7 +150,17 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
         </div>
       </div>
     </div>
-    <div v-if="blendScene" class="absolute inset-0" :style="{ opacity: blendMix }">
+    <div
+      v-if="blendScene"
+      class="absolute inset-0"
+      :style="{ backgroundColor: blendSceneBackgroundColor, opacity: blendMix }"
+    >
+      <img
+        v-if="blendBackgroundUrl"
+        :src="blendBackgroundUrl"
+        alt=""
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
       <div
         v-for="{ el, presentation: pres } in blendLayers"
         v-show="!pres.hidden"

@@ -14,7 +14,7 @@ import StoryflowTimeline from './components/StoryflowTimeline.vue'
 import StoryflowExportAction from './components/StoryflowExportAction.vue'
 import StoryflowExportDialog from './components/StoryflowExportDialog.vue'
 import StoryflowMusicPanel from './components/StoryflowMusicPanel.vue'
-import { STORYFLOW_TRANSITION_KINDS } from '@shared/storyflowTransition'
+import StoryflowSceneSettingsPanel from './components/StoryflowSceneSettingsPanel.vue'
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
@@ -108,52 +108,7 @@ onBeforeUnmount(() => {
         <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
         <StoryflowElementInspector v-show="inspector === 'element'" />
         <StoryflowVoiceoverPanel v-show="inspector === 'voiceover'" class="min-h-0 flex-1" />
-        <div v-show="inspector === 'scene'" class="space-y-4 p-4 text-sm">
-          <label class="block">
-            <span class="section-label mb-1 block">{{ t('storyflow.scenes.duration') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0.5"
-              max="600"
-              step="0.5"
-              :value="store.scene.durationSec"
-              @input="store.setActiveSceneDuration(Number(($event.target as HTMLInputElement).value))"
-            />
-          </label>
-          <label class="block">
-            <span class="section-label mb-1 block">{{ t('storyflow.scenes.transition') }}</span>
-            <select
-              class="field w-full"
-              :value="store.scene.transition ?? 'cut'"
-              @change="
-                store.patchSceneTransition(store.doc.activeSceneId, {
-                  transition: ($event.target as HTMLSelectElement).value as (typeof STORYFLOW_TRANSITION_KINDS)[number],
-                })
-              "
-            >
-              <option v-for="kind in STORYFLOW_TRANSITION_KINDS" :key="kind" :value="kind">
-                {{ t(`storyflow.scenes.transition_${kind}`) }}
-              </option>
-            </select>
-          </label>
-          <label v-if="store.scene.transition && store.scene.transition !== 'cut'" class="block">
-            <span class="section-label mb-1 block">{{ t('storyflow.scenes.transitionDuration') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0.1"
-              max="3"
-              step="0.1"
-              :value="store.scene.transitionDurationSec ?? 0.5"
-              @input="
-                store.patchSceneTransition(store.doc.activeSceneId, {
-                  transitionDurationSec: Number(($event.target as HTMLInputElement).value),
-                })
-              "
-            />
-          </label>
-        </div>
+        <StoryflowSceneSettingsPanel v-show="inspector === 'scene'" class="min-h-0 flex-1 overflow-y-auto" />
       </aside>
     </div>
 

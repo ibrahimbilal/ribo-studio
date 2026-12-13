@@ -125,6 +125,16 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     ),
   )
 
+  const backgroundAssetIdSet = computed(() => new Set(doc.value.backgroundAssetIds ?? []))
+
+  const projectBackgroundAssets = computed(() =>
+    projectAssets.value.filter((asset) => backgroundAssetIdSet.value.has(asset.id)),
+  )
+
+  const projectMediaAssets = computed(() =>
+    projectAssets.value.filter((asset) => !backgroundAssetIdSet.value.has(asset.id)),
+  )
+
   let syncingSceneFromPlayback = false
 
   watch(
@@ -535,6 +545,50 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     }
   }
 
+  function registerBackgroundAssetId(draft: StoryflowDocument, assetId: string): void {
+    const ids = draft.backgroundAssetIds ?? []
+    if (!ids.includes(assetId)) draft.backgroundAssetIds = [...ids, assetId]
+  }
+
+  function setActiveSceneBackgroundAsset(assetId: string): void {
+    selectedElementId.value = null
+    edit((draft) => {
+      const scene = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!scene) return
+      registerBackgroundAssetId(draft, assetId)
+      scene.backgroundAssetId = assetId
+    })
+  }
+
+  function clearActiveSceneBackground(): void {
+    edit((draft) => {
+      const scene = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!scene?.backgroundAssetId) return
+      delete scene.backgroundAssetId
+    })
+  }
+
+  function setActiveSceneBackgroundColor(color: string): void {
+    edit((draft) => {
+      const scene = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!scene) return
+      scene.backgroundColor = color
+    })
+  }
+
+  async function uploadBackgroundAsset(file: File): Promise<StoredImageAsset | null> {
+    try {
+      const record = await assetStore.storeImageBlob(file, file.name, doc.value.id)
+      setActiveSceneBackgroundAsset(record.id)
+      await refreshProjectAssets()
+      platform.toast(`${record.name} uploaded`, 'success')
+      return record
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : 'Upload failed', 'error')
+      return null
+    }
+  }
+
   const MIN_ELEMENT_TIMELINE_DURATION_SEC = 0.1
 
   function updateElementTiming(
@@ -896,6 +950,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     selectedElementId,
     selectedElement,
     projectAssets,
+    projectBackgroundAssets,
+    projectMediaAssets,
     projectAudioAssets,
     assetUrls,
     audioUrls,
@@ -919,6 +975,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     addVideoFromAsset,
     addAssetToScene,
     uploadAsset,
+    uploadBackgroundAsset,
+    setActiveSceneBackgroundAsset,
+    setActiveSceneBackgroundColor,
+    clearActiveSceneBackground,
     patchSelectedElement,
     patchTextSelected,
     deleteSelected,

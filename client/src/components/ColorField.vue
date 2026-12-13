@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import ColorSwatches from './ColorSwatches.vue'
 
-defineProps<{ label: string; modelValue: string }>()
+withDefaults(
+  defineProps<{ label: string; modelValue: string; showSwatches?: boolean }>(),
+  { showSwatches: true },
+)
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 function onInput(event: Event) {
@@ -20,6 +23,6 @@ function onInput(event: Event) {
         <input type="color" :value="modelValue" :aria-label="`${label} custom color`" @input="onInput" />
       </span>
     </label>
-    <ColorSwatches :model-value="modelValue" @pick="emit('update:modelValue', $event)" />
+    <ColorSwatches v-if="showSwatches" :model-value="modelValue" @pick="emit('update:modelValue', $event)" />
   </div>
 </template>

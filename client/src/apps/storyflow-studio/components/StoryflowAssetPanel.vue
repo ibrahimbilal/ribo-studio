@@ -59,30 +59,30 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
         </button>
       </template>
     </div>
-    <ul v-if="store.projectAssets.length" class="grid grid-cols-2 gap-2">
-      <li v-for="asset in store.projectAssets" :key="asset.id">
-        <button
-          class="flex w-full flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 text-left hover:border-zinc-600"
-          type="button"
-          @click="store.addAssetToScene(asset)"
-        >
-          <video
-            v-if="isVideoAsset(asset) && store.assetUrls[asset.id]"
-            :src="store.assetUrls[asset.id]"
-            class="aspect-video w-full bg-zinc-950 object-contain"
-            muted
-            playsinline
-            preload="metadata"
-          />
-          <img
-            v-else-if="store.assetUrls[asset.id]"
-            :src="store.assetUrls[asset.id]"
-            :alt="asset.name"
-            class="aspect-video w-full bg-white object-contain"
-          />
-          <span class="truncate px-2 py-1 text-xs text-zinc-400">{{ asset.name }}</span>
-        </button>
-      </li>
+    <ul v-if="store.projectMediaAssets.length" class="grid grid-cols-2 gap-2">
+        <li v-for="asset in store.projectMediaAssets" :key="asset.id">
+          <button
+            class="flex w-full flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 text-left hover:border-zinc-600"
+            type="button"
+            @click="store.addAssetToScene(asset)"
+          >
+            <video
+              v-if="isVideoAsset(asset) && store.assetUrls[asset.id]"
+              :src="store.assetUrls[asset.id]"
+              class="aspect-video w-full bg-zinc-950 object-contain"
+              muted
+              playsinline
+              preload="metadata"
+            />
+            <img
+              v-else-if="store.assetUrls[asset.id]"
+              :src="store.assetUrls[asset.id]"
+              :alt="asset.name"
+              class="aspect-video w-full bg-white object-contain"
+            />
+            <span class="truncate px-2 py-1 text-xs text-zinc-400">{{ asset.name }}</span>
+          </button>
+        </li>
     </ul>
     <StoryflowAssetAddDialog v-model:open="addDialogOpen" v-model:mode="addDialogMode" />
   </div>

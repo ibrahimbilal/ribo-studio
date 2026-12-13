@@ -31,7 +31,6 @@ const dialogTitle = () => {
   if (value === 'video') return t('storyflow.assets.addVideoTitle')
   if (value === 'shape') return t('storyflow.assets.addShapeTitle')
   if (value === 'music') return t('storyflow.assets.addMusicTitle')
-  if (value === 'background') return t('storyflow.assets.addBackgroundTitle')
   if (isComingSoonAssetMode(value)) return t('storyflow.assets.comingSoonTitle')
   return t('storyflow.assets.addImageTitle')
 }
@@ -84,17 +83,6 @@ async function onMusicFiles(files: File[]): Promise<void> {
         :disabled="uploading"
         :label="t('storyflow.assets.dropImages')"
         :hint="t('storyflow.assets.imageFormats')"
-        multiple
-        @files="onFiles"
-      />
-    </template>
-    <template v-else-if="mode === 'background'">
-      <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.assets.backgroundHint') }}</p>
-      <FileDropZone
-        :accept="imageAccept"
-        :disabled="uploading"
-        :label="t('storyflow.assets.dropBackgrounds')"
-        :hint="t('storyflow.assets.backgroundFormats')"
         multiple
         @files="onFiles"
       />

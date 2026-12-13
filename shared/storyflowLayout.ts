@@ -49,3 +49,30 @@ export function previewScaleForBox(
   if (boxW < 1 || boxH < 1) return 1
   return Math.min(boxW / canvasW, boxH / canvasH)
 }
+
+export function imageSourceSize(image: CanvasImageSource): { width: number; height: number } {
+  const width =
+    'width' in image && typeof image.width === 'number' ? image.width : (image as HTMLImageElement).naturalWidth
+  const height =
+    'height' in image && typeof image.height === 'number' ? image.height : (image as HTMLImageElement).naturalHeight
+  return { width, height }
+}
+
+/** CSS `object-fit: cover` for canvas drawing. */
+export function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  x: number,
+  y: number,
+  boxW: number,
+  boxH: number,
+): void {
+  const { width: sourceWidth, height: sourceHeight } = imageSourceSize(image)
+  if (!sourceWidth || !sourceHeight) return
+  const fit = Math.max(boxW / sourceWidth, boxH / sourceHeight)
+  const drawW = sourceWidth * fit
+  const drawH = sourceHeight * fit
+  const drawX = x + (boxW - drawW) / 2
+  const drawY = y + (boxH - drawH) / 2
+  ctx.drawImage(image, drawX, drawY, drawW, drawH)
+}

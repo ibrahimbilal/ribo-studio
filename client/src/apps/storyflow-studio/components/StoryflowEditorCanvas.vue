@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
-import { STORYFLOW_CANVAS_COLOR, type StoryflowElement } from '@shared/storyflowProject'
+import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
 import { previewScaleForBox } from '@shared/storyflowLayout'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -40,6 +40,19 @@ let resizeObserver: ResizeObserver | null = null
 const exportW = computed(() => store.doc.export.width)
 const exportH = computed(() => store.doc.export.height)
 const elements = computed(() => [...store.scene.elements].sort((a, b) => a.zIndex - b.zIndex))
+const sceneBackgroundUrl = computed(() => {
+  const id = store.scene.backgroundAssetId
+  return id ? (store.assetUrls[id] ?? null) : null
+})
+const blendSceneBackgroundUrl = computed(() => {
+  const id = blendScene.value?.backgroundAssetId
+  return id ? (store.assetUrls[id] ?? null) : null
+})
+const showCanvasEmptyHint = computed(() => !elements.value.length && !sceneBackgroundUrl.value)
+const primarySceneBackgroundColor = computed(() => sceneBackgroundColor(store.scene))
+const blendSceneBackgroundColor = computed(() =>
+  blendScene.value ? sceneBackgroundColor(blendScene.value) : primarySceneBackgroundColor.value,
+)
 const blendScene = computed(() => {
   const blendId = store.transitionState?.blendSceneId
   if (!blendId) return null
@@ -343,17 +356,26 @@ watch(() => store.selectedElementId, (id) => {
       :style="{
         width: `${displaySize.width}px`,
         height: `${displaySize.height}px`,
-        backgroundColor: STORYFLOW_CANVAS_COLOR,
+        backgroundColor: primarySceneBackgroundColor,
       }"
       @pointerdown="onStagePointerDown"
     >
       <div
         class="absolute inset-0"
         :class="previewActive ? 'pointer-events-none' : ''"
-        :style="{ opacity: previewActive ? 1 - blendMix : 1 }"
+        :style="{
+          backgroundColor: primarySceneBackgroundColor,
+          opacity: previewActive ? 1 - blendMix : 1,
+        }"
       >
+      <img
+        v-if="sceneBackgroundUrl"
+        :src="sceneBackgroundUrl"
+        alt=""
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
       <p
-        v-if="!elements.length"
+        v-if="showCanvasEmptyHint"
         class="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-sm text-zinc-400"
       >
         {{ t('storyflow.canvas.empty') }}
@@ -442,8 +464,14 @@ watch(() => store.selectedElementId, (id) => {
       <div
         v-if="blendScene && previewActive && blendMix > 0"
         class="pointer-events-none absolute inset-0"
-        :style="{ opacity: blendMix }"
+        :style="{ backgroundColor: blendSceneBackgroundColor, opacity: blendMix }"
       >
+        <img
+          v-if="blendSceneBackgroundUrl"
+          :src="blendSceneBackgroundUrl"
+          alt=""
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
         <div
           v-for="el in blendElements"
           :key="`blend-${el.id}`"

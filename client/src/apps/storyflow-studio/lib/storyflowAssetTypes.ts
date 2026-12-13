@@ -13,7 +13,6 @@ import {
   Type,
   Users,
   Video,
-  Wallpaper,
 } from '@lucide/vue'
 import type { MessageKey } from '../../../i18n'
 
@@ -24,7 +23,6 @@ export const STORYFLOW_ASSET_ADD_MODES = [
   'text',
   'music',
   'voice',
-  'background',
   'icons',
   'charts',
   'characters',
@@ -64,7 +62,6 @@ export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
   { kind: 'button', mode: 'characters', icon: Users, labelKey: 'storyflow.assets.typeCharacters', action: 'comingSoon' },
   { kind: 'button', mode: 'soundFx', icon: AudioWaveform, labelKey: 'storyflow.assets.typeSoundFx', action: 'comingSoon' },
   { kind: 'button', mode: 'charts', icon: BarChart3, labelKey: 'storyflow.assets.typeCharts', action: 'comingSoon' },
-  { kind: 'button', mode: 'background', icon: Wallpaper, labelKey: 'storyflow.assets.typeBackgrounds', action: 'dialog' },
   { kind: 'button', mode: 'objects', icon: Boxes, labelKey: 'storyflow.assets.typeObjects', action: 'comingSoon' },
   { kind: 'button', mode: 'effects', icon: Sparkles, labelKey: 'storyflow.assets.typeEffects', action: 'comingSoon' },
   { kind: 'button', mode: 'doodles', icon: Pencil, labelKey: 'storyflow.assets.typeDoodles', action: 'comingSoon' },
