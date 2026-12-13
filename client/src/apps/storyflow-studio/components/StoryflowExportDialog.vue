@@ -39,6 +39,7 @@ async function startExport(): Promise<void> {
     const url = await submitStoryflowExport({
       doc: store.doc,
       assetUrls: store.assetUrls,
+      projectAssets: store.projectAssets,
       settings: settings.value,
       downloadName: `${store.doc.name || 'story'}.mp4`,
       signal: abort.signal,

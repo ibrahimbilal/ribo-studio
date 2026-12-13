@@ -9,6 +9,7 @@ import {
   createStoryflowDocument,
   DEFAULT_STORYFLOW_PROJECT_NAME,
   createImageElement,
+  createVideoElement,
   deleteElement,
   deleteScene,
   duplicateElement,
@@ -490,9 +491,30 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     if (newId) selectedElementId.value = newId
   }
 
+  function addVideoFromAsset(asset: StoredImageAsset): void {
+    let newId: string | null = null
+    const durationSec = asset.durationSec && asset.durationSec > 0 ? asset.durationSec : 1
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = createVideoElement(s, asset.id, asset.width, asset.height, durationSec)
+      if (!el) return
+      addElement(s, el)
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function addAssetToScene(asset: StoredImageAsset): void {
+    if (assetStore.isVideoAsset(asset)) addVideoFromAsset(asset)
+    else addImageFromAsset(asset)
+  }
+
   async function uploadAsset(file: File): Promise<void> {
     try {
-      const record = await assetStore.storeImageBlob(file, file.name, doc.value.id)
+      const record = file.type.startsWith('video/')
+        ? await assetStore.storeVideoBlob(file, file.name, doc.value.id)
+        : await assetStore.storeImageBlob(file, file.name, doc.value.id)
       await refreshProjectAssets()
       platform.toast(`${record.name} uploaded`, 'success')
     } catch (error) {
@@ -833,6 +855,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     addText,
     addShape,
     addImageFromAsset,
+    addVideoFromAsset,
+    addAssetToScene,
     uploadAsset,
     patchSelectedElement,
     patchTextSelected,

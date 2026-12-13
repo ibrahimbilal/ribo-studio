@@ -8,10 +8,12 @@ import { audioAssetIdsInDocument } from '@shared/storyflowVoiceover'
 import { pollJobUntilDone, type JobPollUpdate } from '../../../lib/jobPoll'
 import { cancelJob } from '../../../lib/api'
 import * as audioAssetStore from './audioAssetStore'
+import type { StoredImageAsset } from '../../../lib/idb'
 import {
   canvasToJpegBlob,
-  preloadStoryflowExportImages,
+  preloadStoryflowExportMedia,
   renderStoryflowExportFrame,
+  syncStoryflowExportVideosAtTime,
 } from './renderStoryflowExportFrame'
 
 export type StoryflowExportUpdate = JobPollUpdate & { phase?: 'frames' | 'upload' | 'encode' }
@@ -19,6 +21,7 @@ export type StoryflowExportUpdate = JobPollUpdate & { phase?: 'frames' | 'upload
 interface StoryflowExportInput {
   doc: StoryflowDocument
   assetUrls: Record<string, string>
+  projectAssets: StoredImageAsset[]
   settings: StoryflowExportRequest
   downloadName: string
   signal: AbortSignal
@@ -79,14 +82,22 @@ export async function submitStoryflowExport(input: StoryflowExportInput): Promis
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
 
-  const images = await preloadStoryflowExportImages(input.assetUrls)
+  const media = await preloadStoryflowExportMedia(
+    input.projectAssets.map((asset) => ({
+      id: asset.id,
+      mime: asset.mime,
+      durationSec: asset.durationSec,
+    })),
+    input.assetUrls,
+  )
   if (document.fonts?.ready) await document.fonts.ready
 
   const frames: Blob[] = []
   for (let index = 0; index < frameCount; index += 1) {
     if (input.signal.aborted) throw new DOMException('The export was cancelled.', 'AbortError')
     const timeSec = storyflowExportFrameTimestampSec(index, settings.fps)
-    renderStoryflowExportFrame(ctx, doc, timeSec, settings.width, settings.height, images)
+    await syncStoryflowExportVideosAtTime(doc, timeSec, media)
+    renderStoryflowExportFrame(ctx, doc, timeSec, settings.width, settings.height, media)
     frames.push(await canvasToJpegBlob(canvas, 0.92))
     input.onUpdate({
       phase: 'frames',

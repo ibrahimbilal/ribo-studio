@@ -8,6 +8,7 @@ import {
   type StoryflowScene,
   type StoryflowShapeElement,
   type StoryflowTextElement,
+  type StoryflowVideoElement,
 } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
@@ -32,33 +33,124 @@ function paintSceneLayer(
   layoutScale: number,
   width: number,
   height: number,
-  images: Map<string, HTMLImageElement>,
+  media: StoryflowExportMedia,
 ): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   ctx.clearRect(0, 0, width, height)
   ctx.fillStyle = STORYFLOW_CANVAS_COLOR
   ctx.fillRect(0, 0, width, height)
-  drawScene(ctx, scene, localTimeSec, layoutScale, images)
+  drawScene(ctx, scene, localTimeSec, layoutScale, media)
 }
 
-export async function preloadStoryflowExportImages(
-  assetUrls: Record<string, string>,
-): Promise<Map<string, HTMLImageElement>> {
+export interface StoryflowExportMedia {
+  images: Map<string, HTMLImageElement>
+  videos: Map<string, HTMLVideoElement>
+}
+
+export interface StoryflowExportAssetMeta {
+  id: string
+  mime: string
+  durationSec?: number
+}
+
+async function loadExportImage(assetId: string, url: string): Promise<HTMLImageElement> {
+  const image = new Image()
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve()
+    image.onerror = () => reject(new Error(`Could not load image for export (${assetId}).`))
+    image.src = url
+  })
+  if (image.decode) await image.decode().catch(() => undefined)
+  return image
+}
+
+async function loadExportVideo(assetId: string, url: string): Promise<HTMLVideoElement> {
+  const video = document.createElement('video')
+  video.muted = true
+  video.preload = 'auto'
+  video.playsInline = true
+  await new Promise<void>((resolve, reject) => {
+    video.onloadeddata = () => resolve()
+    video.onerror = () => reject(new Error(`Could not load video for export (${assetId}).`))
+    video.src = url
+  })
+  return video
+}
+
+export async function preloadStoryflowExportMedia(
+  assets: StoryflowExportAssetMeta[],
+  urls: Record<string, string>,
+): Promise<StoryflowExportMedia> {
   const images = new Map<string, HTMLImageElement>()
+  const videos = new Map<string, HTMLVideoElement>()
   await Promise.all(
-    Object.entries(assetUrls).map(async ([assetId, url]) => {
-      const image = new Image()
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve()
-        image.onerror = () => reject(new Error(`Could not load image for export (${assetId}).`))
-        image.src = url
-      })
-      if (image.decode) await image.decode().catch(() => undefined)
-      images.set(assetId, image)
+    assets.map(async (asset) => {
+      const url = urls[asset.id]
+      if (!url) return
+      if (asset.mime.startsWith('video/')) {
+        videos.set(asset.id, await loadExportVideo(asset.id, url))
+      } else {
+        images.set(asset.id, await loadExportImage(asset.id, url))
+      }
     }),
   )
-  return images
+  return { images, videos }
+}
+
+function videoPlaybackSec(localTimeSec: number, element: StoryflowVideoElement): number {
+  return Math.max(0, Math.min(element.sourceDurationSec, localTimeSec - element.startTime))
+}
+
+async function seekVideo(video: HTMLVideoElement, timeSec: number): Promise<void> {
+  if (Math.abs(video.currentTime - timeSec) < 0.02) return
+  video.currentTime = timeSec
+  await new Promise<void>((resolve) => {
+    const onSeeked = () => {
+      video.removeEventListener('seeked', onSeeked)
+      resolve()
+    }
+    video.addEventListener('seeked', onSeeked)
+  })
+}
+
+async function syncSceneVideos(
+  scene: StoryflowScene,
+  localTimeSec: number,
+  media: StoryflowExportMedia,
+): Promise<void> {
+  const tasks: Promise<void>[] = []
+  for (const element of scene.elements) {
+    if (element.kind !== 'video') continue
+    const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
+    const paint = exportElementPaint(state, element.opacity)
+    if (paint.opacity <= 0.0001) continue
+    const video = media.videos.get(element.assetId)
+    if (!video) continue
+    tasks.push(seekVideo(video, videoPlaybackSec(localTimeSec, element)))
+  }
+  await Promise.all(tasks)
+}
+
+export async function syncStoryflowExportVideosAtTime(
+  doc: StoryflowDocument,
+  globalTimeSec: number,
+  media: StoryflowExportMedia,
+): Promise<void> {
+  const segments = storyflowSceneSegments(doc.scenes)
+  const transition = sceneTransitionAt(globalTimeSec, segments, doc.scenes)
+  const primaryScene = doc.scenes.find((s) => s.id === transition?.primarySceneId) ?? doc.scenes[0]
+  const blendScene = transition?.blendSceneId
+    ? doc.scenes.find((s) => s.id === transition.blendSceneId)
+    : undefined
+  if (!primaryScene) return
+  const tasks: Promise<void>[] = [
+    syncSceneVideos(primaryScene, transition?.primaryLocalTimeSec ?? 0, media),
+  ]
+  if (blendScene && (transition?.blendMix ?? 0) > 0) {
+    tasks.push(syncSceneVideos(blendScene, transition?.blendLocalTimeSec ?? 0, media))
+  }
+  await Promise.all(tasks)
 }
 
 export function renderStoryflowExportFrame(
@@ -67,7 +159,7 @@ export function renderStoryflowExportFrame(
   globalTimeSec: number,
   width: number,
   height: number,
-  images: Map<string, HTMLImageElement>,
+  media: StoryflowExportMedia,
 ): void {
   ctx.clearRect(0, 0, width, height)
   ctx.fillStyle = STORYFLOW_CANVAS_COLOR
@@ -96,14 +188,14 @@ export function renderStoryflowExportFrame(
       layoutScale,
       width,
       height,
-      images,
+      media,
     )
     ctx.save()
     ctx.globalAlpha = primaryAlpha
     ctx.drawImage(scratch.canvas, 0, 0)
     ctx.restore()
 
-    paintSceneLayer(scratch, blendScene, transition?.blendLocalTimeSec ?? 0, layoutScale, width, height, images)
+    paintSceneLayer(scratch, blendScene, transition?.blendLocalTimeSec ?? 0, layoutScale, width, height, media)
     ctx.save()
     ctx.globalAlpha = blendMix
     ctx.drawImage(scratch.canvas, 0, 0)
@@ -116,7 +208,7 @@ export function renderStoryflowExportFrame(
       layoutScale,
       width,
       height,
-      images,
+      media,
     )
     ctx.drawImage(scratch.canvas, 0, 0)
   }
@@ -135,14 +227,14 @@ function drawScene(
   scene: StoryflowScene,
   localTimeSec: number,
   layoutScale: number,
-  images: Map<string, HTMLImageElement>,
+  media: StoryflowExportMedia,
 ): void {
   const sorted = [...scene.elements].sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
   for (const element of sorted) {
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
     const paint = exportElementPaint(state, element.opacity)
     if (paint.opacity <= 0.0001) continue
-    drawElement(ctx, element, paint, layoutScale, images)
+    drawElement(ctx, element, paint, layoutScale, media)
   }
 }
 
@@ -151,7 +243,7 @@ function drawElement(
   element: StoryflowElement,
   paint: { opacity: number; translateX: number; translateY: number; scale: number },
   layoutScale: number,
-  images: Map<string, HTMLImageElement>,
+  media: StoryflowExportMedia,
 ): void {
   const width = element.width * layoutScale
   const height = element.height * layoutScale
@@ -169,8 +261,11 @@ function drawElement(
   ctx.translate(-width / 2, -height / 2)
 
   if (element.kind === 'image') {
-    const image = images.get(element.assetId)
+    const image = media.images.get(element.assetId)
     if (image) drawImageContained(ctx, image, 0, 0, width, height)
+  } else if (element.kind === 'video') {
+    const video = media.videos.get(element.assetId)
+    if (video) drawImageContained(ctx, video, 0, 0, width, height)
   } else if (element.kind === 'text') {
     drawTextElement(ctx, element, width, height, layoutScale)
   } else {

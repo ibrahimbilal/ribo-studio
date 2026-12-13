@@ -7,6 +7,7 @@ import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
+import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
 import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
 
 const store = useStoryflowStore()
@@ -381,6 +382,14 @@ watch(() => store.selectedElementId, (id) => {
             class="pointer-events-none h-full w-full object-contain"
             alt=""
           />
+          <StoryflowCanvasVideo
+            v-else-if="el.kind === 'video' && store.assetUrls[el.assetId]"
+            :src="store.assetUrls[el.assetId]"
+            :local-time-sec="store.sceneLocalTimeSec"
+            :start-time="el.startTime"
+            :end-time="el.endTime"
+            :source-duration-sec="el.sourceDurationSec"
+          />
           <textarea
             v-else-if="el.kind === 'text' && editingTextId === el.id"
             ref="textEditorRef"
@@ -451,6 +460,14 @@ watch(() => store.selectedElementId, (id) => {
               :src="store.assetUrls[el.assetId]"
               class="pointer-events-none h-full w-full object-contain"
               alt=""
+            />
+            <StoryflowCanvasVideo
+              v-else-if="el.kind === 'video' && store.assetUrls[el.assetId]"
+              :src="store.assetUrls[el.assetId]"
+              :local-time-sec="store.blendSceneLocalTimeSec"
+              :start-time="el.startTime"
+              :end-time="el.endTime"
+              :source-duration-sec="el.sourceDurationSec"
             />
             <div
               v-else-if="el.kind === 'text'"

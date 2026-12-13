@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
-import { Image as ImageIcon, Shapes, Type } from '@lucide/vue'
+import { Image as ImageIcon, Shapes, Type, Video } from '@lucide/vue'
 import { computed } from 'vue'
 
 export interface TimelineElementClip {
@@ -53,6 +53,7 @@ const ringClass = computed(() =>
 const kindIcon = computed(() => {
   if (props.clip.element.kind === 'text') return Type
   if (props.clip.element.kind === 'image') return ImageIcon
+  if (props.clip.element.kind === 'video') return Video
   return Shapes
 })
 

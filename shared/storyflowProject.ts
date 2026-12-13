@@ -35,6 +35,7 @@ export const STORYFLOW_DEFAULT_FPS = 30
 export const STORYFLOW_MAX_SCENES = 50
 export const STORYFLOW_MAX_ELEMENTS_PER_SCENE = 100
 export const STORYFLOW_MAX_IMAGE_BYTES = 40 * 1024 * 1024
+export const STORYFLOW_MAX_VIDEO_BYTES = 200 * 1024 * 1024
 export const DEFAULT_SCENE_DURATION_SEC = 5
 export const DEFAULT_STORYFLOW_PROJECT_NAME = 'Untitled story'
 export const MIN_SCENE_DURATION_SEC = 0.5
@@ -50,7 +51,7 @@ export type StoryflowShapeKind = (typeof STORYFLOW_SHAPE_KINDS)[number]
 export function isStoryflowShapeKind(value: unknown): value is StoryflowShapeKind {
   return typeof value === 'string' && (STORYFLOW_SHAPE_KINDS as readonly string[]).includes(value)
 }
-export type StoryflowElementKind = 'image' | 'text' | 'shape'
+export type StoryflowElementKind = 'image' | 'video' | 'text' | 'shape'
 
 export interface StoryflowElementBase {
   id: string
@@ -74,6 +75,14 @@ export interface StoryflowImageElement extends StoryflowElementBase {
   sourceHeight: number
 }
 
+export interface StoryflowVideoElement extends StoryflowElementBase {
+  kind: 'video'
+  assetId: string
+  sourceWidth: number
+  sourceHeight: number
+  sourceDurationSec: number
+}
+
 export interface StoryflowTextElement extends StoryflowElementBase {
   kind: 'text'
   content: string
@@ -92,7 +101,7 @@ export interface StoryflowShapeElement extends StoryflowElementBase {
   strokeWidth: number
 }
 
-export type StoryflowElement = StoryflowImageElement | StoryflowTextElement | StoryflowShapeElement
+export type StoryflowElement = StoryflowImageElement | StoryflowVideoElement | StoryflowTextElement | StoryflowShapeElement
 
 export interface StoryflowScene {
   id: string
@@ -204,6 +213,17 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       assetId: data.assetId.trim(),
       sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
       sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
+    }
+  }
+  if (kind === 'video') {
+    if (typeof data.assetId !== 'string' || !data.assetId.trim()) return null
+    return {
+      ...base,
+      kind: 'video',
+      assetId: data.assetId.trim(),
+      sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
+      sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
+      sourceDurationSec: Math.max(0.01, numberOr(data.sourceDurationSec, 1)),
     }
   }
   if (kind === 'text') {
@@ -331,7 +351,7 @@ export function assetIdsInDocument(doc: StoryflowDocument): string[] {
   const ids: string[] = []
   for (const scene of doc.scenes) {
     for (const el of scene.elements) {
-      if (el.kind === 'image' && el.assetId) ids.push(el.assetId)
+      if ((el.kind === 'image' || el.kind === 'video') && el.assetId) ids.push(el.assetId)
     }
   }
   return [...new Set(ids)]
@@ -519,6 +539,40 @@ export function createImageElement(
     assetId,
     sourceWidth: Math.max(1, sourceWidth),
     sourceHeight: Math.max(1, sourceHeight),
+  }
+  return el
+}
+
+export function createVideoElement(
+  scene: StoryflowScene,
+  assetId: string,
+  sourceWidth: number,
+  sourceHeight: number,
+  sourceDurationSec: number,
+): StoryflowVideoElement | null {
+  if (scene.elements.length >= STORYFLOW_MAX_ELEMENTS_PER_SCENE) return null
+  const maxW = STORYFLOW_EXPORT_WIDTH * 0.6
+  const maxH = STORYFLOW_EXPORT_HEIGHT * 0.6
+  const scale = Math.min(1, maxW / sourceWidth, maxH / sourceHeight)
+  const width = Math.max(32, Math.round(sourceWidth * scale))
+  const height = Math.max(32, Math.round(sourceHeight * scale))
+  const el: StoryflowVideoElement = {
+    id: newId(),
+    kind: 'video',
+    x: Math.round((STORYFLOW_EXPORT_WIDTH - width) / 2),
+    y: Math.round((STORYFLOW_EXPORT_HEIGHT - height) / 2),
+    width,
+    height,
+    rotation: 0,
+    opacity: 1,
+    zIndex: nextZIndex(scene),
+    startTime: 0,
+    endTime: scene.durationSec,
+    animation: defaultElementAnimation(),
+    assetId,
+    sourceWidth: Math.max(1, sourceWidth),
+    sourceHeight: Math.max(1, sourceHeight),
+    sourceDurationSec: Math.max(0.01, sourceDurationSec),
   }
   return el
 }

@@ -527,6 +527,8 @@ export interface StoredImageAsset {
   mime: string
   width: number
   height: number
+  /** Set for video assets (`mime` starts with `video/`). */
+  durationSec?: number
   byteLength: number
   sha256: string
   refs: string[]

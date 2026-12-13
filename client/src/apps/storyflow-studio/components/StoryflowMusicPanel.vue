@@ -6,6 +6,14 @@ import { STORYFLOW_IMPORT_AUDIO_EXTENSIONS } from '@shared/storyflowVoiceover'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 
+const props = withDefaults(
+  defineProps<{
+    /** Hide import UI; show settings only (project already has music). */
+    settingsOnly?: boolean
+  }>(),
+  { settingsOnly: false },
+)
+
 const store = useStoryflowStore()
 const { t } = useI18n()
 
@@ -21,9 +29,9 @@ async function onImport(files: File[]): Promise<void> {
 
 <template>
   <section class="space-y-4 p-4 text-sm">
-    <p class="text-zinc-400">{{ t('storyflow.music.hint') }}</p>
+    <p v-if="!settingsOnly" class="text-zinc-400">{{ t('storyflow.music.hint') }}</p>
     <FileDropZone
-      v-if="!music"
+      v-if="!music && !settingsOnly"
       accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm"
       :label="t('storyflow.music.import')"
       :formats="STORYFLOW_IMPORT_AUDIO_EXTENSIONS.join(', ')"
@@ -34,7 +42,7 @@ async function onImport(files: File[]): Promise<void> {
         <span>{{ t('storyflow.voiceover.importFormats') }}</span>
       </div>
     </FileDropZone>
-    <template v-else>
+    <template v-else-if="music">
       <p class="font-medium text-zinc-200">{{ asset?.name ?? music.label }}</p>
       <label class="block">
         <span class="section-label mb-1 block">{{ t('storyflow.music.volume') }}</span>

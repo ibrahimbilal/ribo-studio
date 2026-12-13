@@ -7,9 +7,14 @@ import {
   saveImageAsset,
   type StoredImageAsset,
 } from '../../../lib/idb'
-import { STORYFLOW_MAX_IMAGE_BYTES } from '@shared/storyflowProject'
+import { STORYFLOW_MAX_IMAGE_BYTES, STORYFLOW_MAX_VIDEO_BYTES } from '@shared/storyflowProject'
 
-const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/svg+xml'])
+const IMAGE_ALLOWED = new Set(['image/png', 'image/jpeg', 'image/svg+xml'])
+const VIDEO_ALLOWED = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
+
+export function isVideoAsset(asset: Pick<StoredImageAsset, 'mime'>): boolean {
+  return asset.mime.startsWith('video/')
+}
 
 function normalizeImageMime(declared: string, header: Uint8Array): string | null {
   const normalizedDeclared =
@@ -53,7 +58,7 @@ export async function storeImageBlob(blob: Blob, name: string, projectId: string
   }
   const header = new Uint8Array(await blob.slice(0, 256).arrayBuffer())
   const mime = normalizeImageMime(blob.type, header)
-  if (!mime || !ALLOWED.has(mime)) throw new Error('Use a PNG, JPEG, or SVG image.')
+  if (!mime || !IMAGE_ALLOWED.has(mime)) throw new Error('Use a PNG, JPEG, or SVG image.')
   const sha256 = await sha256Hex(blob)
   const existing = await findImageAssetByHash(sha256)
   if (existing) {
@@ -69,6 +74,65 @@ export async function storeImageBlob(blob: Blob, name: string, projectId: string
     mime,
     width,
     height,
+    byteLength: blob.size,
+    sha256,
+    refs: [projectId],
+    blob,
+    createdAt: Date.now(),
+  }
+  await saveImageAsset(record)
+  return record
+}
+
+function normalizeVideoMime(declared: string): string | null {
+  const normalized = declared === 'video/x-m4v' ? 'video/mp4' : declared
+  if (VIDEO_ALLOWED.has(normalized)) return normalized
+  if (normalized === 'video/mp4' || normalized.startsWith('video/mp4')) return 'video/mp4'
+  return null
+}
+
+async function measureVideo(blob: Blob): Promise<{ width: number; height: number; durationSec: number }> {
+  const url = URL.createObjectURL(blob)
+  try {
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    video.muted = true
+    await new Promise<void>((resolve, reject) => {
+      video.onloadedmetadata = () => resolve()
+      video.onerror = () => reject(new Error('Could not read video metadata.'))
+      video.src = url
+    })
+    const width = video.videoWidth > 0 ? video.videoWidth : 1920
+    const height = video.videoHeight > 0 ? video.videoHeight : 1080
+    const durationSec = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1
+    return { width, height, durationSec }
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+export async function storeVideoBlob(blob: Blob, name: string, projectId: string): Promise<StoredImageAsset> {
+  if (blob.size > STORYFLOW_MAX_VIDEO_BYTES) {
+    throw new Error('Video is too large.')
+  }
+  const mime = normalizeVideoMime(blob.type)
+  if (!mime) throw new Error('Use an MP4, WebM, or MOV video.')
+  const sha256 = await sha256Hex(blob)
+  const existing = await findImageAssetByHash(sha256)
+  if (existing) {
+    const refs = existing.refs.includes(projectId) ? existing.refs : [...existing.refs, projectId]
+    const next = { ...existing, refs }
+    await saveImageAsset(next)
+    return next
+  }
+  const { width, height, durationSec } = await measureVideo(blob)
+  const record: StoredImageAsset = {
+    id: crypto.randomUUID(),
+    name: name.trim() || 'video',
+    mime,
+    width,
+    height,
+    durationSec,
     byteLength: blob.size,
     sha256,
     refs: [projectId],

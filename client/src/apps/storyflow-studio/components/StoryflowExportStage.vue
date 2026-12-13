@@ -6,6 +6,7 @@ import { previewScaleForBox } from '@shared/storyflowLayout'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
 import { computed } from 'vue'
 import { presentationForElement } from '@shared/storyflowPresentation'
+import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
 import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
 
 const props = defineProps<{
@@ -105,6 +106,14 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
             class="h-full w-full object-contain"
             alt=""
           />
+          <StoryflowCanvasVideo
+            v-else-if="el.kind === 'video' && assetUrls[el.assetId]"
+            :src="assetUrls[el.assetId]"
+            :local-time-sec="transition?.primaryLocalTimeSec ?? 0"
+            :start-time="el.startTime"
+            :end-time="el.endTime"
+            :source-duration-sec="el.sourceDurationSec"
+          />
           <div
             v-else-if="el.kind === 'text'"
             class="flex h-full w-full items-center overflow-hidden px-1"
@@ -132,6 +141,14 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
             :data-asset-id="el.assetId"
             class="h-full w-full object-contain"
             alt=""
+          />
+          <StoryflowCanvasVideo
+            v-else-if="el.kind === 'video' && assetUrls[el.assetId]"
+            :src="assetUrls[el.assetId]"
+            :local-time-sec="transition?.blendLocalTimeSec ?? 0"
+            :start-time="el.startTime"
+            :end-time="el.endTime"
+            :source-duration-sec="el.sourceDurationSec"
           />
           <div
             v-else-if="el.kind === 'text'"

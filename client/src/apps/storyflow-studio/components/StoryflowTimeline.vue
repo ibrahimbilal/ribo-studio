@@ -556,7 +556,9 @@ onBeforeUnmount(() => {
 function elementLabel(el: StoryflowElement): string {
   if (el.kind === 'text') return el.content.trim().slice(0, 24) || t('storyflow.timeline.unnamedText')
   if (el.kind === 'image') return t('storyflow.timeline.imageClip')
-  return t(`storyflow.assets.shape.${el.shapeKind}`)
+  if (el.kind === 'video') return t('storyflow.timeline.videoClip')
+  if (el.kind === 'shape') return t(`storyflow.assets.shape.${el.shapeKind}`)
+  return t('storyflow.timeline.imageClip')
 }
 
 function elementClipTitle(clip: TimelineElementClip): string {
