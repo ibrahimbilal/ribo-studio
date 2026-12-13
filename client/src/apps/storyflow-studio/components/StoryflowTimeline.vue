@@ -201,15 +201,21 @@ function sceneBlockStyle(sceneId: string): Record<string, string> {
   return barStylePx(segment.startSec, segment.endSec)
 }
 
-function seekFromClientX(clientX: number): void {
+function timelineContentXFromClient(clientX: number): number | null {
   const scrollEl = timelineScrollRef.value
-  if (!scrollEl || durationSec.value <= 0) return
-  const content = scrollEl.querySelector('[data-timeline-content]') as HTMLElement | null
-  const target = content ?? scrollEl
-  const rect = target.getBoundingClientRect()
-  const x = clientX - rect.left
-  const ratio = Math.min(1, Math.max(0, x / Math.max(1, rect.width)))
-  store.playback.seek(ratio * durationSec.value)
+  if (!scrollEl) return null
+  const rect = scrollEl.getBoundingClientRect()
+  return clientX - rect.left + scrollEl.scrollLeft
+}
+
+function seekFromClientX(clientX: number): void {
+  const duration = durationSec.value
+  if (duration <= 0) return
+  const x = timelineContentXFromClient(clientX)
+  if (x == null) return
+  const pps = pixelsPerSec.value
+  const sec = Math.min(duration, Math.max(0, x / pps))
+  store.playback.seek(sec)
 }
 
 function onRulerPointerDown(event: PointerEvent): void {
@@ -246,16 +252,17 @@ function onRulerWheel(event: WheelEvent): void {
   const nextPps = clampPixelsPerSec(previousPps * factor)
   if (nextPps === previousPps) return
 
-  const contentRect = content.getBoundingClientRect()
-  const pointerXContent = event.clientX - contentRect.left
-  const duration = durationSec.value
-  const timeAtPointer = (pointerXContent / Math.max(1, contentRect.width)) * duration
+  const pointerXContent = timelineContentXFromClient(event.clientX)
+  if (pointerXContent == null) return
+  const timeAtPointer = Math.min(
+    durationSec.value,
+    Math.max(0, pointerXContent / previousPps),
+  )
 
   pixelsPerSec.value = nextPps
 
   requestAnimationFrame(() => {
-    const width = content.getBoundingClientRect().width
-    const anchoredX = (timeAtPointer / duration) * width
+    const anchoredX = timeAtPointer * nextPps
     scrollEl.scrollLeft += anchoredX - pointerXContent
   })
 }
