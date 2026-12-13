@@ -5,6 +5,7 @@ import { previewScaleForBox } from '@shared/storyflowLayout'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
+import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
@@ -18,6 +19,11 @@ const displaySize = ref({ width: 768, height: 432 })
 const editingTextId = ref<string | null>(null)
 const textEditorRef = ref<HTMLTextAreaElement | null>(null)
 const contextMenu = ref({ open: false, x: 0, y: 0 })
+const storyflowContextMenus = useStoryflowContextMenuCoordinator()
+
+storyflowContextMenus.onGlobalDismiss(() => {
+  contextMenu.value.open = false
+})
 
 type Gesture =
   | { kind: 'move'; id: string; startX: number; startY: number; originX: number; originY: number }
@@ -176,11 +182,10 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
   }
 }
 
-function onStagePointerDown(event: PointerEvent): void {
-  if (event.target === event.currentTarget) {
-    finishTextEdit()
-    store.selectElement(null)
-  }
+function onCanvasBackgroundPointerDown(): void {
+  if (!canEditCanvas()) return
+  finishTextEdit()
+  store.selectElement(null)
 }
 
 function onElementPointerDown(event: PointerEvent, el: StoryflowElement): void {
@@ -203,6 +208,8 @@ function onElementContextMenu(event: MouseEvent, el: StoryflowElement): void {
   event.preventDefault()
   event.stopPropagation()
   finishTextEdit()
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
   store.selectElement(el.id)
   contextMenu.value = { open: true, x: event.clientX, y: event.clientY }
 }
@@ -345,12 +352,19 @@ watch(() => store.doc.activeSceneId, () => {
   finishTextEdit()
 })
 watch(() => store.selectedElementId, (id) => {
-  if (!id) finishTextEdit()
+  if (!id) {
+    finishTextEdit()
+    contextMenu.value.open = false
+  }
 })
 </script>
 
 <template>
-  <div ref="shell" class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+  <div
+    ref="shell"
+    class="flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+    @pointerdown.self="onCanvasBackgroundPointerDown"
+  >
     <div
       class="relative overflow-hidden shadow-lg ring-1 ring-zinc-700"
       :style="{
@@ -358,7 +372,6 @@ watch(() => store.selectedElementId, (id) => {
         height: `${displaySize.height}px`,
         backgroundColor: primarySceneBackgroundColor,
       }"
-      @pointerdown="onStagePointerDown"
     >
       <div
         class="absolute inset-0"
@@ -367,6 +380,7 @@ watch(() => store.selectedElementId, (id) => {
           backgroundColor: primarySceneBackgroundColor,
           opacity: previewActive ? 1 - blendMix : 1,
         }"
+        @pointerdown.self="onCanvasBackgroundPointerDown"
       >
       <img
         v-if="sceneBackgroundUrl"
@@ -520,7 +534,7 @@ watch(() => store.selectedElementId, (id) => {
     </div>
 
     <StoryflowElementContextMenu
-      :open="contextMenu.open && Boolean(store.selectedElementId)"
+      :open="contextMenu.open"
       :x="contextMenu.x"
       :y="contextMenu.y"
       @close="contextMenu.open = false"

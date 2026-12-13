@@ -15,11 +15,20 @@ import StoryflowExportAction from './components/StoryflowExportAction.vue'
 import StoryflowExportDialog from './components/StoryflowExportDialog.vue'
 import StoryflowMusicPanel from './components/StoryflowMusicPanel.vue'
 import StoryflowSceneSettingsPanel from './components/StoryflowSceneSettingsPanel.vue'
+import {
+  createStoryflowContextMenuDismissRegistry,
+  installStoryflowContextMenuDismissListener,
+  storyflowContextMenuDismissKey,
+} from './lib/storyflowContextMenuDismiss'
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
 
 const store = useStoryflowStore()
+const storyflowContextMenuRegistry = createStoryflowContextMenuDismissRegistry()
+let removeContextMenuDismissListener: (() => void) | null = null
+
+provide(storyflowContextMenuDismissKey, storyflowContextMenuRegistry)
 const { t } = useI18n()
 const tab = ref<'source' | 'preview' | 'settings'>('preview')
 const exportOpen = ref(false)
@@ -50,10 +59,13 @@ provide('storyflowFocusInspector', (inspectorTab: (typeof STORYFLOW_INSPECTOR_TA
 })
 
 onMounted(() => {
+  removeContextMenuDismissListener = installStoryflowContextMenuDismissListener(storyflowContextMenuRegistry)
   void store.init()
 })
 
 onBeforeUnmount(() => {
+  removeContextMenuDismissListener?.()
+  removeContextMenuDismissListener = null
   void store.flushSave()
 })
 </script>

@@ -3,6 +3,7 @@ import { Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { useCardReorder } from '../../../composables/useCardReorder'
+import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowSceneContextMenu from './StoryflowSceneContextMenu.vue'
 
@@ -11,6 +12,11 @@ const { t } = useI18n()
 const listRef = ref<HTMLElement | null>(null)
 const scenes = computed(() => store.doc.scenes)
 const contextMenu = ref({ open: false, x: 0, y: 0, sceneId: null as string | null })
+const storyflowContextMenus = useStoryflowContextMenuCoordinator()
+
+storyflowContextMenus.onGlobalDismiss(() => {
+  contextMenu.value.open = false
+})
 
 const { itemStyle, isPlaceholder, onReorderPointerDown } = useCardReorder({
   list: listRef,
@@ -23,6 +29,8 @@ function onSelect(sceneId: string): void {
 
 function onSceneContextMenu(event: MouseEvent, sceneId: string): void {
   event.preventDefault()
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
   store.setActiveScene(sceneId)
   contextMenu.value = { open: true, x: event.clientX, y: event.clientY, sceneId }
 }

@@ -2,9 +2,10 @@
 import type { StoryflowElement } from '@shared/storyflowProject'
 import { Clapperboard, Image as ImageIcon, Mic, Music2, Shapes, Type } from '@lucide/vue'
 import type { Component } from 'vue'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
 import { useI18n } from '../../../i18n'
+import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowPreviewControls from './StoryflowPreviewControls.vue'
@@ -21,6 +22,7 @@ import StoryflowTimelineAudioContextMenu from './StoryflowTimelineAudioContextMe
 
 const store = useStoryflowStore()
 const { t } = useI18n()
+const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 
 const LANE_HEIGHT_CLASS = 'h-8'
 const LANE_HEIGHT_PX = 32
@@ -550,7 +552,10 @@ const elementContextMenu = ref({
   y: 0,
   sceneId: null as string | null,
   globalStart: null as number | null,
+  elementId: null as string | null,
 })
+
+let keepTimelineElementContextMenu = false
 const sceneContextMenu = ref({ open: false, x: 0, y: 0, sceneId: null as string | null })
 const audioContextMenu = ref({ open: false, x: 0, y: 0, clipId: null as string | null })
 
@@ -563,6 +568,22 @@ function closeOtherContextMenus(except: 'element' | 'scene' | 'audio' | 'none'):
   if (except !== 'scene') sceneContextMenu.value.open = false
   if (except !== 'audio') audioContextMenu.value.open = false
 }
+
+function closeAllContextMenus(): void {
+  elementContextMenu.value.open = false
+  sceneContextMenu.value.open = false
+  audioContextMenu.value.open = false
+}
+
+storyflowContextMenus.onGlobalDismiss(closeAllContextMenus)
+
+watch(
+  () => store.selectedElementId,
+  () => {
+    if (keepTimelineElementContextMenu) return
+    elementContextMenu.value.open = false
+  },
+)
 
 function onWindowPointerMoveWrapped(event: PointerEvent): void {
   onWindowPointerMove(event)
@@ -612,6 +633,8 @@ function onSceneClick(sceneId: string): void {
 function onSceneContextMenu(sceneId: string, event: MouseEvent): void {
   event.preventDefault()
   event.stopPropagation()
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
   closeOtherContextMenus('scene')
   sceneContextMenu.value = { open: true, x: event.clientX, y: event.clientY, sceneId }
   const segment = store.sceneSegments.find((item) => item.sceneId === sceneId)
@@ -624,20 +647,27 @@ function onSceneContextMenu(sceneId: string, event: MouseEvent): void {
 function onClipContextMenu(clip: TimelineElementClip, event: MouseEvent): void {
   event.preventDefault()
   event.stopPropagation()
-  store.selectElement(clip.element.id, { sceneId: clip.sceneId })
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
   closeOtherContextMenus('element')
+  keepTimelineElementContextMenu = true
+  store.selectElement(clip.element.id, { sceneId: clip.sceneId })
+  keepTimelineElementContextMenu = false
   elementContextMenu.value = {
     open: true,
     x: event.clientX,
     y: event.clientY,
     sceneId: clip.sceneId,
     globalStart: clip.globalStart,
+    elementId: clip.element.id,
   }
 }
 
 function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): void {
   event.preventDefault()
   event.stopPropagation()
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
   if (clip.kind === 'scene-voiceover' && clip.sceneId) {
     store.setActiveScene(clip.sceneId, { seek: 'keep' })
   }
@@ -838,7 +868,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
     </div>
 
     <StoryflowElementContextMenu
-      :open="elementContextMenu.open && Boolean(store.selectedElementId)"
+      :open="elementContextMenu.open"
       :x="elementContextMenu.x"
       :y="elementContextMenu.y"
       :timeline-scene-id="elementContextMenu.sceneId"
