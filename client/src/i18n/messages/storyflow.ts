@@ -142,6 +142,7 @@ export const storyflow = {
     activeScene: 'Active scene',
     rulerSeek: 'Seek scene time',
     rulerZoom: 'Scroll to zoom. Scroll over tracks to pan horizontally. Click or drag to seek.',
+    sceneResizeDuration: 'Drag to change scene duration',
     noMusic: 'Import background music in Settings → Music.',
     noVoiceover: 'Record or import voiceover in Settings → Voiceover.',
     noElements: 'Add text, images, or shapes to see timeline lanes.',

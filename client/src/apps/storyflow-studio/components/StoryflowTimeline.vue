@@ -290,6 +290,37 @@ interface ClipGesture {
 
 let clipGesture: ClipGesture | null = null
 
+interface SceneDurationGesture {
+  sceneId: string
+  pointerStartX: number
+  originDurationSec: number
+}
+
+let sceneDurationGesture: SceneDurationGesture | null = null
+
+function onSceneDurationResizeStart(sceneId: string, event: PointerEvent): void {
+  if (event.button !== 0) return
+  event.preventDefault()
+  event.stopPropagation()
+  const scene = store.doc.scenes.find((item) => item.id === sceneId)
+  if (!scene) return
+  store.setActiveScene(sceneId, { seek: 'keep' })
+  sceneDurationGesture = {
+    sceneId,
+    pointerStartX: event.clientX,
+    originDurationSec: scene.durationSec,
+  }
+  const target = event.currentTarget
+  if (target instanceof HTMLElement) target.setPointerCapture(event.pointerId)
+}
+
+function applySceneDurationGesture(event: PointerEvent): void {
+  if (!sceneDurationGesture) return
+  const deltaSec = (event.clientX - sceneDurationGesture.pointerStartX) / pixelsPerSec.value
+  const durationSec = sceneDurationGesture.originDurationSec + deltaSec
+  store.setSceneDurationById(sceneDurationGesture.sceneId, durationSec, { confirmTrim: false })
+}
+
 function onClipGestureStart(clip: TimelineElementClip, mode: TimelineClipGestureMode, event: PointerEvent): void {
   const scene = store.doc.scenes.find((item) => item.id === clip.sceneId)
   if (!scene) return
@@ -520,16 +551,19 @@ function applyAudioGesture(event: PointerEvent): void {
 function onWindowPointerUpWithAudio(): void {
   onWindowPointerUp()
   audioGesture = null
+  sceneDurationGesture = null
 }
 
 function onWindowPointerMove(event: PointerEvent): void {
   if (draggingPlayhead.value) seekFromClientX(event.clientX)
   if (clipGesture) applyClipGesture(event)
+  if (sceneDurationGesture) applySceneDurationGesture(event)
 }
 
 function onWindowPointerUp(): void {
   draggingPlayhead.value = false
   clipGesture = null
+  sceneDurationGesture = null
 }
 
 function onTimelineScroll(): void {
@@ -763,24 +797,35 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 
           <div class="relative">
             <div class="relative border-b border-zinc-800/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
-              <button
+              <div
                 v-for="sc in store.doc.scenes"
                 :key="sc.id"
-                type="button"
-                class="absolute top-1 bottom-1 flex items-center justify-between cursor-pointer overflow-hidden rounded border px-1 text-left text-[10px] transition-colors"
+                class="absolute top-1 bottom-1 flex overflow-hidden rounded border text-[10px] transition-colors"
                 :class="
                   sc.id === store.doc.activeSceneId
                     ? 'border-amber-400/80 bg-amber-400/15 text-amber-100'
-                    : 'border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:border-zinc-500'
+                    : 'border-zinc-700 bg-zinc-800/80 text-zinc-300'
                 "
                 :style="sceneBlockStyle(sc.id)"
-                :title="sc.name"
-                @click="onSceneClick(sc.id)"
-                @contextmenu="onSceneContextMenu(sc.id, $event)"
               >
-                <span class="block truncate font-medium">{{ sc.name }}</span>
-                <span class="text-zinc-500">{{ sc.durationSec }}s</span>
-              </button>
+                <button
+                  type="button"
+                  class="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-1 overflow-hidden px-1 text-left hover:opacity-90"
+                  :title="sc.name"
+                  @click="onSceneClick(sc.id)"
+                  @contextmenu="onSceneContextMenu(sc.id, $event)"
+                >
+                  <span class="block truncate font-medium">{{ sc.name }}</span>
+                  <span class="shrink-0 text-zinc-500 tabular-nums">{{ sc.durationSec }}s</span>
+                </button>
+                <button
+                  type="button"
+                  class="z-10 w-2 shrink-0 cursor-ew-resize touch-none border-0 bg-white/10 hover:bg-white/25"
+                  :aria-label="t('storyflow.timeline.sceneResizeDuration')"
+                  :title="t('storyflow.timeline.sceneResizeDuration')"
+                  @pointerdown="onSceneDurationResizeStart(sc.id, $event)"
+                />
+              </div>
             </div>
 
             <div

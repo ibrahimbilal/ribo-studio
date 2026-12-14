@@ -392,19 +392,30 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function setActiveSceneDuration(durationSec: number): void {
-    const sceneRow = doc.value.scenes.find((item) => item.id === doc.value.activeSceneId)
+  function setSceneDurationById(
+    sceneId: string,
+    durationSec: number,
+    options?: { confirmTrim?: boolean },
+  ): void {
+    const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
     if (!sceneRow) return
-    const conflicts = sceneDurationConflicts(sceneRow, durationSec)
-    if (conflicts.length > 0) {
-      const ok = window.confirm(msg('storyflow.scenes.durationTrimWarning'))
-      if (!ok) return
+    const confirmTrim = options?.confirmTrim ?? true
+    if (confirmTrim) {
+      const conflicts = sceneDurationConflicts(sceneRow, durationSec)
+      if (conflicts.length > 0) {
+        const ok = window.confirm(msg('storyflow.scenes.durationTrimWarning'))
+        if (!ok) return
+      }
     }
     edit((draft) => {
-      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      const s = draft.scenes.find((item) => item.id === sceneId)
       if (s) setSceneDuration(s, durationSec)
     })
     playback.seek(Math.min(playback.timeSec.value, totalDurationSec.value))
+  }
+
+  function setActiveSceneDuration(durationSec: number): void {
+    setSceneDurationById(doc.value.activeSceneId, durationSec)
   }
 
   function patchSceneTransition(
@@ -967,6 +978,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     deleteSceneById,
     reorderSceneList,
     setActiveSceneDuration,
+    setSceneDurationById,
     renameScene,
     selectElement,
     addText,

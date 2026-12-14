@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clapperboard, Mic, MonitorPlay, PanelsTopLeft, SlidersHorizontal } from '@lucide/vue'
+import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
 import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
@@ -35,25 +35,33 @@ const exportOpen = ref(false)
 const inspector = usePersistedSettingsTab('storyflow', STORYFLOW_INSPECTOR_TABS, 'element')
 const hasBackgroundMusic = computed(() => Boolean(store.doc.backgroundMusic))
 
-const inspectorTabs = computed(() => [
-  { id: 'scene' as const, label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
-  { id: 'element' as const, label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
-  { id: 'voiceover' as const, label: t('storyflow.settings.tabVoiceover'), icon: Mic },
-])
-
-watch(hasBackgroundMusic, (hasMusic) => {
-  if (!hasMusic && inspector.value === 'music') inspector.value = 'element'
+const inspectorTabs = computed(() => {
+  const items = [
+    { id: 'scene' as const, label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
+    { id: 'element' as const, label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
+    { id: 'voiceover' as const, label: t('storyflow.settings.tabVoiceover'), icon: Mic },
+  ]
+  if (hasBackgroundMusic.value) {
+    items.push({ id: 'music' as const, label: t('storyflow.settings.tabMusic'), icon: Music2 })
+  }
+  return items
 })
+
+const visibleInspectorIds = computed(() => inspectorTabs.value.map((tab) => tab.id))
+
+watch(
+  visibleInspectorIds,
+  (ids) => {
+    if (!ids.includes(inspector.value)) inspector.value = 'element'
+  },
+  { immediate: true },
+)
 const tabs = computed(() => [
   { id: 'source' as const, label: t('storyflow.tabSource'), icon: Clapperboard },
   { id: 'preview' as const, label: t('storyflow.tabPreview'), icon: MonitorPlay },
   { id: 'settings' as const, label: t('storyflow.tabSettings'), icon: SlidersHorizontal },
 ])
 provide('storyflowFocusInspector', (inspectorTab: (typeof STORYFLOW_INSPECTOR_TABS)[number]) => {
-  if (inspectorTab === 'music') {
-    tab.value = 'settings'
-    return
-  }
   inspector.value = inspectorTab
   tab.value = 'settings'
 })
@@ -112,14 +120,14 @@ onBeforeUnmount(() => {
         class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
         :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
       >
-        <StoryflowMusicPanel
-          v-if="hasBackgroundMusic"
-          settings-only
-          class="max-h-[min(42%,280px)] min-h-0 shrink-0 overflow-y-auto border-b border-zinc-800"
-        />
         <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
         <StoryflowElementInspector v-show="inspector === 'element'" />
         <StoryflowVoiceoverPanel v-show="inspector === 'voiceover'" class="min-h-0 flex-1" />
+        <StoryflowMusicPanel
+          v-if="hasBackgroundMusic"
+          v-show="inspector === 'music'"
+          class="min-h-0 flex-1 overflow-y-auto"
+        />
         <StoryflowSceneSettingsPanel v-show="inspector === 'scene'" class="min-h-0 flex-1 overflow-y-auto" />
       </aside>
     </div>

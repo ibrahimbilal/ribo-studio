@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Trash2 } from '@lucide/vue'
 import { computed, ref } from 'vue'
-import { sceneBackgroundColor } from '@shared/storyflowProject'
+import {
+  MAX_SCENE_DURATION_SEC,
+  MIN_SCENE_DURATION_SEC,
+  SCENE_DURATION_STEP_SEC,
+  sceneBackgroundColor,
+} from '@shared/storyflowProject'
 import { STORYFLOW_TRANSITION_KINDS } from '@shared/storyflowTransition'
 import ColorField from '../../../components/ColorField.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
@@ -90,9 +95,9 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
       <input
         class="field w-full"
         type="number"
-        min="0.5"
-        max="600"
-        step="0.5"
+        :min="MIN_SCENE_DURATION_SEC"
+        :max="MAX_SCENE_DURATION_SEC"
+        :step="SCENE_DURATION_STEP_SEC"
         :value="store.scene.durationSec"
         @input="store.setActiveSceneDuration(Number(($event.target as HTMLInputElement).value))"
       />

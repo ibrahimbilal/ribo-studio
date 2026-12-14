@@ -98,8 +98,10 @@ export function ensureSceneVoiceovers(
     voiceover?: StoryflowVoiceoverBinding | null
   },
 ): StoryflowSceneVoiceover[] {
-  if (Array.isArray(scene.voiceovers) && scene.voiceovers.length > 0) {
-    return scene.voiceovers
+  if (Array.isArray(scene.voiceovers)) {
+    if (scene.voiceovers.length > 0) return scene.voiceovers
+    // Empty array is valid once legacy `voiceover` is absent; re-assigning [] each read caused reactive loops.
+    if (scene.voiceover == null) return scene.voiceovers
   }
   const migrated = parseSceneVoiceovers(sceneId, scene.voiceovers, scene.voiceover)
   scene.voiceovers = migrated

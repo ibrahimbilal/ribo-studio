@@ -32,8 +32,7 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
     return
   }
   if (entry.action === 'focusMusic') {
-    if (store.doc.backgroundMusic) focusInspector?.('music')
-    else openAddDialog('music')
+    openAddDialog('music')
     return
   }
   if (entry.action === 'addText') {

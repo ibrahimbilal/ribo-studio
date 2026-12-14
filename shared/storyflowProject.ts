@@ -54,6 +54,8 @@ export const DEFAULT_SCENE_DURATION_SEC = 5
 export const DEFAULT_STORYFLOW_PROJECT_NAME = 'Untitled story'
 export const MIN_SCENE_DURATION_SEC = 0.5
 export const MAX_SCENE_DURATION_SEC = 600
+/** Matches scene duration number input step in StoryFlow. */
+export const SCENE_DURATION_STEP_SEC = 0.5
 
 export const STORYFLOW_FONT_FAMILIES = ['Inter', 'Montserrat', 'Oswald', 'Anton', 'Bebas Neue'] as const
 export type StoryflowFontFamily = (typeof STORYFLOW_FONT_FAMILIES)[number]
@@ -170,7 +172,9 @@ function clampRotation(value: number): number {
 
 function clampSceneDuration(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_SCENE_DURATION_SEC
-  return Math.min(MAX_SCENE_DURATION_SEC, Math.max(MIN_SCENE_DURATION_SEC, value))
+  const clamped = Math.min(MAX_SCENE_DURATION_SEC, Math.max(MIN_SCENE_DURATION_SEC, value))
+  const stepped = Math.round(clamped / SCENE_DURATION_STEP_SEC) * SCENE_DURATION_STEP_SEC
+  return Number(stepped.toFixed(1))
 }
 
 function numberOr(value: unknown, fallback: number): number {

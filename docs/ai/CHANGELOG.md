@@ -7,6 +7,7 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+- 2026-12-14 — **StoryFlow:** fix infinite reactive loop when scenes have empty `voiceovers[]` (`ensureSceneVoiceovers` no longer re-assigns `[]` every read); Music inspector tab hidden unless background music exists.
 - 2026-12-13 — **StoryFlow:** scene `backgroundColor` + image backgrounds managed in Scene settings (removed from asset type grid); cover-fit paint in preview/export.
 - 2026-12-13 — **StoryFlow:** scenes support multiple `voiceovers[]` clips (legacy single `voiceover` migrates on load); `ensureSceneVoiceovers` on load/save fixes projects missing `voiceovers` after HMR; timeline gets immediate audio meta after save.
 - 2026-12-07 — **StoryFlow Phase 4–5:** timeline voiceover/music tracks, unified project audio playback, scene transitions (document v2), background music, MP4 export (client frame capture + server FFmpeg), `shared/storyflowPresentation.ts`, `storyflowAudioTimeline.ts`, `storyflowExport.ts`, `renderStoryflow.ts`.
