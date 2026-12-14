@@ -159,6 +159,20 @@ export class AudioRecorder {
     return take
   }
 
+  cancel(): void {
+    if (
+      this.state !== 'recording' &&
+      this.state !== 'paused' &&
+      this.state !== 'processing'
+    ) {
+      return
+    }
+    this.cleanupMedia()
+    this.disposeTake()
+    this.lastError = null
+    this.setState('idle')
+  }
+
   discardTake(): void {
     this.disposeTake()
     this.lastError = null

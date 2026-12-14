@@ -1,88 +1,81 @@
 <script setup lang="ts">
 import {
-  Circle,
-  Loader2,
+  Loader,
   Mic,
   Pause,
   Play,
-  RotateCcw,
+  Scissors,
   Square,
   Trash2,
-  Upload,
   Volume2,
+  X,
 } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
+import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppPanel from '../../../components/ui/AppPanel.vue'
+import { formatAudioTechnicalMetaLine } from '../../../lib/audioTechnicalMeta'
+import { audioFormatLabel } from '../../../lib/media'
 import { useI18n } from '../../../i18n'
-import { effectiveTrimDurationSec, defaultVoiceoverBinding } from '@shared/storyflowVoiceover'
-import { AudioRecorder, type RecordingState } from '../lib/audioRecorder'
 import {
-  attachDeviceChangeListener,
-  isUsableMicrophoneDeviceId,
-  listMicrophoneDevices,
-  queryMicrophonePermission,
-  type MicrophoneDevice,
-} from '../lib/microphoneManager'
+  STORYFLOW_IMPORT_AUDIO_EXTENSIONS,
+  STORYFLOW_MAX_AUDIO_VOLUME,
+  effectiveTrimDurationSec,
+  type StoryflowSceneVoiceover,
+} from '@shared/storyflowVoiceover'
+import { AudioRecorder, type RecordingState } from '../lib/audioRecorder'
+import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import { useAudioPreviewPlayer } from '../lib/useAudioPreviewPlayer'
 import { useLiveWaveform } from '../lib/useLiveWaveform'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowLiveWaveform from './StoryflowLiveWaveform.vue'
 
 const store = useStoryflowStore()
+const globalSettings = useGlobalSettingsStore()
 const { t } = useI18n()
 
-const mode = ref<'scene' | 'continuous'>('scene')
+const panelRoot = ref<HTMLElement | null>(null)
+const deleteAllOpen = ref(false)
+const importAccept = ['audio/*', ...STORYFLOW_IMPORT_AUDIO_EXTENSIONS].join(',')
+
 const recorder = shallowRef(new AudioRecorder())
 const recordingState = ref<RecordingState>('idle')
 const recordElapsedSec = ref(0)
-const micDevices = ref<MicrophoneDevice[]>([])
-const selectedMicId = ref('')
 const micError = ref<string | null>(null)
-const micPermission = ref<'unknown' | 'granted' | 'denied' | 'unsupported'>('unknown')
-const draftPreviewUrl = ref<string | null>(null)
 const savingAudio = ref(false)
+const savingRecording = ref(false)
 
 const activeSceneId = computed(() => store.doc.activeSceneId)
 const sceneVoiceovers = computed(() => store.scene.voiceovers)
-const continuousBinding = computed(() => store.doc.continuousVoiceover ?? null)
 const selectedSceneVoiceoverId = ref<string | null>(null)
 const selectedSceneVoiceover = computed(() =>
   selectedSceneVoiceoverId.value
     ? (sceneVoiceovers.value.find((item) => item.id === selectedSceneVoiceoverId.value) ?? null)
     : null,
 )
-const savedBinding = computed(() =>
-  mode.value === 'scene' ? selectedSceneVoiceover.value : continuousBinding.value,
-)
+const savedBinding = computed(() => selectedSceneVoiceover.value)
 
 const savedAsset = computed(() => store.audioAssetForId(savedBinding.value?.assetId))
 const savedAssetDuration = computed(() => savedAsset.value?.durationSec ?? 0)
 
 const previewSrc = computed(() => {
-  if (draftPreviewUrl.value) return draftPreviewUrl.value
   const id = savedBinding.value?.assetId
   return id ? (store.audioUrls[id] ?? null) : null
 })
 
-const previewDurationSec = computed(() => {
-  if (draftPreviewUrl.value) return recorder.value.getTake()?.durationSec ?? 0
-  return savedAssetDuration.value
-})
+const previewDurationSec = computed(() => savedAssetDuration.value)
 
-const previewBinding = computed(() => {
-  if (draftPreviewUrl.value) {
-    return defaultVoiceoverBinding('draft', 'recorded')
-  }
-  return savedBinding.value
-})
+const previewBinding = computed(() => savedBinding.value)
 
 const player = useAudioPreviewPlayer(previewSrc, previewBinding, previewDurationSec)
 
-const visualizing = computed(() => recordingState.value === 'recording')
+const visualizing = computed(
+  () => recordingState.value === 'recording' || recordingState.value === 'paused',
+)
 const recordStream = shallowRef<MediaStream | null>(null)
 const { levels } = useLiveWaveform(visualizing, recordStream)
 
-let detachDevices: () => void = () => {}
 let recordTimer = 0
 
 function formatSec(value: number): string {
@@ -92,27 +85,38 @@ function formatSec(value: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+function roundTimingSec(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.round(Math.max(0, value) * 100) / 100
 }
 
-function statusLabel(state: RecordingState): string {
-  return t(`storyflow.voiceover.status.${state}`)
+function volumeToDb(volume: number): string {
+  if (volume <= 0) return '−∞ dB'
+  const db = 20 * Math.log10(volume)
+  const sign = db >= 0 ? '+' : ''
+  return `${sign}${db.toFixed(1)} dB`
 }
 
-async function refreshMicrophones(): Promise<void> {
-  micPermission.value = await queryMicrophonePermission()
-  micDevices.value = await listMicrophoneDevices()
-  if (selectedMicId.value && !isUsableMicrophoneDeviceId(selectedMicId.value)) {
-    selectedMicId.value = ''
+function recorderStatusLabel(): string {
+  if (savingRecording.value || savingAudio.value) return t('storyflow.voiceover.saving')
+  if (recordingState.value === 'idle' || recordingState.value === 'error') {
+    return t('storyflow.voiceover.readyToRecord')
   }
+  if (recordingState.value === 'ready') return t('storyflow.voiceover.saving')
+  return t(`storyflow.voiceover.status.${recordingState.value}`)
 }
 
-function setDraftPreview(blob: Blob | null): void {
-  if (draftPreviewUrl.value) URL.revokeObjectURL(draftPreviewUrl.value)
-  draftPreviewUrl.value = blob ? URL.createObjectURL(blob) : null
+function statusDotClass(): string {
+  switch (recordingState.value) {
+    case 'recording':
+      return 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.65)]'
+    case 'paused':
+      return 'bg-amber-400'
+    case 'ready':
+      return 'bg-brand'
+    default:
+      return 'bg-zinc-500'
+  }
 }
 
 function syncSessionActive(): void {
@@ -144,8 +148,6 @@ recorder.value.subscribe((state) => {
     recordStream.value = null
   }
   if (state === 'ready') {
-    const take = recorder.value.getTake()
-    setDraftPreview(take?.blob ?? null)
     recordStream.value = null
   }
 })
@@ -153,10 +155,10 @@ recorder.value.subscribe((state) => {
 async function onStartRecording(): Promise<void> {
   micError.value = null
   player.stop()
-  setDraftPreview(null)
+  recorder.value.discardTake()
   recordElapsedSec.value = 0
-  await refreshMicrophones()
-  await recorder.value.start(selectedMicId.value || undefined)
+  const deviceId = globalSettings.general.microphoneDeviceId ?? undefined
+  await recorder.value.start(deviceId)
   recordStream.value = recorder.value.getMediaStream()
   syncSessionActive()
 }
@@ -170,24 +172,14 @@ function onResumeRecording(): void {
 }
 
 async function onStopRecording(): Promise<void> {
-  await recorder.value.stop()
-}
-
-function onDiscardDraft(): void {
-  if (!window.confirm(t('storyflow.voiceover.discardDraftConfirm'))) return
-  recorder.value.discardTake()
-  setDraftPreview(null)
-  recordElapsedSec.value = 0
-}
-
-async function onSaveDraft(): Promise<void> {
-  const take = recorder.value.getTake()
-  if (!take || savingAudio.value) return
-  savingAudio.value = true
+  if (savingRecording.value || savingAudio.value) return
+  savingRecording.value = true
   try {
-    let saved = false
-    if (mode.value === 'scene') {
-      saved = await store.persistAudioBlobForScene(
+    const take = await recorder.value.stop()
+    if (!take) return
+    savingAudio.value = true
+    try {
+      const saved = await store.persistAudioBlobForScene(
         activeSceneId.value,
         take.blob,
         take.fileName,
@@ -197,25 +189,21 @@ async function onSaveDraft(): Promise<void> {
         take.durationSec,
       )
       if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
-    } else {
-      const replace = Boolean(continuousBinding.value?.assetId)
-      await store.persistAudioBlobForContinuous(
-        take.blob,
-        take.fileName,
-        'recorded',
-        take.mime,
-        replace,
-        take.durationSec,
-      )
-      saved = true
-    }
-    if (saved) {
       recorder.value.discardTake()
-      setDraftPreview(null)
+      recordElapsedSec.value = 0
+    } finally {
+      savingAudio.value = false
     }
   } finally {
-    savingAudio.value = false
+    savingRecording.value = false
   }
+}
+
+function onCancelRecording(): void {
+  recorder.value.cancel()
+  recordStream.value = null
+  recordElapsedSec.value = 0
+  micError.value = null
 }
 
 async function onImportFiles(files: File[]): Promise<void> {
@@ -223,15 +211,14 @@ async function onImportFiles(files: File[]): Promise<void> {
   if (!file || savingAudio.value) return
   savingAudio.value = true
   try {
-    let saved = false
-    if (mode.value === 'scene') {
-      saved = await store.persistAudioBlobForScene(activeSceneId.value, file, file.name, 'imported', file.type)
-      if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
-    } else {
-      const replace = Boolean(continuousBinding.value?.assetId)
-      await store.persistAudioBlobForContinuous(file, file.name, 'imported', file.type, replace)
-      saved = true
-    }
+    const saved = await store.persistAudioBlobForScene(
+      activeSceneId.value,
+      file,
+      file.name,
+      'imported',
+      file.type,
+    )
+    if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
   } finally {
     savingAudio.value = false
   }
@@ -245,60 +232,40 @@ function patchSelectedSceneVoiceover(patch: Parameters<typeof store.updateSceneV
 
 function onTrimStartInput(value: number): void {
   if (!savedBinding.value) return
-  if (mode.value === 'scene') {
-    patchSelectedSceneVoiceover({
-      trim: { ...savedBinding.value.trim, startSec: value },
-    })
-  } else {
-    store.updateContinuousVoiceoverSettings({
-      trim: { ...savedBinding.value.trim, startSec: value },
-    })
-  }
+  patchSelectedSceneVoiceover({
+    trim: { ...savedBinding.value.trim, startSec: roundTimingSec(value) },
+  })
 }
 
 function onTrimEndInput(value: number): void {
   if (!savedBinding.value) return
-  if (mode.value === 'scene') {
-    patchSelectedSceneVoiceover({
-      trim: { ...savedBinding.value.trim, endSec: value },
-    })
-  } else {
-    store.updateContinuousVoiceoverSettings({
-      trim: { ...savedBinding.value.trim, endSec: value },
-    })
-  }
+  patchSelectedSceneVoiceover({
+    trim: { ...savedBinding.value.trim, endSec: roundTimingSec(value) },
+  })
 }
 
 function onVolumeInput(value: number): void {
   if (!savedBinding.value) return
-  if (mode.value === 'scene') {
-    patchSelectedSceneVoiceover({ volume: value })
-  } else {
-    store.updateContinuousVoiceoverSettings({ volume: value })
-  }
+  patchSelectedSceneVoiceover({ volume: value })
 }
 
 function onOffsetInput(value: number): void {
   if (!savedBinding.value) return
-  if (mode.value === 'scene') {
-    patchSelectedSceneVoiceover({ startOffsetSec: value })
-  } else {
-    store.updateContinuousVoiceoverSettings({ startOffsetSec: value })
-  }
-}
-
-function onContinuousEnabled(enabled: boolean): void {
-  if (!store.doc.continuousVoiceover) return
-  store.updateContinuousVoiceoverSettings({ enabled })
+  patchSelectedSceneVoiceover({ startOffsetSec: roundTimingSec(value) })
 }
 
 function onDeleteSaved(): void {
-  if (mode.value === 'scene') {
-    const id = selectedSceneVoiceoverId.value
-    if (!id) return
-    store.clearSceneVoiceover(activeSceneId.value, id)
-    selectedSceneVoiceoverId.value = null
-  } else store.clearContinuousVoiceover()
+  const id = selectedSceneVoiceoverId.value
+  if (!id) return
+  store.clearSceneVoiceover(activeSceneId.value, id)
+  selectedSceneVoiceoverId.value = null
+}
+
+function confirmDeleteAllClips(): void {
+  deleteAllOpen.value = false
+  player.stop()
+  store.clearAllSceneVoiceovers(activeSceneId.value)
+  selectedSceneVoiceoverId.value = null
 }
 
 function selectSceneVoiceover(voiceoverId: string | null): void {
@@ -307,13 +274,70 @@ function selectSceneVoiceover(voiceoverId: string | null): void {
   player.stop()
 }
 
-function sceneVoiceoverTrackLabel(voiceoverId: string, index: number): string {
-  const asset = store.audioAssetForId(
-    sceneVoiceovers.value.find((item) => item.id === voiceoverId)?.assetId,
-  )
-  const name = asset?.name?.trim()
-  if (name) return name.length > 28 ? `${name.slice(0, 25)}…` : name
+function clipAsset(vo: StoryflowSceneVoiceover) {
+  return store.audioAssetForId(vo.assetId)
+}
+
+function clipTrimmedDuration(vo: StoryflowSceneVoiceover): number {
+  return effectiveTrimDurationSec(vo.trim, clipAsset(vo)?.durationSec ?? 0)
+}
+
+function sceneClipFileName(vo: StoryflowSceneVoiceover, index: number): string {
+  const name = clipAsset(vo)?.name?.trim()
+  if (name) return name.length > 32 ? `${name.slice(0, 29)}…` : name
   return t('storyflow.voiceover.trackLabel', { index: index + 1 })
+}
+
+function sceneClipFileTooltip(vo: StoryflowSceneVoiceover, index: number): string {
+  return clipAsset(vo)?.name?.trim() || t('storyflow.voiceover.trackLabel', { index: index + 1 })
+}
+
+function clipSourceBadgeLabel(vo: StoryflowSceneVoiceover): string {
+  return vo.source === 'imported'
+    ? t('storyflow.voiceover.imported')
+    : t('storyflow.voiceover.recorded')
+}
+
+function clipMetaLine(vo: StoryflowSceneVoiceover): string {
+  const asset = clipAsset(vo)
+  if (!asset) return ''
+  const technical = formatAudioTechnicalMetaLine({
+    fileSize: asset.byteLength,
+    durationSec: asset.durationSec,
+  })
+  const format = audioFormatLabel(asset.name, asset.mime)
+  return technical ? `${technical} · ${format}` : format
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || target.isContentEditable
+}
+
+function onPanelKeydown(event: KeyboardEvent): void {
+  if (event.code !== 'Space' || event.repeat || isInteractiveTarget(event.target)) return
+  event.preventDefault()
+  if (recordingState.value === 'idle' || recordingState.value === 'error') {
+    void onStartRecording()
+  } else if (recordingState.value === 'recording') {
+    onPauseRecording()
+  } else if (recordingState.value === 'paused') {
+    onResumeRecording()
+  }
+}
+
+function toggleClipPlay(vo: StoryflowSceneVoiceover): void {
+  if (!store.audioUrls[vo.assetId]) return
+  if (selectedSceneVoiceoverId.value === vo.id) {
+    if (player.state.value === 'playing') player.pause()
+    else void player.play()
+    return
+  }
+  player.stop()
+  selectedSceneVoiceoverId.value = vo.id
+  store.focusedSceneVoiceoverId = vo.id
+  void player.play()
 }
 
 watch(
@@ -332,7 +356,6 @@ watch(
     store.focusedSceneVoiceoverId = null
     if (recordingState.value === 'recording' || recordingState.value === 'paused') return
     recorder.value.discardTake()
-    setDraftPreview(null)
     player.stop()
   },
   { flush: 'sync' },
@@ -341,352 +364,376 @@ watch(
 onBeforeUnmount(() => {
   stopRecordTimer()
   recorder.value.dispose()
-  setDraftPreview(null)
   store.setVoiceoverSessionActive(false)
-  detachDevices()
-})
-
-void refreshMicrophones()
-detachDevices = attachDeviceChangeListener(() => {
-  void refreshMicrophones()
 })
 
 const trimmedDuration = computed(() =>
   savedBinding.value ? effectiveTrimDurationSec(savedBinding.value.trim, savedAssetDuration.value) : 0,
 )
+
+function clipPlaybackProgress(voiceoverId: string): number | null {
+  if (selectedSceneVoiceoverId.value !== voiceoverId) return null
+  const dur = trimmedDuration.value
+  if (dur <= 0) return 0
+  return (player.currentTimeSec.value / dur) * 100
+}
+
+const previewVolumePercent = computed(() => Math.round(player.volume.value * 100))
+
+const showClipSettings = computed(() => Boolean(savedAsset.value && savedBinding.value))
+const showRecordingControls = computed(
+  () =>
+    recordingState.value === 'recording' ||
+    recordingState.value === 'paused' ||
+    recordingState.value === 'processing' ||
+    savingRecording.value,
+)
+const isFinishingRecording = computed(() => savingRecording.value)
+const sceneSubtitle = computed(() =>
+  t('storyflow.voiceover.sceneSubtitle', {
+    scene: store.scene.name,
+    count: sceneVoiceovers.value.length,
+  }),
+)
+
+watch(
+  sceneVoiceovers,
+  (list) => {
+    if (list.length === 0 || selectedSceneVoiceoverId.value) return
+    const last = list[list.length - 1]
+    if (last) selectSceneVoiceover(last.id)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 text-sm">
-    <div class="flex gap-2">
-      <button
-        type="button"
-        class="btn flex-1 cursor-pointer"
-        :class="mode === 'scene' ? 'btn-primary' : 'btn-ghost'"
-        @click="mode = 'scene'"
+  <div
+    ref="panelRoot"
+    class="flex min-h-0 flex-1 flex-col overflow-y-auto text-sm outline-none"
+    tabindex="0"
+    @keydown="onPanelKeydown"
+  >
+    <header class="shrink-0 px-4 pb-1 pt-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-base font-semibold text-zinc-100">{{ t('storyflow.voiceover.panelTitle') }}</h2>
+        <p class="truncate text-xs text-zinc-500">{{ sceneSubtitle }}</p>
+      </div>
+    </header>
+
+    <div class="flex flex-col gap-4 px-4 pb-4 pt-3">
+      <section
+        class="overflow-hidden"
+        :class="recordingState === 'recording' ? 'border-rose-500/35' : 'border-zinc-800/90'"
       >
-        {{ t('storyflow.voiceover.mode.scene') }}
-      </button>
-      <button
-        type="button"
-        class="btn flex-1 cursor-pointer"
-        :class="mode === 'continuous' ? 'btn-primary' : 'btn-ghost'"
-        @click="mode = 'continuous'"
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-2 text-xs text-zinc-400">
+            <span class="size-2 shrink-0 rounded-full" :class="statusDotClass()" />
+            <span class="truncate">{{ recorderStatusLabel() }}</span>
+          </div>
+          <span class="font-mono text-3xl font-semibold tabular-nums tracking-tight text-zinc-50">
+            {{ formatSec(recordElapsedSec) }}
+          </span>
+        </div>
+
+        <StoryflowLiveWaveform
+          :levels="levels"
+          :active="recordingState === 'recording'"
+          :paused="recordingState === 'paused'"
+          :idle="recordingState === 'idle' || recordingState === 'error'"
+          variant="record"
+        />
+
+        <p v-if="micError" class="mt-2 text-center text-xs text-rose-400">{{ micError }}</p>
+
+        <div
+          v-if="showRecordingControls"
+          class="mt-4 grid grid-cols-[2.75rem_4.25rem_2.75rem] items-center justify-center gap-4"
+        >
+          <button
+            v-if="recordingState === 'recording'"
+            type="button"
+            class="btn btn-ghost btn-icon size-11 cursor-pointer rounded-full border border-zinc-700/90 bg-zinc-900/80"
+            :title="t('storyflow.voiceover.pause')"
+            :disabled="isFinishingRecording"
+            @click="onPauseRecording"
+          >
+            <Pause class="size-5" />
+          </button>
+          <button
+            v-else-if="recordingState === 'paused'"
+            type="button"
+            class="btn btn-ghost btn-icon size-11 cursor-pointer rounded-full border border-zinc-700/90 bg-zinc-900/80"
+            :title="t('storyflow.voiceover.resume')"
+            :disabled="isFinishingRecording"
+            @click="onResumeRecording"
+          >
+            <Play class="size-5" />
+          </button>
+          <span v-else class="size-11" aria-hidden="true" />
+
+          <button
+            type="button"
+            class="sf-record-btn relative flex size-[4.25rem] items-center justify-center rounded-full bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] disabled:cursor-not-allowed disabled:opacity-60"
+            :class="isFinishingRecording ? 'cursor-not-allowed' : 'cursor-pointer'"
+            :title="t('storyflow.voiceover.stop')"
+            :disabled="isFinishingRecording"
+            @click="onStopRecording"
+          >
+            <Loader v-if="isFinishingRecording" class="size-6 animate-spin" />
+            <Square v-else class="size-6 fill-current" />
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-ghost btn-icon size-11 cursor-pointer rounded-full border border-zinc-700/90 bg-zinc-900/80"
+            :title="t('common.cancel')"
+            :disabled="isFinishingRecording"
+            @click="onCancelRecording"
+          >
+            <X class="size-5" />
+          </button>
+        </div>
+
+        <div v-else class="mt-4 flex items-center justify-center">
+          <button
+            type="button"
+            class="sf-record-btn relative flex size-[4.25rem] cursor-pointer items-center justify-center rounded-full bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            :title="t('storyflow.voiceover.start')"
+            :disabled="savingAudio"
+            @click="onStartRecording"
+          >
+            <Mic class="size-7" />
+          </button>
+        </div>
+
+        <p class="mt-4 text-center text-[11px] leading-snug text-zinc-500">
+          {{ t('storyflow.voiceover.microphoneSettingsHint') }}
+        </p>
+      </section>
+
+      <FileDropZone
+        :accept="importAccept"
+        :label="t('storyflow.voiceover.importFileLabel')"
+        :formats="t('storyflow.voiceover.importFormats')"
+        :hint="null"
+        :compact="true"
+        :disabled="savingAudio"
+        :busy-label="t('storyflow.voiceover.saving')"
+        @files="onImportFiles"
+      />
+
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="section-label">{{ t('storyflow.voiceover.sceneTracksTitle') }}</span>
+          <button
+            type="button"
+            class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+            :disabled="sceneVoiceovers.length === 0 || savingAudio || savingRecording"
+            @click="deleteAllOpen = true"
+          >
+            <Trash2 :size="14" />
+            {{ t('common.deleteAll') }}
+          </button>
+        </div>
+        <div v-if="sceneVoiceovers.length === 0" class="rounded-xl border border-dashed border-zinc-800 px-3 py-4 text-center text-xs text-zinc-500">
+          {{ t('storyflow.voiceover.noSceneTracks') }}
+        </div>
+        <div v-else class="space-y-2" role="listbox">
+          <AudioTrackCard
+            v-for="(vo, index) in sceneVoiceovers"
+            :key="vo.id"
+            role="option"
+            class="cursor-pointer"
+            :aria-selected="selectedSceneVoiceoverId === vo.id"
+            :title="sceneClipFileName(vo, index)"
+            :title-tooltip="sceneClipFileTooltip(vo, index)"
+            :selected="selectedSceneVoiceoverId === vo.id"
+            :playing="selectedSceneVoiceoverId === vo.id && player.state.value === 'playing'"
+            :playback-progress="clipPlaybackProgress(vo.id)"
+            :format-label="clipSourceBadgeLabel(vo)"
+            :show-format-badge="true"
+            :show-play="Boolean(store.audioUrls[vo.assetId])"
+            :play-disabled="!store.audioUrls[vo.assetId]"
+            :play-label="t('storyflow.voiceover.play')"
+            :pause-label="t('storyflow.voiceover.pausePlayback')"
+            @click="selectSceneVoiceover(vo.id)"
+            @toggle-play="toggleClipPlay(vo)"
+          >
+            <template #meta>
+              {{ clipMetaLine(vo) }}
+            </template>
+          </AudioTrackCard>
+        </div>
+      </section>
+
+      <AppPanel 
+        v-if="showClipSettings" 
+        :title="t('storyflow.voiceover.levelsSection')"
+        class="border-none p-0 my-2"
       >
-        {{ t('storyflow.voiceover.mode.continuous') }}
-      </button>
-    </div>
+          <div class="flex items-center justify-end -mt-7 mb-2 text-zinc-500">
+            <Volume2 class="size-4" aria-hidden="true" />
+          </div>
+          <div class="space-y-4">
+            <label class="block">
+              <span class="mb-2 flex items-center justify-between gap-2 text-xs text-zinc-400">
+                <span>{{ t('storyflow.voiceover.playbackVolume') }}</span>
+                <span class="font-mono tabular-nums text-zinc-200">{{ previewVolumePercent }}%</span>
+              </span>
+              <input
+                class="w-full"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                :value="player.volume.value"
+                @input="player.volume.value = Number(($event.target as HTMLInputElement).value)"
+              />
+            </label>
+            <label class="block">
+              <span class="mb-2 flex items-center justify-between gap-2 text-xs text-zinc-400">
+                <span>{{ t('storyflow.voiceover.narrationVolume') }}</span>
+                <span class="font-mono tabular-nums text-zinc-200">{{ volumeToDb(savedBinding!.volume) }}</span>
+              </span>
+              <input
+                class="w-full"
+                type="range"
+                min="0"
+                :max="STORYFLOW_MAX_AUDIO_VOLUME"
+                step="0.01"
+                :value="savedBinding!.volume"
+                @input="onVolumeInput(Number(($event.target as HTMLInputElement).value))"
+              />
+            </label>
+          </div>
+      </AppPanel>
 
-    <p class="text-xs text-zinc-500">
-      {{
-        mode === 'scene'
-          ? t('storyflow.voiceover.sceneHint', { name: store.scene.name })
-          : t('storyflow.voiceover.continuousHint')
-      }}
-    </p>
+      <AppPanel v-if="showClipSettings && savedAsset" class="border-none p-0 my-2">
+          <div class="flex items-center justify-between gap-2 -mt-3 mb-3">
+            <span class="section-label">{{ t('storyflow.voiceover.timingSection') }}</span>
+            <Scissors class="size-4 text-zinc-500" aria-hidden="true" />
+          </div>
+          <div class="space-y-3">
+            <label class="block">
+              <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.startsAt') }}</span>
+              <div class="relative">
+                <input
+                  class="field w-full pr-8 font-mono text-sm tabular-nums"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  :value="roundTimingSec(savedBinding!.startOffsetSec)"
+                  @input="onOffsetInput(Number(($event.target as HTMLInputElement).value))"
+                />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+              </div>
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.trimStart') }}</span>
+                <div class="relative">
+                  <input
+                    class="field w-full pr-8 font-mono text-sm tabular-nums"
+                    type="number"
+                    min="0"
+                    :max="savedAsset.durationSec"
+                    step="0.01"
+                    :value="roundTimingSec(savedBinding!.trim.startSec)"
+                    @input="onTrimStartInput(Number(($event.target as HTMLInputElement).value))"
+                  />
+                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+                </div>
+              </label>
+              <label class="block">
+                <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.trimEnd') }}</span>
+                <div class="relative">
+                  <input
+                    class="field w-full pr-8 font-mono text-sm tabular-nums"
+                    type="number"
+                    min="0"
+                    :max="savedAsset.durationSec"
+                    step="0.01"
+                    :value="roundTimingSec(savedBinding!.trim.endSec ?? savedAsset.durationSec)"
+                    @input="onTrimEndInput(Number(($event.target as HTMLInputElement).value))"
+                  />
+                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+                </div>
+              </label>
+            </div>
+            <p class="text-center text-xs text-zinc-500">
+              {{ t('storyflow.voiceover.playsFor', { duration: `${roundTimingSec(trimmedDuration).toFixed(2)}s` }) }}
+            </p>
+          </div>
+      </AppPanel>
 
-    <div v-if="mode === 'scene'" class="space-y-2">
-      <span class="section-label block">{{ t('storyflow.voiceover.sceneTracksTitle') }}</span>
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="btn cursor-pointer text-xs"
-          :class="selectedSceneVoiceoverId === null ? 'btn-primary' : 'btn-ghost'"
-          @click="selectSceneVoiceover(null)"
-        >
-          {{ t('storyflow.voiceover.newTrack') }}
-        </button>
-        <button
-          v-for="(vo, index) in sceneVoiceovers"
-          :key="vo.id"
-          type="button"
-          class="btn max-w-[12rem] cursor-pointer truncate text-xs"
-          :class="selectedSceneVoiceoverId === vo.id ? 'btn-primary' : 'btn-ghost'"
-          :title="sceneVoiceoverTrackLabel(vo.id, index)"
-          @click="selectSceneVoiceover(vo.id)"
-        >
-          {{ sceneVoiceoverTrackLabel(vo.id, index) }}
-        </button>
-      </div>
-      <p v-if="sceneVoiceovers.length === 0" class="text-xs text-zinc-500">{{ t('storyflow.voiceover.noSceneTracks') }}</p>
-    </div>
-
-    <div v-if="mode === 'continuous' && store.doc.continuousVoiceover" class="flex items-center justify-between gap-2">
-      <span class="section-label">{{ t('storyflow.voiceover.enableContinuous') }}</span>
-      <input
-        type="checkbox"
-        :checked="store.doc.continuousVoiceover.enabled"
-        @change="onContinuousEnabled(($event.target as HTMLInputElement).checked)"
-      />
-    </div>
-
-    <div class="space-y-2 rounded-lg border border-zinc-800 bg-zinc-900/30 p-3">
-      <span class="section-label">{{ t('storyflow.voiceover.microphone') }}</span>
-      <select v-model="selectedMicId" class="field w-full" :disabled="recordingState === 'recording'">
-        <option value="">{{ t('storyflow.voiceover.systemDefault') }}</option>
-        <option v-for="device in micDevices" :key="device.deviceId" :value="device.deviceId">
-          {{ device.label }}
-        </option>
-      </select>
-      <p v-if="micDevices.length === 0" class="text-xs text-zinc-500">{{ t('storyflow.voiceover.noMicrophone') }}</p>
-      <p v-if="micPermission === 'denied'" class="text-xs text-rose-400">{{ t('storyflow.voiceover.permissionDenied') }}</p>
-      <p v-if="micPermission === 'unsupported'" class="text-xs text-rose-400">{{ t('storyflow.voiceover.unsupported') }}</p>
-      <p v-if="micError" class="text-xs text-rose-400">{{ micError }}</p>
-    </div>
-
-    <div class="space-y-3 rounded-lg border border-zinc-800 p-3">
-      <div class="flex items-center justify-between gap-2">
-        <span class="section-label">{{ t('storyflow.voiceover.recording') }}</span>
-        <span class="font-mono text-xs text-zinc-400">{{ formatSec(recordElapsedSec) }}</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs text-zinc-500">
-        <Circle
-          class="size-3"
-          :class="{
-            'fill-rose-500 text-rose-500': recordingState === 'recording',
-            'fill-amber-400 text-amber-400': recordingState === 'paused',
-            'fill-zinc-600 text-zinc-600': recordingState !== 'recording' && recordingState !== 'paused',
-          }"
-        />
-        <span>{{ statusLabel(recordingState) }}</span>
-      </div>
-      <StoryflowLiveWaveform :levels="levels" :active="recordingState === 'recording'" />
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-if="recordingState === 'idle' || recordingState === 'ready' || recordingState === 'error'"
-          type="button"
-          class="btn btn-primary cursor-pointer"
-          @click="onStartRecording"
-        >
-          <Mic class="size-4" />
-          {{ t('storyflow.voiceover.start') }}
-        </button>
-        <button
-          v-if="recordingState === 'recording'"
-          type="button"
-          class="btn btn-ghost cursor-pointer"
-          @click="onPauseRecording"
-        >
-          <Pause class="size-4" />
-          {{ t('storyflow.voiceover.pause') }}
-        </button>
-        <button
-          v-if="recordingState === 'paused'"
-          type="button"
-          class="btn btn-ghost cursor-pointer"
-          @click="onResumeRecording"
-        >
-          <Play class="size-4" />
-          {{ t('storyflow.voiceover.resume') }}
-        </button>
-        <button
-          v-if="recordingState === 'recording' || recordingState === 'paused'"
-          type="button"
-          class="btn btn-ghost cursor-pointer"
-          @click="onStopRecording"
-        >
-          <Square class="size-4" />
-          {{ t('storyflow.voiceover.stop') }}
-        </button>
-        <button
-          v-if="recordingState === 'ready'"
-          type="button"
-          class="btn btn-primary cursor-pointer disabled:cursor-wait"
-          :disabled="savingAudio"
-          @click="onSaveDraft"
-        >
-          <Loader2 v-if="savingAudio" class="size-4 animate-spin" aria-hidden="true" />
-          {{
-            savingAudio
-              ? t('storyflow.voiceover.saving')
-              : mode === 'scene'
-                ? t('storyflow.voiceover.addToScene')
-                : t('storyflow.voiceover.save')
-          }}
-        </button>
-        <button
-          v-if="recordingState === 'ready'"
-          type="button"
-          class="btn btn-ghost cursor-pointer"
-          :disabled="savingAudio"
-          @click="onDiscardDraft"
-        >
-          <Trash2 class="size-4" />
-          {{ t('storyflow.voiceover.discardDraft') }}
-        </button>
-      </div>
-    </div>
-
-    <div
-      v-if="savingAudio"
-      class="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900/50 px-3 py-2 text-xs text-zinc-400"
-      role="status"
-    >
-      <Loader2 class="size-4 shrink-0 animate-spin text-sky-400" aria-hidden="true" />
-      <span>{{ t('storyflow.voiceover.saving') }}</span>
-    </div>
-
-    <div
-      v-if="recordingState === 'ready' && draftPreviewUrl"
-      class="space-y-2 rounded-lg border border-sky-500/30 bg-sky-500/5 p-3"
-    >
-      <span class="section-label">{{ t('storyflow.voiceover.unsavedTake') }}</span>
-      <p class="text-xs text-zinc-500">{{ formatSec(recorder.getTake()?.durationSec ?? 0) }}</p>
-      <div class="flex gap-2">
-        <button type="button" class="btn btn-ghost btn-icon cursor-pointer" @click="player.play()">
-          <Play class="size-4" />
-        </button>
-        <button type="button" class="btn btn-ghost btn-icon cursor-pointer" @click="player.pause()">
-          <Pause class="size-4" />
-        </button>
-      </div>
-    </div>
-
-    <FileDropZone
-      accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm"
-      :label="t('storyflow.voiceover.import')"
-      :disabled="savingAudio"
-      :busy-label="t('storyflow.voiceover.saving')"
-      class="rounded-lg border border-dashed border-zinc-700 p-3"
-      @files="onImportFiles"
-    >
-      <div class="flex flex-col items-center gap-1 py-4 text-center text-xs text-zinc-500">
-        <Upload class="size-5" />
-        <span>{{ t('storyflow.voiceover.import') }}</span>
-        <span>{{ t('storyflow.voiceover.importFormats') }}</span>
-      </div>
-    </FileDropZone>
-
-    <div v-if="savedAsset && savedBinding" class="space-y-3 rounded-lg border border-zinc-800 p-3">
-      <span class="section-label">{{ t('storyflow.voiceover.savedRecording') }}</span>
-      <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-zinc-500">
-        <dt>{{ t('storyflow.voiceover.fileName') }}</dt>
-        <dd class="truncate text-zinc-300">{{ savedAsset.name }}</dd>
-        <dt>{{ t('storyflow.voiceover.duration') }}</dt>
-        <dd class="text-zinc-300">{{ formatSec(savedAsset.durationSec) }}</dd>
-        <dt>{{ t('storyflow.voiceover.size') }}</dt>
-        <dd class="text-zinc-300">{{ formatBytes(savedAsset.byteLength) }}</dd>
-        <dt>{{ t('storyflow.voiceover.format') }}</dt>
-        <dd class="text-zinc-300">{{ savedAsset.mime }}</dd>
-        <dt>{{ t('storyflow.voiceover.source') }}</dt>
-        <dd class="text-zinc-300">
-          {{ savedBinding.source === 'imported' ? t('storyflow.voiceover.imported') : t('storyflow.voiceover.recorded') }}
-        </dd>
-      </dl>
-
-      <h4 class="section-label">{{ t('storyflow.voiceover.preview') }}</h4>
-      <input
-        class="w-full"
-        type="range"
-        min="0"
-        :max="trimmedDuration || 0"
-        step="0.05"
-        :value="player.currentTimeSec.value"
-        @input="player.seekRelative(Number(($event.target as HTMLInputElement).value))"
-      />
-      <div class="flex items-center justify-between text-xs text-zinc-500">
-        <span>{{ formatSec(player.currentTimeSec.value) }}</span>
-        <span>{{ formatSec(trimmedDuration) }}</span>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" class="btn btn-ghost btn-icon cursor-pointer" :title="t('storyflow.voiceover.play')" @click="player.play()">
-          <Play class="size-4" />
-        </button>
-        <button type="button" class="btn btn-ghost btn-icon cursor-pointer" :title="t('storyflow.voiceover.pausePlayback')" @click="player.pause()">
-          <Pause class="size-4" />
-        </button>
-        <button type="button" class="btn btn-ghost btn-icon cursor-pointer" :title="t('storyflow.voiceover.restart')" @click="player.restart()">
-          <RotateCcw class="size-4" />
-        </button>
+      <div
+        v-if="savingAudio"
+        class="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900/50 px-3 py-2 text-xs text-zinc-400"
+        role="status"
+      >
+        <Loader class="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
+        <span>{{ t('storyflow.voiceover.saving') }}</span>
       </div>
 
-      <label class="block">
-        <span class="section-label mb-1 flex items-center gap-1">
-          <Volume2 class="size-3.5" />
-          {{ t('storyflow.voiceover.playbackVolume') }}
-        </span>
-        <input
-          class="w-full"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="player.volume.value"
-          @input="player.volume.value = Number(($event.target as HTMLInputElement).value)"
-        />
-      </label>
-      <label class="block">
-        <span class="section-label mb-1 block">{{ t('storyflow.voiceover.narrationVolume') }}</span>
-        <input
-          class="w-full"
-          type="range"
-          min="0"
-          max="2"
-          step="0.05"
-          :value="savedBinding.volume"
-          @input="onVolumeInput(Number(($event.target as HTMLInputElement).value))"
-        />
-      </label>
-      <label class="block">
-        <span class="section-label mb-1 block">{{ t('storyflow.voiceover.startOffset') }}</span>
-        <input
-          class="field w-full"
-          type="number"
-          min="0"
-          step="0.1"
-          :value="savedBinding.startOffsetSec"
-          @input="onOffsetInput(Number(($event.target as HTMLInputElement).value))"
-        />
-      </label>
-      <div class="grid grid-cols-2 gap-2">
-        <label class="block">
-          <span class="section-label mb-1 block">{{ t('storyflow.voiceover.trimStart') }}</span>
-          <input
-            class="field w-full"
-            type="number"
-            min="0"
-            :max="savedAsset.durationSec"
-            step="0.1"
-            :value="savedBinding.trim.startSec"
-            @input="onTrimStartInput(Number(($event.target as HTMLInputElement).value))"
-          />
-        </label>
-        <label class="block">
-          <span class="section-label mb-1 block">{{ t('storyflow.voiceover.trimEnd') }}</span>
-          <input
-            class="field w-full"
-            type="number"
-            min="0"
-            :max="savedAsset.durationSec"
-            step="0.1"
-            :value="savedBinding.trim.endSec ?? savedAsset.durationSec"
-            @input="onTrimEndInput(Number(($event.target as HTMLInputElement).value))"
-          />
-        </label>
-      </div>
-      <p class="text-xs text-zinc-500">{{ t('storyflow.voiceover.trimPreview') }}: {{ formatSec(trimmedDuration) }}</p>
-      <button type="button" class="btn btn-ghost cursor-pointer text-rose-400" @click="onDeleteSaved">
+      <button
+        v-if="showClipSettings"
+        type="button"
+        class="btn btn-ghost cursor-pointer p-2 text-sm text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+        @click="onDeleteSaved"
+      >
         <Trash2 class="size-4" />
-        {{ t('storyflow.voiceover.delete') }}
+        {{ t('storyflow.voiceover.removeClip') }}
       </button>
     </div>
 
-    <ul class="space-y-1 border-t border-zinc-800 pt-3">
-      <span class="section-label mb-2 block">{{ t('storyflow.voiceover.sceneStatusTitle') }}</span>
-      <li v-for="row in store.doc.scenes" :key="row.id" class="flex items-center justify-between gap-2 text-xs">
-        <span class="truncate" :class="row.id === activeSceneId ? 'text-sky-300' : 'text-zinc-400'">{{ row.name }}</span>
-        <span class="shrink-0 text-zinc-500">
-          {{
-            row.voiceovers.length === 0
-              ? t('storyflow.voiceover.statusBadge.none')
-              : row.voiceovers.length === 1
-                ? row.voiceovers[0]!.source === 'imported'
-                  ? t('storyflow.voiceover.statusBadge.imported')
-                  : t('storyflow.voiceover.statusBadge.ready')
-                : t('storyflow.voiceover.statusBadge.count', { count: row.voiceovers.length })
-          }}
-        </span>
-      </li>
-    </ul>
+    <AppDialog
+      :open="deleteAllOpen"
+      :title="t('storyflow.voiceover.deleteAllTitle')"
+      @cancel="deleteAllOpen = false"
+    >
+      <p class="text-sm text-zinc-400">{{ t('storyflow.voiceover.deleteAllBody') }}</p>
+      <template #actions>
+        <button class="btn btn-ghost cursor-pointer" type="button" @click="deleteAllOpen = false">
+          {{ t('common.cancel') }}
+        </button>
+        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAllClips">
+          {{ t('common.deleteAll') }}
+        </button>
+      </template>
+    </AppDialog>
   </div>
 </template>
+
+<style scoped>
+.sf-record-btn::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  opacity: 0;
+  animation: sf-record-pulse 2s ease-out infinite;
+}
+
+@keyframes sf-record-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-record-btn::before {
+    animation: none;
+  }
+}
+</style>

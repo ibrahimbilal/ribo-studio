@@ -20,6 +20,7 @@ describe('globalSettings defaults', () => {
     assert.equal(GLOBAL_SETTINGS_SCHEMA_VERSION, 2)
     assert.equal(DEFAULT_GLOBAL_SETTINGS.general.language, 'en')
     assert.equal(DEFAULT_GLOBAL_SETTINGS.general.exportCompletionNotifications, true)
+    assert.equal(DEFAULT_GLOBAL_SETTINGS.general.microphoneDeviceId, null)
     assert.equal(DEFAULT_GLOBAL_SETTINGS.appearance.theme, 'dark')
     assert.equal(DEFAULT_GLOBAL_SETTINGS.appearance.accent, 'default')
     assert.equal(DEFAULT_GLOBAL_SETTINGS.appearance.density, 'comfortable')
@@ -60,6 +61,19 @@ describe('migrateGlobalSettings', () => {
     assert.equal(migrated.appearance.theme, 'dark')
     assert.equal(migrated.storage.persistentAnimationCacheEnabled, true)
     assert.equal(migrated.screensaver.renderingMode, 'optimized-cfr')
+  })
+
+  it('sanitizes microphone device id in general', () => {
+    const ok = migrateGlobalSettings({
+      schemaVersion: 2,
+      general: { microphoneDeviceId: 'abc-device' },
+    })
+    assert.equal(ok.general.microphoneDeviceId, 'abc-device')
+    const pseudo = migrateGlobalSettings({
+      schemaVersion: 2,
+      general: { microphoneDeviceId: 'default' },
+    })
+    assert.equal(pseudo.general.microphoneDeviceId, null)
   })
 
   it('accepts language and rejects invalid codes', () => {

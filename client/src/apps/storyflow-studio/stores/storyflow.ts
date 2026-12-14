@@ -44,7 +44,6 @@ import {
   createSceneVoiceover,
   ensureSceneVoiceovers,
   defaultBackgroundMusic,
-  defaultVoiceoverBinding,
   effectiveTrimDurationSec,
   sanitizeBackgroundMusic,
   sanitizeSceneVoiceover,
@@ -809,35 +808,6 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     }
   }
 
-  async function persistAudioBlobForContinuous(
-    blob: Blob,
-    name: string,
-    source: 'recorded' | 'imported',
-    mime?: string,
-    replace = false,
-    durationHintSec?: number,
-  ): Promise<void> {
-    try {
-      if (replace && doc.value.continuousVoiceover?.assetId && !window.confirm(msg('storyflow.voiceover.replaceConfirm'))) {
-        return
-      }
-      const record = await audioAssetStore.storeAudioBlob(
-        blob,
-        name,
-        doc.value.id,
-        source,
-        mime,
-        durationHintSec,
-      )
-      const base = sanitizeVoiceoverBinding(defaultVoiceoverBinding(record.id, source), record.durationSec)
-      patchContinuousVoiceover({ ...base, enabled: true })
-      await saveNow()
-      platform.toast(msg('storyflow.voiceover.saved'), 'success')
-    } catch (error) {
-      platform.toast(error instanceof Error ? error.message : msg('storyflow.voiceover.saveFailed'), 'error')
-    }
-  }
-
   function updateSceneVoiceoverSettings(
     sceneId: string,
     voiceoverId: string,
@@ -880,6 +850,16 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     if (focusedSceneVoiceoverId.value === voiceoverId) {
       focusedSceneVoiceoverId.value = null
     }
+  }
+
+  function clearAllSceneVoiceovers(sceneId: string): void {
+    edit((draft) => {
+      const target = draft.scenes.find((item) => item.id === sceneId)
+      if (!target) return
+      ensureSceneVoiceovers(target.id, target)
+      target.voiceovers = []
+    })
+    focusedSceneVoiceoverId.value = null
   }
 
   function clearContinuousVoiceover(): void {
@@ -1010,10 +990,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     patchContinuousVoiceover,
     focusSceneVoiceover,
     persistAudioBlobForScene,
-    persistAudioBlobForContinuous,
     updateSceneVoiceoverSettings,
     updateContinuousVoiceoverSettings,
     clearSceneVoiceover,
+    clearAllSceneVoiceovers,
     clearContinuousVoiceover,
     audioAssetForId,
     patchSceneTransition,

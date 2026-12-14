@@ -15,6 +15,7 @@ import {
   type ScreensaverProfile,
   type ScreensaverRenderMode,
 } from './screensaver'
+import { sanitizeStoredMicrophoneDeviceId } from './storyflowMicrophoneDevice'
 
 export const GLOBAL_SETTINGS_SCHEMA_VERSION = 2
 
@@ -99,6 +100,8 @@ export interface GlobalSettingsGeneral {
   exportCompletionNotifications: boolean
   rememberLastApp: boolean
   lastAppPath: string | null
+  /** Preferred `audioinput` device id; null uses the browser default. */
+  microphoneDeviceId: string | null
 }
 
 /** Application chrome only — never applied to exported media or canvas timelines. */
@@ -172,6 +175,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
     exportCompletionNotifications: true,
     rememberLastApp: false,
     lastAppPath: null,
+    microphoneDeviceId: null,
   },
   appearance: {
     theme: 'dark',
@@ -366,6 +370,8 @@ function normalizeGeneral(raw: unknown, fallback: GlobalSettingsGeneral): Global
     ),
     rememberLastApp: asBool(data.rememberLastApp, fallback.rememberLastApp),
     lastAppPath: sanitizeAppPath(data.lastAppPath),
+    microphoneDeviceId:
+      sanitizeStoredMicrophoneDeviceId(data.microphoneDeviceId) ?? fallback.microphoneDeviceId,
   }
 }
 

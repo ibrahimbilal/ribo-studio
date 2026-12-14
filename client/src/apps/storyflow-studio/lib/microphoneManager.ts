@@ -1,4 +1,11 @@
+import {
+  isUsableMicrophoneDeviceId,
+  normalizeMicrophoneDeviceId,
+} from '@shared/storyflowMicrophoneDevice'
+
 export type MicrophonePermissionState = 'unknown' | 'granted' | 'denied' | 'unsupported'
+
+export { isUsableMicrophoneDeviceId, normalizeMicrophoneDeviceId }
 
 export type MicrophoneDevice = {
   deviceId: string
@@ -22,19 +29,8 @@ export class MicrophoneError extends Error {
   }
 }
 
-const PSEUDO_MICROPHONE_DEVICE_IDS = new Set(['default', 'communications'])
-
 function mediaDevicesAvailable(): boolean {
   return typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia)
-}
-
-/** Chromium exposes virtual ids that must not be passed to getUserMedia with `exact`. */
-export function isUsableMicrophoneDeviceId(deviceId: string | undefined | null): deviceId is string {
-  return Boolean(deviceId && deviceId.trim() && !PSEUDO_MICROPHONE_DEVICE_IDS.has(deviceId))
-}
-
-export function normalizeMicrophoneDeviceId(deviceId: string | undefined | null): string | undefined {
-  return isUsableMicrophoneDeviceId(deviceId) ? deviceId : undefined
 }
 
 export async function queryMicrophonePermission(): Promise<MicrophonePermissionState> {
