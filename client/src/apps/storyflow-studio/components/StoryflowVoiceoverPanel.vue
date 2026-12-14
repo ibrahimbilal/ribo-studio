@@ -80,6 +80,16 @@ const recordStream = shallowRef<MediaStream | null>(null)
 const { levels } = useLiveWaveform(visualizing, recordStream)
 
 let recordTimer = 0
+const recordedStartOffsetSec = ref<number | null>(null)
+
+function activeScenePlayheadLocalSec(): number {
+  const segment = store.activeSceneSegment
+  if (!segment) return 0
+  const global = store.playback.timeSec
+  return roundTimingSec(
+    Math.min(segment.durationSec, Math.max(0, global - segment.startSec)),
+  )
+}
 
 function formatSec(value: number): string {
   const total = Math.max(0, Math.floor(value))
@@ -128,8 +138,6 @@ function statusDotClass(): string {
 
 function syncCanvasPlayback(state: RecordingState): void {
   if (state === 'recording') {
-    const segment = store.activeSceneSegment
-    if (segment) store.playback.seek(segment.startSec)
     store.playback.play()
     return
   }
@@ -145,6 +153,7 @@ function syncCanvasPlayback(state: RecordingState): void {
 function clearRecordCountdown(): void {
   countdownToken += 1
   recordCountdown.value = null
+  recordedStartOffsetSec.value = null
   syncSessionActive()
 }
 
@@ -164,6 +173,7 @@ function startRecordCountdown(): void {
   player.stop()
   recorder.value.discardTake()
   recordElapsedSec.value = 0
+  recordedStartOffsetSec.value = activeScenePlayheadLocalSec()
   recordCountdown.value = RECORD_COUNTDOWN_SEC
   syncSessionActive()
 
@@ -240,6 +250,7 @@ async function onStopRecording(): Promise<void> {
     if (!take) return
     savingAudio.value = true
     try {
+      const startOffsetSec = recordedStartOffsetSec.value
       const saved = await store.persistAudioBlobForScene(
         activeSceneId.value,
         take.blob,
@@ -248,10 +259,12 @@ async function onStopRecording(): Promise<void> {
         take.mime,
         false,
         take.durationSec,
+        startOffsetSec ?? undefined,
       )
       if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
       recorder.value.discardTake()
       recordElapsedSec.value = 0
+      recordedStartOffsetSec.value = null
     } finally {
       savingAudio.value = false
     }

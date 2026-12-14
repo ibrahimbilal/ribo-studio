@@ -820,6 +820,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     mime?: string,
     _replace = false,
     durationHintSec?: number,
+    recordedStartOffsetSec?: number,
   ): Promise<boolean> {
     try {
       const record = await audioAssetStore.storeAudioBlob(
@@ -839,7 +840,12 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       }
       const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
       if (sceneRow) ensureSceneVoiceovers(sceneRow.id, sceneRow)
-      const startOffsetSec = sceneRow ? nextSceneVoiceoverStartOffset(sceneRow) : 0
+      const startOffsetSec =
+        source === 'recorded' && recordedStartOffsetSec != null
+          ? recordedStartOffsetSec
+          : sceneRow
+            ? nextSceneVoiceoverStartOffset(sceneRow)
+            : 0
       const durationSec =
         record.durationSec > 0 ? record.durationSec : Math.max(0, durationHintSec ?? 0)
       const track = sanitizeSceneVoiceover(
