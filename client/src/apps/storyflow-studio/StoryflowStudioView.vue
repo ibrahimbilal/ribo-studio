@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
         :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
       >
         <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
-        <StoryflowElementInspector v-show="inspector === 'element'" />
+        <StoryflowElementInspector v-show="inspector === 'element'" class="min-h-0 flex-1 overflow-y-auto" />
         <StoryflowVoiceoverPanel v-show="inspector === 'voiceover'" class="min-h-0 flex-1" />
         <StoryflowMusicPanel
           v-if="hasBackgroundMusic"

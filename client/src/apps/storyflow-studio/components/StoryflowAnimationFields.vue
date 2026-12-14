@@ -27,7 +27,7 @@ function onExitEnabled(value: boolean): void {
 </script>
 
 <template>
-  <div v-if="el" class="space-y-2">
+  <div v-if="el" class="w-full min-w-0">
     <SettingsAccordion :title="t('storyflow.inspector.animation.entranceTitle')" :open="true">
       <div class="space-y-3 text-sm">
         <label class="flex items-center justify-between gap-2">
@@ -158,8 +158,10 @@ function onExitEnabled(value: boolean): void {
       </div>
     </SettingsAccordion>
 
-    <button class="btn btn-ghost w-full cursor-pointer text-xs" type="button" @click="store.previewSelectedElement()">
-      {{ t('storyflow.preview.previewElement') }}
-    </button>
+    <div class="px-4 pb-4 pt-1">
+      <button class="btn btn-ghost w-full cursor-pointer text-xs" type="button" @click="store.previewSelectedElement()">
+        {{ t('storyflow.preview.previewElement') }}
+      </button>
+    </div>
   </div>
 </template>

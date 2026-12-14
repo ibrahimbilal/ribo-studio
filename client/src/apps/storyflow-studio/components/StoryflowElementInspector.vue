@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { STORYFLOW_FONT_FAMILIES } from '@shared/storyflowProject'
+import { computed } from 'vue'
+import ColorField from '../../../components/ColorField.vue'
+import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
+import AppEmptyState from '../../../components/ui/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
@@ -14,14 +17,31 @@ const opacityPercent = computed({
   get: () => (el.value ? Math.round(el.value.opacity * 100) : 100),
   set: (value: number) => store.patchSelectedElement({ opacity: value / 100 }),
 })
+
+const textColor = computed({
+  get: () => (el.value?.kind === 'text' ? el.value.color : '#ffffff'),
+  set: (value: string) => store.patchTextSelected({ color: value }),
+})
+
+const shapeFill = computed({
+  get: () => (el.value?.kind === 'shape' ? el.value.fill : '#ffffff'),
+  set: (value: string) => store.patchShapeSelected({ fill: value }),
+})
+
+const shapeStroke = computed({
+  get: () => (el.value?.kind === 'shape' ? el.value.stroke : '#000000'),
+  set: (value: string) => store.patchShapeSelected({ stroke: value }),
+})
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-    <span class="section-label mb-3 block">{{ t('storyflow.inspector.section') }}</span>
-    <p v-if="!el" class="text-sm text-zinc-500">{{ t('storyflow.inspector.none') }}</p>
-    <template v-else>
-      <div class="mb-4">
+  <div class="text-sm">
+    <div class="space-y-4 p-4">
+      <span class="section-label block">{{ t('storyflow.inspector.section') }}</span>
+
+      <AppEmptyState v-if="!el" :title="t('storyflow.inspector.section')" :text="t('storyflow.inspector.none')" />
+
+      <template v-else>
         <SliderField
           v-model="opacityPercent"
           :label="t('storyflow.inspector.opacity')"
@@ -30,44 +50,46 @@ const opacityPercent = computed({
           :step="1"
           suffix="%"
         />
-      </div>
-      <div class="mb-4 grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="section-label mb-1 block">{{ t('storyflow.inspector.startTime') }}</span>
+            <input
+              class="field w-full"
+              type="number"
+              min="0"
+              :max="el.endTime"
+              step="0.05"
+              :value="el.startTime"
+              @input="store.updateSelectedElementTiming({ startTime: Number(($event.target as HTMLInputElement).value) })"
+            />
+          </label>
+          <label class="block">
+            <span class="section-label mb-1 block">{{ t('storyflow.inspector.endTime') }}</span>
+            <input
+              class="field w-full"
+              type="number"
+              :min="el.startTime"
+              :max="store.scene.durationSec"
+              step="0.05"
+              :value="el.endTime"
+              @input="store.updateSelectedElementTiming({ endTime: Number(($event.target as HTMLInputElement).value) })"
+            />
+          </label>
+        </div>
+      </template>
+    </div>
+
+    <template v-if="el">
+      <SettingsAccordion v-if="el.kind === 'text'" :title="t('storyflow.inspector.textContent')" :open="true">
+        <textarea
+          class="field w-full min-h-20"
+          :aria-label="t('storyflow.inspector.textContent')"
+          :value="el.content"
+          @input="store.patchTextSelected({ content: ($event.target as HTMLTextAreaElement).value })"
+        />
         <label class="block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.startTime') }}</span>
-          <input
-            class="field w-full text-sm"
-            type="number"
-            min="0"
-            :max="el.endTime"
-            step="0.05"
-            :value="el.startTime"
-            @input="store.updateSelectedElementTiming({ startTime: Number(($event.target as HTMLInputElement).value) })"
-          />
-        </label>
-        <label class="block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.endTime') }}</span>
-          <input
-            class="field w-full text-sm"
-            type="number"
-            :min="el.startTime"
-            :max="store.scene.durationSec"
-            step="0.05"
-            :value="el.endTime"
-            @input="store.updateSelectedElementTiming({ endTime: Number(($event.target as HTMLInputElement).value) })"
-          />
-        </label>
-      </div>
-      <template v-if="el.kind === 'text'">
-        <label class="block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.textContent') }}</span>
-          <textarea
-            class="field w-full min-h-20 text-sm"
-            :value="el.content"
-            @input="store.patchTextSelected({ content: ($event.target as HTMLTextAreaElement).value })"
-          />
-        </label>
-        <label class="mt-3 block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.fontFamily') }}</span>
+          <span class="section-label mb-1 block">{{ t('storyflow.inspector.fontFamily') }}</span>
           <select
             class="field w-full"
             :value="el.fontFamily"
@@ -76,8 +98,8 @@ const opacityPercent = computed({
             <option v-for="font in STORYFLOW_FONT_FAMILIES" :key="font" :value="font">{{ font }}</option>
           </select>
         </label>
-        <label class="mt-3 block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.fontSize') }}</span>
+        <label class="block">
+          <span class="section-label mb-1 block">{{ t('storyflow.inspector.fontSize') }}</span>
           <input
             class="field w-full"
             type="number"
@@ -85,48 +107,24 @@ const opacityPercent = computed({
             @input="store.patchTextSelected({ fontSize: Number(($event.target as HTMLInputElement).value) })"
           />
         </label>
-        <label class="mt-3 block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.color') }}</span>
+        <ColorField v-model="textColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
+      </SettingsAccordion>
+
+      <SettingsAccordion v-else-if="el.kind === 'shape'" :title="t('storyflow.timeline.shapeClip')" :open="true">
+        <ColorField v-model="shapeFill" :label="t('storyflow.inspector.fill')" :show-swatches="false" />
+        <ColorField v-model="shapeStroke" :label="t('storyflow.inspector.stroke')" :show-swatches="false" />
+        <label class="block">
+          <span class="section-label mb-1 block">{{ t('storyflow.inspector.strokeWidth') }}</span>
           <input
             class="field w-full"
-            type="color"
-            :value="el.color"
-            @input="store.patchTextSelected({ color: ($event.target as HTMLInputElement).value })"
+            type="number"
+            min="0"
+            :value="el.strokeWidth"
+            @input="store.patchShapeSelected({ strokeWidth: Number(($event.target as HTMLInputElement).value) })"
           />
         </label>
-      </template>
-      <template v-else-if="el.kind === 'shape'">
-        <div class="grid grid-cols-3 gap-3">
-          <label class="block min-w-0">
-            <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.fill') }}</span>
-            <input
-              class="field w-full"
-              type="color"
-              :value="el.fill"
-              @input="store.patchShapeSelected({ fill: ($event.target as HTMLInputElement).value })"
-            />
-          </label>
-          <label class="block min-w-0">
-            <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.stroke') }}</span>
-            <input
-              class="field w-full"
-              type="color"
-              :value="el.stroke"
-              @input="store.patchShapeSelected({ stroke: ($event.target as HTMLInputElement).value })"
-            />
-          </label>
-          <label class="block min-w-0">
-            <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.strokeWidth') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0"
-              :value="el.strokeWidth"
-              @input="store.patchShapeSelected({ strokeWidth: Number(($event.target as HTMLInputElement).value) })"
-            />
-          </label>
-        </div>
-      </template>
+      </SettingsAccordion>
+
       <StoryflowAnimationFields />
     </template>
   </div>
