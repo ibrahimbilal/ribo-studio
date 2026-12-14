@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
+import { animationPresetById } from '@shared/storyflowAnimationPresets'
+import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
 import { previewScaleForBox } from '@shared/storyflowLayout'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -79,8 +80,45 @@ function handleCursor(handle: string): string {
   return 'ew-resize'
 }
 
+function hoverVisualState(el: StoryflowElement): ElementVisualState | null {
+  const hover = store.animationHoverPreview
+  if (!hover || hover.elementId !== el.id) return null
+  const preset = animationPresetById(hover.presetId)
+  if (!preset || preset.kind !== hover.kind) return null
+  const slot = hover.kind === 'entrance' ? el.animation.entrance : el.animation.exit
+  const durationSec = slot.durationSec || preset.defaultDurationSec
+  if (hover.kind === 'entrance') {
+    return {
+      lifecycle: 'entrance',
+      activeSlot: 'entrance',
+      presetId: hover.presetId,
+      durationSec,
+      easing: slot.easing,
+      localSec: 0,
+      opacityMultiplier: el.opacity,
+      hidden: false,
+      entranceComplete: false,
+    }
+  }
+  return {
+    lifecycle: 'exit',
+    activeSlot: 'exit',
+    presetId: hover.presetId,
+    durationSec,
+    easing: slot.easing,
+    localSec: 0,
+    opacityMultiplier: el.opacity,
+    hidden: false,
+    entranceComplete: true,
+  }
+}
+
 function animPresentationFor(sceneDuration: number, localTimeSec: number, el: StoryflowElement) {
   if (!previewActive.value) {
+    const hoverState = hoverVisualState(el)
+    if (hoverState) {
+      return presentationForElement(hoverState, true, reducedMotion.value)
+    }
     return presentationForElement(
       {
         lifecycle: 'hold',
@@ -120,6 +158,13 @@ function animPresentationFor(sceneDuration: number, localTimeSec: number, el: St
 
 function animPresentation(el: StoryflowElement) {
   return animPresentationFor(store.scene.durationSec, store.sceneLocalTimeSec, el)
+}
+
+function animPresentationKey(el: StoryflowElement): string {
+  const hover = store.animationHoverPreview
+  const hoverPart =
+    hover && hover.elementId === el.id ? `hover-${hover.nonce}` : 'edit'
+  return `${el.id}-${hoverPart}-${store.sceneLocalTimeSec}-${store.playback.playing}-${previewActive.value}`
 }
 
 function blendAnimPresentation(el: StoryflowElement) {
@@ -410,7 +455,7 @@ watch(() => store.selectedElementId, (id) => {
           class="h-full w-full origin-center"
           :class="animPresentation(el).classNames"
           :style="animPresentation(el).style"
-          :key="`${el.id}-${store.sceneLocalTimeSec}-${store.playback.playing}-${previewActive}`"
+          :key="animPresentationKey(el)"
         >
           <img
             v-if="el.kind === 'image' && store.assetUrls[el.assetId]"

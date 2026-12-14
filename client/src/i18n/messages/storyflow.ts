@@ -109,6 +109,10 @@ export const storyflow = {
     strokeWidth: 'Stroke width',
     alignCenterH: 'Center horizontally',
     alignCenterV: 'Center vertically',
+    animationMenu: {
+      entrance: 'Entrance animation',
+      exit: 'Exit animation',
+    },
     animation: {
       entranceTitle: 'Entrance',
       exitTitle: 'Exit',
@@ -125,6 +129,11 @@ export const storyflow = {
         zoom: 'Zoom',
         bounce: 'Bounce',
         back: 'Back',
+        rotate: 'Rotate',
+        flip: 'Flip',
+        lightspeed: 'Lightspeed',
+        attention: 'Attention',
+        special: 'Special',
       },
     },
   },

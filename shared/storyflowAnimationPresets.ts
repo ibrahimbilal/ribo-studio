@@ -1,4 +1,14 @@
-export type AnimationPresetCategory = 'fade' | 'slide' | 'zoom' | 'bounce' | 'back'
+export type AnimationPresetCategory =
+  | 'fade'
+  | 'slide'
+  | 'zoom'
+  | 'bounce'
+  | 'back'
+  | 'rotate'
+  | 'flip'
+  | 'lightspeed'
+  | 'attention'
+  | 'special'
 
 export interface AnimationPresetDef {
   id: string
@@ -12,52 +22,116 @@ export interface AnimationPresetDef {
   entryHidesBeforeStart: boolean
 }
 
+function presetLabel(animateClass: string): string {
+  const spaced = animateClass.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+}
+
+function defaultDurationSec(animateClass: string): number {
+  if (animateClass === 'hinge') return 2
+  if (animateClass === 'heartBeat') return 1.3
+  if (animateClass === 'bounceIn' || animateClass === 'bounceOut') return 0.75
+  return 1
+}
+
+function entryHidesBeforeStart(category: AnimationPresetCategory, kind: 'entrance' | 'exit'): boolean {
+  if (kind === 'exit') return false
+  return category !== 'attention'
+}
+
+function defs(
+  kind: 'entrance' | 'exit',
+  category: AnimationPresetCategory,
+  animateClasses: string[],
+): AnimationPresetDef[] {
+  return animateClasses.map((animateClass) => ({
+    id: animateClass,
+    label: presetLabel(animateClass),
+    category,
+    kind,
+    animateClass,
+    defaultDurationSec: defaultDurationSec(animateClass),
+    entryHidesBeforeStart: entryHidesBeforeStart(category, kind),
+  }))
+}
+
+/** All Animate.css v4 animations grouped like the library (see animate.css imports). */
 const ENTRANCE: AnimationPresetDef[] = [
-  { id: 'fadeIn', label: 'Fade In', category: 'fade', kind: 'entrance', animateClass: 'fadeIn', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'fadeInUp', label: 'Fade In Up', category: 'fade', kind: 'entrance', animateClass: 'fadeInUp', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'fadeInDown', label: 'Fade In Down', category: 'fade', kind: 'entrance', animateClass: 'fadeInDown', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'fadeInLeft', label: 'Fade In Left', category: 'fade', kind: 'entrance', animateClass: 'fadeInLeft', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'fadeInRight', label: 'Fade In Right', category: 'fade', kind: 'entrance', animateClass: 'fadeInRight', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'slideInUp', label: 'Slide In Up', category: 'slide', kind: 'entrance', animateClass: 'slideInUp', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'slideInDown', label: 'Slide In Down', category: 'slide', kind: 'entrance', animateClass: 'slideInDown', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'slideInLeft', label: 'Slide In Left', category: 'slide', kind: 'entrance', animateClass: 'slideInLeft', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'slideInRight', label: 'Slide In Right', category: 'slide', kind: 'entrance', animateClass: 'slideInRight', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'zoomIn', label: 'Zoom In', category: 'zoom', kind: 'entrance', animateClass: 'zoomIn', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'zoomInUp', label: 'Zoom In Up', category: 'zoom', kind: 'entrance', animateClass: 'zoomInUp', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'zoomInDown', label: 'Zoom In Down', category: 'zoom', kind: 'entrance', animateClass: 'zoomInDown', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'zoomInLeft', label: 'Zoom In Left', category: 'zoom', kind: 'entrance', animateClass: 'zoomInLeft', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'zoomInRight', label: 'Zoom In Right', category: 'zoom', kind: 'entrance', animateClass: 'zoomInRight', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'bounceIn', label: 'Bounce In', category: 'bounce', kind: 'entrance', animateClass: 'bounceIn', defaultDurationSec: 0.75, entryHidesBeforeStart: true },
-  { id: 'bounceInUp', label: 'Bounce In Up', category: 'bounce', kind: 'entrance', animateClass: 'bounceInUp', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'bounceInDown', label: 'Bounce In Down', category: 'bounce', kind: 'entrance', animateClass: 'bounceInDown', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'bounceInLeft', label: 'Bounce In Left', category: 'bounce', kind: 'entrance', animateClass: 'bounceInLeft', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'bounceInRight', label: 'Bounce In Right', category: 'bounce', kind: 'entrance', animateClass: 'bounceInRight', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'backInUp', label: 'Back In Up', category: 'back', kind: 'entrance', animateClass: 'backInUp', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'backInDown', label: 'Back In Down', category: 'back', kind: 'entrance', animateClass: 'backInDown', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'backInLeft', label: 'Back In Left', category: 'back', kind: 'entrance', animateClass: 'backInLeft', defaultDurationSec: 1, entryHidesBeforeStart: true },
-  { id: 'backInRight', label: 'Back In Right', category: 'back', kind: 'entrance', animateClass: 'backInRight', defaultDurationSec: 1, entryHidesBeforeStart: true },
+  ...defs('entrance', 'attention', [
+    'bounce',
+    'flash',
+    'pulse',
+    'rubberBand',
+    'shakeX',
+    'shakeY',
+    'headShake',
+    'swing',
+    'tada',
+    'wobble',
+    'jello',
+    'heartBeat',
+  ]),
+  ...defs('entrance', 'back', ['backInDown', 'backInLeft', 'backInRight', 'backInUp']),
+  ...defs('entrance', 'bounce', ['bounceIn', 'bounceInDown', 'bounceInLeft', 'bounceInRight', 'bounceInUp']),
+  ...defs('entrance', 'fade', [
+    'fadeIn',
+    'fadeInDown',
+    'fadeInDownBig',
+    'fadeInLeft',
+    'fadeInLeftBig',
+    'fadeInRight',
+    'fadeInRightBig',
+    'fadeInUp',
+    'fadeInUpBig',
+    'fadeInTopLeft',
+    'fadeInTopRight',
+    'fadeInBottomLeft',
+    'fadeInBottomRight',
+  ]),
+  ...defs('entrance', 'flip', ['flip', 'flipInX', 'flipInY']),
+  ...defs('entrance', 'lightspeed', ['lightSpeedInLeft', 'lightSpeedInRight']),
+  ...defs('entrance', 'rotate', [
+    'rotateIn',
+    'rotateInDownLeft',
+    'rotateInDownRight',
+    'rotateInUpLeft',
+    'rotateInUpRight',
+  ]),
+  ...defs('entrance', 'special', ['jackInTheBox', 'rollIn']),
+  ...defs('entrance', 'slide', ['slideInDown', 'slideInLeft', 'slideInRight', 'slideInUp']),
+  ...defs('entrance', 'zoom', ['zoomIn', 'zoomInDown', 'zoomInLeft', 'zoomInRight', 'zoomInUp']),
 ]
 
 const EXIT: AnimationPresetDef[] = [
-  { id: 'fadeOut', label: 'Fade Out', category: 'fade', kind: 'exit', animateClass: 'fadeOut', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'fadeOutUp', label: 'Fade Out Up', category: 'fade', kind: 'exit', animateClass: 'fadeOutUp', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'fadeOutDown', label: 'Fade Out Down', category: 'fade', kind: 'exit', animateClass: 'fadeOutDown', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'fadeOutLeft', label: 'Fade Out Left', category: 'fade', kind: 'exit', animateClass: 'fadeOutLeft', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'fadeOutRight', label: 'Fade Out Right', category: 'fade', kind: 'exit', animateClass: 'fadeOutRight', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'slideOutUp', label: 'Slide Out Up', category: 'slide', kind: 'exit', animateClass: 'slideOutUp', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'slideOutDown', label: 'Slide Out Down', category: 'slide', kind: 'exit', animateClass: 'slideOutDown', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'slideOutLeft', label: 'Slide Out Left', category: 'slide', kind: 'exit', animateClass: 'slideOutLeft', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'slideOutRight', label: 'Slide Out Right', category: 'slide', kind: 'exit', animateClass: 'slideOutRight', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'zoomOut', label: 'Zoom Out', category: 'zoom', kind: 'exit', animateClass: 'zoomOut', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'zoomOutUp', label: 'Zoom Out Up', category: 'zoom', kind: 'exit', animateClass: 'zoomOutUp', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'zoomOutDown', label: 'Zoom Out Down', category: 'zoom', kind: 'exit', animateClass: 'zoomOutDown', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'zoomOutLeft', label: 'Zoom Out Left', category: 'zoom', kind: 'exit', animateClass: 'zoomOutLeft', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'zoomOutRight', label: 'Zoom Out Right', category: 'zoom', kind: 'exit', animateClass: 'zoomOutRight', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'bounceOut', label: 'Bounce Out', category: 'bounce', kind: 'exit', animateClass: 'bounceOut', defaultDurationSec: 0.75, entryHidesBeforeStart: false },
-  { id: 'backOutUp', label: 'Back Out Up', category: 'back', kind: 'exit', animateClass: 'backOutUp', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'backOutDown', label: 'Back Out Down', category: 'back', kind: 'exit', animateClass: 'backOutDown', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'backOutLeft', label: 'Back Out Left', category: 'back', kind: 'exit', animateClass: 'backOutLeft', defaultDurationSec: 1, entryHidesBeforeStart: false },
-  { id: 'backOutRight', label: 'Back Out Right', category: 'back', kind: 'exit', animateClass: 'backOutRight', defaultDurationSec: 1, entryHidesBeforeStart: false },
+  ...defs('exit', 'back', ['backOutDown', 'backOutLeft', 'backOutRight', 'backOutUp']),
+  ...defs('exit', 'bounce', ['bounceOut', 'bounceOutDown', 'bounceOutLeft', 'bounceOutRight', 'bounceOutUp']),
+  ...defs('exit', 'fade', [
+    'fadeOut',
+    'fadeOutDown',
+    'fadeOutDownBig',
+    'fadeOutLeft',
+    'fadeOutLeftBig',
+    'fadeOutRight',
+    'fadeOutRightBig',
+    'fadeOutUp',
+    'fadeOutUpBig',
+    'fadeOutTopLeft',
+    'fadeOutTopRight',
+    'fadeOutBottomRight',
+    'fadeOutBottomLeft',
+  ]),
+  ...defs('exit', 'flip', ['flipOutX', 'flipOutY']),
+  ...defs('exit', 'lightspeed', ['lightSpeedOutLeft', 'lightSpeedOutRight']),
+  ...defs('exit', 'rotate', [
+    'rotateOut',
+    'rotateOutDownLeft',
+    'rotateOutDownRight',
+    'rotateOutUpLeft',
+    'rotateOutUpRight',
+  ]),
+  ...defs('exit', 'special', ['hinge', 'rollOut']),
+  ...defs('exit', 'slide', ['slideOutDown', 'slideOutLeft', 'slideOutRight', 'slideOutUp']),
+  ...defs('exit', 'zoom', ['zoomOut', 'zoomOutDown', 'zoomOutLeft', 'zoomOutRight', 'zoomOutUp']),
 ]
 
 export const ENTRANCE_ANIMATION_PRESETS = ENTRANCE
@@ -84,4 +158,32 @@ export function parseAnimationEasing(value: unknown): AnimationEasing {
     return value as AnimationEasing
   }
   return 'ease'
+}
+
+export const ANIMATION_PRESET_CATEGORY_ORDER: AnimationPresetCategory[] = [
+  'fade',
+  'slide',
+  'zoom',
+  'bounce',
+  'back',
+  'rotate',
+  'flip',
+  'lightspeed',
+  'attention',
+  'special',
+]
+
+export function animationPresetsByCategory(
+  list: AnimationPresetDef[],
+): Map<AnimationPresetCategory, AnimationPresetDef[]> {
+  const map = new Map<AnimationPresetCategory, AnimationPresetDef[]>()
+  for (const category of ANIMATION_PRESET_CATEGORY_ORDER) {
+    map.set(category, [])
+  }
+  for (const preset of list) {
+    const items = map.get(preset.category) ?? []
+    items.push(preset)
+    map.set(preset.category, items)
+  }
+  return map
 }

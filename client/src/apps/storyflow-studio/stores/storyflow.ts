@@ -27,6 +27,7 @@ import {
   type StoryflowTextElement,
 } from '@shared/storyflowProject'
 import { sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
+import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { alignElementCenterHorizontal, alignElementCenterVertical } from '@shared/storyflowLayout'
 import {
   storyflowLocateSceneAtTime,
@@ -74,6 +75,14 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   const doc = ref<StoryflowDocument>(createStoryflowDocument())
   const hydrated = ref(false)
   const selectedElementId = ref<string | null>(null)
+  type AnimationHoverPreview = {
+    elementId: string
+    presetId: string
+    kind: 'entrance' | 'exit'
+    nonce: number
+  }
+  const animationHoverPreview = ref<AnimationHoverPreview | null>(null)
+  let animationHoverNonce = 0
   const projectAssets = ref<StoredImageAsset[]>([])
   const projectAudioAssets = ref<StoredStoryflowAudioAsset[]>([])
   const assetUrls = ref<Record<string, string>>({})
@@ -467,6 +476,46 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     playback.previewElement(id)
     playback.seek(segment.startSec + localSec)
     playback.play()
+  }
+
+  function previewAnimationPresetHover(presetId: string, kind: 'entrance' | 'exit'): void {
+    const id = selectedElementId.value
+    if (!id || !animationPresetById(presetId)) return
+    animationHoverNonce += 1
+    animationHoverPreview.value = { elementId: id, presetId, kind, nonce: animationHoverNonce }
+  }
+
+  function clearAnimationPresetHover(): void {
+    animationHoverPreview.value = null
+  }
+
+  function applyAnimationPresetSelected(presetId: string, kind: 'entrance' | 'exit'): void {
+    const element = selectedElement.value
+    const preset = animationPresetById(presetId)
+    if (!element || !preset || preset.kind !== kind) return
+    clearAnimationPresetHover()
+    const slot = kind === 'entrance' ? element.animation.entrance : element.animation.exit
+    const patch =
+      kind === 'entrance'
+        ? {
+            entrance: {
+              enabled: true,
+              presetId,
+              durationSec: slot.durationSec || preset.defaultDurationSec,
+            },
+          }
+        : {
+            exit: {
+              enabled: true,
+              presetId,
+              durationSec: slot.durationSec || preset.defaultDurationSec,
+            },
+          }
+    patchAnimationSelected(patch)
+    if (kind === 'entrance') {
+      const startSec = element.animation.entrance.startSec || element.startTime
+      seekSceneLocal(startSec)
+    }
   }
 
   function renameScene(sceneId: string, name: string): void {
@@ -984,6 +1033,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     updateSelectedElementTiming,
     patchAnimationSelected,
     previewSelectedElement,
+    animationHoverPreview,
+    previewAnimationPresetHover,
+    clearAnimationPresetHover,
+    applyAnimationPresetSelected,
     playback,
     flushSave: saveNow,
     setVoiceoverSessionActive,

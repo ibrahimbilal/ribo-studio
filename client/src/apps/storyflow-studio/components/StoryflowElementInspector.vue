@@ -96,34 +96,36 @@ const opacityPercent = computed({
         </label>
       </template>
       <template v-else-if="el.kind === 'shape'">
-        <label class="block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.fill') }}</span>
-          <input
-            class="field w-full"
-            type="color"
-            :value="el.fill"
-            @input="store.patchShapeSelected({ fill: ($event.target as HTMLInputElement).value })"
-          />
-        </label>
-        <label class="mt-3 block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.stroke') }}</span>
-          <input
-            class="field w-full"
-            type="color"
-            :value="el.stroke"
-            @input="store.patchShapeSelected({ stroke: ($event.target as HTMLInputElement).value })"
-          />
-        </label>
-        <label class="mt-3 block">
-          <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.strokeWidth') }}</span>
-          <input
-            class="field w-full"
-            type="number"
-            min="0"
-            :value="el.strokeWidth"
-            @input="store.patchShapeSelected({ strokeWidth: Number(($event.target as HTMLInputElement).value) })"
-          />
-        </label>
+        <div class="grid grid-cols-3 gap-3">
+          <label class="block min-w-0">
+            <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.fill') }}</span>
+            <input
+              class="field w-full"
+              type="color"
+              :value="el.fill"
+              @input="store.patchShapeSelected({ fill: ($event.target as HTMLInputElement).value })"
+            />
+          </label>
+          <label class="block min-w-0">
+            <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.stroke') }}</span>
+            <input
+              class="field w-full"
+              type="color"
+              :value="el.stroke"
+              @input="store.patchShapeSelected({ stroke: ($event.target as HTMLInputElement).value })"
+            />
+          </label>
+          <label class="block min-w-0">
+            <span class="mb-1 block text-xs text-zinc-500">{{ t('storyflow.inspector.strokeWidth') }}</span>
+            <input
+              class="field w-full"
+              type="number"
+              min="0"
+              :value="el.strokeWidth"
+              @input="store.patchShapeSelected({ strokeWidth: Number(($event.target as HTMLInputElement).value) })"
+            />
+          </label>
+        </div>
       </template>
       <StoryflowAnimationFields />
     </template>

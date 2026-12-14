@@ -6,12 +6,24 @@ import {
   ArrowUp,
   Copy,
   FolderOpen,
+  LogIn,
+  LogOut,
   Target,
   Trash2,
 } from '@lucide/vue'
+import {
+  ANIMATION_PRESET_CATEGORY_ORDER,
+  animationPresetsByCategory,
+  ENTRANCE_ANIMATION_PRESETS,
+  EXIT_ANIMATION_PRESETS,
+  type AnimationPresetCategory,
+  type AnimationPresetDef,
+} from '@shared/storyflowAnimationPresets'
+import { computed, watch } from 'vue'
 import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
 import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
 import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
+import AppStudioContextMenuSubmenu from '../../../components/ui/AppStudioContextMenuSubmenu.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 
@@ -27,6 +39,26 @@ const emit = defineEmits<{ close: [] }>()
 
 const store = useStoryflowStore()
 const { t } = useI18n()
+
+const entranceByCategory = computed(() => animationPresetsByCategory(ENTRANCE_ANIMATION_PRESETS))
+const exitByCategory = computed(() => animationPresetsByCategory(EXIT_ANIMATION_PRESETS))
+
+const CATEGORY_I18N: Record<AnimationPresetCategory, `storyflow.inspector.animation.category.${AnimationPresetCategory}`> = {
+  fade: 'storyflow.inspector.animation.category.fade',
+  slide: 'storyflow.inspector.animation.category.slide',
+  zoom: 'storyflow.inspector.animation.category.zoom',
+  bounce: 'storyflow.inspector.animation.category.bounce',
+  back: 'storyflow.inspector.animation.category.back',
+  rotate: 'storyflow.inspector.animation.category.rotate',
+  flip: 'storyflow.inspector.animation.category.flip',
+  lightspeed: 'storyflow.inspector.animation.category.lightspeed',
+  attention: 'storyflow.inspector.animation.category.attention',
+  special: 'storyflow.inspector.animation.category.special',
+}
+
+function categoryLabel(category: AnimationPresetCategory): string {
+  return t(CATEGORY_I18N[category])
+}
 
 function run(action: () => void): void {
   action()
@@ -45,6 +77,22 @@ function openScene(): void {
 }
 
 const fromTimeline = () => Boolean(props.timelineSceneId)
+
+function onPresetHover(preset: AnimationPresetDef): void {
+  store.previewAnimationPresetHover(preset.id, preset.kind)
+}
+
+function onPresetSelect(preset: AnimationPresetDef): void {
+  store.applyAnimationPresetSelected(preset.id, preset.kind)
+  emit('close')
+}
+
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (!isOpen) store.clearAnimationPresetHover()
+  },
+)
 </script>
 
 <template>
@@ -60,6 +108,51 @@ const fromTimeline = () => Boolean(props.timelineSceneId)
         :icon="FolderOpen"
         @select="run(openScene)"
       />
+      <AppStudioContextMenuSeparator />
+    </template>
+    <template v-else>
+      <AppStudioContextMenuSubmenu
+        :label="t('storyflow.inspector.animationMenu.entrance')"
+        :icon="LogIn"
+        @mouseleave="store.clearAnimationPresetHover()"
+      >
+        <template v-for="category in ANIMATION_PRESET_CATEGORY_ORDER" :key="`in-${category}`">
+          <AppStudioContextMenuSubmenu
+            v-if="(entranceByCategory.get(category)?.length ?? 0) > 0"
+            :label="categoryLabel(category)"
+          >
+            <AppStudioContextMenuItem
+              v-for="preset in entranceByCategory.get(category) ?? []"
+              :key="preset.id"
+              :label="preset.label"
+              :muted="store.selectedElement?.animation.entrance.presetId === preset.id"
+              @mouseenter="onPresetHover(preset)"
+              @select="onPresetSelect(preset)"
+            />
+          </AppStudioContextMenuSubmenu>
+        </template>
+      </AppStudioContextMenuSubmenu>
+      <AppStudioContextMenuSubmenu
+        :label="t('storyflow.inspector.animationMenu.exit')"
+        :icon="LogOut"
+        @mouseleave="store.clearAnimationPresetHover()"
+      >
+        <template v-for="category in ANIMATION_PRESET_CATEGORY_ORDER" :key="`out-${category}`">
+          <AppStudioContextMenuSubmenu
+            v-if="(exitByCategory.get(category)?.length ?? 0) > 0"
+            :label="categoryLabel(category)"
+          >
+            <AppStudioContextMenuItem
+              v-for="preset in exitByCategory.get(category) ?? []"
+              :key="preset.id"
+              :label="preset.label"
+              :muted="store.selectedElement?.animation.exit.presetId === preset.id"
+              @mouseenter="onPresetHover(preset)"
+              @select="onPresetSelect(preset)"
+            />
+          </AppStudioContextMenuSubmenu>
+        </template>
+      </AppStudioContextMenuSubmenu>
       <AppStudioContextMenuSeparator />
     </template>
     <AppStudioContextMenuItem
