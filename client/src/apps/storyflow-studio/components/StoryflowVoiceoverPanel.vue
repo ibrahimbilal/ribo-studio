@@ -416,7 +416,7 @@ watch(
   >
     <header class="shrink-0 px-4 pb-1 pt-4">
       <div class="flex items-center justify-between gap-3">
-        <h2 class="text-base font-semibold text-zinc-100">{{ t('storyflow.voiceover.panelTitle') }}</h2>
+        <span class="section-label block">{{ t('storyflow.voiceover.panelTitle') }}</span>
         <p class="truncate text-xs text-zinc-500">{{ sceneSubtitle }}</p>
       </div>
     </header>
