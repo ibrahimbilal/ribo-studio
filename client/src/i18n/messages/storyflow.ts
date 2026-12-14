@@ -233,6 +233,7 @@ export const storyflow = {
     draftClip: 'Unsaved take',
     newClipShort: 'New',
     readyToRecord: 'Ready to record',
+    countdownStatus: 'Starting in {seconds}…',
     mode: {
       scene: 'Scene narration',
       continuous: 'Full project',

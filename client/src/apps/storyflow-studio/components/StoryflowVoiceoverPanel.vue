@@ -45,6 +45,9 @@ const recordElapsedSec = ref(0)
 const micError = ref<string | null>(null)
 const savingAudio = ref(false)
 const savingRecording = ref(false)
+const RECORD_COUNTDOWN_SEC = 3
+const recordCountdown = ref<number | null>(null)
+let countdownToken = 0
 
 const activeSceneId = computed(() => store.doc.activeSceneId)
 const sceneVoiceovers = computed(() => store.scene.voiceovers)
@@ -98,6 +101,9 @@ function volumeToDb(volume: number): string {
 }
 
 function recorderStatusLabel(): string {
+  if (recordCountdown.value !== null) {
+    return t('storyflow.voiceover.countdownStatus', { seconds: recordCountdown.value })
+  }
   if (savingRecording.value || savingAudio.value) return t('storyflow.voiceover.saving')
   if (recordingState.value === 'idle' || recordingState.value === 'error') {
     return t('storyflow.voiceover.readyToRecord')
@@ -107,6 +113,7 @@ function recorderStatusLabel(): string {
 }
 
 function statusDotClass(): string {
+  if (recordCountdown.value !== null) return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
   switch (recordingState.value) {
     case 'recording':
       return 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.65)]'
@@ -119,12 +126,59 @@ function statusDotClass(): string {
   }
 }
 
+function syncCanvasPlayback(state: RecordingState): void {
+  if (state === 'recording') {
+    const segment = store.activeSceneSegment
+    if (segment) store.playback.seek(segment.startSec)
+    store.playback.play()
+    return
+  }
+  if (state === 'paused') {
+    store.playback.pause()
+    return
+  }
+  if (state === 'idle' || state === 'error' || state === 'ready') {
+    store.playback.pause()
+  }
+}
+
+function clearRecordCountdown(): void {
+  countdownToken += 1
+  recordCountdown.value = null
+  syncSessionActive()
+}
+
 function syncSessionActive(): void {
   const active =
+    recordCountdown.value !== null ||
     recordingState.value === 'recording' ||
     recordingState.value === 'paused' ||
     recordingState.value === 'processing'
   store.setVoiceoverSessionActive(active)
+}
+
+function startRecordCountdown(): void {
+  countdownToken += 1
+  const token = countdownToken
+  micError.value = null
+  player.stop()
+  recorder.value.discardTake()
+  recordElapsedSec.value = 0
+  recordCountdown.value = RECORD_COUNTDOWN_SEC
+  syncSessionActive()
+
+  const tick = (remaining: number): void => {
+    if (token !== countdownToken) return
+    if (remaining <= 0) {
+      recordCountdown.value = null
+      syncSessionActive()
+      void beginMicrophoneRecording()
+      return
+    }
+    recordCountdown.value = remaining
+    window.setTimeout(() => tick(remaining - 1), 1000)
+  }
+  window.setTimeout(() => tick(RECORD_COUNTDOWN_SEC - 1), 1000)
 }
 
 function startRecordTimer(): void {
@@ -141,6 +195,7 @@ function stopRecordTimer(): void {
 recorder.value.subscribe((state) => {
   recordingState.value = state
   syncSessionActive()
+  syncCanvasPlayback(state)
   if (state === 'recording' || state === 'paused') startRecordTimer()
   else stopRecordTimer()
   if (state === 'error') {
@@ -152,11 +207,17 @@ recorder.value.subscribe((state) => {
   }
 })
 
-async function onStartRecording(): Promise<void> {
-  micError.value = null
-  player.stop()
-  recorder.value.discardTake()
-  recordElapsedSec.value = 0
+function onRecordButtonClick(): void {
+  if (savingAudio.value || savingRecording.value) return
+  if (recordCountdown.value !== null) {
+    clearRecordCountdown()
+    return
+  }
+  if (recordingState.value !== 'idle' && recordingState.value !== 'error') return
+  startRecordCountdown()
+}
+
+async function beginMicrophoneRecording(): Promise<void> {
   const deviceId = globalSettings.general.microphoneDeviceId ?? undefined
   await recorder.value.start(deviceId)
   recordStream.value = recorder.value.getMediaStream()
@@ -200,10 +261,12 @@ async function onStopRecording(): Promise<void> {
 }
 
 function onCancelRecording(): void {
+  clearRecordCountdown()
   recorder.value.cancel()
   recordStream.value = null
   recordElapsedSec.value = 0
   micError.value = null
+  syncCanvasPlayback('idle')
 }
 
 async function onImportFiles(files: File[]): Promise<void> {
@@ -316,10 +379,15 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 }
 
 function onPanelKeydown(event: KeyboardEvent): void {
+  if (event.code === 'Escape' && recordCountdown.value !== null) {
+    clearRecordCountdown()
+    return
+  }
   if (event.code !== 'Space' || event.repeat || isInteractiveTarget(event.target)) return
   event.preventDefault()
+  if (recordCountdown.value !== null) return
   if (recordingState.value === 'idle' || recordingState.value === 'error') {
-    void onStartRecording()
+    startRecordCountdown()
   } else if (recordingState.value === 'recording') {
     onPauseRecording()
   } else if (recordingState.value === 'paused') {
@@ -362,8 +430,10 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  clearRecordCountdown()
   stopRecordTimer()
   recorder.value.dispose()
+  store.playback.pause()
   store.setVoiceoverSessionActive(false)
 })
 
@@ -498,12 +568,26 @@ watch(
         <div v-else class="mt-4 flex items-center justify-center">
           <button
             type="button"
-            class="sf-record-btn relative flex size-[4.25rem] cursor-pointer items-center justify-center rounded-full bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-            :title="t('storyflow.voiceover.start')"
-            :disabled="savingAudio"
-            @click="onStartRecording"
+            class="sf-record-btn relative flex size-[4.25rem] items-center justify-center rounded-full bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] transition-transform disabled:cursor-not-allowed disabled:opacity-60"
+            :class="
+              recordCountdown !== null
+                ? 'sf-countdown-active cursor-pointer'
+                : 'cursor-pointer hover:scale-[1.02] active:scale-[0.98]'
+            "
+            :title="
+              recordCountdown !== null ? t('common.cancel') : t('storyflow.voiceover.start')
+            "
+            :disabled="savingAudio || savingRecording"
+            @click="onRecordButtonClick"
           >
-            <Mic class="size-7" />
+            <span
+              v-if="recordCountdown !== null"
+              :key="recordCountdown"
+              class="sf-countdown-digit font-mono text-3xl font-bold tabular-nums"
+            >
+              {{ recordCountdown }}
+            </span>
+            <Mic v-else class="size-7" />
           </button>
         </div>
 
@@ -731,8 +815,48 @@ watch(
   }
 }
 
+.sf-countdown-active::before {
+  opacity: 1;
+  animation: sf-countdown-ring 1s ease-out infinite;
+}
+
+.sf-countdown-digit {
+  animation: sf-countdown-pop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sf-countdown-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes sf-countdown-pop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.35;
+  }
+  45% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sf-record-btn::before {
+  .sf-record-btn::before,
+  .sf-countdown-active::before {
+    animation: none;
+  }
+
+  .sf-countdown-digit {
     animation: none;
   }
 }
