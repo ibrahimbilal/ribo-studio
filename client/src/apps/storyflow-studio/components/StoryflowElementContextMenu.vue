@@ -13,6 +13,7 @@ import {
 } from '@lucide/vue'
 import {
   ANIMATION_PRESET_CATEGORY_ORDER,
+  animationPresetById,
   animationPresetsByCategory,
   ENTRANCE_ANIMATION_PRESETS,
   EXIT_ANIMATION_PRESETS,
@@ -87,6 +88,21 @@ function onPresetSelect(preset: AnimationPresetDef): void {
   emit('close')
 }
 
+function isPresetSelected(preset: AnimationPresetDef): boolean {
+  const el = store.selectedElement
+  if (!el) return false
+  const slot = preset.kind === 'entrance' ? el.animation.entrance : el.animation.exit
+  return slot.presetId === preset.id
+}
+
+function isCategoryActive(category: AnimationPresetCategory, kind: 'entrance' | 'exit'): boolean {
+  const el = store.selectedElement
+  if (!el) return false
+  const presetId = kind === 'entrance' ? el.animation.entrance.presetId : el.animation.exit.presetId
+  const preset = animationPresetById(presetId)
+  return preset?.kind === kind && preset.category === category
+}
+
 watch(
   () => props.open,
   (isOpen) => {
@@ -120,12 +136,13 @@ watch(
           <AppStudioContextMenuSubmenu
             v-if="(entranceByCategory.get(category)?.length ?? 0) > 0"
             :label="categoryLabel(category)"
+            :active="isCategoryActive(category, 'entrance')"
           >
             <AppStudioContextMenuItem
               v-for="preset in entranceByCategory.get(category) ?? []"
               :key="preset.id"
               :label="preset.label"
-              :muted="store.selectedElement?.animation.entrance.presetId === preset.id"
+              :selected="isPresetSelected(preset)"
               @mouseenter="onPresetHover(preset)"
               @select="onPresetSelect(preset)"
             />
@@ -141,12 +158,13 @@ watch(
           <AppStudioContextMenuSubmenu
             v-if="(exitByCategory.get(category)?.length ?? 0) > 0"
             :label="categoryLabel(category)"
+            :active="isCategoryActive(category, 'exit')"
           >
             <AppStudioContextMenuItem
               v-for="preset in exitByCategory.get(category) ?? []"
               :key="preset.id"
               :label="preset.label"
-              :muted="store.selectedElement?.animation.exit.presetId === preset.id"
+              :selected="isPresetSelected(preset)"
               @mouseenter="onPresetHover(preset)"
               @select="onPresetSelect(preset)"
             />

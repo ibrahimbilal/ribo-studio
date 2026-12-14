@@ -8,10 +8,12 @@ withDefaults(
     label: string
     icon?: Component
     disabled?: boolean
+    active?: boolean
     align?: 'left' | 'right'
   }>(),
   {
     disabled: false,
+    active: false,
     align: 'right',
   },
 )
@@ -26,11 +28,13 @@ const open = ref(false)
     @mouseleave="open = false"
   >
     <button
-      class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-xs hover:bg-white/5"
+      class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-xs"
       :class="
         disabled
           ? 'cursor-not-allowed text-zinc-500'
-          : 'cursor-default text-zinc-200'
+          : active
+            ? 'cursor-default bg-white/[0.06] text-zinc-100'
+            : 'cursor-default text-zinc-200 hover:bg-white/5'
       "
       type="button"
       role="menuitem"
