@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
   src: string
@@ -17,7 +17,9 @@ function isInClipRange(local: number): boolean {
 }
 
 function clipTimeAt(local: number): number {
-  return Math.max(0, Math.min(props.sourceDurationSec, local - props.startTime))
+  const intoClip = Math.max(0, local - props.startTime)
+  const clipSpan = Math.max(0.01, props.endTime - props.startTime)
+  return Math.min(props.sourceDurationSec, Math.min(intoClip, clipSpan))
 }
 
 function syncPlaybackTime(): void {
@@ -25,36 +27,36 @@ function syncPlaybackTime(): void {
   if (!video) return
   const local = props.localTimeSec
   if (!isInClipRange(local)) {
-    video.pause()
+    if (!video.paused) video.pause()
     return
   }
   const target = clipTimeAt(local)
-  const applyTime = (): void => {
-    if (Math.abs(video.currentTime - target) > 0.04) {
-      video.currentTime = target
-    }
-    if (props.playing) {
-      void video.play().catch(() => undefined)
-    } else {
-      video.pause()
-    }
+  const drift = Math.abs(video.currentTime - target)
+  if (props.playing) {
+    if (drift > 0.25) video.currentTime = target
+    if (video.paused) void video.play().catch(() => undefined)
+    return
   }
-  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-    applyTime()
-  } else {
-    video.addEventListener('loadeddata', applyTime, { once: true })
-  }
+  if (!video.paused) video.pause()
+  if (drift > 0.04) video.currentTime = target
 }
 
 watch(() => props.localTimeSec, syncPlaybackTime)
 watch(() => props.playing, syncPlaybackTime)
-watch(() => props.src, () => {
-  const video = videoRef.value
-  if (video) video.load()
-  syncPlaybackTime()
-})
+watch(
+  () => props.src,
+  () => {
+    const video = videoRef.value
+    if (video) video.load()
+    syncPlaybackTime()
+  },
+)
 
 onMounted(() => syncPlaybackTime())
+onBeforeUnmount(() => {
+  const video = videoRef.value
+  if (video && !video.paused) video.pause()
+})
 </script>
 
 <template>
@@ -65,5 +67,7 @@ onMounted(() => syncPlaybackTime())
     muted
     playsinline
     preload="auto"
+    @loadedmetadata="syncPlaybackTime"
+    @loadeddata="syncPlaybackTime"
   />
 </template>

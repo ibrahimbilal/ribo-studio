@@ -28,6 +28,7 @@ import {
   storyflowAspectRatioFromExport,
   storyflowExportIsUhd,
   storyflowExportSizeForAspect,
+  videoElementClipEndTime,
   storyflowIsValidExportSize,
   type StoryflowAspectRatioId,
 } from '@shared/storyflowProject'
@@ -133,6 +134,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   const sceneLocalTimeSec = computed(() => transitionState.value?.primaryLocalTimeSec ?? 0)
 
   const blendSceneLocalTimeSec = computed(() => transitionState.value?.blendLocalTimeSec ?? 0)
+
+  const playbackPlaying = computed(() => playback.playing.value)
 
   const timelineAudioClips = computed(() =>
     storyflowTimelineAudioClips(
@@ -698,6 +701,9 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       let end = patch.endTime ?? el.endTime
       start = Math.max(0, Math.min(start, scene.durationSec - minDur))
       end = Math.max(start + minDur, Math.min(end, scene.durationSec))
+      if (el.kind === 'video') {
+        end = Math.min(end, videoElementClipEndTime(scene.durationSec, el.sourceDurationSec, start))
+      }
       el.startTime = Math.round(start * 100) / 100
       el.endTime = Math.round(end * 100) / 100
       el.animation = sanitizeAnimation(el.animation, scene.durationSec, el.startTime, el.endTime)
@@ -1002,6 +1008,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     activeSceneSegment,
     sceneLocalTimeSec,
     blendSceneLocalTimeSec,
+    playbackPlaying,
     transitionState,
     timelineAudioClips,
     selectedElementId,

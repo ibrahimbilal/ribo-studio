@@ -577,6 +577,11 @@ export function normalizeStoryflowDocument(document: StoryflowDocument): Storyfl
     ensureSceneVoiceovers(scene.id, scene)
     if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
     scene.backgroundColor = sceneBackgroundColor(scene)
+    for (const el of scene.elements) {
+      if (el.kind !== 'video') continue
+      const naturalEnd = videoElementClipEndTime(scene.durationSec, el.sourceDurationSec, el.startTime)
+      if (el.endTime > naturalEnd + 0.001) el.endTime = naturalEnd
+    }
   }
   if (document.backgroundAssetIds?.length) {
     document.backgroundAssetIds = parseIdList(document.backgroundAssetIds)
@@ -608,7 +613,10 @@ export function nextZIndex(scene: StoryflowScene): number {
 
 function touchSceneTiming(el: StoryflowElement, durationSec: number): void {
   el.startTime = 0
-  el.endTime = durationSec
+  el.endTime =
+    el.kind === 'video'
+      ? videoElementClipEndTime(durationSec, el.sourceDurationSec, 0)
+      : durationSec
   el.animation = sanitizeAnimation(el.animation ?? defaultElementAnimation(), durationSec, el.startTime, el.endTime)
 }
 
@@ -680,10 +688,13 @@ export function setSceneDuration(scene: StoryflowScene, durationSec: number): vo
   scene.durationSec = clampSceneDuration(durationSec)
   for (const el of scene.elements) {
     el.startTime = Math.min(el.startTime, scene.durationSec)
-    el.endTime =
-      scene.durationSec > previousDuration
-        ? scene.durationSec
-        : Math.min(el.endTime, scene.durationSec)
+    if (el.kind === 'video') {
+      el.endTime = videoElementClipEndTime(scene.durationSec, el.sourceDurationSec, el.startTime)
+    } else if (scene.durationSec > previousDuration) {
+      el.endTime = scene.durationSec
+    } else {
+      el.endTime = Math.min(el.endTime, scene.durationSec)
+    }
     el.animation = sanitizeAnimation(el.animation, scene.durationSec, el.startTime, el.endTime)
   }
 }
@@ -796,6 +807,16 @@ export function createImageElement(
   return el
 }
 
+/** Scene-timeline end for a video layer: clip length follows source duration, not full scene. */
+export function videoElementClipEndTime(
+  sceneDurationSec: number,
+  sourceDurationSec: number,
+  startTime = 0,
+): number {
+  const clipSpan = Math.max(0.01, sourceDurationSec)
+  return Math.min(sceneDurationSec, startTime + clipSpan)
+}
+
 export function createVideoElement(
   scene: StoryflowScene,
   assetId: string,
@@ -822,7 +843,7 @@ export function createVideoElement(
     opacity: 1,
     zIndex: nextZIndex(scene),
     startTime: 0,
-    endTime: scene.durationSec,
+    endTime: videoElementClipEndTime(scene.durationSec, sourceDurationSec, 0),
     animation: defaultElementAnimation(),
     assetId,
     sourceWidth: Math.max(1, sourceWidth),

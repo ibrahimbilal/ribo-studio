@@ -152,7 +152,7 @@ function animPresentationFor(sceneDuration: number, localTimeSec: number, el: St
     )
   }
   const state = elementVisualStateAt(localTimeSec, sceneDuration, el)
-  return presentationForElement(state, store.playback.playing, reducedMotion.value)
+  return presentationForElement(state, store.playbackPlaying, reducedMotion.value)
 }
 
 function animPresentation(el: StoryflowElement) {
@@ -163,7 +163,7 @@ function animPresentationKey(el: StoryflowElement): string {
   const hover = store.animationHoverPreview
   const hoverPart =
     hover && hover.elementId === el.id ? `hover-${hover.nonce}` : 'edit'
-  return `${el.id}-${hoverPart}-${store.sceneLocalTimeSec}-${store.playback.playing}-${previewActive.value}`
+  return `${el.id}-${hoverPart}`
 }
 
 function blendAnimPresentation(el: StoryflowElement) {
@@ -171,7 +171,7 @@ function blendAnimPresentation(el: StoryflowElement) {
 }
 
 function canEditCanvas(): boolean {
-  return !previewActive.value && !store.playback.playing
+  return !previewActive.value && !store.playbackPlaying
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -485,7 +485,7 @@ watch([exportW, exportH], () => {
             :start-time="el.startTime"
             :end-time="el.endTime"
             :source-duration-sec="el.sourceDurationSec"
-            :playing="store.playback.playing"
+            :playing="store.playbackPlaying"
           />
           <textarea
             v-else-if="el.kind === 'text' && editingTextId === el.id"
@@ -571,7 +571,7 @@ watch([exportW, exportH], () => {
               :start-time="el.startTime"
               :end-time="el.endTime"
               :source-duration-sec="el.sourceDurationSec"
-              :playing="store.playback.playing"
+              :playing="store.playbackPlaying"
             />
             <div
               v-else-if="el.kind === 'text'"

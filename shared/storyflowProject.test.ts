@@ -9,7 +9,10 @@ import {
   createDefaultTextElement,
   createStoryflowDocument,
   createImageElement,
+  createVideoElement,
   deleteElement,
+  normalizeStoryflowDocument,
+  videoElementClipEndTime,
   deleteScene,
   duplicateElement,
   duplicateScene,
@@ -128,6 +131,23 @@ describe('storyflow document', () => {
     assert.equal(el.animation.entrance.enabled, true)
     assert.equal(el.animation.entrance.presetId, 'slideInUp')
     assert.equal(el.animation.entrance.durationSec, 0.5)
+  })
+
+  it('limits video timeline clips to source duration', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    scene.durationSec = 10
+    const el = createVideoElement(scene, 'asset-1', 1920, 1080, 6)
+    assert.ok(el)
+    assert.equal(el!.endTime, 6)
+    assert.equal(videoElementClipEndTime(10, 6, 0), 6)
+    scene.elements.push(el!)
+    normalizeStoryflowDocument(doc)
+    el!.endTime = 10
+    normalizeStoryflowDocument(doc)
+    assert.equal(el!.endTime, 6)
+    setSceneDuration(scene, 12)
+    assert.equal(el!.endTime, 6)
   })
 })
 

@@ -127,7 +127,7 @@ function exportErrorMessage(err: unknown): string {
     <div class="studio-panel w-full max-w-md space-y-4 p-5 shadow-xl">
       <div class="flex items-start justify-between gap-3">
         <h2 class="text-lg font-semibold text-zinc-100">{{ t('storyflow.export.title') }}</h2>
-        <button type="button" class="text-zinc-400 hover:text-zinc-200" :disabled="exporting" @click="close">
+        <button type="button" class="-mt-2 -mr-2 rounded-full p-2 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-400/10 cursor-pointer" :disabled="exporting" @click="close">
           <X :size="18" />
         </button>
       </div>

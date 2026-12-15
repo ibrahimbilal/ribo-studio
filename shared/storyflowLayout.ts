@@ -51,6 +51,9 @@ export function previewScaleForBox(
 }
 
 export function imageSourceSize(image: CanvasImageSource): { width: number; height: number } {
+  if (typeof HTMLVideoElement !== 'undefined' && image instanceof HTMLVideoElement) {
+    return { width: image.videoWidth, height: image.videoHeight }
+  }
   const width =
     'width' in image && typeof image.width === 'number' ? image.width : (image as HTMLImageElement).naturalWidth
   const height =

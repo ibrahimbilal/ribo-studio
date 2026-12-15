@@ -1,6 +1,6 @@
 import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
-import { drawImageCover, previewScaleForBox } from '@shared/storyflowLayout'
+import { drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
 import {
   sceneBackgroundColor,
   type StoryflowDocument,
@@ -289,10 +289,7 @@ function drawImageContained(
   boxW: number,
   boxH: number,
 ): void {
-  const sourceWidth =
-    'width' in image && typeof image.width === 'number' ? image.width : (image as HTMLImageElement).naturalWidth
-  const sourceHeight =
-    'height' in image && typeof image.height === 'number' ? image.height : (image as HTMLImageElement).naturalHeight
+  const { width: sourceWidth, height: sourceHeight } = imageSourceSize(image)
   if (!sourceWidth || !sourceHeight) return
   const fit = Math.min(boxW / sourceWidth, boxH / sourceHeight)
   const drawW = sourceWidth * fit
