@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { CircleAlert, CircleCheck, FilePlus, Menu } from '@lucide/vue'
+import { CircleAlert, CircleCheck, FilePlus, ImagePlay, ListVideo, Menu } from '@lucide/vue'
+import type { Component } from 'vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { navItems } from '../../app/navigation'
 import AppNotifications from './AppNotifications.vue'
 import AppTempStorageButton from './AppTempStorageButton.vue'
 import AppThemeToggle from './AppThemeToggle.vue'
@@ -14,7 +16,7 @@ import { usePlatformStore } from '../../stores/platform'
 import { useProjectStore } from '../../stores/project'
 import { useImageMotionStore } from '../../apps/image-motion-shorts/stores/imageMotion'
 import { useStoryflowStore } from '../../apps/storyflow-studio/stores/storyflow'
-import { loadShortsMode } from '../../apps/image-motion-shorts/lib/shortsMode'
+import { shortsEditorMode } from '../../apps/image-motion-shorts/lib/shortsMode'
 import { NAV_LABEL_KEYS } from '../../lib/navLabels'
 
 const route = useRoute()
@@ -28,11 +30,26 @@ const upscaler = useImageUpscalerStore()
 const audioLooper = useAudioLooperStore()
 const storyflow = useStoryflowStore()
 
+const onShortsRoute = computed(() => route.name === 'shorts' || route.path.startsWith('/shorts'))
+
 const title = computed(() => {
+  if (onShortsRoute.value) {
+    return shortsEditorMode.value === 'image-motion'
+      ? t('imageMotion.shortsMode.imageMotion')
+      : t('imageMotion.shortsMode.ranking')
+  }
   const key = NAV_LABEL_KEYS[route.path]
   if (key) return t(key)
-  if (route.path.startsWith('/shorts')) return t('nav.shorts')
   return (route.meta.title as string) || 'Ribo Studio'
+})
+
+const titleIcon = computed<Component | null>(() => {
+  if (onShortsRoute.value) {
+    return shortsEditorMode.value === 'image-motion' ? ImagePlay : ListVideo
+  }
+  if (route.path === '/') return navItems.find((item) => item.path === '/')?.icon ?? null
+  const app = navItems.find((item) => item.path !== '/' && route.path.startsWith(item.path))
+  return app?.icon ?? null
 })
 const showNewProject = computed(() =>
   route.name === 'shorts' ||
@@ -45,7 +62,7 @@ const showNewProject = computed(() =>
 
 function startNewProject(): void {
   if (route.name === 'shorts') {
-    if (loadShortsMode() === 'image-motion') void imageMotion.newProject()
+    if (shortsEditorMode.value === 'image-motion') void imageMotion.newProject()
     else void project.newProject()
   }
   else if (route.name === 'screensaver') void screensaver.newProject()
@@ -68,8 +85,15 @@ const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()
     >
       <Menu :size="20" />
     </button>
-    <h1 class="min-w-0 truncate text-lg font-bold tracking-tight text-zinc-200">
-      {{ title }}
+    <h1 class="flex min-w-0 items-center gap-2 text-lg font-bold tracking-tight text-zinc-200">
+      <component
+        :is="titleIcon"
+        v-if="titleIcon"
+        class="shrink-0 text-brand"
+        :size="20"
+        aria-hidden="true"
+      />
+      <span class="min-w-0 truncate">{{ title }}</span>
     </h1>
     <button
       v-if="showNewProject"

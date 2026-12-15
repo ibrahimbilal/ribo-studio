@@ -4,11 +4,14 @@ Repository: [ibrahimbilal/ribo-studio](https://github.com/ibrahimbilal/ribo-stud
 
 A local web platform for video production. It hosts independent editor apps in one shell:
 
-- **Shorts** — 9:16 ranking and compilation videos (the original Ribo editor).
-- **Screensaver** — long-form 16:9 ambient videos from a single image or looping video clip.
-- **Thumbnail Studio** — browser-only YouTube thumbnails: upload an image or pull one from Screensaver, place resolution and duration badges, download PNG or JPEG (no FFmpeg).
-- **Image Upscaler** — PNG, JPEG, and WebP to exact Full HD, 2K, 4K, or 8K pixels. Standard is Lanczos3 on the local server. Optional **AI Lite** uses a local Real-ESRGAN NCNN Vulkan build plus the `upscayl-lite-4x` model under `tools/realesrgan/` (no separate Upscayl app). Run `npm run setup:ai-lite` to fetch artifacts. Details: `docs/image-upscaler.md`.
-- **Audio Looper** — repeat one short audio file to an exact duration (1 minute to 12 hours) as MP3, WAV, or FLAC. Simple mode uses FFmpeg stream looping; Seamless mode equal-power crossfades adjacent repeats.
+- **Shorts** (`/shorts`) — two 9:16 editors in one route:
+  - **Ranking** — clip compilations: upload or link titles, order and trim, style banner and ranks, export MP4 (the original Ribo editor).
+  - **Image Motion** — stills with pan motion, crossfade transitions, and optional music; export MP4.
+- **Screensaver** (`/screensaver`) — long-form 16:9 ambient videos from a single image or looping video clip, frames, adjustments, and optional audio.
+- **Thumbnail Studio** (`/thumbnails`) — browser-only YouTube thumbnails: upload an image or pull one from Screensaver, place resolution and duration badges, download PNG or JPEG (no FFmpeg).
+- **Image Upscaler** (`/upscale`) — PNG, JPEG, and WebP to exact Full HD, 2K, 4K, or 8K pixels. Standard is Lanczos3 on the local server. Optional **AI Lite** uses a local Real-ESRGAN NCNN Vulkan build plus the `upscayl-lite-4x` model under `tools/realesrgan/` (no separate Upscayl app). Run `npm run setup:ai-lite` to fetch artifacts. Details: `docs/image-upscaler.md`.
+- **Audio Looper** (`/looper`) — repeat one or more short audio files to an exact duration (1 minute to 12 hours) as MP3, WAV, or FLAC. Simple mode uses FFmpeg stream looping; Seamless mode equal-power crossfades between repeats (playlist-aware).
+- **StoryFlow** (`/storyflow`) — scene-based 16:9 stories on a white canvas: images, text, shapes, Animate.css entrance and exit effects, narration, background music, scene transitions, and MP4 export (client frame capture plus server FFmpeg).
 
 There are no accounts and no cloud project storage. The Vue client talks to an Express renderer with bundled FFmpeg. Thumbnail Studio runs entirely in the browser.
 
@@ -42,7 +45,9 @@ On Windows, `npm run launch` starts the same dev stack and opens the browser onc
 | `npm run typecheck` | Client and server TypeScript |
 | `npm run test:screensaver` | Short static-image screensaver render + ffprobe check |
 | `npm run test:ranking` | Two-clip ranking render + ffprobe check |
+| `npm run test:image-motion` | Image Motion shared contracts + short FFmpeg render check |
 | `npm run test:thumbnail` | Thumbnail document contract tests |
+| `npm run test:storyflow` | StoryFlow document, animation, voiceover, and export paint tests |
 | `npm run test:upscaler` | Upscaler engines, batch, ZIP, and HTTP checks. AI runs only if `RIBO_AI_UPSCALER_INTEGRATION=1` |
 | `npm run test:audio-looper` | Audio Looper contract tests, HTTP rejection, and short FFmpeg loop/crossfade checks |
 | `npm run frames:thumbs -w client` | Regenerate 150px Screensaver picker thumbs after editing `client/src/assets/frames/*.png` |
@@ -54,49 +59,60 @@ More scripts (benchmarks, visual tests) are listed in `.cursor/skills/ribo-proje
 ```
 client/src/
   App.vue                 Platform shell (sidebar, header, notifications, toasts)
-  app/router.ts           Routes: /, /shorts, /screensaver, /thumbnails, /upscale, /looper
-  apps/ranking-videos/    Ranking editor view + components
+  app/router.ts           Routes: /, /shorts, /screensaver, /thumbnails, /upscale, /looper, /storyflow
+  apps/ranking-videos/    Ranking Shorts editor
+  apps/image-motion-shorts/ Image Motion Shorts editor (mode on /shorts)
   apps/frame-screensaver/ Screensaver editor
   apps/thumbnail-studio/  Thumbnail editor (canvas + badge SVGs)
   apps/image-upscaler/    Image upscaler UI. Lanczos3 is `server/src/imageUpscaler.ts`; optional AI Lite is `server/src/realesrganEngine.ts`
   apps/audio-looper/      Audio Looper editor
+  apps/storyflow-studio/  StoryFlow scene editor
   stores/platform.ts      Renderer health, global toasts, navigation UI
   stores/project.ts       Ranking project state
 server/src/
   index.ts                HTTP API
-  jobs.ts                 Single render queue (ranking, screensaver, audio-looper)
+  jobs.ts                 Single FFmpeg render queue (ranking, image-motion, screensaver, audio-looper, storyflow)
   render.ts               Ranking FFmpeg pipeline
+  renderImageMotion.ts    Image Motion FFmpeg pipeline
   renderScreensaver.ts    Screensaver FFmpeg pipeline
   renderAudioLooper.ts    Audio Looper FFmpeg pipeline
+  renderStoryflow.ts      StoryFlow FFmpeg mux after client frame upload
   audioLooperRoutes.ts    POST /api/audio-looper/export
+  storyflowExportRoutes.ts POST /api/storyflow/export
 shared/
   frame.ts, timeline.ts   Ranking layout and timing
+  imageMotion*.ts         Image Motion project and timeline
   screensaver.ts          Screensaver resolutions, durations, limits
   thumbnailProject.ts     Thumbnail document and export sizes
   audioLooper.ts          Audio Looper formats, duration limits, loop settings
+  storyflow*.ts           StoryFlow scenes, animations, voiceover, export
 ```
 
 ### Routes
 
 - `/` — Dashboard with app cards
-- `/shorts` — Shorts editor
+- `/shorts` — Shorts editor (Ranking and Image Motion modes)
 - `/screensaver` — Screensaver editor
 - `/thumbnails` — Thumbnails
 - `/upscale` — Image Upscaler
 - `/looper` — Audio Looper
+- `/storyflow` — StoryFlow editor
 
 Direct URLs and refresh work in production; Express serves `client/dist` with SPA fallback.
 
 ### Persistence
 
-- **Shorts** — IndexedDB `ribo` v2, key `meta/ranking-videos` (migrated from legacy `meta/current`). Clip files and music unchanged.
+- **Shorts (Ranking)** — IndexedDB `ribo` v2, key `meta/ranking-videos` (migrated from legacy `meta/current`). Clip files and music unchanged.
+- **Shorts (Image Motion)** — IndexedDB `image-motion` store (project meta, still blobs, optional music).
 - **Screensaver** — IndexedDB `screensaver` store (`project`, `source`, `audio`). Shorts **New project** does not clear screensaver data.
-- **Thumbnail Studio** — In-memory while you navigate inside the app; a full page reload resets to defaults.
-- **Audio Looper** — duration, loop, fade, volume, and format in `localStorage` (`vf-audio-looper-settings`). The audio file stays in memory only (no stale filesystem paths).
+- **Thumbnail Studio** — multi-project library for the current SPA session (cleared on full page load via session cleanup).
+- **Image Upscaler** — not persisted; batch lives in memory for the session.
+- **Audio Looper** — duration, loop, fade, volume, and format in `localStorage` (`vf-audio-looper-settings`). Source files stay in memory only (no stale filesystem paths).
+- **StoryFlow** — IndexedDB `storyflow` (projects) and `storyflow-audio` (narration blobs); survives full page reload.
 
 ### Rendering
 
-One FFmpeg job runs at a time globally. Shorts, Screensaver, and Audio Looper share `GET/POST /api/jobs/:id` for progress, cancel, and download. Each of those apps can queue up to 12 exports; finished jobs also appear in the header notification panel. Duration checks allow ±max(0.25s, 1% of target) capped at 1.5s.
+One FFmpeg job runs at a time globally. Ranking Shorts, Image Motion Shorts, Screensaver, Audio Looper, and StoryFlow share `GET/POST /api/jobs/:id` for progress, cancel, and download. Each of those apps can queue up to 12 exports; finished jobs also appear in the header notification panel. Duration checks allow ±max(0.25s, 1% of target) capped at 1.5s. Image Upscaler uses a separate job path under `/api/image-upscaler/*` (not the FFmpeg queue).
 
 Screensaver limits (also enforced on the server):
 
@@ -106,7 +122,20 @@ Screensaver limits (also enforced on the server):
 
 ## Shorts
 
+Use the mode bar on `/shorts` to switch between **Ranking** and **Image Motion**. Both export 9:16 MP4 through the shared FFmpeg queue.
+
+### Ranking
+
 Upload clips (or link titles only), order and trim, style banner and ranks, preview, export MP4. Queue multiple exports from one project; the server encodes one job at a time. See `docs/ai/PROJECT_MAP.md` and `.cursor/skills/ribo-project/ranking.md` for file-level detail.
+
+### Image Motion
+
+1. Add still images (upload or **Send to Image Motion** from Screensaver).
+2. Set duration per image, pan motion, and crossfade transitions between segments.
+3. Optionally add background music.
+4. Export MP4 with the same encoding method options as Screensaver (from Global Settings).
+
+Total timeline length is the sum of image durations (crossfades do not shorten the export). See `docs/ai/PROJECT_MAP.md` and `.cursor/skills/ribo-project/ranking.md` (Image Motion Shorts section).
 
 ## Screensaver
 
@@ -142,6 +171,18 @@ If the source is already longer than the target, the file is trimmed rather than
 
 Manual check: open `/looper`, drop a few-second WAV, export 10s in Simple (set `RIBO_AUDIO_LOOPER_TEST=1` on the server to allow targets under 60s), confirm the header download extension matches the format, then repeat with Seamless and listen at the first join.
 
+Playlist mode can crossfade between multiple tracks. **Send to Screensaver** transfers sources and loop settings as a server-side audio recipe without requiring a lossy intermediate export.
+
+## StoryFlow
+
+1. Create scenes on a 16:9 canvas: images (PNG/SVG), text, and basic shapes.
+2. Animate elements with entrance and exit presets (Animate.css-backed timeline).
+3. Add narration clips on the project timeline (record in the browser or import audio) and optional background music.
+4. Preview with play, pause, and seek; adjust scene transitions between scenes.
+5. Export MP4: the client captures frames, then the server muxes video and audio via `POST /api/storyflow/export`.
+
+Projects and narration audio persist in IndexedDB across reloads. See `docs/ai/PROJECT_MAP.md` and `docs/ai/FEATURES.md` (StoryFlow section).
+
 ## Adding another app
 
 1. Add a route in `client/src/app/router.ts` and an entry in `client/src/app/navigation.ts`.
@@ -157,7 +198,7 @@ Manual check: open `/looper`, drop a few-second WAV, export 10s in Simple (set `
 
 ## Limitations
 
-- One render queue for the whole platform (ranking + screensaver + audio-looper).
+- One FFmpeg render queue for the whole platform (ranking, image-motion, screensaver, audio-looper, storyflow).
 - Audio Looper Seamless mode is an equal-power overlap of the source tail and head, not a promise of inaudible joins on arbitrary music or speech.
 - Server temp files expire on the existing schedule (`server/tmp`).
 - Smooth video loops encode one crossfaded cycle and then copy it when that file is valid; otherwise the export falls back and says so.
