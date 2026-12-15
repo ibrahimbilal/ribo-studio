@@ -24,6 +24,9 @@ const focusInspector = inject<
   ((tab: 'voiceover' | 'music' | 'element' | 'scene') => void) | undefined
 >('storyflowFocusInspector', undefined)
 
+const isNarration = computed(
+  () => props.clip?.kind === 'narration' || props.clip?.kind === 'scene-voiceover',
+)
 const isSceneVoiceover = computed(() => props.clip?.kind === 'scene-voiceover')
 const isContinuous = computed(() => props.clip?.kind === 'continuous')
 const isMusic = computed(() => props.clip?.kind === 'background')
@@ -49,8 +52,8 @@ function openSettings(): void {
   if (isMusic.value) focusInspector?.('music')
   else {
     const clip = props.clip
-    if (clip?.kind === 'scene-voiceover' && clip.sceneId && clip.voiceoverId) {
-      store.focusSceneVoiceover(clip.sceneId, clip.voiceoverId)
+    if (clip?.voiceoverId && (clip.kind === 'narration' || clip.kind === 'scene-voiceover')) {
+      store.focusNarrationClip(clip.voiceoverId)
     }
     focusInspector?.('voiceover')
   }
@@ -60,8 +63,8 @@ function removeAudio(): void {
   if (!props.clip) return
   if (isMusic.value) store.clearBackgroundMusic()
   else if (isContinuous.value) store.clearContinuousVoiceover()
-  else if (props.clip.sceneId && props.clip.voiceoverId) {
-    store.clearSceneVoiceover(props.clip.sceneId, props.clip.voiceoverId)
+  else if (props.clip.voiceoverId) {
+    store.clearNarrationClip(props.clip.voiceoverId)
   }
 }
 </script>

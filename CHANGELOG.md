@@ -19,6 +19,7 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ### Changed
 
+- **StoryFlow:** Recorded narration clips live on the project timeline (not tied to one scene); the Voiceover panel lists all clips sorted by start time, and clips can span multiple scenes.
 - **StoryFlow** replaces the former explainer module name end-to-end: route `/storyflow`, app folder `storyflow-studio`, Pinia store `storyflow`, shared `storyflow*` contracts, and IndexedDB object store `storyflow` (v6 migration copies legacy `explainer` data). Old URLs `/explainer` and `/explainer-studio` redirect.
 
 ## [1.18.0] — 2026-12-01

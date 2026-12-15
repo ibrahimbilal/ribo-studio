@@ -42,16 +42,17 @@ import { usePlatformStore } from '../../../stores/platform'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import {
   audioAssetIdsInDocument,
-  createSceneVoiceover,
+  createNarrationClip,
   ensureSceneVoiceovers,
   defaultBackgroundMusic,
   effectiveTrimDurationSec,
+  narrationClipsSorted,
   sanitizeBackgroundMusic,
   sanitizeSceneVoiceover,
   sanitizeVoiceoverBinding,
   type StoryflowBackgroundMusic,
   type StoryflowContinuousVoiceover,
-  type StoryflowSceneVoiceover,
+  type StoryflowNarrationClip,
 } from '@shared/storyflowVoiceover'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
@@ -95,6 +96,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   let saveInFlight: Promise<void> | null = null
   let initPromise: Promise<void> | null = null
   let applyingProject = false
+
+  const narrationClips = computed(() => narrationClipsSorted(doc.value.narrationClips ?? []))
 
   const scene = computed(() => {
     const active = activeScene(doc.value)
@@ -781,29 +784,26 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function nextSceneVoiceoverStartOffset(scene: StoryflowScene): number {
-    ensureSceneVoiceovers(scene.id, scene)
+  function nextNarrationTimelineStartSec(): number {
     let maxEnd = 0
-    for (const vo of scene.voiceovers) {
-      const asset = projectAudioAssets.value.find((item) => item.id === vo.assetId)
-      const trimmed = effectiveTrimDurationSec(vo.trim, asset?.durationSec ?? 0)
-      maxEnd = Math.max(maxEnd, vo.startOffsetSec + trimmed)
+    for (const clip of doc.value.narrationClips ?? []) {
+      const asset = projectAudioAssets.value.find((item) => item.id === clip.assetId)
+      const trimmed = effectiveTrimDurationSec(clip.trim, asset?.durationSec ?? 0)
+      maxEnd = Math.max(maxEnd, clip.startOffsetSec + trimmed)
     }
-    return Math.min(maxEnd, scene.durationSec)
+    return maxEnd
   }
 
-  function appendSceneVoiceover(sceneId: string, track: StoryflowSceneVoiceover): void {
+  function appendNarrationClip(track: StoryflowNarrationClip): void {
     edit((draft) => {
-      const target = draft.scenes.find((item) => item.id === sceneId)
-      if (!target) return
-      ensureSceneVoiceovers(target.id, target)
-      target.voiceovers.push(track)
+      if (!draft.narrationClips) draft.narrationClips = []
+      draft.narrationClips.push(track)
+      draft.narrationClips = narrationClipsSorted(draft.narrationClips)
     })
   }
 
-  function focusSceneVoiceover(sceneId: string, voiceoverId: string): void {
-    focusedSceneVoiceoverId.value = voiceoverId
-    setActiveScene(sceneId, { seek: 'keep' })
+  function focusNarrationClip(clipId: string): void {
+    focusedSceneVoiceoverId.value = clipId
   }
 
   function patchContinuousVoiceover(binding: StoryflowContinuousVoiceover | null): void {
@@ -812,15 +812,13 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  async function persistAudioBlobForScene(
-    sceneId: string,
+  async function persistNarrationAudioBlob(
     blob: Blob,
     name: string,
     source: 'recorded' | 'imported',
     mime?: string,
-    _replace = false,
     durationHintSec?: number,
-    recordedStartOffsetSec?: number,
+    timelineStartSec?: number,
   ): Promise<boolean> {
     try {
       const record = await audioAssetStore.storeAudioBlob(
@@ -838,21 +836,12 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       if (previewUrl) {
         audioUrls.value = { ...audioUrls.value, [record.id]: previewUrl }
       }
-      const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
-      if (sceneRow) ensureSceneVoiceovers(sceneRow.id, sceneRow)
       const startOffsetSec =
-        source === 'recorded' && recordedStartOffsetSec != null
-          ? recordedStartOffsetSec
-          : sceneRow
-            ? nextSceneVoiceoverStartOffset(sceneRow)
-            : 0
+        source === 'recorded' && timelineStartSec != null ? timelineStartSec : nextNarrationTimelineStartSec()
       const durationSec =
         record.durationSec > 0 ? record.durationSec : Math.max(0, durationHintSec ?? 0)
-      const track = sanitizeSceneVoiceover(
-        createSceneVoiceover(record.id, source, startOffsetSec),
-        durationSec,
-      )
-      appendSceneVoiceover(sceneId, track)
+      const track = sanitizeSceneVoiceover(createNarrationClip(record.id, source, startOffsetSec), durationSec)
+      appendNarrationClip(track)
       focusedSceneVoiceoverId.value = track.id
       await saveNow()
       platform.toast(msg('storyflow.voiceover.saved'), 'success')
@@ -863,22 +852,17 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     }
   }
 
-  function updateSceneVoiceoverSettings(
-    sceneId: string,
-    voiceoverId: string,
-    patch: Partial<StoryflowVoiceoverBinding>,
-  ): void {
+  function updateNarrationClipSettings(clipId: string, patch: Partial<StoryflowVoiceoverBinding>): void {
     edit((draft) => {
-      const target = draft.scenes.find((item) => item.id === sceneId)
-      if (!target) return
-      ensureSceneVoiceovers(target.id, target)
-      const vo = target.voiceovers.find((item) => item.id === voiceoverId)
+      if (!draft.narrationClips) draft.narrationClips = []
+      const vo = draft.narrationClips.find((item) => item.id === clipId)
       if (!vo) return
       const asset = projectAudioAssets.value.find((item) => item.id === vo.assetId)
       const duration = asset?.durationSec ?? 0
       const next = sanitizeSceneVoiceover({ ...vo, ...patch }, duration)
-      const index = target.voiceovers.findIndex((item) => item.id === voiceoverId)
-      if (index >= 0) target.voiceovers[index] = next
+      const index = draft.narrationClips.findIndex((item) => item.id === clipId)
+      if (index >= 0) draft.narrationClips[index] = next
+      draft.narrationClips = narrationClipsSorted(draft.narrationClips)
     })
   }
 
@@ -894,25 +878,20 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function clearSceneVoiceover(sceneId: string, voiceoverId: string): void {
+  function clearNarrationClip(clipId: string): void {
     if (!window.confirm(msg('storyflow.voiceover.deleteConfirm'))) return
     edit((draft) => {
-      const target = draft.scenes.find((item) => item.id === sceneId)
-      if (!target) return
-      ensureSceneVoiceovers(target.id, target)
-      target.voiceovers = target.voiceovers.filter((item) => item.id !== voiceoverId)
+      if (!draft.narrationClips) return
+      draft.narrationClips = draft.narrationClips.filter((item) => item.id !== clipId)
     })
-    if (focusedSceneVoiceoverId.value === voiceoverId) {
+    if (focusedSceneVoiceoverId.value === clipId) {
       focusedSceneVoiceoverId.value = null
     }
   }
 
-  function clearAllSceneVoiceovers(sceneId: string): void {
+  function clearAllNarrationClips(): void {
     edit((draft) => {
-      const target = draft.scenes.find((item) => item.id === sceneId)
-      if (!target) return
-      ensureSceneVoiceovers(target.id, target)
-      target.voiceovers = []
+      draft.narrationClips = []
     })
     focusedSceneVoiceoverId.value = null
   }
@@ -959,8 +938,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     patchBackgroundMusic(null)
   }
 
-  function updateSceneVoiceoverOffset(sceneId: string, voiceoverId: string, startOffsetSec: number): void {
-    updateSceneVoiceoverSettings(sceneId, voiceoverId, { startOffsetSec })
+  function updateNarrationClipOffset(clipId: string, startOffsetSec: number): void {
+    updateNarrationClipSettings(clipId, { startOffsetSec })
   }
 
   function seekToPreviousScene(): void {
@@ -986,6 +965,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     doc,
     hydrated,
     scene,
+    narrationClips,
     sceneSegments,
     totalDurationSec,
     activeSceneSegment,
@@ -1047,12 +1027,12 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     flushSave: saveNow,
     setVoiceoverSessionActive,
     patchContinuousVoiceover,
-    focusSceneVoiceover,
-    persistAudioBlobForScene,
-    updateSceneVoiceoverSettings,
+    focusNarrationClip,
+    persistNarrationAudioBlob,
+    updateNarrationClipSettings,
     updateContinuousVoiceoverSettings,
-    clearSceneVoiceover,
-    clearAllSceneVoiceovers,
+    clearNarrationClip,
+    clearAllNarrationClips,
     clearContinuousVoiceover,
     audioAssetForId,
     patchSceneTransition,
@@ -1060,7 +1040,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     persistBackgroundMusicBlob,
     updateBackgroundMusicSettings,
     clearBackgroundMusic,
-    updateSceneVoiceoverOffset,
+    updateNarrationClipOffset,
     seekToPreviousScene,
     seekToNextScene,
   }

@@ -34,6 +34,9 @@ export interface StoryflowSceneVoiceover extends StoryflowVoiceoverBinding {
   id: string
 }
 
+/** Project-timeline narration clip (`startOffsetSec` is global time, not scene-local). */
+export type StoryflowNarrationClip = StoryflowSceneVoiceover
+
 export interface StoryflowContinuousVoiceover extends StoryflowVoiceoverBinding {
   enabled: boolean
 }
@@ -141,6 +144,18 @@ export function createSceneVoiceover(
     ...defaultVoiceoverBinding(assetId, source),
     startOffsetSec: Math.max(0, startOffsetSec),
   }
+}
+
+export const createNarrationClip = createSceneVoiceover
+
+export function parseNarrationClip(raw: unknown): StoryflowNarrationClip | null {
+  return parseSceneVoiceover(raw)
+}
+
+export function narrationClipsSorted(clips: StoryflowNarrationClip[]): StoryflowNarrationClip[] {
+  return [...clips].sort(
+    (a, b) => a.startOffsetSec - b.startOffsetSec || a.id.localeCompare(b.id),
+  )
 }
 
 export function sanitizeSceneVoiceover(
@@ -260,11 +275,15 @@ export function sanitizeBackgroundMusic(
 }
 
 export function audioAssetIdsInDocument(doc: {
+  narrationClips?: StoryflowNarrationClip[]
   scenes: { voiceovers?: StoryflowSceneVoiceover[] }[]
   continuousVoiceover?: StoryflowContinuousVoiceover | null
   backgroundMusic?: StoryflowBackgroundMusic | null
 }): string[] {
   const ids: string[] = []
+  for (const vo of doc.narrationClips ?? []) {
+    if (vo.assetId) ids.push(vo.assetId)
+  }
   for (const scene of doc.scenes) {
     for (const vo of scene.voiceovers ?? []) {
       if (vo.assetId) ids.push(vo.assetId)

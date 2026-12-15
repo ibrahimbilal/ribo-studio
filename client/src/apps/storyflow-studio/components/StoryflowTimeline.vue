@@ -141,7 +141,9 @@ const elementLanes = computed((): TimelineElementClip[] => {
 })
 
 const voiceoverClips = computed(() =>
-  store.timelineAudioClips.filter((clip) => clip.kind === 'scene-voiceover' || clip.kind === 'continuous'),
+  store.timelineAudioClips.filter(
+    (clip) => clip.kind === 'narration' || clip.kind === 'scene-voiceover' || clip.kind === 'continuous',
+  ),
 )
 
 const musicClips = computed(() => store.timelineAudioClips.filter((clip) => clip.kind === 'background'))
@@ -397,9 +399,6 @@ let audioGesture: AudioGesture | null = null
 function onAudioGestureStart(clip: AudioTimelineClip, mode: TimelineClipGestureMode, event: PointerEvent): void {
   const assetDur = audioAssetDurationSec(clip)
   if (assetDur <= 0) return
-  if (clip.kind === 'scene-voiceover' && clip.sceneId) {
-    store.setActiveScene(clip.sceneId, { seek: 'keep' })
-  }
   const binding = voiceoverBindingFromClip(clip)
   const segment =
     clip.kind === 'scene-voiceover' && clip.sceneId
@@ -407,7 +406,11 @@ function onAudioGestureStart(clip: AudioTimelineClip, mode: TimelineClipGestureM
       : null
   const segmentStartSec = segment?.startSec ?? 0
   const originTimelineStart =
-    clip.kind === 'background' ? (clip.binding as StoryflowBackgroundMusic).startSec : binding.startOffsetSec
+    clip.kind === 'background'
+      ? (clip.binding as StoryflowBackgroundMusic).startSec
+      : clip.kind === 'narration' || clip.kind === 'continuous'
+        ? binding.startOffsetSec
+        : binding.startOffsetSec
 
   audioGesture = {
     mode,
@@ -441,13 +444,23 @@ function applyVoiceoverLikeGesture(gesture: AudioGesture, deltaSec: number): voi
 
   if (mode === 'move') {
     timelineStart = Math.max(0, originTimelineStart + deltaSec)
-    const snappedGlobal = snapTime(segmentStartSec + timelineStart)
-    timelineStart = Math.max(0, snappedGlobal - segmentStartSec)
+    const snappedGlobal = snapTime(
+      gesture.clip.kind === 'narration' || gesture.clip.kind === 'continuous'
+        ? timelineStart
+        : segmentStartSec + timelineStart,
+    )
+    timelineStart =
+      gesture.clip.kind === 'narration' || gesture.clip.kind === 'continuous'
+        ? Math.max(0, snappedGlobal)
+        : Math.max(0, snappedGlobal - segmentStartSec)
   } else if (mode === 'resize-start') {
     const applied = Math.max(-originTimelineStart, Math.min(deltaSec, trimEndResolved - originTrimStart - minDur))
     timelineStart = originTimelineStart + applied
     trimStart = originTrimStart + applied
-    const globalStart = segmentStartSec + timelineStart
+    const globalStart =
+      gesture.clip.kind === 'narration' || gesture.clip.kind === 'continuous'
+        ? timelineStart
+        : segmentStartSec + timelineStart
     const snapped = snapTime(globalStart)
     const snapShift = snapped - globalStart
     if (Math.abs(snapShift) > 0.0001) {
@@ -464,7 +477,10 @@ function applyVoiceoverLikeGesture(gesture: AudioGesture, deltaSec: number): voi
     trimStart = originTrimStart
     let endSec = trimEndResolved + deltaSec
     endSec = Math.max(trimStart + minDur, Math.min(endSec, assetDur))
-    const globalStart = segmentStartSec + originTimelineStart
+    const globalStart =
+      gesture.clip.kind === 'narration' || gesture.clip.kind === 'continuous'
+        ? originTimelineStart
+        : segmentStartSec + originTimelineStart
     const globalEnd = globalStart + (endSec - trimStart)
     const snappedEnd = snapTime(globalEnd)
     const duration = Math.max(minDur, snappedEnd - globalStart)
@@ -481,8 +497,10 @@ function applyVoiceoverLikeGesture(gesture: AudioGesture, deltaSec: number): voi
   }
 
   const { clip } = gesture
-  if (clip.kind === 'scene-voiceover' && clip.sceneId && clip.voiceoverId) {
-    store.updateSceneVoiceoverSettings(clip.sceneId, clip.voiceoverId, patch)
+  if (clip.kind === 'narration' && clip.voiceoverId) {
+    store.updateNarrationClipSettings(clip.voiceoverId, patch)
+  } else if (clip.kind === 'scene-voiceover' && clip.sceneId && clip.voiceoverId) {
+    store.updateNarrationClipSettings(clip.voiceoverId, patch)
   } else if (clip.kind === 'continuous') {
     store.updateContinuousVoiceoverSettings(patch)
   }
@@ -702,9 +720,6 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
   event.stopPropagation()
   storyflowContextMenus.markOpening()
   storyflowContextMenus.dismissAll()
-  if (clip.kind === 'scene-voiceover' && clip.sceneId) {
-    store.setActiveScene(clip.sceneId, { seek: 'keep' })
-  }
   closeOtherContextMenus('audio')
   audioContextMenu.value = { open: true, x: event.clientX, y: event.clientY, clipId: clip.id }
 }
@@ -866,7 +881,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                   :key="clip.id"
                   :clip="clip"
                   :pixels-per-sec="pixelsPerSec"
-                  :dimmed="clip.kind === 'scene-voiceover' && clip.sceneId !== store.doc.activeSceneId"
+                  :dimmed="false"
                   :label="clip.label"
                   @gesture-start="(mode, event) => onAudioGestureStart(clip, mode, event)"
                   @contextmenu="onAudioClipContextMenu(clip, $event)"

@@ -10,11 +10,15 @@ import {
   parseContinuousVoiceover,
   ensureSceneVoiceovers,
   parseSceneVoiceovers,
+  narrationClipsSorted,
+  parseNarrationClip,
   type StoryflowBackgroundMusic,
   type StoryflowContinuousVoiceover,
+  type StoryflowNarrationClip,
   type StoryflowSceneVoiceover,
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
+import { storyflowSceneSegments } from './storyflowTimeline'
 import {
   clampTransitionDuration,
   DEFAULT_TRANSITION_DURATION_SEC,
@@ -25,6 +29,7 @@ import {
 export type {
   StoryflowBackgroundMusic,
   StoryflowContinuousVoiceover,
+  StoryflowNarrationClip,
   StoryflowSceneVoiceover,
   StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
@@ -151,6 +156,8 @@ export interface StoryflowDocument {
   backgroundMusic?: StoryflowBackgroundMusic | null
   /** Image asset ids uploaded as scene backgrounds (IndexedDB refs). */
   backgroundAssetIds?: string[]
+  /** Narration clips placed on the project timeline (not tied to a single scene). */
+  narrationClips?: StoryflowNarrationClip[]
 }
 
 function newId(): string {
@@ -337,7 +344,43 @@ export function createStoryflowDocument(name = DEFAULT_STORYFLOW_PROJECT_NAME): 
       fps: STORYFLOW_DEFAULT_FPS,
     },
     updatedAt: now,
+    narrationClips: [],
   }
+}
+
+function parseNarrationClipsList(raw: unknown): StoryflowNarrationClip[] {
+  if (!Array.isArray(raw)) return []
+  const list: StoryflowNarrationClip[] = []
+  for (const item of raw) {
+    const clip = parseNarrationClip(item)
+    if (clip) list.push(clip)
+  }
+  return narrationClipsSorted(list)
+}
+
+function migrateLegacySceneVoiceoversToNarrationClips(
+  scenes: StoryflowScene[],
+  parsedNarration: StoryflowNarrationClip[],
+): StoryflowNarrationClip[] {
+  if (parsedNarration.length > 0) {
+    for (const scene of scenes) scene.voiceovers = []
+    return parsedNarration
+  }
+  const segments = storyflowSceneSegments(scenes)
+  const migrated: StoryflowNarrationClip[] = []
+  for (const scene of scenes) {
+    ensureSceneVoiceovers(scene.id, scene)
+    const segment = segments.find((item) => item.sceneId === scene.id)
+    const sceneStart = segment?.startSec ?? 0
+    for (const vo of scene.voiceovers) {
+      migrated.push({
+        ...vo,
+        startOffsetSec: Math.max(0, sceneStart + vo.startOffsetSec),
+      })
+    }
+    scene.voiceovers = []
+  }
+  return narrationClipsSorted(migrated)
 }
 
 export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
@@ -360,6 +403,10 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
   const continuousVoiceover = parseContinuousVoiceover(data.continuousVoiceover)
   const backgroundMusic = parseBackgroundMusic(data.backgroundMusic)
   const backgroundAssetIds = parseIdList(data.backgroundAssetIds)
+  const narrationClips = migrateLegacySceneVoiceoversToNarrationClips(
+    scenes,
+    parseNarrationClipsList(data.narrationClips),
+  )
   const document: StoryflowDocument = {
     version: STORYFLOW_DOCUMENT_VERSION,
     id: data.id.trim(),
@@ -378,6 +425,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     ...(continuousVoiceover ? { continuousVoiceover } : {}),
     ...(backgroundMusic ? { backgroundMusic } : {}),
     ...(backgroundAssetIds.length > 0 ? { backgroundAssetIds } : {}),
+    narrationClips,
   }
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
@@ -397,6 +445,8 @@ function parseIdList(raw: unknown): string[] {
 }
 
 export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
+  if (!document.narrationClips) document.narrationClips = []
+  document.narrationClips = narrationClipsSorted(document.narrationClips)
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
     if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
@@ -449,11 +499,7 @@ export function duplicateScene(doc: StoryflowDocument, sceneId: string): Storyfl
   if (!source || doc.scenes.length >= STORYFLOW_MAX_SCENES) return null
   const copy = createStoryflowScene(`${source.name} copy`)
   copy.durationSec = source.durationSec
-  ensureSceneVoiceovers(source.id, source)
-  copy.voiceovers = source.voiceovers.map((vo) => ({
-    ...(JSON.parse(JSON.stringify(vo)) as StoryflowSceneVoiceover),
-    id: newId(),
-  }))
+  copy.voiceovers = []
   copy.elements = source.elements.map((el) => ({
     ...JSON.parse(JSON.stringify(el)) as StoryflowElement,
     id: newId(),

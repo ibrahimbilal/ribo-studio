@@ -22,7 +22,7 @@ import {
   STORYFLOW_IMPORT_AUDIO_EXTENSIONS,
   STORYFLOW_MAX_AUDIO_VOLUME,
   effectiveTrimDurationSec,
-  type StoryflowSceneVoiceover,
+  type StoryflowNarrationClip,
 } from '@shared/storyflowVoiceover'
 import { AudioRecorder, type RecordingState } from '../lib/audioRecorder'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
@@ -49,15 +49,14 @@ const RECORD_COUNTDOWN_SEC = 3
 const recordCountdown = ref<number | null>(null)
 let countdownToken = 0
 
-const activeSceneId = computed(() => store.doc.activeSceneId)
-const sceneVoiceovers = computed(() => store.scene.voiceovers)
-const selectedSceneVoiceoverId = ref<string | null>(null)
-const selectedSceneVoiceover = computed(() =>
-  selectedSceneVoiceoverId.value
-    ? (sceneVoiceovers.value.find((item) => item.id === selectedSceneVoiceoverId.value) ?? null)
+const narrationClips = computed(() => store.narrationClips)
+const selectedClipId = ref<string | null>(null)
+const selectedClip = computed(() =>
+  selectedClipId.value
+    ? (narrationClips.value.find((item) => item.id === selectedClipId.value) ?? null)
     : null,
 )
-const savedBinding = computed(() => selectedSceneVoiceover.value)
+const savedBinding = computed(() => selectedClip.value)
 
 const savedAsset = computed(() => store.audioAssetForId(savedBinding.value?.assetId))
 const savedAssetDuration = computed(() => savedAsset.value?.durationSec ?? 0)
@@ -80,15 +79,10 @@ const recordStream = shallowRef<MediaStream | null>(null)
 const { levels } = useLiveWaveform(visualizing, recordStream)
 
 let recordTimer = 0
-const recordedStartOffsetSec = ref<number | null>(null)
+const recordedTimelineStartSec = ref<number | null>(null)
 
-function activeScenePlayheadLocalSec(): number {
-  const segment = store.activeSceneSegment
-  if (!segment) return 0
-  const global = store.playback.timeSec
-  return roundTimingSec(
-    Math.min(segment.durationSec, Math.max(0, global - segment.startSec)),
-  )
+function globalPlayheadSec(): number {
+  return roundTimingSec(Math.max(0, store.playback.timeSec))
 }
 
 function formatSec(value: number): string {
@@ -153,7 +147,7 @@ function syncCanvasPlayback(state: RecordingState): void {
 function clearRecordCountdown(): void {
   countdownToken += 1
   recordCountdown.value = null
-  recordedStartOffsetSec.value = null
+  recordedTimelineStartSec.value = null
   syncSessionActive()
 }
 
@@ -173,7 +167,7 @@ function startRecordCountdown(): void {
   player.stop()
   recorder.value.discardTake()
   recordElapsedSec.value = 0
-  recordedStartOffsetSec.value = activeScenePlayheadLocalSec()
+  recordedTimelineStartSec.value = globalPlayheadSec()
   recordCountdown.value = RECORD_COUNTDOWN_SEC
   syncSessionActive()
 
@@ -250,21 +244,19 @@ async function onStopRecording(): Promise<void> {
     if (!take) return
     savingAudio.value = true
     try {
-      const startOffsetSec = recordedStartOffsetSec.value
-      const saved = await store.persistAudioBlobForScene(
-        activeSceneId.value,
+      const timelineStartSec = recordedTimelineStartSec.value
+      const saved = await store.persistNarrationAudioBlob(
         take.blob,
         take.fileName,
         'recorded',
         take.mime,
-        false,
         take.durationSec,
-        startOffsetSec ?? undefined,
+        timelineStartSec ?? undefined,
       )
-      if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
+      if (saved) selectedClipId.value = store.focusedSceneVoiceoverId
       recorder.value.discardTake()
       recordElapsedSec.value = 0
-      recordedStartOffsetSec.value = null
+      recordedTimelineStartSec.value = null
     } finally {
       savingAudio.value = false
     }
@@ -287,94 +279,88 @@ async function onImportFiles(files: File[]): Promise<void> {
   if (!file || savingAudio.value) return
   savingAudio.value = true
   try {
-    const saved = await store.persistAudioBlobForScene(
-      activeSceneId.value,
-      file,
-      file.name,
-      'imported',
-      file.type,
-    )
-    if (saved) selectedSceneVoiceoverId.value = store.focusedSceneVoiceoverId
+    const saved = await store.persistNarrationAudioBlob(file, file.name, 'imported', file.type)
+    if (saved) selectedClipId.value = store.focusedSceneVoiceoverId
   } finally {
     savingAudio.value = false
   }
 }
 
-function patchSelectedSceneVoiceover(patch: Parameters<typeof store.updateSceneVoiceoverSettings>[2]): void {
-  const id = selectedSceneVoiceoverId.value
+function patchSelectedClip(patch: Parameters<typeof store.updateNarrationClipSettings>[1]): void {
+  const id = selectedClipId.value
   if (!id) return
-  store.updateSceneVoiceoverSettings(activeSceneId.value, id, patch)
+  store.updateNarrationClipSettings(id, patch)
 }
 
 function onTrimStartInput(value: number): void {
   if (!savedBinding.value) return
-  patchSelectedSceneVoiceover({
+  patchSelectedClip({
     trim: { ...savedBinding.value.trim, startSec: roundTimingSec(value) },
   })
 }
 
 function onTrimEndInput(value: number): void {
   if (!savedBinding.value) return
-  patchSelectedSceneVoiceover({
+  patchSelectedClip({
     trim: { ...savedBinding.value.trim, endSec: roundTimingSec(value) },
   })
 }
 
 function onVolumeInput(value: number): void {
   if (!savedBinding.value) return
-  patchSelectedSceneVoiceover({ volume: value })
+  patchSelectedClip({ volume: value })
 }
 
 function onOffsetInput(value: number): void {
   if (!savedBinding.value) return
-  patchSelectedSceneVoiceover({ startOffsetSec: roundTimingSec(value) })
+  patchSelectedClip({ startOffsetSec: roundTimingSec(value) })
 }
 
 function onDeleteSaved(): void {
-  const id = selectedSceneVoiceoverId.value
+  const id = selectedClipId.value
   if (!id) return
-  store.clearSceneVoiceover(activeSceneId.value, id)
-  selectedSceneVoiceoverId.value = null
+  store.clearNarrationClip(id)
+  selectedClipId.value = null
 }
 
 function confirmDeleteAllClips(): void {
   deleteAllOpen.value = false
   player.stop()
-  store.clearAllSceneVoiceovers(activeSceneId.value)
-  selectedSceneVoiceoverId.value = null
+  store.clearAllNarrationClips()
+  selectedClipId.value = null
 }
 
-function selectSceneVoiceover(voiceoverId: string | null): void {
-  selectedSceneVoiceoverId.value = voiceoverId
-  store.focusedSceneVoiceoverId = voiceoverId
+function selectClip(clipId: string | null): void {
+  selectedClipId.value = clipId
+  store.focusedSceneVoiceoverId = clipId
   player.stop()
 }
 
-function clipAsset(vo: StoryflowSceneVoiceover) {
+function clipAsset(vo: StoryflowNarrationClip) {
   return store.audioAssetForId(vo.assetId)
 }
 
-function clipTrimmedDuration(vo: StoryflowSceneVoiceover): number {
+function clipTrimmedDuration(vo: StoryflowNarrationClip): number {
   return effectiveTrimDurationSec(vo.trim, clipAsset(vo)?.durationSec ?? 0)
 }
 
-function sceneClipFileName(vo: StoryflowSceneVoiceover, index: number): string {
+function sceneClipFileName(vo: StoryflowNarrationClip, index: number): string {
   const name = clipAsset(vo)?.name?.trim()
   if (name) return name.length > 32 ? `${name.slice(0, 29)}…` : name
   return t('storyflow.voiceover.trackLabel', { index: index + 1 })
 }
 
-function sceneClipFileTooltip(vo: StoryflowSceneVoiceover, index: number): string {
+function sceneClipFileTooltip(vo: StoryflowNarrationClip, index: number): string {
   return clipAsset(vo)?.name?.trim() || t('storyflow.voiceover.trackLabel', { index: index + 1 })
 }
 
-function clipSourceBadgeLabel(vo: StoryflowSceneVoiceover): string {
+function clipSourceBadgeLabel(vo: StoryflowNarrationClip): string {
   return vo.source === 'imported'
     ? t('storyflow.voiceover.imported')
     : t('storyflow.voiceover.recorded')
 }
 
-function clipMetaLine(vo: StoryflowSceneVoiceover): string {
+function clipMetaLine(vo: StoryflowNarrationClip): string {
   const asset = clipAsset(vo)
   if (!asset) return ''
   const technical = formatAudioTechnicalMetaLine({
@@ -382,7 +368,11 @@ function clipMetaLine(vo: StoryflowSceneVoiceover): string {
     durationSec: asset.durationSec,
   })
   const format = audioFormatLabel(asset.name, asset.mime)
-  return technical ? `${technical} · ${format}` : format
+  const at = t('storyflow.voiceover.clipStartsAtShort', {
+    time: `${roundTimingSec(vo.startOffsetSec).toFixed(2)}s`,
+  })
+  const body = technical ? `${technical} · ${format}` : format
+  return `${at} · ${body}`
 }
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -408,15 +398,15 @@ function onPanelKeydown(event: KeyboardEvent): void {
   }
 }
 
-function toggleClipPlay(vo: StoryflowSceneVoiceover): void {
+function toggleClipPlay(vo: StoryflowNarrationClip): void {
   if (!store.audioUrls[vo.assetId]) return
-  if (selectedSceneVoiceoverId.value === vo.id) {
+  if (selectedClipId.value === vo.id) {
     if (player.state.value === 'playing') player.pause()
     else void player.play()
     return
   }
   player.stop()
-  selectedSceneVoiceoverId.value = vo.id
+  selectedClipId.value = vo.id
   store.focusedSceneVoiceoverId = vo.id
   void player.play()
 }
@@ -424,22 +414,8 @@ function toggleClipPlay(vo: StoryflowSceneVoiceover): void {
 watch(
   () => store.focusedSceneVoiceoverId,
   (id) => {
-    if (id && store.doc.activeSceneId === activeSceneId.value) {
-      selectedSceneVoiceoverId.value = id
-    }
+    if (id) selectedClipId.value = id
   },
-)
-
-watch(
-  activeSceneId,
-  () => {
-    selectedSceneVoiceoverId.value = null
-    store.focusedSceneVoiceoverId = null
-    if (recordingState.value === 'recording' || recordingState.value === 'paused') return
-    recorder.value.discardTake()
-    player.stop()
-  },
-  { flush: 'sync' },
 )
 
 onBeforeUnmount(() => {
@@ -454,8 +430,8 @@ const trimmedDuration = computed(() =>
   savedBinding.value ? effectiveTrimDurationSec(savedBinding.value.trim, savedAssetDuration.value) : 0,
 )
 
-function clipPlaybackProgress(voiceoverId: string): number | null {
-  if (selectedSceneVoiceoverId.value !== voiceoverId) return null
+function clipPlaybackProgress(clipId: string): number | null {
+  if (selectedClipId.value !== clipId) return null
   const dur = trimmedDuration.value
   if (dur <= 0) return 0
   return (player.currentTimeSec.value / dur) * 100
@@ -472,19 +448,18 @@ const showRecordingControls = computed(
     savingRecording.value,
 )
 const isFinishingRecording = computed(() => savingRecording.value)
-const sceneSubtitle = computed(() =>
-  t('storyflow.voiceover.sceneSubtitle', {
-    scene: store.scene.name,
-    count: sceneVoiceovers.value.length,
+const clipsSubtitle = computed(() =>
+  t('storyflow.voiceover.projectClipsSubtitle', {
+    count: narrationClips.value.length,
   }),
 )
 
 watch(
-  sceneVoiceovers,
+  narrationClips,
   (list) => {
-    if (list.length === 0 || selectedSceneVoiceoverId.value) return
-    const last = list[list.length - 1]
-    if (last) selectSceneVoiceover(last.id)
+    if (list.length === 0 || selectedClipId.value) return
+    const newest = list[list.length - 1]
+    if (newest) selectClip(newest.id)
   },
   { immediate: true },
 )
@@ -500,7 +475,7 @@ watch(
     <header class="shrink-0 px-4 pb-1 pt-4">
       <div class="flex items-center justify-between gap-3">
         <span class="section-label block">{{ t('storyflow.voiceover.panelTitle') }}</span>
-        <p class="truncate text-xs text-zinc-500">{{ sceneSubtitle }}</p>
+        <p class="truncate text-xs text-zinc-500">{{ clipsSubtitle }}</p>
       </div>
     </header>
 
@@ -622,31 +597,31 @@ watch(
 
       <section class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="section-label">{{ t('storyflow.voiceover.sceneTracksTitle') }}</span>
+          <span class="section-label">{{ t('storyflow.voiceover.projectTracksTitle') }}</span>
           <button
             type="button"
             class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
-            :disabled="sceneVoiceovers.length === 0 || savingAudio || savingRecording"
+            :disabled="narrationClips.length === 0 || savingAudio || savingRecording"
             @click="deleteAllOpen = true"
           >
             <Trash2 :size="14" />
             {{ t('common.deleteAll') }}
           </button>
         </div>
-        <div v-if="sceneVoiceovers.length === 0" class="rounded-xl border border-dashed border-zinc-800 px-3 py-4 text-center text-xs text-zinc-500">
-          {{ t('storyflow.voiceover.noSceneTracks') }}
+        <div v-if="narrationClips.length === 0" class="rounded-xl border border-dashed border-zinc-800 px-3 py-4 text-center text-xs text-zinc-500">
+          {{ t('storyflow.voiceover.noProjectTracks') }}
         </div>
         <div v-else class="space-y-2" role="listbox">
           <AudioTrackCard
-            v-for="(vo, index) in sceneVoiceovers"
+            v-for="(vo, index) in narrationClips"
             :key="vo.id"
             role="option"
             class="cursor-pointer"
-            :aria-selected="selectedSceneVoiceoverId === vo.id"
+            :aria-selected="selectedClipId === vo.id"
             :title="sceneClipFileName(vo, index)"
             :title-tooltip="sceneClipFileTooltip(vo, index)"
-            :selected="selectedSceneVoiceoverId === vo.id"
-            :playing="selectedSceneVoiceoverId === vo.id && player.state.value === 'playing'"
+            :selected="selectedClipId === vo.id"
+            :playing="selectedClipId === vo.id && player.state.value === 'playing'"
             :playback-progress="clipPlaybackProgress(vo.id)"
             :format-label="clipSourceBadgeLabel(vo)"
             :show-format-badge="true"
@@ -654,7 +629,7 @@ watch(
             :play-disabled="!store.audioUrls[vo.assetId]"
             :play-label="t('storyflow.voiceover.play')"
             :pause-label="t('storyflow.voiceover.pausePlayback')"
-            @click="selectSceneVoiceover(vo.id)"
+            @click="selectClip(vo.id)"
             @toggle-play="toggleClipPlay(vo)"
           >
             <template #meta>

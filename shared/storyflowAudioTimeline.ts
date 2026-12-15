@@ -4,7 +4,6 @@ import {
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
 import type { StoryflowBackgroundMusic, StoryflowDocument, StoryflowScene } from './storyflowProject'
-import { storyflowSceneSegments } from './storyflowTimeline'
 
 export interface StoryflowAudioAssetMeta {
   id: string
@@ -13,7 +12,7 @@ export interface StoryflowAudioAssetMeta {
 
 export interface StoryflowTimelineAudioClip {
   id: string
-  kind: 'scene-voiceover' | 'continuous' | 'background'
+  kind: 'narration' | 'scene-voiceover' | 'continuous' | 'background'
   label: string
   assetId: string
   globalStartSec: number
@@ -54,31 +53,24 @@ export function storyflowTimelineAudioClips(
   assets: StoryflowAudioAssetMeta[],
 ): StoryflowTimelineAudioClip[] {
   const durationById = new Map(assets.map((item) => [item.id, item.durationSec]))
-  const segments = storyflowSceneSegments(doc.scenes)
   const clips: StoryflowTimelineAudioClip[] = []
 
-  for (const scene of doc.scenes) {
-    const trackList = Array.isArray(scene.voiceovers) ? scene.voiceovers : []
-    if (trackList.length === 0) continue
-    const segment = segments.find((item) => item.sceneId === scene.id)
-    if (!segment) continue
-    trackList.forEach((track, index) => {
-      const assetDur = durationById.get(track.assetId) ?? 0
-      const label =
-        trackList.length > 1 ? `${scene.name} #${index + 1}` : scene.name
-      const clip = clipFromBinding(
-        `scene-vo-${scene.id}-${track.id}`,
-        'scene-voiceover',
-        label,
-        track,
-        assetDur,
-        segment.startSec,
-        scene.id,
-        track.id,
-      )
-      if (clip) clips.push(clip)
-    })
-  }
+  const narrationList = Array.isArray(doc.narrationClips) ? doc.narrationClips : []
+  narrationList.forEach((track, index) => {
+    const assetDur = durationById.get(track.assetId) ?? 0
+    const label = `Narration ${index + 1}`
+    const clip = clipFromBinding(
+      `narration-${track.id}`,
+      'narration',
+      label,
+      track,
+      assetDur,
+      0,
+      undefined,
+      track.id,
+    )
+    if (clip) clips.push(clip)
+  })
 
   const continuous = doc.continuousVoiceover
   if (continuous?.enabled && continuous.assetId) {
