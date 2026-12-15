@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
-import { Clapperboard, Image as ImageIcon, Mic, Music2, Shapes, Type } from '@lucide/vue'
+import { Clapperboard, Image as ImageIcon, Mic, Music2, Shapes, Type, Video } from '@lucide/vue'
 import type { Component } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
@@ -27,7 +27,7 @@ const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 const LANE_HEIGHT_CLASS = 'h-8'
 const LANE_HEIGHT_PX = 32
 
-type ElementKindGroupId = 'text' | 'image' | 'shape'
+type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape'
 
 interface ElementKindGroup {
   id: ElementKindGroupId
@@ -187,6 +187,7 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
   return [
     group('text', Type, 'storyflow.timeline.track.text', 'storyflow.timeline.noText', 'text'),
     group('image', ImageIcon, 'storyflow.timeline.track.images', 'storyflow.timeline.noImages', 'image'),
+    group('video', Video, 'storyflow.timeline.track.videos', 'storyflow.timeline.noVideos', 'video'),
     group('shape', Shapes, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
   ]
 })
@@ -726,7 +727,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex max-h-[min(35vh,284px)] min-h-[220px] shrink-0 flex-col border-t border-zinc-800 bg-zinc-950/90">
+  <div class="flex h-[200px] shrink-0 flex-col border-t border-zinc-800 bg-zinc-950/90">
     <div class="shrink-0 border-b border-zinc-800/80 px-4 py-2">
       <StoryflowPreviewControls />
     </div>

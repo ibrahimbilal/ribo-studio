@@ -627,10 +627,11 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   async function uploadAsset(file: File): Promise<void> {
     try {
-      const record = file.type.startsWith('video/')
+      const record = assetStore.isVideoUpload(file)
         ? await assetStore.storeVideoBlob(file, file.name, doc.value.id)
         : await assetStore.storeImageBlob(file, file.name, doc.value.id)
       await refreshProjectAssets()
+      addAssetToScene(record)
       platform.toast(`${record.name} uploaded`, 'success')
     } catch (error) {
       platform.toast(error instanceof Error ? error.message : 'Upload failed', 'error')

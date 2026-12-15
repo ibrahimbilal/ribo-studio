@@ -16,6 +16,11 @@ export function isVideoAsset(asset: Pick<StoredImageAsset, 'mime'>): boolean {
   return asset.mime.startsWith('video/')
 }
 
+export function isVideoUpload(file: Pick<File, 'type' | 'name'>): boolean {
+  if (file.type.startsWith('video/')) return true
+  return Boolean(videoMimeFromFilename(file.name))
+}
+
 function normalizeImageMime(declared: string, header: Uint8Array): string | null {
   const normalizedDeclared =
     declared === 'image/jpg' ? 'image/jpeg' : declared
@@ -84,10 +89,19 @@ export async function storeImageBlob(blob: Blob, name: string, projectId: string
   return record
 }
 
-function normalizeVideoMime(declared: string): string | null {
+function videoMimeFromFilename(name: string): string | null {
+  const lower = name.toLowerCase()
+  if (lower.endsWith('.mp4') || lower.endsWith('.m4v')) return 'video/mp4'
+  if (lower.endsWith('.webm')) return 'video/webm'
+  if (lower.endsWith('.mov')) return 'video/quicktime'
+  return null
+}
+
+function normalizeVideoMime(declared: string, filename = ''): string | null {
   const normalized = declared === 'video/x-m4v' ? 'video/mp4' : declared
   if (VIDEO_ALLOWED.has(normalized)) return normalized
   if (normalized === 'video/mp4' || normalized.startsWith('video/mp4')) return 'video/mp4'
+  if (!declared.trim() && filename) return videoMimeFromFilename(filename)
   return null
 }
 
@@ -115,7 +129,7 @@ export async function storeVideoBlob(blob: Blob, name: string, projectId: string
   if (blob.size > STORYFLOW_MAX_VIDEO_BYTES) {
     throw new Error('Video is too large.')
   }
-  const mime = normalizeVideoMime(blob.type)
+  const mime = normalizeVideoMime(blob.type, name)
   if (!mime) throw new Error('Use an MP4, WebM, or MOV video.')
   const sha256 = await sha256Hex(blob)
   const existing = await findImageAssetByHash(sha256)

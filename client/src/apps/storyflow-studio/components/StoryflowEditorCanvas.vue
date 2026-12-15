@@ -485,6 +485,7 @@ watch([exportW, exportH], () => {
             :start-time="el.startTime"
             :end-time="el.endTime"
             :source-duration-sec="el.sourceDurationSec"
+            :playing="store.playback.playing"
           />
           <textarea
             v-else-if="el.kind === 'text' && editingTextId === el.id"
@@ -570,6 +571,7 @@ watch([exportW, exportH], () => {
               :start-time="el.startTime"
               :end-time="el.endTime"
               :source-duration-sec="el.sourceDurationSec"
+              :playing="store.playback.playing"
             />
             <div
               v-else-if="el.kind === 'text'"
