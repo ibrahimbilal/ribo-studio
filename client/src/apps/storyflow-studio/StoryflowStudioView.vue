@@ -15,11 +15,13 @@ import StoryflowExportAction from './components/StoryflowExportAction.vue'
 import StoryflowExportDialog from './components/StoryflowExportDialog.vue'
 import StoryflowMusicPanel from './components/StoryflowMusicPanel.vue'
 import StoryflowSceneSettingsPanel from './components/StoryflowSceneSettingsPanel.vue'
+import StoryflowAspectRatioIcon from './components/StoryflowAspectRatioIcon.vue'
 import {
   createStoryflowContextMenuDismissRegistry,
   installStoryflowContextMenuDismissListener,
   storyflowContextMenuDismissKey,
 } from './lib/storyflowContextMenuDismiss'
+import { STORYFLOW_ASPECT_RATIOS, storyflowAspectRatioFromExport } from '@shared/storyflowProject'
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
@@ -34,6 +36,8 @@ const tab = ref<'source' | 'preview' | 'settings'>('preview')
 const exportOpen = ref(false)
 const inspector = usePersistedSettingsTab('storyflow', STORYFLOW_INSPECTOR_TABS, 'element')
 const hasBackgroundMusic = computed(() => Boolean(store.doc.backgroundMusic))
+const exportAspectRatio = computed(() => storyflowAspectRatioFromExport(store.doc.export))
+const aspectRatioOptions = STORYFLOW_ASPECT_RATIOS
 
 const inspectorTabs = computed(() => {
   const items = [
@@ -98,6 +102,25 @@ onBeforeUnmount(() => {
               @input="store.setName(($event.target as HTMLInputElement).value)"
             />
           </label>
+          <div>
+            <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                v-for="option in aspectRatioOptions"
+                :key="option.id"
+                type="button"
+                class="btn flex cursor-pointer flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
+                :class="exportAspectRatio === option.id ? 'btn-primary' : 'btn-ghost'"
+                :aria-pressed="exportAspectRatio === option.id"
+                :aria-label="option.id"
+                :title="option.id"
+                @click="store.setExportAspectRatio(option.id)"
+              >
+                <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
+                <span>{{ option.id }}</span>
+              </button>
+            </div>
+          </div>
         </div>
         <StoryflowAssetPanel />
         <StoryflowSceneList />

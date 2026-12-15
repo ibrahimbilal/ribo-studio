@@ -1,14 +1,38 @@
 import { storyflowTotalDurationSec } from './storyflowTimeline'
-import type { StoryflowDocument } from './storyflowProject'
+import {
+  storyflowIsValidExportSize,
+  type StoryflowDocument,
+} from './storyflowProject'
 
 export const STORYFLOW_EXPORT_QUALITIES = ['standard', 'high', 'maximum'] as const
 export type StoryflowExportQuality = (typeof STORYFLOW_EXPORT_QUALITIES)[number]
 
 export interface StoryflowExportRequest {
-  width: 1920 | 3840
-  height: 1080 | 2160
+  width: number
+  height: number
   fps: 30 | 60
   quality: StoryflowExportQuality
+}
+
+function exportDimensionRaw(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value)
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number(value)
+    if (Number.isFinite(parsed)) return Math.round(parsed)
+  }
+  return null
+}
+
+export function parseStoryflowExportOutputSize(
+  widthRaw: unknown,
+  heightRaw: unknown,
+): { width: number; height: number } {
+  const width = exportDimensionRaw(widthRaw)
+  const height = exportDimensionRaw(heightRaw)
+  if (width !== null && height !== null && storyflowIsValidExportSize(width, height)) {
+    return { width, height }
+  }
+  return { width: 1920, height: 1080 }
 }
 
 export interface StoryflowEncodeSettings {
@@ -48,9 +72,10 @@ export function storyflowExportFrameTimestampSec(frameIndex: number, fps: number
 }
 
 export function defaultStoryflowExportRequest(doc: StoryflowDocument): StoryflowExportRequest {
+  const { width, height } = parseStoryflowExportOutputSize(doc.export.width, doc.export.height)
   return {
-    width: doc.export.width === 3840 ? 3840 : 1920,
-    height: doc.export.height === 2160 ? 2160 : 1080,
+    width,
+    height,
     fps: doc.export.fps === 60 ? 60 : 30,
     quality: 'high',
   }

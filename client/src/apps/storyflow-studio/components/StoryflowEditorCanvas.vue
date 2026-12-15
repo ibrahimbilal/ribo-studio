@@ -2,7 +2,6 @@
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
-import { previewScaleForBox } from '@shared/storyflowLayout'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
@@ -16,7 +15,7 @@ const store = useStoryflowStore()
 const { t } = useI18n()
 const shell = ref<HTMLElement | null>(null)
 const scale = ref(0.4)
-const displaySize = ref({ width: 768, height: 432 })
+const frameSize = ref({ width: 768, height: 432 })
 const editingTextId = ref<string | null>(null)
 const textEditorRef = ref<HTMLTextAreaElement | null>(null)
 const contextMenu = ref({ open: false, x: 0, y: 0 })
@@ -196,12 +195,19 @@ function resize(): void {
   if (!shell.value) return
   const boxW = shell.value.clientWidth
   const boxH = shell.value.clientHeight
-  const s = previewScaleForBox(exportW.value, exportH.value, boxW, boxH)
-  scale.value = s
-  displaySize.value = {
-    width: Math.round(exportW.value * s),
-    height: Math.round(exportH.value * s),
+  if (boxW < 8 || boxH < 8) return
+  const aspect = exportW.value / Math.max(1, exportH.value)
+  let frameW = boxW
+  let frameH = frameW / aspect
+  if (frameH > boxH) {
+    frameH = boxH
+    frameW = frameH * aspect
   }
+  frameSize.value = {
+    width: Math.max(1, Math.round(frameW)),
+    height: Math.max(1, Math.round(frameH)),
+  }
+  scale.value = frameW / exportW.value
 }
 
 function elementStyle(el: StoryflowElement): Record<string, string> {
@@ -402,22 +408,31 @@ watch(() => store.selectedElementId, (id) => {
     contextMenu.value.open = false
   }
 })
+
+watch([exportW, exportH], () => {
+  requestAnimationFrame(() => resize())
+})
 </script>
 
 <template>
   <div
     ref="shell"
-    class="flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+    class="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2"
     @pointerdown.self="onCanvasBackgroundPointerDown"
   >
     <div
-      class="relative overflow-hidden shadow-lg ring-1 ring-zinc-700"
+      class="preview-well relative shrink-0 overflow-hidden rounded-lg border border-line shadow-lg"
       :style="{
-        width: `${displaySize.width}px`,
-        height: `${displaySize.height}px`,
-        backgroundColor: primarySceneBackgroundColor,
+        width: `${frameSize.width}px`,
+        height: `${frameSize.height}px`,
+        aspectRatio: `${exportW} / ${exportH}`,
       }"
+      @pointerdown.self="onCanvasBackgroundPointerDown"
     >
+      <div
+        class="relative h-full w-full overflow-hidden"
+        :style="{ backgroundColor: primarySceneBackgroundColor }"
+      >
       <div
         class="absolute inset-0"
         :class="previewActive ? 'pointer-events-none' : ''"
@@ -576,6 +591,7 @@ watch(() => store.selectedElementId, (id) => {
           opacity: transitionOverlay.overlayOpacity,
         }"
       />
+      </div>
     </div>
 
     <StoryflowElementContextMenu

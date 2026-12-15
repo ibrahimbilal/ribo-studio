@@ -25,6 +25,11 @@ import {
   type StoryflowScene,
   type StoryflowShapeKind,
   type StoryflowTextElement,
+  storyflowAspectRatioFromExport,
+  storyflowExportIsUhd,
+  storyflowExportSizeForAspect,
+  storyflowIsValidExportSize,
+  type StoryflowAspectRatioId,
 } from '@shared/storyflowProject'
 import { sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
@@ -343,6 +348,23 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
+  function setExportAspectRatio(aspect: StoryflowAspectRatioId): void {
+    edit((draft) => {
+      if (storyflowAspectRatioFromExport(draft.export) === aspect) return
+      const next = storyflowExportSizeForAspect(aspect, storyflowExportIsUhd(draft.export.width, draft.export.height))
+      draft.export.width = next.width
+      draft.export.height = next.height
+    })
+  }
+
+  function setExportResolution(width: number, height: number): void {
+    if (!storyflowIsValidExportSize(width, height)) return
+    edit((draft) => {
+      draft.export.width = width
+      draft.export.height = height
+    })
+  }
+
   function setVoiceoverSessionActive(active: boolean): void {
     voiceoverSessionActive.value = active
   }
@@ -544,7 +566,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
-      const el = createDefaultTextElement(s)
+      const el = createDefaultTextElement(s, draft.export.width, draft.export.height)
       addElement(s, el)
       newId = el.id
     })
@@ -556,7 +578,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
-      const el = createDefaultShapeElement(s, shapeKind)
+      const el = createDefaultShapeElement(s, shapeKind, draft.export.width, draft.export.height)
       addElement(s, el)
       newId = el.id
     })
@@ -568,7 +590,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
-      const el = createImageElement(s, asset.id, asset.width, asset.height)
+      const el = createImageElement(s, asset.id, asset.width, asset.height, draft.export.width, draft.export.height)
       if (!el) return
       addElement(s, el)
       newId = el.id
@@ -582,7 +604,15 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
-      const el = createVideoElement(s, asset.id, asset.width, asset.height, durationSec)
+      const el = createVideoElement(
+        s,
+        asset.id,
+        asset.width,
+        asset.height,
+        durationSec,
+        draft.export.width,
+        draft.export.height,
+      )
       if (!el) return
       addElement(s, el)
       newId = el.id
@@ -696,7 +726,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
         patch.rotation !== undefined ||
         patch.opacity !== undefined
       ) {
-        updateElementGeometry(s, id, patch)
+        updateElementGeometry(s, id, patch, draft.export.width, draft.export.height)
       }
     })
   }
@@ -780,7 +810,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   ): void {
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
-      if (s) updateElementGeometry(s, elementId, patch)
+      if (s) updateElementGeometry(s, elementId, patch, draft.export.width, draft.export.height)
     })
   }
 
@@ -985,6 +1015,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     focusedSceneVoiceoverId,
     init,
     setName,
+    setExportAspectRatio,
+    setExportResolution,
     newProject,
     setActiveScene,
     seekSceneLocal,

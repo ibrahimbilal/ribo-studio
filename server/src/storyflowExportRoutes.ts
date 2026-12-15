@@ -3,7 +3,7 @@ import { copyFile, mkdir, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import type { Express, Request, Response } from 'express'
 import multer, { type StorageEngine } from 'multer'
-import { storyflowExportFrameCount } from '../../shared/storyflowExport'
+import { parseStoryflowExportOutputSize, storyflowExportFrameCount } from '../../shared/storyflowExport'
 import { parseStoryflowDocument } from '../../shared/storyflowProject'
 import { FRAME_FILE_LIMIT } from '../../shared/screensaverFrames'
 import { createStoryflowJob } from './jobs'
@@ -66,8 +66,7 @@ async function handleStoryflowExport(req: Request, res: Response): Promise<void>
     const raw = req.body?.project
     const project = parseStoryflowDocument(typeof raw === 'string' ? JSON.parse(raw) : raw)
     if (!project) throw new Error('The project file could not be read.')
-    const width = Number(req.body?.width) === 3840 ? 3840 : 1920
-    const height = Number(req.body?.height) === 2160 ? 2160 : 1080
+    const { width, height } = parseStoryflowExportOutputSize(req.body?.width, req.body?.height)
     const fps = Number(req.body?.fps) === 60 ? 60 : 30
     const quality = req.body?.quality === 'maximum' || req.body?.quality === 'standard' ? req.body.quality : 'high'
     const downloadName =

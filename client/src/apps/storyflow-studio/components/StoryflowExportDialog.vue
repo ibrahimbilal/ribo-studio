@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { Download, X } from '@lucide/vue'
-import { computed, ref } from 'vue'
-import { defaultStoryflowExportRequest, storyflowExportFrameCount } from '@shared/storyflowExport'
+import { computed, ref, watch } from 'vue'
+import {
+  defaultStoryflowExportRequest,
+  parseStoryflowExportOutputSize,
+  storyflowExportFrameCount,
+} from '@shared/storyflowExport'
+import {
+  storyflowAspectRatioFromExport,
+  storyflowResolutionOptionsForAspect,
+} from '@shared/storyflowProject'
 import { storyflowTotalDurationSec } from '@shared/storyflowTimeline'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -20,6 +28,38 @@ const downloadUrl = ref<string | null>(null)
 
 const durationSec = computed(() => storyflowTotalDurationSec(store.doc.scenes))
 const frameCount = computed(() => storyflowExportFrameCount(store.doc, settings.value.fps))
+const exportAspectRatio = computed(() => storyflowAspectRatioFromExport(store.doc.export))
+const resolutionOptions = computed(() => storyflowResolutionOptionsForAspect(exportAspectRatio.value))
+
+watch(
+  () => store.doc.export,
+  (exportSettings) => {
+    const parsed = parseStoryflowExportOutputSize(exportSettings.width, exportSettings.height)
+    settings.value.width = parsed.width
+    settings.value.height = parsed.height
+  },
+  { deep: true },
+)
+
+function onResolutionChange(event: Event): void {
+  const raw = (event.target as HTMLSelectElement).value
+  const [width, height] = raw.split('x').map(Number)
+  if (!width || !height) return
+  const option = resolutionOptions.value.find((item) => item.width === width && item.height === height)
+  if (!option) return
+  settings.value.width = option.width
+  settings.value.height = option.height
+  store.setExportResolution(option.width, option.height)
+}
+
+const selectedResolutionKey = computed(
+  () => `${settings.value.width}x${settings.value.height}`,
+)
+
+watch(open, (isOpen) => {
+  if (!isOpen || exporting.value) return
+  settings.value = defaultStoryflowExportRequest(store.doc)
+})
 
 let abort: AbortController | null = null
 
@@ -97,9 +137,19 @@ function exportErrorMessage(err: unknown): string {
       <div class="grid grid-cols-2 gap-3 text-sm">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.export.resolution') }}</span>
-          <select v-model="settings.width" class="field w-full" :disabled="exporting" @change="settings.height = settings.width === 3840 ? 2160 : 1080">
-            <option :value="1920">1920 × 1080</option>
-            <option :value="3840">3840 × 2160</option>
+          <select
+            :value="selectedResolutionKey"
+            class="field w-full"
+            :disabled="exporting"
+            @change="onResolutionChange"
+          >
+            <option
+              v-for="option in resolutionOptions"
+              :key="`${option.width}x${option.height}`"
+              :value="`${option.width}x${option.height}`"
+            >
+              {{ option.label }}
+            </option>
           </select>
         </label>
         <label class="block">

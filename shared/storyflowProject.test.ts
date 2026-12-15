@@ -18,12 +18,43 @@ import {
   reorderScenes,
   setSceneDuration,
   STORYFLOW_MAX_SCENES,
+  STORYFLOW_PORTRAIT_HEIGHT,
+  STORYFLOW_PORTRAIT_WIDTH,
+  storyflowAspectRatioFromExport,
 } from './storyflowProject'
 
 describe('storyflow document', () => {
   it('rejects invalid payloads', () => {
     assert.equal(parseStoryflowDocument(null), null)
     assert.equal(parseStoryflowDocument({ version: 2 }), null)
+  })
+
+  it('round-trips portrait export size', () => {
+    const doc = createStoryflowDocument()
+    doc.export.width = STORYFLOW_PORTRAIT_WIDTH
+    doc.export.height = STORYFLOW_PORTRAIT_HEIGHT
+    const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
+    assert.ok(parsed)
+    assert.equal(parsed!.export.width, STORYFLOW_PORTRAIT_WIDTH)
+    assert.equal(parsed!.export.height, STORYFLOW_PORTRAIT_HEIGHT)
+  })
+
+  it('round-trips square export size and aspect detection', () => {
+    const doc = createStoryflowDocument()
+    doc.export.width = 1080
+    doc.export.height = 1080
+    const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
+    assert.ok(parsed)
+    assert.equal(storyflowAspectRatioFromExport(parsed!.export), '1:1')
+  })
+
+  it('round-trips ultrawide export size and aspect detection', () => {
+    const doc = createStoryflowDocument()
+    doc.export.width = 2560
+    doc.export.height = 1080
+    const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
+    assert.ok(parsed)
+    assert.equal(storyflowAspectRatioFromExport(parsed!.export), '21:9')
   })
 
   it('round-trips a project', () => {

@@ -1,6 +1,9 @@
 /** StoryFlow UI strings (i18n key namespace: storyflow). */
 export const storyflow = {
   newProjectConfirm: 'Start a new story? The current project will be replaced.',
+  aspectRatio: {
+    label: 'Aspect ratio',
+  },
   tabSource: 'Source',
   tabPreview: 'Preview',
   tabSettings: 'Settings',

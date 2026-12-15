@@ -50,6 +50,133 @@ function parseSceneBackgroundColor(raw: unknown): string {
 }
 export const STORYFLOW_EXPORT_WIDTH = 1920
 export const STORYFLOW_EXPORT_HEIGHT = 1080
+export const STORYFLOW_PORTRAIT_WIDTH = 1080
+export const STORYFLOW_PORTRAIT_HEIGHT = 1920
+export const STORYFLOW_EXPORT_4K_WIDTH = 3840
+export const STORYFLOW_EXPORT_4K_HEIGHT = 2160
+export const STORYFLOW_PORTRAIT_4K_WIDTH = 2160
+export const STORYFLOW_PORTRAIT_4K_HEIGHT = 3840
+
+export interface StoryflowAspectRatioDefinition {
+  id: string
+  hd: { width: number; height: number }
+  uhd: { width: number; height: number }
+}
+
+export const STORYFLOW_ASPECT_RATIOS = [
+  {
+    id: '16:9',
+    hd: { width: STORYFLOW_EXPORT_WIDTH, height: STORYFLOW_EXPORT_HEIGHT },
+    uhd: { width: STORYFLOW_EXPORT_4K_WIDTH, height: STORYFLOW_EXPORT_4K_HEIGHT },
+  },
+  {
+    id: '9:16',
+    hd: { width: STORYFLOW_PORTRAIT_WIDTH, height: STORYFLOW_PORTRAIT_HEIGHT },
+    uhd: { width: STORYFLOW_PORTRAIT_4K_WIDTH, height: STORYFLOW_PORTRAIT_4K_HEIGHT },
+  },
+  {
+    id: '1:1',
+    hd: { width: 1080, height: 1080 },
+    uhd: { width: 2160, height: 2160 },
+  },
+  {
+    id: '4:5',
+    hd: { width: 1080, height: 1350 },
+    uhd: { width: 2160, height: 2700 },
+  },
+  {
+    id: '4:3',
+    hd: { width: 1440, height: 1080 },
+    uhd: { width: 2880, height: 2160 },
+  },
+  {
+    id: '21:9',
+    hd: { width: 2560, height: 1080 },
+    uhd: { width: 5120, height: 2160 },
+  },
+] as const satisfies readonly StoryflowAspectRatioDefinition[]
+
+export type StoryflowAspectRatioId = (typeof STORYFLOW_ASPECT_RATIOS)[number]['id']
+
+const STORYFLOW_EXPORT_SIZE_PAIRS: ReadonlyArray<readonly [number, number]> = STORYFLOW_ASPECT_RATIOS.flatMap(
+  (aspect) => [
+    [aspect.hd.width, aspect.hd.height],
+    [aspect.uhd.width, aspect.uhd.height],
+  ],
+)
+
+export function storyflowAspectRatioById(id: string): (typeof STORYFLOW_ASPECT_RATIOS)[number] | undefined {
+  return STORYFLOW_ASPECT_RATIOS.find((aspect) => aspect.id === id)
+}
+
+export function storyflowIsValidExportSize(width: number, height: number): boolean {
+  return STORYFLOW_EXPORT_SIZE_PAIRS.some(([w, h]) => w === width && h === height)
+}
+
+export function storyflowExportIsUhd(width: number, height: number): boolean {
+  return STORYFLOW_ASPECT_RATIOS.some((aspect) => aspect.uhd.width === width && aspect.uhd.height === height)
+}
+
+export function storyflowAspectRatioFromExport(
+  exportSettings: Pick<StoryflowExportSettings, 'width' | 'height'>,
+): StoryflowAspectRatioId {
+  const { width, height } = exportSettings
+  for (const aspect of STORYFLOW_ASPECT_RATIOS) {
+    if (
+      (aspect.hd.width === width && aspect.hd.height === height) ||
+      (aspect.uhd.width === width && aspect.uhd.height === height)
+    ) {
+      return aspect.id
+    }
+  }
+  const ratio = width / Math.max(1, height)
+  let best: StoryflowAspectRatioId = '16:9'
+  let bestDelta = Number.POSITIVE_INFINITY
+  for (const aspect of STORYFLOW_ASPECT_RATIOS) {
+    const target = aspect.hd.width / aspect.hd.height
+    const delta = Math.abs(Math.log(ratio / target))
+    if (delta < bestDelta) {
+      bestDelta = delta
+      best = aspect.id
+    }
+  }
+  return best
+}
+
+export function storyflowExportSizeForAspect(
+  aspect: StoryflowAspectRatioId,
+  uhd: boolean,
+): Pick<StoryflowExportSettings, 'width' | 'height'> {
+  const definition = storyflowAspectRatioById(aspect) ?? STORYFLOW_ASPECT_RATIOS[0]!
+  return uhd ? definition.uhd : definition.hd
+}
+
+export function storyflowResolutionOptionsForAspect(aspect: StoryflowAspectRatioId): Array<{
+  width: number
+  height: number
+  label: string
+}> {
+  const definition = storyflowAspectRatioById(aspect) ?? STORYFLOW_ASPECT_RATIOS[0]!
+  return [
+    {
+      width: definition.hd.width,
+      height: definition.hd.height,
+      label: `${definition.hd.width} × ${definition.hd.height}`,
+    },
+    {
+      width: definition.uhd.width,
+      height: definition.uhd.height,
+      label: `${definition.uhd.width} × ${definition.uhd.height}`,
+    },
+  ]
+}
+
+function parseExportDimensions(raw: Record<string, unknown>): Pick<StoryflowExportSettings, 'width' | 'height'> {
+  const width = Math.round(numberOr(raw.width, STORYFLOW_EXPORT_WIDTH))
+  const height = Math.round(numberOr(raw.height, STORYFLOW_EXPORT_HEIGHT))
+  if (storyflowIsValidExportSize(width, height)) return { width, height }
+  return { width: STORYFLOW_EXPORT_WIDTH, height: STORYFLOW_EXPORT_HEIGHT }
+}
 export const STORYFLOW_DEFAULT_FPS = 30
 export const STORYFLOW_MAX_SCENES = 50
 export const STORYFLOW_MAX_ELEMENTS_PER_SCENE = 100
@@ -417,8 +544,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     scenes: scenes.slice(0, STORYFLOW_MAX_SCENES),
     activeSceneId,
     export: {
-      width: exp.width === 3840 ? 3840 : STORYFLOW_EXPORT_WIDTH,
-      height: exp.height === 2160 ? 2160 : STORYFLOW_EXPORT_HEIGHT,
+      ...parseExportDimensions(exp),
       fps: Math.min(60, Math.max(24, Math.round(numberOr(exp.fps, STORYFLOW_DEFAULT_FPS)))),
     },
     updatedAt: numberOr(data.updatedAt, Date.now()),
@@ -562,14 +688,18 @@ export function setSceneDuration(scene: StoryflowScene, durationSec: number): vo
   }
 }
 
-export function createDefaultTextElement(scene: StoryflowScene): StoryflowTextElement {
+export function createDefaultTextElement(
+  scene: StoryflowScene,
+  canvasW = STORYFLOW_EXPORT_WIDTH,
+  canvasH = STORYFLOW_EXPORT_HEIGHT,
+): StoryflowTextElement {
   const w = 640
   const h = 120
   const el: StoryflowTextElement = {
     id: newId(),
     kind: 'text',
-    x: Math.round((STORYFLOW_EXPORT_WIDTH - w) / 2),
-    y: Math.round((STORYFLOW_EXPORT_HEIGHT - h) / 2),
+    x: Math.round((canvasW - w) / 2),
+    y: Math.round((canvasH - h) / 2),
     width: w,
     height: h,
     rotation: 0,
@@ -604,13 +734,18 @@ function defaultShapeSize(shapeKind: StoryflowShapeKind): { w: number; h: number
   }
 }
 
-export function createDefaultShapeElement(scene: StoryflowScene, shapeKind: StoryflowShapeKind = 'rect'): StoryflowShapeElement {
+export function createDefaultShapeElement(
+  scene: StoryflowScene,
+  shapeKind: StoryflowShapeKind = 'rect',
+  canvasW = STORYFLOW_EXPORT_WIDTH,
+  canvasH = STORYFLOW_EXPORT_HEIGHT,
+): StoryflowShapeElement {
   const { w, h } = defaultShapeSize(shapeKind)
   const el: StoryflowShapeElement = {
     id: newId(),
     kind: 'shape',
-    x: Math.round((STORYFLOW_EXPORT_WIDTH - w) / 2),
-    y: Math.round((STORYFLOW_EXPORT_HEIGHT - h) / 2),
+    x: Math.round((canvasW - w) / 2),
+    y: Math.round((canvasH - h) / 2),
     width: w,
     height: h,
     rotation: 0,
@@ -632,18 +767,20 @@ export function createImageElement(
   assetId: string,
   sourceWidth: number,
   sourceHeight: number,
+  canvasW = STORYFLOW_EXPORT_WIDTH,
+  canvasH = STORYFLOW_EXPORT_HEIGHT,
 ): StoryflowImageElement | null {
   if (scene.elements.length >= STORYFLOW_MAX_ELEMENTS_PER_SCENE) return null
-  const maxW = STORYFLOW_EXPORT_WIDTH * 0.6
-  const maxH = STORYFLOW_EXPORT_HEIGHT * 0.6
+  const maxW = canvasW * 0.6
+  const maxH = canvasH * 0.6
   const scale = Math.min(1, maxW / sourceWidth, maxH / sourceHeight)
   const width = Math.max(32, Math.round(sourceWidth * scale))
   const height = Math.max(32, Math.round(sourceHeight * scale))
   const el: StoryflowImageElement = {
     id: newId(),
     kind: 'image',
-    x: Math.round((STORYFLOW_EXPORT_WIDTH - width) / 2),
-    y: Math.round((STORYFLOW_EXPORT_HEIGHT - height) / 2),
+    x: Math.round((canvasW - width) / 2),
+    y: Math.round((canvasH - height) / 2),
     width,
     height,
     rotation: 0,
@@ -665,18 +802,20 @@ export function createVideoElement(
   sourceWidth: number,
   sourceHeight: number,
   sourceDurationSec: number,
+  canvasW = STORYFLOW_EXPORT_WIDTH,
+  canvasH = STORYFLOW_EXPORT_HEIGHT,
 ): StoryflowVideoElement | null {
   if (scene.elements.length >= STORYFLOW_MAX_ELEMENTS_PER_SCENE) return null
-  const maxW = STORYFLOW_EXPORT_WIDTH * 0.6
-  const maxH = STORYFLOW_EXPORT_HEIGHT * 0.6
+  const maxW = canvasW * 0.6
+  const maxH = canvasH * 0.6
   const scale = Math.min(1, maxW / sourceWidth, maxH / sourceHeight)
   const width = Math.max(32, Math.round(sourceWidth * scale))
   const height = Math.max(32, Math.round(sourceHeight * scale))
   const el: StoryflowVideoElement = {
     id: newId(),
     kind: 'video',
-    x: Math.round((STORYFLOW_EXPORT_WIDTH - width) / 2),
-    y: Math.round((STORYFLOW_EXPORT_HEIGHT - height) / 2),
+    x: Math.round((canvasW - width) / 2),
+    y: Math.round((canvasH - height) / 2),
     width,
     height,
     rotation: 0,
@@ -741,6 +880,8 @@ export function updateElementGeometry(
   scene: StoryflowScene,
   elementId: string,
   patch: Partial<Pick<StoryflowElement, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'opacity'>>,
+  canvasW = STORYFLOW_EXPORT_WIDTH,
+  canvasH = STORYFLOW_EXPORT_HEIGHT,
 ): void {
   const el = scene.elements.find((e) => e.id === elementId)
   if (!el) return
@@ -749,6 +890,8 @@ export function updateElementGeometry(
     patch.y ?? el.y,
     patch.width ?? el.width,
     patch.height ?? el.height,
+    canvasW,
+    canvasH,
   )
   el.x = geom.x
   el.y = geom.y
