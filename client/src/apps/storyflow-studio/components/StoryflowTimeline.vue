@@ -753,7 +753,6 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           :title="t(group.labelKey)"
         >
           <component :is="group.icon" class="size-4 shrink-0" aria-hidden="true" />
-          <span v-if="group.clips.length > 0" class="text-[9px] tabular-nums text-zinc-600">{{ group.clips.length }}</span>
         </div>
         <div
           class="flex shrink-0 items-center justify-center border-b border-zinc-800/40 text-zinc-500"
