@@ -8,7 +8,7 @@ Verified architectural rules. Do not reverse these without an explicit product d
 2. **Links never download video.** Import stores title/thumbnail metadata; `canDownload` is always false. Instagram never fetches a title.
 3. **Seven apps in one shell.** Ranking Shorts, Image Motion Shorts, Screensaver, Thumbnail Studio, Image Upscaler, Audio Looper, and StoryFlow share chrome and patterns but keep separate stores.
 4. **Thumbnail Studio is browser-only.** No FFmpeg for thumbnails.
-5. **StoryFlow is browser-only (no FFmpeg yet).** Export/render pipelines arrive in later phases; projects in IndexedDB `storyflow` persist across reload (unlike Screensaver/Thumbnail session libraries).
+5. **StoryFlow persists in IndexedDB across reload** (`storyflow` + `storyflow-audio`, not cleared by session boot). MP4 export captures frames in the browser and finishes with server FFmpeg (`POST /api/storyflow/export`, `renderStoryflow.ts`) on the shared one-at-a-time job queue.
 
 ## Preview ↔ export alignment
 

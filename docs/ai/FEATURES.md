@@ -57,11 +57,13 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 ## StoryFlow (`/storyflow`)
 
 - Module id **`storyflow`** (`storyflow-studio`, Pinia `storyflow`, shared `storyflow*`).
-- Scene-based 16:9 white-canvas editor (DOM preview): PNG/SVG images, text, basic shapes — `client/src/apps/storyflow-studio/`, `shared/storyflowProject.ts`.
-- Per-element Animate.css entrance/exit (shared timeline math in `shared/storyflowAnimation*.ts`); scene preview play/pause/seek — `useStoryflowScenePlayback`, `storyflowAnimationStyle`, `StoryflowPreviewControls.vue`.
-- Multi-project library in IndexedDB object store `storyflow` (persists across full page reload; not cleared by `sessionCleanup.ts`). Image assets use shared `assets` store with per-project refs — `storyflowProjectLibrary.ts`, `assetStore.ts`. Voiceover blobs use IndexedDB `storyflow-audio` (`audioAssetStore.ts`, `shared/storyflowVoiceover.ts`).
-- Per-scene and optional continuous voiceover: record (MediaRecorder), import audio, trim/volume/offset metadata on the project document; Voiceover tab in settings — `StoryflowVoiceoverPanel.vue`, `lib/audioRecorder.ts`, `lib/microphoneManager.ts`.
-- Not yet: voiceover, timeline track editor, FFmpeg video export.
+- Multi-scene canvas editor (DOM preview): images, video layers, text, shapes; per-scene background color + cover-fit wallpaper — `client/src/apps/storyflow-studio/`, `shared/storyflowProject.ts`.
+- Project aspect ratios and export sizes (e.g. 16:9 / 9:16, 1080p / 4K) — `STORYFLOW_ASPECT_RATIOS`, export dialog.
+- Multi-scene timeline with clip editing, scene duration resize, zoom/seek; project-level narration clips (`narrationClips` with global start offsets; legacy per-scene voiceovers migrate) — `StoryflowTimeline.vue`, `shared/storyflowTimeline.ts`, `shared/storyflowVoiceover.ts`.
+- Per-element Animate.css entrance/exit presets (expanded library + context menus); scene/project preview play/pause/seek — `shared/storyflowAnimation*.ts`, `StoryflowPreviewControls.vue`.
+- Voiceover: mic device settings, countdown, record/import (MP3/WAV/M4A/AAC/OGG/WebM), trim/volume; optional background music; unified audio playback — `StoryflowVoiceoverPanel.vue`, `shared/storyflowAudioTimeline.ts`.
+- Scene transitions and MP4 export (client frame capture + server FFmpeg) — `shared/storyflowTransition.ts`, `shared/storyflowExport.ts`, `shared/storyflowPresentation.ts`, `server/src/renderStoryflow.ts`, `POST /api/storyflow/export`.
+- Multi-project library in IndexedDB `storyflow` (persists across reload; not cleared by `sessionCleanup.ts`). Media blobs in `storyflow-audio` / shared assets — `storyflowProjectLibrary.ts`, `audioAssetStore.ts`.
 
 ## Audio Looper
 

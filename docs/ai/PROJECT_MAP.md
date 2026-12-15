@@ -19,7 +19,7 @@ Concise navigation for Ribo Studio (repo `ibrahimbilal/ribo-studio`). Deep detai
 | Thumbnails | `/thumbnails` | `client/src/apps/thumbnail-studio/` | `shared/thumbnail*.ts` | Browser-only export (no FFmpeg) |
 | Image Upscaler | `/upscale` | `client/src/apps/image-upscaler/` | `shared/imageUpscaler.ts` | `server/src/imageUpscaler*.ts`, `realesrgan*.ts` |
 | Audio Looper | `/looper` | `client/src/apps/audio-looper/` | `shared/audioLooper*.ts`, `shared/audioProcessingPlan.ts`, `shared/audioExecutionPlan.ts`, `shared/audioCompatibility.ts` | `server/src/renderAudioLooper.ts`, `audioLooperRoutes.ts`, `audioProcessing.ts`, `encodeOnceLoopCopy.ts`, `audioPeriodCache.ts`, `screensaverAudioMux.ts` |
-| StoryFlow | `/storyflow` | `client/src/apps/storyflow-studio/` | `shared/storyflowProject.ts`, `shared/storyflowAnimation*.ts`, `shared/storyflowVoiceover.ts`, `shared/storyflowExport.ts` | Client frame render + `server/src/renderStoryflow.ts`, `POST /api/storyflow/export` |
+| StoryFlow | `/storyflow` | `client/src/apps/storyflow-studio/` | `shared/storyflow*.ts` (project, animation, timeline, voiceover, export, presentation, transition) | Client frame capture + `server/src/renderStoryflow.ts`, `POST /api/storyflow/export` |
 
 Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 
@@ -74,7 +74,7 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 | Settings inspector tabs / rails | `client/src/components/ui/AppSettingsTabs.vue` |
 | Upscaler engine rail | `client/src/apps/image-upscaler/components/UpscaleEngineRail.vue` |
 | Shared UI look | `client/src/style.css`, `client/src/components/ui/` |
-| StoryFlow scene editor / animations / voiceover / persistence | `client/src/apps/storyflow-studio/`, `shared/storyflowProject.ts`, `shared/storyflowAnimation*.ts`, `shared/storyflowVoiceover.ts`, IndexedDB `storyflow` + `storyflow-audio` (not cleared on session boot) |
+| StoryFlow editor / timeline / export | `client/src/apps/storyflow-studio/`, `shared/storyflow*.ts`, IndexedDB `storyflow` + `storyflow-audio`; export `renderStoryflow.ts` |
 | New app route | `router.ts`, `navigation.ts`, new `client/src/apps/<name>/` |
 
 ## Context docs

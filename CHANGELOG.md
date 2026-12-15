@@ -10,17 +10,18 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-12-15
+
 ### Added
 
-- **StoryFlow** (UI name for `/storyflow`; Phase 2): Animate.css entrance and exit presets per element, scene preview with play/pause/seek, and animation settings in the element inspector. Projects persist in the browser; timeline editor and video export are not included yet.
-- **StoryFlow** (Phase 3): Voiceover tab — record narration with your microphone (with live level meter), import MP3/WAV/M4A/AAC/OGG/WebM, preview/trim/volume per scene, optional continuous full-project track; audio stored locally with the project.
-- **StoryFlow:** Multiple narration clips per scene — record or import again to add another clip; pick clips from the Voiceover panel or timeline; older projects with one voice track open as a single clip.
-- **StoryFlow:** Scene backgrounds — per-scene solid color and optional cover-fit wallpaper; upload and pick images under **Settings → Scene** (not in the asset grid).
+- **StoryFlow** (`/storyflow`): multi-scene canvas editor with images, video layers, text, and shapes; per-scene background color and cover-fit wallpaper; projects persist in the browser across reload.
+- **StoryFlow:** multi-scene timeline (clip edit, scene duration resize, zoom/seek), Animate.css entrance/exit presets, scene transitions, and aspect-ratio / resolution export options (including 16:9, 9:16, and 4K where available).
+- **StoryFlow:** voiceover record/import with mic device settings and countdown; project-level narration clips on the timeline; optional background music; MP4 export via client frame capture and server FFmpeg.
 
 ### Changed
 
-- **StoryFlow:** Recorded narration clips live on the project timeline (not tied to one scene); the Voiceover panel lists all clips sorted by start time, and clips can span multiple scenes.
-- **StoryFlow** replaces the former explainer module name end-to-end: route `/storyflow`, app folder `storyflow-studio`, Pinia store `storyflow`, shared `storyflow*` contracts, and IndexedDB object store `storyflow` (v6 migration copies legacy `explainer` data). Old URLs `/explainer` and `/explainer-studio` redirect.
+- **StoryFlow** replaces the former explainer module name end-to-end (route, store, shared contracts, IndexedDB); legacy `/explainer` URLs redirect. Older single-voiceover projects migrate to the project narration-clip model.
+- Shorts: App header title and icon follow the active Ranking / Image Motion mode.
 
 ## [1.18.0] — 2026-12-01
 

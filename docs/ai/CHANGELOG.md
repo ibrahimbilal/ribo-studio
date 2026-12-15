@@ -1,12 +1,19 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.18.0**).
+Version source of truth: root `package.json` (currently **1.19.0**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+Changes since the current `package.json` version. User-facing bullets also belong under **Unreleased** in root `CHANGELOG.md`. On release, the release-manager skill / `npm run release:*` promotes the root changelog; then summarize or clear this section as appropriate.
+
+## History
+
+Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
+
+- Release **v1.19.0** (2026-12-15) — StoryFlow app (scenes, timeline, voiceover, video layers, aspect/export, MP4); Shorts header follows Ranking/Image Motion mode; docs/FEATURES/DECISIONS synced for StoryFlow FFmpeg export.
 - 2026-12-15 — **StoryFlow:** narration clips moved to `StoryflowDocument.narrationClips` (global `startOffsetSec` on project timeline); legacy per-scene `voiceovers[]` migrates on load; Voiceover panel + timeline use project list sorted by start time.
 - 2026-12-14 — **StoryFlow:** fix infinite reactive loop when scenes have empty `voiceovers[]` (`ensureSceneVoiceovers` no longer re-assigns `[]` every read); Music inspector tab hidden unless background music exists.
 - 2026-12-13 — **StoryFlow:** scene `backgroundColor` + image backgrounds managed in Scene settings (removed from asset type grid); cover-fit paint in preview/export.
@@ -16,13 +23,7 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 - 2026-12-07 — **StoryFlow full rename:** `explainer*` → `storyflow*` (app path, shared modules, Pinia, i18n namespace, components); IndexedDB v6 migrates `explainer` → `storyflow` store; redirects from `/explainer`.
 - 2026-12-07 — **StoryFlow Phase 2:** `shared/storyflowAnimation*.ts` timeline + Animate.css presets; per-element entrance/exit in `storyflowProject` v1; client preview + inspector controls; `npm run test:storyflow`.
 - 2026-12-07 — **StoryFlow Phase 1:** scene editor, IDB multi-project library, `shared/storyflowProject.ts`.
-
-Changes since the current `package.json` version. User-facing bullets also belong under **Unreleased** in root `CHANGELOG.md`. On release, the release-manager skill / `npm run release:*` promotes the root changelog; then summarize or clear this section as appropriate.
-
-## History
-
-Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
-
+- 2026-12-15 — StoryFlow video layers on timeline; custom aspect ratios + multi-resolution export; sidebar/upload polish; Shorts AppHeader reactive mode title/icon.
 - Release **v1.18.0** (2026-12-01) — Screensaver fullscreen preview; shell export-status portal fix; Optimized CFR stills keep segment mux with subscribe/SFX; video preview subscribe overlay sync.
 - 2026-12-01 — Shell: export status `Teleport` targets `#export-status-portal` (sibling to routed content) instead of `main` + `defer`, so RouterView transitions no longer throw `insertBefore` / `parentNode` errors and a black main mid-export; overlay teleports only while open (`App.vue`, `AppExportStatusPanel.vue`).
 - 2026-12-01 — Optimized CFR stills (silent or with sound effects, including subscribe animation) are chosen before the Fast VFR hybrid path, so the export uses segment reuse and single-pass mux (`screensaverExportRoute.ts`, `renderScreensaver.ts`).
