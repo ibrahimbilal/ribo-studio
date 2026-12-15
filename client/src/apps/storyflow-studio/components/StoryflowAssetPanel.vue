@@ -58,7 +58,9 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
         </button>
       </template>
     </div>
-    <ul v-if="store.projectMediaAssets.length" class="grid grid-cols-2 gap-2">
+    <template v-if="store.projectMediaAssets.length">
+      <span class="section-label block">{{ t('storyflow.assets.uploaded') }}</span>
+      <ul class="grid grid-cols-2 gap-2">
         <li v-for="asset in store.projectMediaAssets" :key="asset.id">
           <button
             class="flex w-full flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 text-left hover:border-zinc-600"
@@ -82,7 +84,8 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
             <span class="truncate px-2 py-1 text-xs text-zinc-400">{{ asset.name }}</span>
           </button>
         </li>
-    </ul>
+      </ul>
+    </template>
     <StoryflowAssetAddDialog v-model:open="addDialogOpen" v-model:mode="addDialogMode" />
   </div>
 </template>

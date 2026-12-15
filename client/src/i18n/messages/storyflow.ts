@@ -37,6 +37,7 @@ export const storyflow = {
   },
   assets: {
     section: 'Assets',
+    uploaded: 'Uploaded',
     typeImage: 'Images',
     typeVideo: 'Videos',
     typeShape: 'Shapes',

@@ -91,39 +91,41 @@ onBeforeUnmount(() => {
         class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
         :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
       >
-        <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
-          <label class="block">
-            <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-            <input
-              class="field text-sm font-semibold"
-              maxlength="80"
-              type="text"
-              :value="store.doc.name"
-              @input="store.setName(($event.target as HTMLInputElement).value)"
-            />
-          </label>
-          <div>
-            <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button
-                v-for="option in aspectRatioOptions"
-                :key="option.id"
-                type="button"
-                class="btn flex cursor-pointer flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
-                :class="exportAspectRatio === option.id ? 'btn-primary' : 'btn-ghost'"
-                :aria-pressed="exportAspectRatio === option.id"
-                :aria-label="option.id"
-                :title="option.id"
-                @click="store.setExportAspectRatio(option.id)"
-              >
-                <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
-                <span>{{ option.id }}</span>
-              </button>
+        <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+            <label class="block">
+              <span class="section-label mb-1 block">{{ t('common.project') }}</span>
+              <input
+                class="field text-sm font-semibold"
+                maxlength="80"
+                type="text"
+                :value="store.doc.name"
+                @input="store.setName(($event.target as HTMLInputElement).value)"
+              />
+            </label>
+            <div>
+              <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button
+                  v-for="option in aspectRatioOptions"
+                  :key="option.id"
+                  type="button"
+                  class="btn flex cursor-pointer flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
+                  :class="exportAspectRatio === option.id ? 'btn-primary' : 'btn-ghost'"
+                  :aria-pressed="exportAspectRatio === option.id"
+                  :aria-label="option.id"
+                  :title="option.id"
+                  @click="store.setExportAspectRatio(option.id)"
+                >
+                  <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
+                  <span>{{ option.id }}</span>
+                </button>
+              </div>
             </div>
           </div>
+          <StoryflowAssetPanel />
+          <StoryflowSceneList />
         </div>
-        <StoryflowAssetPanel />
-        <StoryflowSceneList />
         <div class="shrink-0 border-t border-zinc-800 p-3">
           <StoryflowExportAction @export="exportOpen = true" />
         </div>

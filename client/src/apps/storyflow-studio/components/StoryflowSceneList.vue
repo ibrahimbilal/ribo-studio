@@ -51,14 +51,14 @@ function onSceneContextMenu(event: MouseEvent, sceneId: string): void {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+  <div class="flex flex-col">
     <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
       <span class="section-label">{{ t('storyflow.scenes.section') }}</span>
       <button class="btn btn-ghost btn-icon cursor-pointer" type="button" :title="t('storyflow.scenes.add')" @click="store.addNewScene()">
         <Plus class="size-4" />
       </button>
     </div>
-    <ul ref="listRef" class="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
+    <ul ref="listRef" class="flex flex-col gap-1 p-2 pb-4">
       <li
         v-for="(scene, index) in scenes"
         :key="scene.id"

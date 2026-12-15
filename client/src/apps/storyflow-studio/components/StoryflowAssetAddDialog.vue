@@ -47,7 +47,8 @@ async function onFiles(files: File[]): Promise<void> {
   if (!files.length || uploading.value) return
   uploading.value = true
   try {
-    for (const file of files) await store.uploadAsset(file)
+    const addToScene = files.length === 1
+    for (const file of files) await store.uploadAsset(file, { addToScene })
     close()
   } finally {
     uploading.value = false
