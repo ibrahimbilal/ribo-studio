@@ -54,6 +54,15 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 - Not persisted to IndexedDB. Docs: `docs/image-upscaler.md`.
 
 
+## StoryFlow (`/storyflow`)
+
+- Module id **`storyflow`** (`storyflow-studio`, Pinia `storyflow`, shared `storyflow*`).
+- Scene-based 16:9 white-canvas editor (DOM preview): PNG/SVG images, text, basic shapes — `client/src/apps/storyflow-studio/`, `shared/storyflowProject.ts`.
+- Per-element Animate.css entrance/exit (shared timeline math in `shared/storyflowAnimation*.ts`); scene preview play/pause/seek — `useStoryflowScenePlayback`, `storyflowAnimationStyle`, `StoryflowPreviewControls.vue`.
+- Multi-project library in IndexedDB object store `storyflow` (persists across full page reload; not cleared by `sessionCleanup.ts`). Image assets use shared `assets` store with per-project refs — `storyflowProjectLibrary.ts`, `assetStore.ts`. Voiceover blobs use IndexedDB `storyflow-audio` (`audioAssetStore.ts`, `shared/storyflowVoiceover.ts`).
+- Per-scene and optional continuous voiceover: record (MediaRecorder), import audio, trim/volume/offset metadata on the project document; Voiceover tab in settings — `StoryflowVoiceoverPanel.vue`, `lib/audioRecorder.ts`, `lib/microphoneManager.ts`.
+- Not yet: voiceover, timeline track editor, FFmpeg video export.
+
 ## Audio Looper
 
 - Loop audio to exact duration (Simple / Seamless; playlist crossfade) — `apps/audio-looper/`, `shared/audioLooper*.ts`, `shared/audioLooperChannels.ts`, `shared/audioProcessingPlan.ts`, `renderAudioLooper.ts`.

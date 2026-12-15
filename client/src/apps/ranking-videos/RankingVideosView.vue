@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Volume2,
 } from '@lucide/vue'
-import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
 import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
 import AppStudioExportBar from '../../components/ui/AppStudioExportBar.vue'
@@ -26,15 +26,13 @@ import { formatClock } from '../../lib/format'
 import { useProjectStore } from '../../stores/project'
 import ImageMotionShortsView from '../image-motion-shorts/ImageMotionShortsView.vue'
 import ShortsModeBar from '../image-motion-shorts/components/ShortsModeBar.vue'
-import { loadShortsMode, saveShortsMode, type ShortsEditorMode } from '../image-motion-shorts/lib/shortsMode'
+import { shortsEditorMode } from '../image-motion-shorts/lib/shortsMode'
 
 const RANKING_INSPECTOR_TABS = ['clip', 'look', 'output', 'sound'] as const
 const IMAGE_MOTION_INSPECTOR_TABS = ['motion', 'output', 'sound'] as const
 
 const store = useProjectStore()
 const { t } = useI18n()
-const editorMode = ref<ShortsEditorMode>(loadShortsMode())
-watch(editorMode, (mode) => saveShortsMode(mode))
 const playback = usePlayback()
 const tab = ref<'clips' | 'preview' | 'edit'>('preview')
 const inspector = usePersistedSettingsTab('ranking', RANKING_INSPECTOR_TABS, 'look')
@@ -80,7 +78,7 @@ const exportStatus = computed(() => {
 })
 
 function onKeyDown(event: KeyboardEvent) {
-  if (editorMode.value !== 'ranking') return
+  if (shortsEditorMode.value !== 'ranking') return
   if (event.code !== 'Space') return
   const target = event.target
   if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return
@@ -104,9 +102,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative flex h-full min-h-0 overflow-hidden text-zinc-100">
     <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <ShortsModeBar v-model="editorMode" variant="bar" rail-from="xl" />
+      <ShortsModeBar v-model="shortsEditorMode" variant="bar" rail-from="xl" />
       <ImageMotionShortsView
-        v-if="editorMode === 'image-motion'"
+        v-if="shortsEditorMode === 'image-motion'"
         v-model="imageMotionInspector"
         :inspector-tabs="imageMotionInspectorTabs"
         class="min-h-0 flex-1"
@@ -170,10 +168,10 @@ onBeforeUnmount(() => {
     <aside
       class="relative z-30 hidden h-full w-16 shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell xl:flex"
     >
-      <ShortsModeBar v-model="editorMode" variant="rail" rail-from="xl" />
+      <ShortsModeBar v-model="shortsEditorMode" variant="rail" rail-from="xl" />
       <div class="mx-2 border-t border-white/5" aria-hidden="true" />
       <AppSettingsTabs
-        v-if="editorMode === 'ranking'"
+        v-if="shortsEditorMode === 'ranking'"
         v-model="inspector"
         :items="inspectorTabs"
         variant="rail"

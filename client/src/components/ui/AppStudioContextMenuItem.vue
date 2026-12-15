@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check } from '@lucide/vue'
 import type { Component } from 'vue'
 
 const props = withDefaults(
@@ -7,11 +8,13 @@ const props = withDefaults(
     icon?: Component
     disabled?: boolean
     muted?: boolean
+    selected?: boolean
     danger?: boolean
   }>(),
   {
     disabled: false,
     muted: false,
+    selected: false,
     danger: false,
   },
 )
@@ -34,16 +37,26 @@ function onClick() {
         ? 'cursor-not-allowed text-zinc-500'
         : danger
           ? 'cursor-pointer text-red-300'
-          : muted
-            ? 'cursor-pointer text-zinc-300'
-            : 'cursor-pointer text-zinc-200'
+          : selected
+            ? 'cursor-pointer bg-white/[0.06] text-zinc-100'
+            : muted
+              ? 'cursor-pointer text-zinc-300'
+              : 'cursor-pointer text-zinc-200'
     "
     type="button"
     role="menuitem"
+    :aria-checked="selected ? true : undefined"
     :disabled="disabled"
     @click="onClick"
   >
-    <component :is="icon" v-if="icon" :size="14" aria-hidden="true" />
-    {{ label }}
+    <component :is="icon" v-if="icon" :size="14" class="shrink-0" aria-hidden="true" />
+    <span class="min-w-0 flex-1 truncate">{{ label }}</span>
+    <Check
+      v-if="selected"
+      :size="14"
+      class="shrink-0 text-brand"
+      stroke-width="2.5"
+      aria-hidden="true"
+    />
   </button>
 </template>

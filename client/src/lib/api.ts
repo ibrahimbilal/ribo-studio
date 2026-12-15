@@ -20,7 +20,7 @@ export interface ImportResult {
 
 export interface JobStatus {
   id: string
-  kind?: 'ranking' | 'screensaver' | 'audio-looper' | 'image-motion'
+  kind?: 'ranking' | 'screensaver' | 'audio-looper' | 'image-motion' | 'storyflow'
   outputExt?: string
   status: 'queued' | 'preparing' | 'rendering' | 'verifying' | 'done' | 'error' | 'cancelled'
   progress: number

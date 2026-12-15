@@ -1,0 +1,51 @@
+import { storyflowTimelineAudioClips, type StoryflowTimelineAudioClip } from './storyflowAudioTimeline'
+import type { StoryflowDocument } from './storyflowProject'
+import { effectiveTrimDurationSec, type StoryflowBackgroundMusic } from './storyflowVoiceover'
+
+export interface StoryflowAudioMixInput {
+  assetPathById: Record<string, string>
+  assetDurationById: Record<string, number>
+}
+
+export interface StoryflowAudioMixSegment {
+  path: string
+  startSec: number
+  durationSec: number
+  volume: number
+  fadeInSec: number
+  fadeOutSec: number
+  label: string
+}
+
+export function storyflowAudioMixSegments(
+  doc: StoryflowDocument,
+  input: StoryflowAudioMixInput,
+): StoryflowAudioMixSegment[] {
+  const meta = Object.entries(input.assetDurationById).map(([id, durationSec]) => ({ id, durationSec }))
+  const clips = storyflowTimelineAudioClips(doc, meta)
+  const segments: StoryflowAudioMixSegment[] = []
+  for (const clip of clips) {
+    const path = input.assetPathById[clip.assetId]
+    if (!path) continue
+    const assetDur = input.assetDurationById[clip.assetId] ?? 0
+    const binding = clip.binding
+    const trimDur = effectiveTrimDurationSec(binding.trim, assetDur)
+    if (trimDur <= 0) continue
+    const fadeIn = clip.kind === 'background' ? (binding as StoryflowBackgroundMusic).fadeInSec : 0
+    const fadeOut = clip.kind === 'background' ? (binding as StoryflowBackgroundMusic).fadeOutSec : 0
+    segments.push({
+      path,
+      startSec: clip.globalStartSec,
+      durationSec: Math.min(trimDur, clip.globalEndSec - clip.globalStartSec),
+      volume: binding.volume,
+      fadeInSec: fadeIn,
+      fadeOutSec: fadeOut,
+      label: clip.label,
+    })
+  }
+  return segments
+}
+
+export function clipStartsInside(clip: StoryflowTimelineAudioClip, t: number): boolean {
+  return t >= clip.globalStartSec && t < clip.globalEndSec
+}

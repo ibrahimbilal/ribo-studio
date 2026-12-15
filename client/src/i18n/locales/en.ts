@@ -5,6 +5,7 @@ import { looper } from '../messages/looper'
 import { ranking } from '../messages/ranking'
 import { screensaver } from '../messages/screensaver'
 import { settingsExtra } from '../messages/settingsExtra'
+import { storyflow } from '../messages/storyflow'
 import { thumbnail } from '../messages/thumbnail'
 import { upscaler } from '../messages/upscaler'
 import type { DeepPartial } from '../deepMerge'
@@ -17,6 +18,7 @@ export const en = {
   imageMotion,
   screensaver,
   thumbnail,
+  storyflow,
   upscaler,
   looper,
   settingsExtra,
@@ -43,6 +45,9 @@ export const en = {
     looper: 'Audio Looper',
     looperDesc:
       'Repeat one or more short audio files to an exact length (1 minute to 12 hours). Simple loop or Seamless crossfade between tracks.',
+    storyflow: 'StoryFlow',
+    storyflowDesc:
+      'Create animated 16:9 stories with scenes, images, text, shapes, and CSS entrance and exit effects.',
   },
   dashboard: {
     tagline: 'All-in-One Creative Studio',
@@ -81,6 +86,14 @@ export const en = {
     exportCompletionNotificationsHint: 'Show ready / failed rows in the header notification panel.',
     rememberLastApp: 'Remember last opened application',
     rememberLastAppHint: 'Restores the last app route the next time you open the Dashboard.',
+    microphoneSection: 'Microphone',
+    microphone: 'Recording device',
+    microphoneHint: 'Used for StoryFlow voiceover recording and other in-app capture.',
+    microphoneSystemDefault: 'System default',
+    microphoneRefresh: 'Refresh device list',
+    microphoneNone: 'No microphone detected. Grant permission or connect a device, then refresh.',
+    microphonePermissionDenied: 'Microphone access is blocked. Allow it in your browser settings.',
+    microphoneUnsupported: 'Recording is not supported in this browser.',
     reset: 'Reset General Settings',
   },
   appearance: {

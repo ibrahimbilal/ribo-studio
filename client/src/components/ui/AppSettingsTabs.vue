@@ -21,6 +21,8 @@ const barHideClass = railFrom === 'xl' ? 'xl:hidden' : 'lg:hidden'
 
 const model = defineModel<T>({ required: true })
 
+defineOptions({ inheritAttrs: false })
+
 const showRail = variant === 'rail' || variant === 'responsive'
 const showBar = variant === 'bar' || variant === 'responsive'
 
@@ -31,6 +33,7 @@ const tooltipClass =
 <template>
   <nav
     v-if="showRail"
+    v-bind="variant === 'rail' ? $attrs : {}"
     class="settings-tabs-rail relative z-30 flex-col overflow-visible"
     :class="
       embedded
@@ -66,6 +69,7 @@ const tooltipClass =
 
   <nav
     v-if="showBar"
+    v-bind="variant === 'bar' || variant === 'responsive' ? $attrs : {}"
     class="settings-tabs grid gap-1 border-b border-zinc-800 px-3 py-3"
     :class="[items.length >= 4 ? 'grid-cols-4' : 'grid-cols-3', variant === 'bar' ? barHideClass : variant === 'responsive' ? barHideClass : '']"
     role="tablist"

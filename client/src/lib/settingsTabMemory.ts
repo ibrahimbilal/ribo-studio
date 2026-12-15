@@ -8,6 +8,7 @@ export type SettingsTabScope =
   | 'screensaver'
   | 'thumbnail'
   | 'looper'
+  | 'storyflow'
   | 'global'
 
 function storageKey(scope: SettingsTabScope): string {
@@ -20,7 +21,15 @@ export function loadSettingsTab<T extends string>(
   fallback: T,
 ): T {
   try {
-    const raw = localStorage.getItem(storageKey(scope))
+    let raw = localStorage.getItem(storageKey(scope))
+    if (scope === 'storyflow' && raw == null) {
+      const legacyKey = `${PREFIX}explainer`
+      raw = localStorage.getItem(legacyKey)
+      if (raw != null) {
+        localStorage.setItem(storageKey(scope), raw)
+        localStorage.removeItem(legacyKey)
+      }
+    }
     if (raw != null && (allowed as readonly string[]).includes(raw)) {
       return raw as T
     }

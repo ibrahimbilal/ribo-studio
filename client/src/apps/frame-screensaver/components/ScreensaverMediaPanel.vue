@@ -19,6 +19,7 @@ function onFiles(files: File[]) {
     <h3 class="section-label">{{ t(S('media.visualSource')) }}</h3>
     <FileDropZone
       multiple
+      :compact="true"
       :accept="accept"
       :label="t(S('media.dropLabel'))"
       :formats="t(S('media.formats'))"

@@ -9,8 +9,9 @@ import { renderProject, type RenderRequest } from './render'
 import { renderScreensaver, type ScreensaverRenderRequest } from './renderScreensaver'
 import { renderAudioLooper, type AudioLooperRenderRequest } from './renderAudioLooper'
 import { renderImageMotion, type ImageMotionRenderRequest } from './renderImageMotion'
+import { renderStoryflow, type StoryflowRenderRequest } from './renderStoryflow'
 
-export type JobKind = 'ranking' | 'screensaver' | 'audio-looper' | 'image-motion'
+export type JobKind = 'ranking' | 'screensaver' | 'audio-looper' | 'image-motion' | 'storyflow'
 export type JobStatus = 'queued' | 'preparing' | 'rendering' | 'verifying' | 'done' | 'error' | 'cancelled'
 
 export interface JobView {
@@ -95,7 +96,11 @@ interface ImageMotionJob extends JobBase, ImageMotionRenderRequest {
   mediaIds: string[]
 }
 
-type Job = RankingJob | ScreensaverJob | AudioLooperJob | ImageMotionJob
+interface StoryflowJob extends JobBase, StoryflowRenderRequest {
+  kind: 'storyflow'
+}
+
+type Job = RankingJob | ScreensaverJob | AudioLooperJob | ImageMotionJob | StoryflowJob
 
 const jobs = new Map<string, Job>()
 const queue: string[] = []
@@ -201,6 +206,37 @@ export function createImageMotionJob(
   }
   jobs.set(id, job)
   retainClips(mediaIds)
+  queue.push(id)
+  void pump()
+  return view(job)
+}
+
+export function createStoryflowJob(
+  id: string,
+  input: StoryflowRenderRequest & { downloadName: string },
+): JobView {
+  const { downloadName, ...render } = input
+  const job: StoryflowJob = {
+    kind: 'storyflow',
+    ...render,
+    id,
+    status: 'queued',
+    progress: 0,
+    message: 'Waiting to render.',
+    error: null,
+    warning: null,
+    outputBytes: null,
+    outputDuration: null,
+    ...emptyOutputAudio(),
+    outputPath: null,
+    outputExt: '.mp4',
+    downloadName,
+    cancelRequested: false,
+    kill: null,
+    createdAt: Date.now(),
+    ...emptyDiagnostics(),
+  }
+  jobs.set(id, job)
   queue.push(id)
   void pump()
   return view(job)
@@ -360,7 +396,9 @@ async function pump(): Promise<void> {
               ? await renderScreensaver(job, hooks)
               : job.kind === 'image-motion'
                 ? await renderImageMotion(job, hooks)
-                : await renderAudioLooper(job, hooks)
+                : job.kind === 'storyflow'
+                  ? await renderStoryflow(job, hooks)
+                  : await renderAudioLooper(job, hooks)
         if (job.cancelRequested) {
           job.status = 'cancelled'
           job.message = 'Render cancelled.'

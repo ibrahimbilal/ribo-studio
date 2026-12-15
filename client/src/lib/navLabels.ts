@@ -8,6 +8,7 @@ export const NAV_LABEL_KEYS: Record<string, MessageKey> = {
   '/thumbnails': 'nav.thumbnails',
   '/upscale': 'nav.upscale',
   '/looper': 'nav.looper',
+  '/storyflow': 'nav.storyflow',
 }
 
 export const NAV_DESC_KEYS: Record<string, MessageKey> = {
@@ -16,4 +17,5 @@ export const NAV_DESC_KEYS: Record<string, MessageKey> = {
   '/thumbnails': 'nav.thumbnailsDesc',
   '/upscale': 'nav.upscaleDesc',
   '/looper': 'nav.looperDesc',
+  '/storyflow': 'nav.storyflowDesc',
 }

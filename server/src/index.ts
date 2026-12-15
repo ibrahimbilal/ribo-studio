@@ -71,6 +71,7 @@ import { createScreensaverAudioRouter } from './screensaverAudioRoutes'
 import { createSoundEffectLibraryRouter } from './soundEffectLibraryRoutes'
 import { createSubscribeAnimationCacheRouter } from './subscribeAnimationCacheRoutes'
 import { createGlobalSettingsRouter } from './globalSettingsRoutes'
+import { registerStoryflowExportRoutes } from './storyflowExportRoutes'
 import { loadServerGlobalSettings, getServerGlobalSettings } from './globalSettings'
 import { getStorageOverview, invalidateStorageOverviewCache } from './storageOverview'
 import { getSystemInfo, isLocalRequestHost, openLocalPath, resolveOpenTarget } from './systemInfo'
@@ -893,6 +894,8 @@ app.get('/api/jobs/:id/download', (req, res) => {
   res.download(output.path, output.name)
 })
 
+registerStoryflowExportRoutes(app)
+
 app.use('/api/image-upscaler', imageUpscalerRouter)
 app.use('/api/audio-looper', audioLooperRouter)
 app.use('/api/screensaver', createScreensaverAudioRouter())
@@ -926,10 +929,11 @@ app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
     const screensaverExport = req.path.includes('/screensaver/export')
     const screensaverAudio = req.path.includes('/screensaver/audio')
     const audioLooper = req.path.includes('/audio-looper')
+    const storyflowExport = req.path.includes('/storyflow/export')
     res.status(tooLarge ? 413 : 400).json({
       error: tooLarge
-        ? frameUpload
-          ? `PNG frames must be ${FRAME_FILE_LIMIT / (1024 * 1024)} MB or smaller.`
+        ? frameUpload || storyflowExport
+          ? `Each frame must be ${FRAME_FILE_LIMIT / (1024 * 1024)} MB or smaller.`
           : screensaverAudio || screensaverExport
             ? `Background audio must be ${formatScreensaverAudioLimitLabel()} or smaller.`
             : audioLooper

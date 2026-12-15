@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import {
+  registerAppStudioContextMenu,
+  unregisterAppStudioContextMenu,
+  type AppStudioContextMenuRegistration,
+} from './appStudioContextMenuRegistry'
 
 const props = defineProps<{
   open: boolean
@@ -13,6 +18,12 @@ const emit = defineEmits<{
 
 const menuRef = ref<HTMLElement | null>(null)
 const position = ref({ left: props.x, top: props.y })
+
+const registration: AppStudioContextMenuRegistration = {
+  id: Symbol('AppStudioContextMenu'),
+  getRootEl: () => menuRef.value,
+  close: () => emit('close'),
+}
 
 const style = computed(() => ({
   left: `${position.value.left}px`,
@@ -35,30 +46,19 @@ function clampPosition() {
   }
 }
 
-function onDocumentKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') emit('close')
-}
-
-function onDocumentPointerDown(event: PointerEvent) {
-  const el = menuRef.value
-  if (!el || el.contains(event.target as Node)) return
-  emit('close')
-}
-
 watch(
   () => props.open,
-  async (open) => {
-    if (!open) {
-      document.removeEventListener('keydown', onDocumentKeydown)
-      document.removeEventListener('pointerdown', onDocumentPointerDown, true)
+  async (isOpen) => {
+    if (!isOpen) {
+      unregisterAppStudioContextMenu(registration)
       return
     }
     position.value = { left: props.x, top: props.y }
     await nextTick()
     clampPosition()
-    document.addEventListener('keydown', onDocumentKeydown)
-    document.addEventListener('pointerdown', onDocumentPointerDown, true)
+    registerAppStudioContextMenu(registration)
   },
+  { flush: 'post' },
 )
 
 watch(
@@ -72,8 +72,7 @@ watch(
 )
 
 onUnmounted(() => {
-  document.removeEventListener('keydown', onDocumentKeydown)
-  document.removeEventListener('pointerdown', onDocumentPointerDown, true)
+  unregisterAppStudioContextMenu(registration)
 })
 </script>
 
@@ -84,8 +83,10 @@ onUnmounted(() => {
       ref="menuRef"
       class="fixed z-[60] min-w-[12.5rem] rounded-lg border border-white/10 bg-elevated py-1 shadow-overlay"
       role="menu"
+      data-app-studio-context-menu
       :style="style"
       @contextmenu.prevent
+      @pointerdown.stop
     >
       <slot />
     </div>

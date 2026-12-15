@@ -1,12 +1,26 @@
 <script setup lang="ts">
 import { APP_LANGUAGES, type AppLanguage } from '@shared/globalSettings'
+import { isUsableMicrophoneDeviceId } from '@shared/storyflowMicrophoneDevice'
 import ToggleSwitch from '../ToggleSwitch.vue'
 import { useI18n } from '../../i18n'
+import { useMicrophoneDevices } from '../../lib/useMicrophoneDevices'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
 import SettingsRow from './SettingsRow.vue'
 
 const store = useGlobalSettingsStore()
 const { t } = useI18n()
+const { micDevices, micPermission, refreshMicrophones } = useMicrophoneDevices()
+
+function onMicrophoneChange(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value
+  store.patchGeneral({
+    microphoneDeviceId: isUsableMicrophoneDeviceId(value) ? value : null,
+  })
+}
+
+async function onRefreshMicrophones(): Promise<void> {
+  await refreshMicrophones()
+}
 
 async function onDesktopNotifications(value: boolean): Promise<void> {
   if (value && typeof Notification !== 'undefined' && Notification.permission === 'default') {
@@ -61,6 +75,28 @@ async function onDesktopNotifications(value: boolean): Promise<void> {
         @update:model-value="store.patchGeneral({ rememberLastApp: $event })"
       />
     </SettingsRow>
+    <h3 class="section-label mt-6">{{ t('general.microphoneSection') }}</h3>
+    <SettingsRow :label="t('general.microphone')" :hint="t('general.microphoneHint')">
+      <div class="flex min-w-0 flex-col items-end gap-2">
+        <select
+          class="field w-full min-w-[12rem] max-w-xs"
+          :value="store.general.microphoneDeviceId ?? ''"
+          :aria-label="t('general.microphone')"
+          @change="onMicrophoneChange"
+        >
+          <option value="">{{ t('general.microphoneSystemDefault') }}</option>
+          <option v-for="device in micDevices" :key="device.deviceId" :value="device.deviceId">
+            {{ device.label }}
+          </option>
+        </select>
+        <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="onRefreshMicrophones">
+          {{ t('general.microphoneRefresh') }}
+        </button>
+      </div>
+    </SettingsRow>
+    <p v-if="micDevices.length === 0" class="-mt-2 text-xs text-zinc-500">{{ t('general.microphoneNone') }}</p>
+    <p v-if="micPermission === 'denied'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphonePermissionDenied') }}</p>
+    <p v-if="micPermission === 'unsupported'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphoneUnsupported') }}</p>
     <div class="mt-4">
       <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resetGeneral()">
         {{ t('general.reset') }}
