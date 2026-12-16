@@ -274,7 +274,7 @@ async function downloadAll() {
         :key="project.id"
         class="relative cursor-pointer rounded-lg border bg-inset p-2 transition-opacity"
         :class="[
-          project.id === store.projectId ? 'border-zinc-200' : 'border-zinc-800',
+          project.id === store.projectId ? 'border-brand' : 'border-line',
           project.downloadedUnchanged ? 'opacity-50' : 'opacity-100',
           cardSelectedIds.includes(project.id) ? 'ring-1 ring-inset ring-brand/40' : '',
         ]"
@@ -342,7 +342,7 @@ async function downloadAll() {
       </article>
     </div>
 
-    <div class="shrink-0 border-t border-zinc-800 p-3">
+    <div class="shrink-0 border-t border-line p-3">
       <button
         class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
         type="button"
@@ -378,7 +378,7 @@ async function downloadAll() {
     <Teleport to="body">
       <div
         v-if="infoTip && infoProject"
-        class="pointer-events-none fixed z-50 w-56 rounded-md border border-zinc-800 bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
+        class="pointer-events-none fixed z-50 w-56 rounded-md border border-line bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
         :style="{
           left: `${infoTip.x}px`,
           top: `${infoTip.y}px`,

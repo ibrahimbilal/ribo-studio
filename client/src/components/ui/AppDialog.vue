@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
           aria-modal="true"
           :aria-labelledby="titleId"
         >
-          <h2 :id="titleId" class="text-lg font-bold text-zinc-100">{{ title }}</h2>
+          <h2 :id="titleId" class="text-lg font-bold text-ink">{{ title }}</h2>
           <div class="mt-2">
             <slot />
           </div>

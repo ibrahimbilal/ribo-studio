@@ -155,7 +155,7 @@ async function confirmSend() {
       </p>
     </div>
 
-    <div class="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-md border border-zinc-800 bg-inset p-1">
+    <div class="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-md border border-line bg-inset p-1">
       <p v-if="editableProjects.length === 0" class="px-2 py-6 text-center text-sm text-zinc-500">
         {{ t('looper.sendScreensaver.noProjects') }}
       </p>

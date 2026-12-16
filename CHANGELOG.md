@@ -10,6 +10,11 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Changed
+
+- Shell: labeled Workspace / Creative tools sidebar with collapse, header breadcrumb, and restyled dashboard (hero, brand-tinted banner, tool cards) while keeping existing routes and tools.
+- Studio chrome: StoryFlow, Shorts, Screensaver, Thumbnails, Upscaler, Looper, and Global Settings use shared surface tokens instead of mixed zinc borders.
+
 ## [1.19.0] — 2026-12-15
 
 ### Added

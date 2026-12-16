@@ -81,7 +81,7 @@ onUnmounted(() => {
     <div
       v-if="open"
       ref="menuRef"
-      class="fixed z-[60] min-w-[12.5rem] rounded-lg border border-white/10 bg-elevated py-1 shadow-overlay"
+      class="fixed z-[60] min-w-[12.5rem] rounded-xl border border-white/10 bg-elevated py-1 shadow-overlay"
       role="menu"
       data-app-studio-context-menu
       :style="style"

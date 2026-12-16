@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex h-full min-h-0 overflow-hidden text-zinc-100">
+  <div class="relative flex h-full min-h-0 overflow-hidden text-ink">
     <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <ShortsModeBar v-model="shortsEditorMode" variant="bar" rail-from="xl" />
       <ImageMotionShortsView
@@ -134,8 +134,8 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="studio-panel flex min-h-0 flex-col overflow-hidden xl:flex" :class="tab === 'edit' ? 'flex' : 'hidden'">
-          <div class="shrink-0 border-b border-zinc-800 px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
-            <h2 class="text-sm font-bold text-zinc-100">{{ t('ranking.settingsTitle') }}</h2>
+          <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
+            <h2 class="text-sm font-bold text-ink">{{ t('ranking.settingsTitle') }}</h2>
             <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
           </div>
           <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">

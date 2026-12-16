@@ -98,13 +98,13 @@ function kept(duration: number, start: number, end: number): string {
 
 <template>
   <aside
-    class="flex min-h-0 flex-col border-zinc-800 xl:border-e"
+    class="flex min-h-0 flex-col border-line xl:border-e"
     @dragenter.prevent="onFileDragEnter"
     @dragover.prevent
     @dragleave.prevent="onFileDragLeave"
     @drop.prevent="onSidebarDrop"
   >
-    <div class="space-y-3 border-b border-zinc-800 p-4">
+    <div class="space-y-3 border-b border-line p-4">
       <label class="block">
         <span class="mb-1 block section-label">{{ t('ranking.sidebar.project') }}</span>
         <input v-model="store.name" class="field text-sm font-semibold" maxlength="80" />
@@ -157,7 +157,7 @@ function kept(duration: number, start: number, end: number): string {
         class="card-reorder-item rounded-lg border bg-inset p-2 touch-none select-none"
         :class="[
           store.clips.length > 1 ? 'cursor-grab' : 'cursor-pointer',
-          store.selectedClipId === clip.id ? 'border-zinc-200' : 'border-zinc-800',
+          store.selectedClipId === clip.id ? 'border-brand' : 'border-line',
           isPlaceholder(index) ? 'card-reorder-placeholder' : '',
         ]"
         :style="itemStyle(index)"

@@ -21,7 +21,7 @@ function onFiles(files: File[]): void {
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+    <div class="shrink-0 space-y-3 border-b border-line p-4">
       <label class="block">
         <span class="section-label mb-1 block">{{ t('common.project') }}</span>
         <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />

@@ -16,7 +16,7 @@ const disabled = computed(() => store.totalDurationSec <= 0)
 
 <template>
   <button
-    class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+    class="btn btn-primary w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
     type="button"
     :disabled="disabled"
     :title="disabled ? t('storyflow.export.noDuration') : t('storyflow.export.exportMp4')"

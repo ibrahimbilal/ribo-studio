@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
       </template>
       <template v-if="expandedId === track.id && (report.trackMismatches[track.id]?.length ?? 0) > 0" #below-meta>
         <ul
-          class="mt-1 space-y-0.5 rounded-md border border-zinc-800 bg-app/40 px-2 py-1.5 text-[0.7rem] text-zinc-400"
+          class="mt-1 space-y-0.5 rounded-md border border-line bg-app/40 px-2 py-1.5 text-[0.7rem] text-zinc-400"
           @click.stop
         >
           <li v-for="(item, mi) in report.trackMismatches[track.id]" :key="mi">

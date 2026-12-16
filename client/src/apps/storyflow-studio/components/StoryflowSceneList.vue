@@ -52,7 +52,7 @@ function onSceneContextMenu(event: MouseEvent, sceneId: string): void {
 
 <template>
   <div class="flex flex-col">
-    <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
+    <div class="flex items-center justify-between border-b border-line px-4 py-2">
       <span class="section-label">{{ t('storyflow.scenes.section') }}</span>
       <button class="btn btn-ghost btn-icon cursor-pointer" type="button" :title="t('storyflow.scenes.add')" @click="store.addNewScene()">
         <Plus class="size-4" />
@@ -65,9 +65,9 @@ function onSceneContextMenu(event: MouseEvent, sceneId: string): void {
         data-reorder-item
         class="flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-2 text-sm transition-colors"
         :class="
-          scene.id === store.doc.activeSceneId
-            ? 'border-sky-500/60 bg-sky-500/10'
-            : 'border-zinc-800 bg-zinc-900/40 hover:border-zinc-700'
+            scene.id === store.doc.activeSceneId
+            ? 'border-brand/60 bg-brand/10'
+            : 'border-line bg-inset hover:border-line-strong'
         "
         :style="itemStyle(index)"
         @click="onSelect(scene.id)"

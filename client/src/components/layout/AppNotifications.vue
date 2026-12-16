@@ -165,11 +165,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
 
     <div
       v-if="open"
-      class="notif-panel-enter absolute end-0 top-[calc(100%+0.35rem)] z-50 flex w-[min(20rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-zinc-800 bg-elevated shadow-xl"
+      class="notif-panel-enter absolute end-0 top-[calc(100%+0.35rem)] z-50 flex w-[min(20rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-line bg-elevated shadow-xl"
       role="dialog"
       :aria-label="t('layout.notifications')"
     >
-      <div class="flex items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5">
         <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">{{ t('layout.notifications') }}</h2>
         <div class="flex items-center gap-1">
           <button
@@ -226,7 +226,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                 row.kind === 'divider'
                   ? 'notif-item-divider'
                   : [
-                      'border-t border-zinc-800/60 px-3 py-3 first:border-t-0',
+                      'border-t border-line/60 px-3 py-3 first:border-t-0',
                       row.kind === 'ready' && (row.item.read ? 'bg-transparent' : 'bg-unread'),
                     ]
               "

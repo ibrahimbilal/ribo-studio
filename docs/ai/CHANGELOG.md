@@ -9,6 +9,8 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 Changes since the current `package.json` version. User-facing bullets also belong under **Unreleased** in root `CHANGELOG.md`. On release, the release-manager skill / `npm run release:*` promotes the root changelog; then summarize or clear this section as appropriate.
 
+- 2026-12-15 — **UI redesign:** labeled collapsible sidebar (`platform.sidebarCollapsed` / `vf-sidebar-collapsed`), header breadcrumb, dashboard hero/banner/cards, studio-shell tokens (`style.css`), i18n `shell.*` + `dashboard.*` in all `APP_LANGUAGES`. No store/shared/server contract changes; no SemVer bump.
+
 ## History
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.

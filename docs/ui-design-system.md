@@ -29,6 +29,7 @@ Reuse these instead of copying color and radius values:
 - `.field` — text, number, and select inputs.
 - `.section-label` — section headings (12px, uppercase).
 - `.panel` — elevated card with padding.
+- `.studio-shell` / `.studio-panel` / `.studio-stage` — editor chrome using semantic tokens (`bg-app` / `bg-elevated` / `bg-inset` + `border-line`).
 - `.focus-ring` — keyboard focus on links and custom buttons that are not `.btn`.
 - `.dialog-backdrop`, `.dialog-card` — used by `AppDialog`.
 - `.scrim` — full-editor “restoring” overlay.
@@ -38,6 +39,7 @@ Reuse these instead of copying color and radius values:
 - `.app-checkbox` — used by `AppCheckbox` (checked / indeterminate).
 - `.app-radio` — used by `AppRadio` (brand circular radio).
 - `.nav-link` / `.nav-link--active` — sidebar and mobile nav items; active gets a one-shot brand pulse.
+- Labeled sidebar: Workspace / Creative tools groups in `AppSidebar.vue`; collapse uses `platform.sidebarCollapsed` (`vf-sidebar-collapsed`). Header breadcrumb is Workspace › current app.
 - `.dash-enter` / `.dash-enter-delay-*` — dashboard card and hero entrance.
 - `.page-enter-*` / `.page-leave-*` — `RouterView` transition in `App.vue`.
 - `.drawer-scrim-enter` / `.drawer-panel-enter` — mobile nav open.

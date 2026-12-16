@@ -63,7 +63,7 @@ function onRemoveConfirm(): void {
 <template>
   <section
     v-if="store.hasSource"
-    class="rounded-lg border border-zinc-800 bg-elevated/60 p-3"
+    class="rounded-lg border border-line bg-elevated/60 p-3"
     :aria-label="t('looper.compatibility.aria')"
   >
     <div class="flex items-start gap-2">
@@ -153,7 +153,7 @@ function onRemoveConfirm(): void {
       </div>
     </div>
 
-    <div v-if="store.compatibilityDetailsOpen" class="mt-3 space-y-3 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
+    <div v-if="store.compatibilityDetailsOpen" class="mt-3 space-y-3 border-t border-line pt-3 text-xs text-zinc-400">
       <div class="grid grid-cols-2 gap-x-3 gap-y-1">
         <span>{{ t('looper.compatibility.tracks') }}</span><span class="text-zinc-200">{{ report.trackCount }}</span>
         <span>{{ t('looper.compatibility.matching') }}</span><span class="text-zinc-200">{{ report.matchingTrackIds.length }}</span>

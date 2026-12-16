@@ -126,8 +126,8 @@ const showOverlay = computed(() => props.open && overlayAlive.value)
           aria-modal="true"
           :aria-label="t('common.exportStatus.title')"
         >
-          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-800 px-4 pt-4 pb-3">
-            <h2 class="text-sm font-bold text-zinc-100">{{ t('common.exportStatus.title') }}</h2>
+          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 pt-4 pb-3">
+            <h2 class="text-sm font-bold text-ink">{{ t('common.exportStatus.title') }}</h2>
             <div class="flex items-center gap-1">
               <span v-if="percentLabel" class="text-xs font-semibold tabular-nums" :class="percentClass">
                 {{ percentLabel }}
@@ -159,7 +159,7 @@ const showOverlay = computed(() => props.open && overlayAlive.value)
             <div
               v-for="row in rows"
               :key="row.label"
-              class="flex items-start justify-between gap-4 border-b border-zinc-800/80 py-2.5 last:border-b-0"
+              class="flex items-start justify-between gap-4 border-b border-line/80 py-2.5 last:border-b-0"
             >
               <dt class="shrink-0 text-xs text-zinc-500">{{ row.label }}</dt>
               <dd class="min-w-0 text-end text-sm font-medium break-words text-zinc-100 tabular-nums">{{ row.value }}</dd>

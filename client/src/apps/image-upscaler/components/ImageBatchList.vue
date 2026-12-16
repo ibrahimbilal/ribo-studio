@@ -281,7 +281,7 @@ async function confirmDeleteAll() {
         :key="item.localId"
         class="relative cursor-pointer rounded-lg border bg-inset p-2 transition-opacity"
         :class="[
-          item.localId === store.selectedId ? 'border-zinc-200' : 'border-zinc-800',
+          item.localId === store.selectedId ? 'border-brand' : 'border-line',
           downloaded(item) ? 'opacity-50' : 'opacity-100',
           cardSelectedIds.includes(item.localId) ? 'ring-1 ring-inset ring-brand/40' : '',
         ]"
@@ -353,7 +353,7 @@ async function confirmDeleteAll() {
       </article>
     </div>
 
-    <div class="shrink-0 border-t border-zinc-800 p-3">
+    <div class="shrink-0 border-t border-line p-3">
       <button
         class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
         type="button"
@@ -392,7 +392,7 @@ async function confirmDeleteAll() {
     <Teleport to="body">
       <div
         v-if="infoTip && infoItem"
-        class="pointer-events-none fixed z-50 w-56 rounded-md border border-zinc-800 bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
+        class="pointer-events-none fixed z-50 w-56 rounded-md border border-line bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
         :style="{
           left: `${infoTip.x}px`,
           top: `${infoTip.y}px`,

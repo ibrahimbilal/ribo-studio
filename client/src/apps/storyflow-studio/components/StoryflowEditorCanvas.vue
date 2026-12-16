@@ -448,17 +448,20 @@ watch([exportW, exportH], () => {
         alt=""
         class="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <p
+      <div
         v-if="showCanvasEmptyHint"
-        class="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-sm text-zinc-400"
+        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
       >
-        {{ t('storyflow.canvas.empty') }}
-      </p>
+        <span class="rounded-full bg-white/8 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">{{
+          t('storyflow.tabPreview')
+        }}</span>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">{{ t('storyflow.canvas.empty') }}</p>
+      </div>
       <div
         v-for="el in elements"
         :key="el.id"
         class="absolute touch-none select-none"
-        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-sky-500' : ''"
+        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : ''"
         :style="{
           ...elementStyle(el),
           cursor: canEditCanvas() && editingTextId !== el.id ? 'move' : 'default',

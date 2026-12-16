@@ -7,8 +7,8 @@ defineProps<{
 
 <template>
   <div class="empty-state">
-    <p class="text-sm font-semibold text-zinc-200">{{ title }}</p>
-    <p v-if="text" class="mt-1 text-sm leading-relaxed text-zinc-500">{{ text }}</p>
+    <p class="text-sm font-semibold text-ink">{{ title }}</p>
+    <p v-if="text" class="mt-1 text-sm leading-relaxed text-muted">{{ text }}</p>
     <slot />
   </div>
 </template>

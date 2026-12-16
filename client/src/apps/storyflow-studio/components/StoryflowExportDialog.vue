@@ -126,7 +126,7 @@ function exportErrorMessage(err: unknown): string {
   >
     <div class="studio-panel w-full max-w-md space-y-4 p-5 shadow-xl">
       <div class="flex items-start justify-between gap-3">
-        <h2 class="text-lg font-semibold text-zinc-100">{{ t('storyflow.export.title') }}</h2>
+        <h2 class="text-lg font-semibold text-ink">{{ t('storyflow.export.title') }}</h2>
         <button type="button" class="-mt-2 -mr-2 rounded-full p-2 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-400/10 cursor-pointer" :disabled="exporting" @click="close">
           <X :size="18" />
         </button>
@@ -170,7 +170,7 @@ function exportErrorMessage(err: unknown): string {
       </div>
       <div v-if="exporting || progress > 0" class="space-y-1">
         <div class="h-2 overflow-hidden rounded-full bg-zinc-800">
-          <div class="h-full bg-amber-400 transition-all" :style="{ width: `${Math.round(progress * 100)}%` }" />
+          <div class="h-full bg-brand transition-all" :style="{ width: `${Math.round(progress * 100)}%` }" />
         </div>
         <p class="text-xs text-zinc-500">{{ message }}</p>
       </div>

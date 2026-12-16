@@ -31,7 +31,7 @@ function onSeekCommit(): void {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center gap-3 text-zinc-200">
+    <div class="flex flex-wrap items-center gap-3 text-ink">
       <button
         class="cursor-pointer disabled:cursor-default disabled:opacity-40"
         type="button"

@@ -727,20 +727,20 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex h-[200px] shrink-0 flex-col border-t border-zinc-800 bg-zinc-950/90">
-    <div class="shrink-0 border-b border-zinc-800/80 px-4 py-2">
+  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-inset">
+    <div class="shrink-0 border-b border-line px-4 py-2">
       <StoryflowPreviewControls />
     </div>
 
     <div class="flex min-h-0 flex-1 overflow-hidden">
       <div
         ref="leftRailRef"
-        class="flex w-11 shrink-0 flex-col overflow-x-hidden overflow-y-auto !scrollbar-none border-r border-zinc-800/80 bg-zinc-900/50"
+        class="flex w-11 shrink-0 flex-col overflow-x-hidden overflow-y-auto !scrollbar-none border-e border-line/80 bg-inset"
         @scroll="onLeftRailScroll"
       >
-        <div class="h-7 shrink-0 border-b border-zinc-800/40" aria-hidden="true" />
+        <div class="h-7 shrink-0 border-b border-line/40" aria-hidden="true" />
         <div
-          class="flex shrink-0 items-center justify-center border-b border-zinc-800/40 text-zinc-500"
+          class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
           :title="t('storyflow.timeline.track.scenes')"
         >
@@ -756,14 +756,14 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           <component :is="group.icon" class="size-4 shrink-0" aria-hidden="true" />
         </div>
         <div
-          class="flex shrink-0 items-center justify-center border-b border-zinc-800/40 text-zinc-500"
+          class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
           :title="t('storyflow.timeline.track.voiceover')"
         >
           <Mic class="size-4" aria-hidden="true" />
         </div>
         <div
-          class="flex shrink-0 items-center justify-center border-b border-zinc-800/40 text-zinc-500"
+          class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
           :title="t('storyflow.timeline.track.sfx')"
         >
@@ -785,7 +785,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           <button
             type="button"
             data-timeline-ruler
-            class="relative flex h-7 w-full cursor-pointer items-end border-b border-zinc-800/80 px-1"
+            class="relative flex h-7 w-full cursor-pointer items-end border-b border-line/80 px-1"
             :class="pixelsPerSec !== DEFAULT_PIXELS_PER_SEC ? 'bg-zinc-900/40' : ''"
             :aria-label="t('storyflow.timeline.rulerSeek')"
             :title="t('storyflow.timeline.rulerZoom')"
@@ -811,7 +811,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           </button>
 
           <div class="relative">
-            <div class="relative border-b border-zinc-800/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
+            <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
               <div
                 v-for="sc in store.doc.scenes"
                 :key="sc.id"
@@ -852,7 +852,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 <div
                   v-for="(lane, laneIndex) in group.lanes"
                   :key="`${group.id}-lane-${laneIndex}`"
-                  class="relative border-b border-zinc-800/30 last:border-b-0"
+                  class="relative border-b border-line/30 last:border-b-0"
                   :class="LANE_HEIGHT_CLASS"
                 >
                   <StoryflowTimelineClip
@@ -874,7 +874,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 {{ t(group.emptyKey) }}
               </div>
             </div>
-            <div class="relative border-b border-zinc-800/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
+            <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
               <template v-if="voiceoverClips.length">
                 <StoryflowTimelineAudioClip
                   v-for="clip in voiceoverClips"
@@ -892,7 +892,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
               </div>
             </div>
 
-            <div class="relative border-b border-zinc-800/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
+            <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
               <template v-if="musicClips.length">
                 <StoryflowTimelineAudioClip
                   v-for="clip in musicClips"

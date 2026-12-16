@@ -40,7 +40,7 @@ watch(hasImages, (has) => {
       class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
       :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+      <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('common.project') }}</span>
           <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
@@ -94,14 +94,14 @@ watch(hasImages, (has) => {
       class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
       :class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 border-b border-zinc-800 pb-0 lg:border-b-0">
-        <h2 class="px-4 pb-3 pt-4 text-sm font-bold text-zinc-100">{{ t('upscaler.settingsTitle') }}</h2>
+      <div class="shrink-0 border-b border-line pb-0 lg:border-b-0">
+        <h2 class="px-4 pb-3 pt-4 text-sm font-bold text-ink">{{ t('upscaler.settingsTitle') }}</h2>
         <UpscaleEngineRail variant="bar" />
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <UpscaleSettings />
       </div>
-      <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-zinc-800 p-4">
+      <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-line p-4">
         <button class="btn btn-primary cursor-pointer py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
           <Sparkles :size="16" />
           {{ t('upscaler.upscaleImages') }}

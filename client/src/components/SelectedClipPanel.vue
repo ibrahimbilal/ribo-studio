@@ -52,8 +52,8 @@ function onTitleColor(event: Event) {
 </script>
 
 <template>
-  <aside v-if="store.selectedClip" class="flex min-h-0 flex-col border-zinc-800 xl:border-e">
-    <div class="flex items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3">
+  <aside v-if="store.selectedClip" class="flex min-h-0 flex-col border-line xl:border-e">
+    <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
       <p class="section-label">{{ t('ranking.selectedClip.title') }}</p>
       <button class="text-zinc-400 cursor-pointer" type="button" :aria-label="t('ranking.selectedClip.close')" :title="t('common.close')" @click="store.closeSelectedPanel">
         <X :size="16" />
@@ -61,7 +61,7 @@ function onTitleColor(event: Event) {
     </div>
     <div class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
       <p class="truncate text-sm">{{ store.selectedClip.title }}</p>
-      <label class="flex items-center justify-between gap-3 rounded-md border border-zinc-800 bg-inset px-3 py-2 text-xs text-zinc-200">
+      <label class="flex items-center justify-between gap-3 rounded-md border border-line bg-inset px-3 py-2 text-xs text-zinc-200">
         <span>
           <span class="block font-semibold">{{ t('ranking.selectedClip.playAtEnd') }}</span>
           <span class="mt-1 block text-xs leading-relaxed text-zinc-500">{{ t('ranking.selectedClip.playAtEndHint') }}</span>

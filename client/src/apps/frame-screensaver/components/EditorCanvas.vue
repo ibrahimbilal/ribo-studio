@@ -1033,7 +1033,7 @@ function onImmersiveKey(event: KeyboardEvent) {
       <canvas ref="overlayCanvas" class="absolute top-1/2 left-1/2 block max-h-full max-w-full -translate-x-1/2 -translate-y-1/2 touch-none" />
       <p v-if="!store.objectUrl" class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-zinc-500">{{ t(S('canvas.uploadMedia')) }}</p>
       <button
-        class="absolute right-3 bottom-3 z-10 btn btn-ghost cursor-pointer border border-line bg-zinc-900/75 px-2 py-1 backdrop-blur-sm"
+        class="absolute right-3 bottom-3 z-10 btn btn-ghost cursor-pointer border border-line bg-elevated/80 px-2 py-1 backdrop-blur-sm"
         type="button"
         :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
         :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"

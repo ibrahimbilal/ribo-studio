@@ -20,7 +20,7 @@ const model = defineModel<T>({ required: true })
 
 <template>
   <div
-    class="flex shrink-0 gap-2 border-b border-zinc-800 p-2"
+    class="flex shrink-0 gap-2 border-b border-line p-2"
     :class="hideFrom === 'xl' ? 'xl:hidden' : 'lg:hidden'"
     role="tablist"
   >

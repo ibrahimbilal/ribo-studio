@@ -5,7 +5,6 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
 import AppNotifications from './AppNotifications.vue'
-import AppTempStorageButton from './AppTempStorageButton.vue'
 import AppThemeToggle from './AppThemeToggle.vue'
 import { useScreensaverStore } from '../../apps/frame-screensaver/stores/screensaver'
 import { useAudioLooperStore } from '../../apps/audio-looper/stores/audioLooper'
@@ -40,7 +39,9 @@ const title = computed(() => {
   }
   const key = NAV_LABEL_KEYS[route.path]
   if (key) return t(key)
-  return (route.meta.title as string) || 'Ribo Studio'
+  const metaTitle = route.meta.title
+  if (typeof metaTitle === 'string' && metaTitle) return metaTitle
+  return t('shell.productName')
 })
 
 const titleIcon = computed<Component | null>(() => {
@@ -76,7 +77,7 @@ const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()
 </script>
 
 <template>
-  <header class="studio-shell flex h-16 shrink-0 items-center gap-3 border-b border-white/5 px-4">
+  <header class="studio-shell flex h-[76px] shrink-0 items-center gap-3 border-b border-white/5 px-9 font-[Inter,system-ui,sans-serif]">
     <button
       class="btn p-0 size-8 cursor-pointer xl:hidden"
       type="button"
@@ -85,16 +86,18 @@ const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()
     >
       <Menu :size="20" />
     </button>
-    <h1 class="flex min-w-0 items-center gap-2 text-lg font-bold tracking-tight text-zinc-200">
+    <nav class="flex min-w-0 items-center gap-[11px] text-[10px] text-muted" :aria-label="t('shell.workspace')">
       <component
         :is="titleIcon"
         v-if="titleIcon"
         class="shrink-0 text-brand"
-        :size="20"
+        :size="14"
         aria-hidden="true"
       />
-      <span class="min-w-0 truncate">{{ title }}</span>
-    </h1>
+      <span class="hidden sm:inline">{{ t('shell.workspace') }}</span>
+      <span class="hidden sm:inline" aria-hidden="true">›</span>
+      <h1 class="min-w-0 truncate text-[10px] font-medium text-ink">{{ title }}</h1>
+    </nav>
     <button
       v-if="showNewProject"
       class="btn btn-ghost shrink-0 cursor-pointer"
@@ -104,9 +107,8 @@ const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()
       <FilePlus :size="16" />
       <span class="hidden sm:inline">{{ t('common.newProject') }}</span>
     </button>
-    <div class="ms-auto flex items-center gap-1 sm:gap-2">
+    <div class="ms-auto flex items-center gap-[13px]">
       <AppThemeToggle />
-      <AppTempStorageButton />
       <AppNotifications />
       <button
         class="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-sm text-xs font-semibold"

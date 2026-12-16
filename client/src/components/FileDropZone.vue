@@ -100,7 +100,7 @@ function openPicker() {
     <button
       class="focus-ring flex w-full cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-3 text-sm font-semibold transition-shadow disabled:cursor-wait disabled:opacity-60"
       :class="[
-        active ? 'border-brand bg-brand/10 text-sky-100' : 'border-zinc-600 bg-inset text-zinc-100',
+        active ? 'border-brand bg-brand/10 text-ink' : 'border-line-strong bg-inset text-ink',
         compact || prominent ? (prominent ? 'py-16 text-base' : 'py-4') : 'py-8',
       ]"
       type="button"

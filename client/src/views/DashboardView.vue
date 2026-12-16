@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, ref } from 'vue'
+import { FolderOpen, Zap } from '@lucide/vue'
 import { navItems } from '../app/navigation'
 import { useI18n } from '../i18n'
 import { NAV_DESC_KEYS, NAV_LABEL_KEYS } from '../lib/navLabels'
+import DashboardHero from './dashboard/DashboardHero.vue'
+import DashboardToolCard from './dashboard/DashboardToolCard.vue'
+import type { DashboardToolId } from './dashboard/DashboardToolArt.vue'
 
 const { t } = useI18n()
+const toolkitRef = ref<HTMLElement | null>(null)
 
 const apps = computed(() =>
   navItems
@@ -18,48 +22,126 @@ const apps = computed(() =>
 )
 const featured = computed(() => apps.value.filter((item) => item.path === '/shorts' || item.path === '/screensaver'))
 const rest = computed(() => apps.value.filter((item) => item.path !== '/shorts' && item.path !== '/screensaver'))
+
+function badgeKey(path: string): 'dashboard.shortsBadge' | 'dashboard.screensaverBadge' | 'dashboard.thumbnailsBadge' | 'dashboard.upscaleBadge' | 'dashboard.looperBadge' | 'dashboard.storyflowBadge' {
+  if (path === '/shorts') return 'dashboard.shortsBadge'
+  if (path === '/screensaver') return 'dashboard.screensaverBadge'
+  if (path === '/thumbnails') return 'dashboard.thumbnailsBadge'
+  if (path === '/upscale') return 'dashboard.upscaleBadge'
+  if (path === '/looper') return 'dashboard.looperBadge'
+  return 'dashboard.storyflowBadge'
+}
+
+function kickerKey(path: string): 'dashboard.shortsKicker' | 'dashboard.screensaverKicker' | null {
+  if (path === '/shorts') return 'dashboard.shortsKicker'
+  if (path === '/screensaver') return 'dashboard.screensaverKicker'
+  return null
+}
+
+function chipKey(path: string): 'dashboard.shortsChip' | 'dashboard.screensaverChip' | null {
+  if (path === '/shorts') return 'dashboard.shortsChip'
+  if (path === '/screensaver') return 'dashboard.screensaverChip'
+  return null
+}
+
+function toolId(path: string): DashboardToolId {
+  if (path === '/shorts') return 'shorts'
+  if (path === '/screensaver') return 'screensaver'
+  if (path === '/thumbnails') return 'thumbnails'
+  if (path === '/upscale') return 'upscale'
+  if (path === '/looper') return 'looper'
+  return 'storyflow'
+}
+
+function scrollToToolkit(): void {
+  toolkitRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 </script>
 
 <template>
   <div class="studio-shell h-full overflow-y-auto">
-    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:px-10 lg:py-12">
-      <section class="dash-enter lg:sticky lg:top-12 lg:self-start">
-        <img src="/logo.png" alt="" class="h-16 w-16 object-contain" />
-        <p class="mt-8 text-xs font-semibold uppercase tracking-[0.22em] text-brand">{{ t('dashboard.tagline') }}</p>
-        <h2 class="mt-3 text-4xl font-black leading-none tracking-tight text-zinc-50">Ribo Studio</h2>
-        <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
-          {{ t('dashboard.blurb') }}
-        </p>
-      </section>
+    <div class="mx-auto max-w-[1310px] px-[14px] pb-8 pt-6 font-sans min-[451px]:px-[27px] min-[451px]:pt-[30px] min-[1101px]:px-[42px] min-[1101px]:pb-12 min-[1101px]:pt-[39px]">
+      <DashboardHero class="dash-enter" @scroll-to-toolkit="scrollToToolkit" />
 
-      <div class="grid gap-3">
-        <div class="grid gap-3 md:grid-cols-2">
-          <RouterLink
+      <section ref="toolkitRef" class="mt-8 scroll-mt-6">
+        <div class="mb-[18px] flex items-center justify-between gap-[15px]">
+          <div>
+            <h3 class="flex items-center gap-2.5 text-[17px] font-medium tracking-[-0.3px] text-ink">
+              {{ t('dashboard.toolkitTitle') }}
+              <span class="rounded border border-line px-[5px] py-0.5 text-[9px] font-medium tracking-normal text-muted">
+                {{ String(apps.length).padStart(2, '0') }}
+              </span>
+            </h3>
+            <p class="mt-1.5 text-[10px] text-muted">{{ t('dashboard.toolkitSubtitle') }}</p>
+          </div>
+          <p class="flex items-center gap-1.5 text-[9px] text-muted [&_svg]:text-brand">
+            <Zap :size="14" />
+            {{ t('dashboard.toolkitNote') }}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 min-[761px]:grid-cols-2">
+          <DashboardToolCard
             v-for="(app, index) in featured"
             :key="app.path"
-            :to="app.path"
-            class="dash-enter group relative min-h-52 overflow-hidden rounded-2xl border border-white/10 bg-elevated p-6 transition duration-200 hover:-translate-y-1 hover:border-brand/60 hover:shadow-[0_12px_32px_rgb(0_120_248_/_0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+            class="dash-enter"
             :class="`dash-enter-delay-${index + 1}`"
-          >
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-brand">{{ t('dashboard.open') }}</p>
-            <h3 class="mt-3 text-2xl font-black text-zinc-50 transition-colors group-hover:text-white">{{ app.label }}</h3>
-            <p class="relative mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">{{ app.description }}</p>
-          </RouterLink>
+            :to="app.path"
+            :tool="toolId(app.path)"
+            :label="app.label"
+            :description="app.description ?? ''"
+            :badge="t(badgeKey(app.path))"
+            :kicker="kickerKey(app.path) ? t(kickerKey(app.path)!) : undefined"
+            :chip="chipKey(app.path) ? t(chipKey(app.path)!) : undefined"
+            variant="feature"
+          />
         </div>
-        <div class="grid gap-3 md:grid-cols-3">
-          <RouterLink
+
+        <div class="mt-4 grid grid-cols-1 gap-4 min-[451px]:grid-cols-2 min-[1101px]:grid-cols-4">
+          <DashboardToolCard
             v-for="(app, index) in rest"
             :key="app.path"
+            class="dash-enter"
+            :class="`dash-enter-delay-${Math.min(index + 3, 5)}`"
             :to="app.path"
-            class="dash-enter group flex flex-col rounded-2xl border border-white/10 bg-[#12141a] p-5 transition duration-200 hover:-translate-y-1 hover:border-brand/50 hover:shadow-[0_12px_28px_rgb(0_120_248_/_0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-            :class="`dash-enter-delay-${index + 3}`"
-          >
-            <component :is="app.icon" class="text-brand transition-transform duration-200 group-hover:scale-110" :size="22" />
-            <h3 class="mt-4 text-lg font-bold text-zinc-50">{{ app.label }}</h3>
-            <p class="mt-2 flex-1 text-sm leading-relaxed text-zinc-400">{{ app.description }}</p>
-          </RouterLink>
+            :tool="toolId(app.path)"
+            :label="app.label"
+            :description="app.description ?? ''"
+            :badge="t(badgeKey(app.path))"
+            :icon="app.icon"
+            variant="compact"
+          />
         </div>
-      </div>
+      </section>
+
+      <section class="mt-8">
+        <div class="mb-[18px] flex items-center justify-between gap-[15px]">
+          <div>
+            <h3 class="flex items-center gap-2.5 text-[17px] font-medium tracking-[-0.3px] text-ink">
+              {{ t('dashboard.startTitle') }}
+            </h3>
+            <p class="mt-1.5 text-[10px] text-muted">{{ t('dashboard.startSubtitle') }}</p>
+          </div>
+        </div>
+        <div
+          class="flex min-h-[121px] flex-wrap items-center gap-[21px] rounded-[10px] border border-dashed border-line bg-elevated px-[27px] py-[22px] max-[760px]:items-start"
+        >
+          <span class="grid size-[49px] shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] text-muted">
+            <FolderOpen :size="25" />
+          </span>
+          <div>
+            <h3 class="text-[11px] font-medium text-ink">{{ t('dashboard.startEmptyTitle') }}</h3>
+            <p class="mt-[7px] text-[9px] text-muted">{{ t('dashboard.startEmptyBody') }}</p>
+          </div>
+          <button
+            type="button"
+            class="ms-auto shrink-0 cursor-pointer rounded-[7px] bg-brand px-4 py-[11px] text-[11px] font-semibold text-brand-on hover:brightness-110 max-[760px]:ms-0"
+            @click="scrollToToolkit"
+          >
+            {{ t('dashboard.startCta') }}
+          </button>
+        </div>
+      </section>
     </div>
   </div>
 </template>

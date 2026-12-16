@@ -10,7 +10,7 @@ const finished = computed(() => store.items.filter((item) => item.status === 'co
 </script>
 
 <template>
-  <div v-if="store.processing || store.completedCount || store.items.some((item) => item.status === 'failed')" class="rounded-lg border border-zinc-800 bg-inset p-3" aria-live="polite">
+  <div v-if="store.processing || store.completedCount || store.items.some((item) => item.status === 'failed')" class="rounded-lg border border-line bg-inset p-3" aria-live="polite">
     <div class="flex items-center justify-between gap-3 text-xs text-zinc-300">
       <span>{{ t('upscaler.progress.finishedTemplate', { finished, total: store.items.length }) }}</span>
       <span v-if="active">{{ t('upscaler.progress.processingTemplate', { name: active.name }) }}</span>

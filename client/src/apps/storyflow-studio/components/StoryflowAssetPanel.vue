@@ -44,7 +44,7 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
 </script>
 
 <template>
-  <div class="space-y-3 border-b border-zinc-800 p-4">
+  <div class="space-y-3 border-b border-line p-4">
     <span class="section-label block">{{ t('storyflow.assets.section') }}</span>
     <div class="grid grid-cols-3 gap-2">
       <template v-for="entry in assetTypeGrid" :key="entry.mode">
@@ -63,7 +63,7 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
       <ul class="grid grid-cols-2 gap-2">
         <li v-for="asset in store.projectMediaAssets" :key="asset.id">
           <button
-            class="flex w-full flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 text-left hover:border-zinc-600"
+            class="flex w-full flex-col overflow-hidden rounded-lg border border-line bg-inset text-left hover:border-line-strong"
             type="button"
             @click="store.addAssetToScene(asset)"
           >

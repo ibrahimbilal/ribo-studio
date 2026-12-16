@@ -7,9 +7,11 @@ import AppSidebar from './components/layout/AppSidebar.vue'
 import MobileNavDrawer from './components/layout/MobileNavDrawer.vue'
 import GlobalSettingsModal from './components/settings/GlobalSettingsModal.vue'
 import { resumePersistedRenderJobs } from './lib/resumePersistedRenderJobs'
+import { useI18n } from './i18n'
 import { useGlobalSettingsStore } from './stores/globalSettings'
 import { usePlatformStore } from './stores/platform'
 
+const { t } = useI18n()
 const platform = usePlatformStore()
 const globalSettings = useGlobalSettingsStore()
 const route = useRoute()
@@ -54,7 +56,7 @@ function onCloseNav() {
 </script>
 
 <template>
-  <div class="studio-shell flex h-[100dvh] overflow-hidden text-zinc-100">
+  <div class="studio-shell flex h-[100dvh] overflow-hidden text-ink">
     <AppSidebar />
     <div class="flex min-w-0 flex-1 flex-col">
       <AppHeader @open-nav="onOpenNav" />
@@ -81,7 +83,7 @@ function onCloseNav() {
       >
         <div class="flex items-start gap-3">
           <p class="flex-1">{{ item.text }}</p>
-          <button class="cursor-pointer text-zinc-400" type="button" aria-label="Dismiss" @click="platform.dismissToast(item.id)">
+          <button class="cursor-pointer text-zinc-400" type="button" :aria-label="t('layout.dismiss')" @click="platform.dismissToast(item.id)">
             <X :size="16" />
           </button>
         </div>

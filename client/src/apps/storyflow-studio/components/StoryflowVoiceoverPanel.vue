@@ -482,7 +482,7 @@ watch(
     <div class="flex flex-col gap-4 px-4 pb-4 pt-3">
       <section
         class="overflow-hidden"
-        :class="recordingState === 'recording' ? 'border-rose-500/35' : 'border-zinc-800/90'"
+        :class="recordingState === 'recording' ? 'border-rose-500/35' : 'border-line/90'"
       >
         <div class="mb-3 flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2 text-xs text-zinc-400">
@@ -608,7 +608,7 @@ watch(
             {{ t('common.deleteAll') }}
           </button>
         </div>
-        <div v-if="narrationClips.length === 0" class="rounded-xl border border-dashed border-zinc-800 px-3 py-4 text-center text-xs text-zinc-500">
+        <div v-if="narrationClips.length === 0" class="rounded-xl border border-dashed border-line px-3 py-4 text-center text-xs text-zinc-500">
           {{ t('storyflow.voiceover.noProjectTracks') }}
         </div>
         <div v-else class="space-y-2" role="listbox">

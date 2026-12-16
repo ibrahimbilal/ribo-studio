@@ -19,7 +19,7 @@ const { t } = useI18n()
         :key="segment.id"
         type="button"
         class="flex flex-col cursor-pointer shrink-0 rounded-lg border bg-inset p-1 text-start"
-        :class="store.selectedSegmentId === segment.id ? 'border-zinc-200' : 'border-zinc-800'"
+        :class="store.selectedSegmentId === segment.id ? 'border-brand' : 'border-line'"
         @click="store.selectSegment(segment.id)"
       >
         <div class="relative h-12 w-8 overflow-hidden rounded bg-zinc-900">

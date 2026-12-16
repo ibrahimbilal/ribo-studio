@@ -76,7 +76,7 @@ const progressWidth = computed(() => {
 const cardClass = computed(() => ({
   'border-brand ring-1 ring-brand/40': props.playing,
   'border-zinc-300': props.selected && !props.playing,
-  'border-zinc-800': !props.selected && !props.playing,
+  'border-line': !props.selected && !props.playing,
 }))
 </script>
 
@@ -175,7 +175,7 @@ const cardClass = computed(() => ({
         </div>
         <slot name="below-meta" />
         <p v-if="errorMessage" class="mt-0.5 text-xs text-amber-200">{{ errorMessage }}</p>
-        <div v-if="$slots.body" class="mt-3 space-y-3 border-t border-zinc-800/80 pt-3">
+        <div v-if="$slots.body" class="mt-3 space-y-3 border-t border-line/80 pt-3">
           <slot name="body" />
         </div>
       </div>

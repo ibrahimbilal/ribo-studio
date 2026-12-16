@@ -61,7 +61,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
       :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+      <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('common.project') }}</span>
           <input

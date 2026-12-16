@@ -89,7 +89,7 @@ const resultDimensions = computed(() => {
       </div>
       <div
         v-if="resultDimensions"
-        class="mt-3 rounded-lg border border-zinc-800 bg-inset p-3"
+        class="mt-3 rounded-lg border border-line bg-inset p-3"
         aria-live="polite"
       >
         <p class="text-xs font-medium text-zinc-400 mb-2">{{ t('upscaler.settings.factorResultLabel') }}
@@ -107,7 +107,7 @@ const resultDimensions = computed(() => {
       </div>
       <p
         v-else
-        class="mt-3 rounded-lg border border-dashed border-zinc-800 bg-inset/50 px-3 py-2.5 text-center text-xs leading-relaxed text-zinc-500"
+        class="mt-3 rounded-lg border border-dashed border-line bg-inset/50 px-3 py-2.5 text-center text-xs leading-relaxed text-zinc-500"
       >
         {{ t('upscaler.settings.factorResultPickImage') }}
       </p>

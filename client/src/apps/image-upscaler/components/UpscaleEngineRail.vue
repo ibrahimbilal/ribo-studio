@@ -80,7 +80,7 @@ function selectEngine(id: UpscaleEngineId): void {
 
   <div
     v-if="showBar"
-    class="settings-tabs grid grid-cols-2 gap-1 border-b border-zinc-800 px-3 py-3"
+    class="settings-tabs grid grid-cols-2 gap-1 border-b border-line px-3 py-3"
     :class="variant === 'bar' ? barHideClass : variant === 'responsive' ? barHideClass : ''"
     role="radiogroup"
     :aria-label="t('upscaler.settings.engine')"

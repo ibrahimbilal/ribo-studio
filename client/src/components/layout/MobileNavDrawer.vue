@@ -83,13 +83,13 @@ function onNavigate() {
       <div class="drawer-scrim-enter absolute inset-0 bg-black/60" aria-hidden="true" @click="onBackdropClick" />
       <div
         ref="panelRef"
-        class="drawer-panel-enter absolute inset-y-0 start-0 flex h-full w-[min(280px,85vw)] flex-col border-e border-zinc-800 bg-chrome shadow-xl"
+        class="drawer-panel-enter absolute inset-y-0 start-0 flex h-full w-[min(280px,85vw)] flex-col border-e border-line bg-chrome shadow-xl"
         role="dialog"
         aria-modal="true"
         :aria-label="t('layout.navigation')"
       >
-        <div class="flex h-14 items-center justify-between border-b border-zinc-800 px-4">
-          <div class="flex min-w-0 items-center gap-2 text-zinc-100">
+        <div class="flex h-14 items-center justify-between border-b border-line px-4">
+          <div class="flex min-w-0 items-center gap-2 text-ink">
             <RouterLink
               :to="{ name: 'dashboard' }"
               class="focus-ring shrink-0 rounded-sm"
@@ -98,15 +98,18 @@ function onNavigate() {
             >
               <img src="/logo.png" alt="" class="h-8 w-8 object-contain" />
             </RouterLink>
-            <span class="truncate text-sm font-black tracking-[0.06em]">Ribo Studio</span>
+            <span class="truncate text-sm font-black tracking-[0.06em]">{{ t('shell.productName') }}</span>
           </div>
           <button class="btn p-0 size-8 cursor-pointer" type="button" :aria-label="t('common.closeMenu')" @click="emit('close')">
             <X :size="20" />
           </button>
         </div>
-        <nav class="flex flex-col gap-1 p-3">
+        <nav class="flex flex-col gap-3 p-3" :aria-label="t('shell.mainNav')">
+          <p class="px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+            {{ t('shell.workspace') }}
+          </p>
           <RouterLink
-            v-for="item in navItems"
+            v-for="item in navItems.filter((entry) => entry.path === '/')"
             :key="item.path"
             :to="item.path"
             class="nav-link focus-ring flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold"
@@ -114,8 +117,28 @@ function onNavigate() {
             :aria-current="isActive(item.path) ? 'page' : undefined"
             :class="
               isActive(item.path)
-                ? 'nav-link--active bg-brand/15 text-brand'
-                : 'text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100'
+                ? 'nav-link--active bg-brand text-white'
+                : 'text-muted hover:bg-white/5 hover:text-ink'
+            "
+            @click="onNavigate"
+          >
+            <component :is="item.icon" :size="18" />
+            {{ navLabel(item.path) }}
+          </RouterLink>
+          <p class="px-3 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+            {{ t('shell.creativeTools') }}
+          </p>
+          <RouterLink
+            v-for="item in navItems.filter((entry) => entry.path !== '/')"
+            :key="item.path"
+            :to="item.path"
+            class="nav-link focus-ring flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold"
+            :aria-label="navLabel(item.path)"
+            :aria-current="isActive(item.path) ? 'page' : undefined"
+            :class="
+              isActive(item.path)
+                ? 'nav-link--active bg-brand text-white'
+                : 'text-muted hover:bg-white/5 hover:text-ink'
             "
             @click="onNavigate"
           >
@@ -123,9 +146,9 @@ function onNavigate() {
             {{ navLabel(item.path) }}
           </RouterLink>
         </nav>
-        <div class="mt-auto border-t border-zinc-800 p-3">
+        <div class="mt-auto border-t border-line p-3">
           <button
-            class="nav-link focus-ring flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100"
+            class="nav-link focus-ring flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-white/5 hover:text-ink"
             type="button"
             @click="openSettings"
           >

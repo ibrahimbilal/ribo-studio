@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
       >
         <div
           ref="panelRef"
-          class="global-settings-modal flex w-[min(56rem,calc(100vw-2rem))] max-h-[min(86vh,100%)] flex-col overflow-hidden rounded-xl border border-line bg-elevated shadow-[var(--shadow-overlay)]"
+          class="global-settings-modal flex w-[min(56rem,calc(100vw-2rem))] max-h-[min(86vh,100%)] flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-[var(--shadow-overlay)]"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId"
@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
               <button
                 v-for="item in categories"
                 :key="item.id"
-                class="focus-ring flex cursor-pointer items-center gap-[0.55rem] rounded-[0.55rem] p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold text-muted hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink"
+                class="focus-ring flex cursor-pointer items-center gap-[0.55rem] rounded-xl p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold text-muted hover:bg-white/5 hover:text-ink"
                 type="button"
                 :class="
                   store.activeCategory === item.id

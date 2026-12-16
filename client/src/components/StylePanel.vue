@@ -96,7 +96,7 @@ function setTitleHideAfterEnabled(enabled: boolean) {
 </script>
 
 <template>
-  <aside class="min-h-0 overflow-y-auto border-zinc-800">
+  <aside class="min-h-0 overflow-y-auto border-line">
     <SettingsAccordion v-show="showLook" :title="t('ranking.style.presets')" open>
         <div class="grid grid-cols-2 gap-2">
           <button
@@ -424,7 +424,7 @@ function setTitleHideAfterEnabled(enabled: boolean) {
         v-model:normalize="store.style.video.normalize"
         v-model:original-volume="store.style.video.originalVolume"
       />
-      <div class="space-y-2 border-t border-zinc-800 pt-3">
+      <div class="space-y-2 border-t border-line pt-3">
         <p class="section-label">{{ t('ranking.style.backgroundMusic') }}</p>
         <AudioFileField
           :file-name="store.musicName"

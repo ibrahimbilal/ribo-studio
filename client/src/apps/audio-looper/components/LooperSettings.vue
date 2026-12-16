@@ -56,8 +56,8 @@ function setBitrate(value: string): void {
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="shrink-0 border-b border-zinc-800 px-4 pb-0 pt-4 lg:border-b-0 lg:pb-3">
-      <h2 class="text-sm font-bold text-zinc-100">{{ t('looper.settings.title') }}</h2>
+    <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 lg:border-b-0 lg:pb-3">
+      <h2 class="text-sm font-bold text-ink">{{ t('looper.settings.title') }}</h2>
       <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
     </div>
     <div class="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-4">

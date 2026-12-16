@@ -28,7 +28,7 @@ const { t } = useI18n()
       :inert="!store.soundEffectsEnabled"
     >
       <div class="settings-reveal__inner space-y-4 pt-3">
-        <div class="space-y-3 border-t border-zinc-800/80 pt-4">
+        <div class="space-y-3 border-t border-line/80 pt-4">
           <h3 class="section-label text-zinc-300">{{ t(S('settings.soundEffects.librarySection')) }}</h3>
           <p class="text-xs text-zinc-500">{{ t(S('settings.soundEffects.librarySectionHint')) }}</p>
           <ScreensaverSoundEffectsLibrarySection />

@@ -52,8 +52,8 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
               class="flex w-full overflow-hidden rounded-md border transition-colors"
               :class="
                 store.scene.backgroundAssetId === asset.id
-                  ? 'border-amber-500/80 ring-1 ring-amber-500/40'
-                  : 'border-zinc-700 hover:border-zinc-500'
+                  ? 'border-brand ring-1 ring-brand/40'
+                  : 'border-line hover:border-line-strong'
               "
               type="button"
               :title="asset.name"

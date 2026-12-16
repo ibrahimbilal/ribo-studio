@@ -2,6 +2,7 @@
 import { Clock, FileOutput, MonitorPlay, Repeat, SixteenthNotes, SlidersHorizontal } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
+import AppEmptyState from '../../components/ui/AppEmptyState.vue'
 import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
 import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
@@ -55,9 +56,12 @@ watch(hasSource, (has) => {
     >
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
         <LooperPreview v-if="hasSource" class="min-h-0 flex-1 overflow-y-auto" />
-        <div v-else class="grid min-h-0 flex-1 place-items-center px-6 text-center text-sm text-zinc-500">
-          {{ t('looper.emptyPreview') }}
-        </div>
+        <AppEmptyState
+          v-else
+          class="grid min-h-0 flex-1 place-items-center"
+          :title="t('looper.tabPreview')"
+          :text="t('looper.emptyPreview')"
+        />
       </div>
       <AppStudioExportBar :status="store.exportStatusLabel">
         <template #actions>

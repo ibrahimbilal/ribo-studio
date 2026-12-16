@@ -86,10 +86,10 @@ async function openLogs(): Promise<void> {
   <div>
     <h3 class="section-label">{{ t('about.section') }}</h3>
     <SettingsRow :label="t('about.application')">
-      <span class="text-sm text-zinc-100">Ribo Studio</span>
+      <span class="text-sm text-ink">{{ t('shell.productName') }}</span>
     </SettingsRow>
     <SettingsRow :label="t('about.version')" :hint="t('about.versionHint')">
-      <span class="text-sm text-zinc-100">v{{ info?.version || APP_VERSION }}</span>
+      <span class="text-sm text-ink">v{{ info?.version || APP_VERSION }}</span>
     </SettingsRow>
 
     <h3 class="section-label mt-6">{{ t('about.system') }}</h3>
