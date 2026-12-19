@@ -502,12 +502,10 @@ input[type='color'] {
   }
 
   .studio-panel {
-    border: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent);
     background: var(--color-elevated);
   }
 
   .studio-stage {
-    border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
     background: var(--color-inset);
   }
 

@@ -727,7 +727,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border border-line bg-inset">
+  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border-t border-line bg-inset">
     <div class="shrink-0 border-b border-line px-4 py-2">
       <StoryflowPreviewControls />
     </div>

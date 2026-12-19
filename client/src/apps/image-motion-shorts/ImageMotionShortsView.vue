@@ -72,12 +72,12 @@ onBeforeUnmount(() => {
     <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
 
     <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-      <div class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_360px]">
-        <div class="studio-panel min-h-0 overflow-hidden xl:flex" :class="tab === 'source' ? 'flex' : 'hidden'">
+      <div class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
+        <div class="studio-panel min-h-0 overflow-hidden xl:flex border-white/5 xl:border-e" :class="tab === 'source' ? 'flex' : 'hidden'">
           <ImageMediaLibrary class="h-full w-full" />
         </div>
 
-        <div class="flex min-h-0 min-w-0 flex-col overflow-hidden" :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'">
+        <div class="flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e" :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'">
           <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
             <ImageMotionPreview class="h-full w-full" />
           </div>

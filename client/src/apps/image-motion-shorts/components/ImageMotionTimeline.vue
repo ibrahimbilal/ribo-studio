@@ -8,7 +8,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="studio-panel hidden xl:flex min-h-0 shrink-0 flex-col gap-2 p-3">
+  <div class="studio-panel hidden xl:flex min-h-0 shrink-0 flex-col gap-2 p-3 border-t border-white/5">
     <div class="flex items-center justify-between text-xs text-zinc-500">
       <span class="section-label">{{ t('imageMotion.timeline.title') }}</span>
       <span class="tabular-nums text-zinc-300">{{ formatClock(store.duration) }}</span>

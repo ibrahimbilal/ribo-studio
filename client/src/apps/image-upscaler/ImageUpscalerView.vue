@@ -38,7 +38,7 @@ watch(hasImages, (has) => {
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
       :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
       <div class="shrink-0 space-y-3 border-b border-line p-4">
@@ -92,7 +92,7 @@ watch(hasImages, (has) => {
     </section>
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s"
       :class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
       <div class="shrink-0 border-b border-line pb-0 lg:border-b-0">
@@ -113,7 +113,7 @@ watch(hasImages, (has) => {
     </div>
 
     <aside
-      class="relative z-30 hidden h-full w-16 shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell lg:flex"
+      class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell lg:flex"
     >
       <UpscaleEngineRail variant="rail" />
     </aside>

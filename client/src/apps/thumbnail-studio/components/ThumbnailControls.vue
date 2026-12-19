@@ -69,7 +69,7 @@ function onExportSizeKey(key: string): void {
 </script>
 
 <template>
-  <aside class="studio-panel flex h-full min-h-0 w-full shrink-0 flex-col lg:w-[360px] lg:max-w-[360px] lg:flex-none">
+  <aside class="studio-panel flex h-full min-h-0 w-full shrink-0 flex-col lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s">
     <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 lg:border-b-0 lg:pb-3">
       <h2 class="text-sm font-bold text-ink">{{ t('thumbnail.settings.title') }}</h2>
       <AppSettingsTabs v-model="group" :items="inspectorTabs" variant="bar" />
