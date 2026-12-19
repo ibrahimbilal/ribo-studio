@@ -7,8 +7,8 @@ import { X } from '@/lib/riboIcons'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppSidebar from './components/layout/AppSidebar.vue'
 import { SidebarInset, SidebarProvider } from './components/shadcn/sidebar'
-import { SIDEBAR_COOKIE_NAME } from './components/shadcn/sidebar/utils'
 import MobileNavDrawer from './components/layout/MobileNavDrawer.vue'
+import { persistMainSidebarOpen, resolveMainSidebarOpen } from './lib/mainSidebarState'
 import GlobalSettingsModal from './components/settings/GlobalSettingsModal.vue'
 import StudioAlertHost from './components/studio/StudioAlertHost.vue'
 import { resumePersistedRenderJobs } from './lib/resumePersistedRenderJobs'
@@ -28,16 +28,22 @@ const router = useRouter()
 const navTrigger = ref<HTMLElement | null>(null)
 const restoredLastApp = ref(false)
 
-function readSidebarOpenFromCookie(): boolean {
-  if (typeof document === 'undefined') return true
-  return !document.cookie.includes(`${SIDEBAR_COOKIE_NAME}=false`)
-}
+const sidebarOpen = ref(resolveMainSidebarOpen(route.path))
 
-const sidebarOpen = ref(readSidebarOpenFromCookie())
+function applySidebarForPath(path: string) {
+  sidebarOpen.value = resolveMainSidebarOpen(path)
+}
 
 const documentDir = computed(() => appLanguageMeta(globalSettings.general.language).dir)
 
+router.afterEach((to) => {
+  applySidebarForPath(to.path)
+})
+
 onMounted(() => {
+  void router.isReady().then(() => {
+    applySidebarForPath(route.path)
+  })
   void globalSettings.hydrate().then(async () => {
     await router.isReady()
     await nextTick()
@@ -54,13 +60,11 @@ watch(
   { immediate: true },
 )
 
-watch(
-  () => route.path,
-  (path) => {
-    sidebarOpen.value = path === '/'
-  },
-  { immediate: true },
-)
+function onSidebarOpenUpdate(open: boolean) {
+  sidebarOpen.value = open
+  persistMainSidebarOpen(route.path, open)
+  platform.syncMainSidebarOpen(open)
+}
 
 function maybeRestoreLastApp(): void {
   if (restoredLastApp.value) return
@@ -87,8 +91,9 @@ function onCloseNav() {
   <ConfigProvider :dir="documentDir">
     <TooltipProvider>
       <SidebarProvider
-        v-model:open="sidebarOpen"
+        :open="sidebarOpen"
         class="studio-shell h-[100dvh] min-h-0 overflow-hidden text-ink"
+        @update:open="onSidebarOpenUpdate"
         :style="{
           '--sidebar-width': '13.875rem',
           '--sidebar-width-icon': '3.75rem',
