@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Copy, ExternalLink, FolderOpen } from '@lucide/vue'
+import { Copy, ExternalLink, FolderOpen } from '@/lib/riboIcons'
 import { useI18n } from '../../i18n'
 import { APP_VERSION } from '../../lib/appVersion'
 import * as api from '../../lib/api'

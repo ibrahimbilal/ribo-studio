@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import {
   MAX_SCENE_DURATION_SEC,
@@ -10,6 +10,8 @@ import {
 import { STORYFLOW_TRANSITION_KINDS } from '@shared/storyflowTransition'
 import ColorField from '../../../components/ColorField.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 
@@ -23,6 +25,13 @@ const sceneBackground = computed({
   get: () => sceneBackgroundColor(store.scene),
   set: (value: string) => store.setActiveSceneBackgroundColor(value),
 })
+
+const sceneTransitionOptions = computed(() =>
+  STORYFLOW_TRANSITION_KINDS.map((kind) => ({
+    value: kind,
+    label: t(`storyflow.scenes.transition_${kind}`),
+  })),
+)
 
 async function onBackgroundFiles(files: File[]): Promise<void> {
   if (!files.length || backgroundUploading.value) return
@@ -92,44 +101,42 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
 
     <label class="block">
       <span class="section-label mb-1 block">{{ t('storyflow.scenes.duration') }}</span>
-      <input
-        class="field w-full"
-        type="number"
+      <StudioNumberField
+        class="w-full"
+        :model-value="store.scene.durationSec"
         :min="MIN_SCENE_DURATION_SEC"
         :max="MAX_SCENE_DURATION_SEC"
         :step="SCENE_DURATION_STEP_SEC"
-        :value="store.scene.durationSec"
-        @input="store.setActiveSceneDuration(Number(($event.target as HTMLInputElement).value))"
+        :aria-label="t('storyflow.scenes.duration')"
+        @update:model-value="store.setActiveSceneDuration($event)"
       />
     </label>
     <label class="block">
       <span class="section-label mb-1 block">{{ t('storyflow.scenes.transition') }}</span>
-      <select
-        class="field w-full"
-        :value="store.scene.transition ?? 'cut'"
-        @change="
+      <StudioSelect
+        :model-value="store.scene.transition ?? 'cut'"
+        :options="sceneTransitionOptions"
+        trigger-class="field w-full"
+        :aria-label="t('storyflow.scenes.transition')"
+        @update:model-value="
           store.patchSceneTransition(store.doc.activeSceneId, {
-            transition: ($event.target as HTMLSelectElement).value as (typeof STORYFLOW_TRANSITION_KINDS)[number],
+            transition: $event as (typeof STORYFLOW_TRANSITION_KINDS)[number],
           })
         "
-      >
-        <option v-for="kind in STORYFLOW_TRANSITION_KINDS" :key="kind" :value="kind">
-          {{ t(`storyflow.scenes.transition_${kind}`) }}
-        </option>
-      </select>
+      />
     </label>
     <label v-if="store.scene.transition && store.scene.transition !== 'cut'" class="block">
       <span class="section-label mb-1 block">{{ t('storyflow.scenes.transitionDuration') }}</span>
-      <input
-        class="field w-full"
-        type="number"
-        min="0.1"
-        max="3"
-        step="0.1"
-        :value="store.scene.transitionDurationSec ?? 0.5"
-        @input="
+      <StudioNumberField
+        class="w-full"
+        :model-value="store.scene.transitionDurationSec ?? 0.5"
+        :min="0.1"
+        :max="3"
+        :step="0.1"
+        :aria-label="t('storyflow.scenes.transitionDuration')"
+        @update:model-value="
           store.patchSceneTransition(store.doc.activeSceneId, {
-            transitionDurationSec: Number(($event.target as HTMLInputElement).value),
+            transitionDurationSec: $event,
           })
         "
       />

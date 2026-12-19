@@ -3,7 +3,9 @@ import type { Component } from 'vue'
 import { computed, ref } from 'vue'
 import { AUDIO_LOOPER_BITRATES, AUDIO_LOOPER_FORMATS, type AudioLooperFormat, type AudioLooperLoopMode } from '@shared/audioLooper'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
-import AppSettingsTabs from '../../../components/ui/AppSettingsTabs.vue'
+import AppSettingsTabs from '../../../components/studio/AppSettingsTabs.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import { useI18n, type MessageKey } from '../../../i18n'
 import { formatDurationLabelI18n } from '../../../lib/formatDurationLabelI18n'
 import { useAudioLooperStore } from '../stores/audioLooper'
@@ -52,6 +54,13 @@ function setFormat(value: string): void {
 function setBitrate(value: string): void {
   store.mp3Bitrate = Number(value) as (typeof AUDIO_LOOPER_BITRATES)[number]
 }
+
+const formatOptions = computed(() =>
+  AUDIO_LOOPER_FORMATS.map((item) => ({ value: item, label: item.toUpperCase() })),
+)
+const mp3BitrateOptions = computed(() =>
+  AUDIO_LOOPER_BITRATES.map((rate) => ({ value: String(rate), label: `${rate} kbps` })),
+)
 </script>
 
 <template>
@@ -78,7 +87,7 @@ function setBitrate(value: string): void {
           <div class="space-y-1">
             <label class="text-xs text-zinc-500">{{ t('looper.settings.customMinutes') }}</label>
             <div class="flex gap-2">
-              <input v-model.number="customMinutes" class="field flex-1" type="number" min="5" max="600" step="1" />
+              <StudioNumberField v-model="customMinutes" class="min-w-0 flex-1" :min="5" :max="600" :step="1" :aria-label="t('looper.settings.customMinutes')" />
               <button class="btn btn-ghost cursor-pointer" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</button>
             </div>
             <p class="text-xs text-zinc-500">{{ t('looper.settings.outputDuration', { label: outputDurationLabel }) }}</p>
@@ -163,15 +172,23 @@ function setBitrate(value: string): void {
         <div v-else key="output" class="space-y-3">
           <label class="block">
             <span class="mb-1 block text-xs text-zinc-500">{{ t('looper.settings.format') }}</span>
-            <select class="field" :value="store.format" @change="setFormat(($event.target as HTMLSelectElement).value)">
-              <option v-for="item in AUDIO_LOOPER_FORMATS" :key="item" :value="item">{{ item.toUpperCase() }}</option>
-            </select>
+            <StudioSelect
+              :model-value="store.format"
+              :options="formatOptions"
+              trigger-class="field w-full"
+              :aria-label="t('looper.settings.format')"
+              @update:model-value="setFormat"
+            />
           </label>
           <label v-if="store.format === 'mp3'" class="block">
             <span class="mb-1 block text-xs text-zinc-500">{{ t('looper.settings.mp3Bitrate') }}</span>
-            <select class="field" :value="store.mp3Bitrate" @change="setBitrate(($event.target as HTMLSelectElement).value)">
-              <option v-for="rate in AUDIO_LOOPER_BITRATES" :key="rate" :value="rate">{{ rate }} kbps</option>
-            </select>
+            <StudioSelect
+              :model-value="String(store.mp3Bitrate)"
+              :options="mp3BitrateOptions"
+              trigger-class="field w-full"
+              :aria-label="t('looper.settings.mp3Bitrate')"
+              @update:model-value="setBitrate"
+            />
             <p class="mt-1 text-xs text-zinc-500">{{ store.mp3BitrateHint }}</p>
           </label>
           <p v-else-if="store.format === 'wav'" class="text-xs text-zinc-500">{{ t('looper.settings.wavHint') }}</p>

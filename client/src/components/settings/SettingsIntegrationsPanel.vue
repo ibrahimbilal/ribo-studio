@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { EllipsisVertical, RefreshCw, Star } from '@lucide/vue'
+import { EllipsisVertical, RefreshCw, Star } from '@/lib/riboIcons'
 import {
   getDefaultSubscribeChannelId,
   listSubscribeChannelPreferences,
@@ -20,7 +20,8 @@ import { findProjectsReferencingChannel } from '../../lib/youtubeChannelProjectR
 import { useI18n } from '../../i18n'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
 import { usePlatformStore } from '../../stores/platform'
-import AppDialog from '../ui/AppDialog.vue'
+import AppAlertDialog from '../studio/AppAlertDialog.vue'
+import { Skeleton } from '@/components/shadcn/skeleton'
 import SettingsRow from './SettingsRow.vue'
 
 const store = useGlobalSettingsStore()
@@ -315,54 +316,65 @@ const ffprobePath = computed(() => engines.value?.enginePaths?.ffprobe ?? null)
         {{ t('settingsExtra.integrationsDetectEngines') }}
       </button>
     </div>
-    <SettingsRow :label="t('settingsExtra.integrationsFfmpeg')" :hint="ffmpegPath || undefined">
-      <span class="max-w-[16rem] truncate text-end text-xs text-zinc-300">
-        {{ engines?.ffmpegVersion || (enginesLoading ? t('settingsExtra.integrationsDetecting') : t('common.unavailable')) }}
-      </span>
-    </SettingsRow>
-    <SettingsRow :label="t('settingsExtra.integrationsFfprobe')" :hint="ffprobePath || undefined">
-      <span class="max-w-[16rem] truncate text-end text-xs text-zinc-300">
-        {{ engines?.ffprobeVersion || (enginesLoading ? t('settingsExtra.integrationsDetecting') : t('common.unavailable')) }}
-      </span>
-    </SettingsRow>
-    <SettingsRow :label="t('settingsExtra.integrationsAiUpscaling')">
-      <span class="max-w-[16rem] text-end text-xs text-zinc-300">
-        {{
-          (engines?.upscalerEngines || [])
-            .map((e) => `${e.label}${e.available ? '' : t('settingsExtra.integrationsEncoderOff')}`)
-            .join(', ') || '—'
-        }}
-      </span>
-    </SettingsRow>
-    <SettingsRow :label="t('settingsExtra.integrationsHwEncoders')" :hint="t('settingsExtra.integrationsHwEncodersHint')">
-      <span class="max-w-[16rem] text-end text-xs text-zinc-300">
-        {{ (engines?.hardwareEncoders || []).map((e) => e.label).join(', ') || t('settingsExtra.integrationsNoneDetected') }}
-      </span>
-    </SettingsRow>
+    <div v-if="enginesLoading && !engines" class="space-y-3" aria-busy="true">
+      <Skeleton class="h-12 w-full" />
+      <Skeleton class="h-12 w-full" />
+      <Skeleton class="h-12 w-4/5" />
+    </div>
+    <template v-else>
+      <SettingsRow :label="t('settingsExtra.integrationsFfmpeg')" :hint="ffmpegPath || undefined">
+        <span class="max-w-[16rem] truncate text-end text-xs text-zinc-300">
+          {{ engines?.ffmpegVersion || (enginesLoading ? t('settingsExtra.integrationsDetecting') : t('common.unavailable')) }}
+        </span>
+      </SettingsRow>
+      <SettingsRow :label="t('settingsExtra.integrationsFfprobe')" :hint="ffprobePath || undefined">
+        <span class="max-w-[16rem] truncate text-end text-xs text-zinc-300">
+          {{ engines?.ffprobeVersion || (enginesLoading ? t('settingsExtra.integrationsDetecting') : t('common.unavailable')) }}
+        </span>
+      </SettingsRow>
+      <SettingsRow :label="t('settingsExtra.integrationsAiUpscaling')">
+        <span class="max-w-[16rem] text-end text-xs text-zinc-300">
+          {{
+            (engines?.upscalerEngines || [])
+              .map((e) => `${e.label}${e.available ? '' : t('settingsExtra.integrationsEncoderOff')}`)
+              .join(', ') || '—'
+          }}
+        </span>
+      </SettingsRow>
+      <SettingsRow :label="t('settingsExtra.integrationsHwEncoders')" :hint="t('settingsExtra.integrationsHwEncodersHint')">
+        <span class="max-w-[16rem] text-end text-xs text-zinc-300">
+          {{ (engines?.hardwareEncoders || []).map((e) => e.label).join(', ') || t('settingsExtra.integrationsNoneDetected') }}
+        </span>
+      </SettingsRow>
+    </template>
     <p class="mt-2 text-xs text-zinc-500">
       {{ t('settingsExtra.integrationsPathsFootnote') }}
     </p>
 
-    <AppDialog :open="removeOpen" :title="t('settingsExtra.integrationsRemoveTitle')" @cancel="removeOpen = false">
-      <p class="text-sm text-zinc-300">
+    <AppAlertDialog
+      :open="removeOpen"
+      :title="t('settingsExtra.integrationsRemoveTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.remove')"
+      destructive
+      @cancel="removeOpen = false"
+      @confirm="confirmRemove"
+    >
+      <p class="text-sm text-muted-foreground">
         {{ t('settingsExtra.integrationsRemoveIntro') }}
-        <strong class="text-zinc-100">{{ removeTarget?.channelName }}</strong>
+        <strong class="text-foreground">{{ removeTarget?.channelName }}</strong>
         {{ t('settingsExtra.integrationsRemoveFromRegistry') }}
       </p>
-      <p class="mt-2 text-xs text-zinc-500">
+      <p class="mt-2 text-xs text-muted-foreground">
         {{ t('settingsExtra.integrationsRemoveCacheNote') }}
       </p>
-      <div v-if="removeRefs.length" class="mt-3 rounded-lg bg-inset p-2 text-xs text-amber-200">
+      <div v-if="removeRefs.length" class="mt-3 rounded-lg bg-muted/40 p-2 text-xs text-amber-200">
         <p class="font-semibold">{{ t('settingsExtra.integrationsReferencedBy', { n: removeRefs.length }) }}</p>
         <ul class="mt-1 list-disc ps-4 text-amber-100/90">
           <li v-for="ref in removeRefs.slice(0, 6)" :key="ref.projectId">{{ ref.projectName }}</li>
         </ul>
         <p class="mt-1">{{ t('settingsExtra.integrationsRefsPreserve') }}</p>
       </div>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="removeOpen = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmRemove">{{ t('common.remove') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
   </div>
 </template>

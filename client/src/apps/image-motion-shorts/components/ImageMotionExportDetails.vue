@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
-import AppExportStatusPanel from '../../../components/ui/AppExportStatusPanel.vue'
+import AppExportStatusPanel from '../../../components/studio/AppExportStatusPanel.vue'
 import { formatClock } from '../../../lib/format'
 import { useImageMotionStore } from '../stores/imageMotion'
 

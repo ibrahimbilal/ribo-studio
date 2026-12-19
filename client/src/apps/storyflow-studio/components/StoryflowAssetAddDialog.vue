@@ -2,7 +2,7 @@
 import { STORYFLOW_SHAPE_KINDS, type StoryflowShapeKind } from '@shared/storyflowProject'
 import { STORYFLOW_IMPORT_AUDIO_EXTENSIONS } from '@shared/storyflowVoiceover'
 import { inject, ref, watch } from 'vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import { useI18n } from '../../../i18n'
 import { isComingSoonAssetMode, type StoryflowAssetAddMode } from '../lib/storyflowAssetTypes'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from '@lucide/vue'
+import { Plus } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { useCardReorder } from '../../../composables/useCardReorder'

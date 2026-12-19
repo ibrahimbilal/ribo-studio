@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight } from '@lucide/vue'
+import { ArrowRight } from '@/lib/riboIcons'
 import type { Component } from 'vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -49,15 +49,15 @@ const compactMarkClass = computed(() => {
           {{ label }}
           <ArrowRight
             :size="21"
-            class="text-muted transition-[transform,color] duration-200 group-hover:text-brand rtl:rotate-180 rtl:group-hover:rotate-180"
+            class="text-subtle transition-[transform,color] duration-200 group-hover:text-brand rtl:rotate-180 rtl:group-hover:rotate-180"
           />
         </h3>
         <p
-          class="mt-2.5 line-clamp-2 max-w-[225px] text-[10px] leading-[1.8] text-muted min-[1500px]:text-xs"
+          class="mt-2.5 line-clamp-2 max-w-[225px] text-[10px] leading-[1.8] text-subtle min-[1500px]:text-xs"
         >
           {{ description }}
         </p>
-        <span class="mt-[19px] inline-flex rounded border border-line px-[7px] py-1 text-[8px] text-muted">
+        <span class="mt-[19px] inline-flex rounded border border-line px-[7px] py-1 text-[8px] text-subtle">
           {{ badge }}
         </span>
       </div>
@@ -71,12 +71,12 @@ const compactMarkClass = computed(() => {
         </span>
         <ArrowRight
           :size="17"
-          class="text-muted opacity-70 transition-[transform,color,opacity] duration-200 group-hover:text-brand group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:rotate-180"
+          class="text-subtle opacity-70 transition-[transform,color,opacity] duration-200 group-hover:text-brand group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:rotate-180"
         />
       </div>
       <h3 class="mt-[17px] text-sm font-semibold tracking-[-0.2px]">{{ label }}</h3>
       <p
-        class="mt-2 line-clamp-2 min-h-[33px] text-[9px] leading-[1.8] text-muted min-[1500px]:text-[11px]"
+        class="mt-2 line-clamp-2 min-h-[33px] text-[9px] leading-[1.8] text-subtle min-[1500px]:text-[11px]"
       >
         {{ description }}
       </p>

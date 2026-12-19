@@ -25,6 +25,7 @@
           if (resolved !== 'light' && resolved !== 'dark') resolved = 'dark'
           root.dataset.theme = resolved
           root.style.colorScheme = resolved
+          root.classList.toggle('dark', resolved === 'dark')
           if (appearance && appearance.density) root.dataset.density = appearance.density
           if (appearance && appearance.interfaceAnimations === false) root.dataset.uiAnimations = 'off'
           var accents = {
@@ -45,6 +46,9 @@
           root.style.setProperty('--color-brand-deep', p[2])
           root.style.setProperty('--color-brand-on', p[3])
           root.style.setProperty('--color-brand-surface', p[4])
+          root.style.setProperty('--primary', p[0])
+          root.style.setProperty('--primary-foreground', p[3])
+          root.style.setProperty('--ring', p[0])
           var meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', p[0])
         } catch (e) {}

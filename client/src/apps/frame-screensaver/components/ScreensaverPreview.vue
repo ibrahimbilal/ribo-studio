@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play } from '@lucide/vue'
+import { Pause, Play } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import { useScreensaverStore } from '../stores/screensaver'
 import { useI18n } from '../../../i18n'

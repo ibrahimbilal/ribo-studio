@@ -7,7 +7,7 @@ import {
   SixteenthNotes,
   Volume2,
   VolumeX,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AudioPreviewVolumeSlider from '../../../components/audio/AudioPreviewVolumeSlider.vue'
 import * as api from '../../../lib/api'

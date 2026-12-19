@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@lucide/vue'
+import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
@@ -100,7 +100,7 @@ watch(
   <section ref="root" class="flex min-h-0 flex-1 items-center justify-center bg-[#0b0c0f] p-4">
     <div
       ref="player"
-      class="preview-well relative flex max-h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 shadow-2xl"
+      class="preview-well relative flex max-h-full flex-col overflow-hidden rounded-lg border border-zinc-700 shadow-2xl"
       :class="fullscreen ? 'h-full w-full items-center justify-center rounded-none border-0' : 'h-full'"
       :style="fullscreen ? undefined : frameAspectStyle"
     >

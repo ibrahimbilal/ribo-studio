@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RotateCcw } from '@lucide/vue'
+import { RotateCcw } from '@/lib/riboIcons'
 import { formatHms } from '@shared/audioLooper'
 import { formatBytes, formatClock } from '../../../lib/format'
-import AppPanel from '../../../components/ui/AppPanel.vue'
+import AppPanel from '../../../components/studio/AppPanel.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { useI18n } from '../../../i18n'
 import { WAVEFORM_MAX_BYTES } from '../lib/waveform'
 import { useAudioLooperStore } from '../stores/audioLooper'
@@ -27,17 +28,15 @@ const durationRowLabel = computed(() =>
   store.trackCount >= 2 ? t('looper.preview.sequenceDuration') : t('looper.preview.sourceDuration'),
 )
 
-function onTrimStart(event: Event): void {
+function onTrimStart(value: number): void {
   const track = selected.value
   if (!track?.duration) return
-  const value = Number((event.target as HTMLInputElement).value)
   store.setTrim(track.id, value, track.trimEnd ?? track.duration)
 }
 
-function onTrimEnd(event: Event): void {
+function onTrimEnd(value: number): void {
   const track = selected.value
   if (!track?.duration) return
-  const value = Number((event.target as HTMLInputElement).value)
   store.setTrim(track.id, track.trimStart, value)
 }
 </script>
@@ -87,25 +86,27 @@ function onTrimEnd(event: Event): void {
         <label class="text-xs text-zinc-500" for="looper-trim-start">{{ t('looper.preview.start') }}</label>
         <label class="text-xs text-zinc-500" for="looper-trim-end">{{ t('looper.preview.end') }}</label>
         <div />
-        <input
+        <StudioNumberField
           id="looper-trim-start"
-          class="field tabular-nums"
-          type="number"
-          min="0"
+          class="w-full"
+          input-class="tabular-nums"
+          :model-value="selected.trimStart"
+          :min="0"
           :max="selected.duration"
-          step="0.1"
-          :value="selected.trimStart.toFixed(2)"
-          @change="onTrimStart"
+          :step="0.1"
+          :aria-label="t('looper.preview.start')"
+          @update:model-value="onTrimStart"
         />
-        <input
+        <StudioNumberField
           id="looper-trim-end"
-          class="field tabular-nums"
-          type="number"
-          min="0"
+          class="w-full"
+          input-class="tabular-nums"
+          :model-value="selected.trimEnd ?? selected.duration"
+          :min="0"
           :max="selected.duration"
-          step="0.1"
-          :value="(selected.trimEnd ?? selected.duration).toFixed(2)"
-          @change="onTrimEnd"
+          :step="0.1"
+          :aria-label="t('looper.preview.end')"
+          @update:model-value="onTrimEnd"
         />
         <button
           class="btn btn-ghost h-full min-h-0 self-stretch px-2"

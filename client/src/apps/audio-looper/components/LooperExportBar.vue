@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppExportAction from '../../../components/ui/AppExportAction.vue'
+import AppExportAction from '../../../components/studio/AppExportAction.vue'
 import { useI18n } from '../../../i18n'
 import { useAudioLooperStore } from '../stores/audioLooper'
 

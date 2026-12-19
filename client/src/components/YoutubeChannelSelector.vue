@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ExternalLink, Settings2, RefreshCcw } from '@lucide/vue'
+import { ExternalLink, Settings2, RefreshCcw } from '@/lib/riboIcons'
 import {
   listSubscribeChannelPreferences,
   onSubscribeChannelsChanged,
@@ -11,6 +11,7 @@ import {
   refreshYoutubeChannel,
   youtubeChannelAvatarImgSrc,
 } from '../lib/youtubeChannelLookup'
+import StudioSelect from './studio/StudioSelect.vue'
 import { useI18n } from '../i18n'
 import { useGlobalSettingsStore } from '../stores/globalSettings'
 import { usePlatformStore } from '../stores/platform'
@@ -51,9 +52,19 @@ const selectedAvatarSrc = computed(() =>
   youtubeChannelAvatarImgSrc(selected.value?.channelAvatarUrl, selected.value?.channelId),
 )
 
-function onSelect(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value.trim()
-  if (value) emit('update:modelValue', value)
+const channelOptions = computed(() => {
+  if (channels.value.length === 0) {
+    return [{ value: '', label: t('settingsExtra.youtubeSelectorEmpty') }]
+  }
+  return channels.value.map((channel) => ({
+    value: channel.channelId,
+    label: channel.channelName,
+  }))
+})
+
+function onSelect(value: string): void {
+  const id = value.trim()
+  if (id) emit('update:modelValue', id)
 }
 
 function openManage(): void {
@@ -141,18 +152,14 @@ async function refreshChannels(): Promise<void> {
         <ExternalLink :size="14" />
       </button>
     </div>
-    <select
-      class="field mt-2"
-      :value="modelValue ?? ''"
+    <StudioSelect
+      :model-value="modelValue ?? ''"
+      :options="channelOptions"
+      trigger-class="field mt-2 w-full"
       :disabled="disabled || channels.length === 0"
       :aria-label="t('settingsExtra.youtubeSelectorLabel')"
-      @change="onSelect"
-    >
-      <option v-if="channels.length === 0" value="">{{ t('settingsExtra.youtubeSelectorEmpty') }}</option>
-      <option v-for="channel in channels" :key="channel.channelId" :value="channel.channelId">
-        {{ channel.channelName }}
-      </option>
-    </select>
+      @update:model-value="onSelect"
+    />
 
     <div class="flex items-center gap-1">
       <button

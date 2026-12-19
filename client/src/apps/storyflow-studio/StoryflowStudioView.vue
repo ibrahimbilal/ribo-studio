@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@lucide/vue'
+import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import { useI18n } from '../../i18n'
 import StoryflowAssetPanel from './components/StoryflowAssetPanel.vue'
@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
       <AppMobileTabs v-model="tab" :items="tabs" />
 
       <aside
@@ -132,7 +132,7 @@ onBeforeUnmount(() => {
       </aside>
 
       <div
-        class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
         :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
       >
         <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">

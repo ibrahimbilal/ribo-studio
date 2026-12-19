@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RotateCcw } from '@lucide/vue'
+import { RotateCcw } from '@/lib/riboIcons'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { itemPreviewUrl, upscaleOutputCacheStamp } from '../lib/upscalerApi'

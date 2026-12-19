@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import type { HardwareAccelerationMode } from '@shared/globalSettings'
+import StudioNumberField from '../studio/StudioNumberField.vue'
+import StudioSelect from '../studio/StudioSelect.vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
 import { useI18n } from '../../i18n'
 import * as api from '../../lib/api'
@@ -14,10 +16,17 @@ const overview = ref<api.StorageOverview | null>(null)
 const encoders = ref<api.EncoderCatalog | null>(null)
 
 const hardwareOptions = computed(() => [
-  { id: 'auto' as const, label: t('performance.hwAuto') },
-  { id: 'enabled' as const, label: t('performance.hwEnabled') },
-  { id: 'disabled' as const, label: t('performance.hwDisabled') },
+  { value: 'auto', label: t('performance.hwAuto') },
+  { value: 'enabled', label: t('performance.hwEnabled') },
+  { value: 'disabled', label: t('performance.hwDisabled') },
 ])
+
+const cpuThreadLimit = computed({
+  get: () => store.performance.cpuThreadLimit,
+  set: (value: number) => {
+    store.patchPerformance({ cpuThreadLimit: Number.isFinite(value) ? Math.max(1, value) : 4 })
+  },
+})
 
 const detectedHardware = computed(() => {
   const list = encoders.value?.encoders.filter((item) => item.hardware && item.listed) ?? []
@@ -68,12 +77,11 @@ watch(
       :hint="t('performance.maxConcurrentHint')"
       :tooltip="t('performance.maxConcurrentTooltip')"
     >
-      <input
-        class="field w-20"
-        type="number"
-        :value="1"
+      <StudioNumberField
+        :model-value="1"
         disabled
         :aria-label="t('performance.maxConcurrent')"
+        input-class="min-w-[3rem]"
       />
     </SettingsRow>
 
@@ -86,43 +94,33 @@ watch(
       />
     </SettingsRow>
     <SettingsRow :label="t('performance.cpuLimit')" :hint="t('performance.cpuLimitHint')">
-      <input
-        class="field w-24"
-        type="number"
-        min="1"
-        max="16"
+      <StudioNumberField
+        v-model="cpuThreadLimit"
+        :min="1"
+        :max="16"
         :disabled="store.performance.autoCpuThreads"
-        :value="store.performance.cpuThreadLimit"
-        @change="
-          store.patchPerformance({
-            cpuThreadLimit: Number(($event.target as HTMLInputElement).value) || 4,
-          })
-        "
+        :aria-label="t('performance.cpuLimit')"
       />
     </SettingsRow>
     <SettingsRow :label="t('performance.hardware')" :hint="detectedHardware">
-      <select
-        class="field w-auto min-w-[9rem]"
-        :value="store.performance.hardwareAcceleration"
-        @change="
-          store.patchPerformance({
-            hardwareAcceleration: ($event.target as HTMLSelectElement).value as HardwareAccelerationMode,
-          })
+      <StudioSelect
+        :model-value="store.performance.hardwareAcceleration"
+        :options="hardwareOptions"
+        trigger-class="min-w-[9rem]"
+        :aria-label="t('performance.hardware')"
+        @update:model-value="
+          store.patchPerformance({ hardwareAcceleration: $event as HardwareAccelerationMode })
         "
-      >
-        <option v-for="option in hardwareOptions" :key="option.id" :value="option.id">{{ option.label }}</option>
-      </select>
+      />
     </SettingsRow>
 
     <h3 class="section-label mt-6">{{ t('performance.disk') }}</h3>
     <SettingsRow :label="t('performance.minFree')" :hint="t('performance.minFreeHint')">
-      <input
-        class="field w-24"
-        type="number"
-        min="0"
-        step="0.5"
-        :value="minFreeGb"
-        @change="minFreeGb = Number(($event.target as HTMLInputElement).value)"
+      <StudioNumberField
+        v-model="minFreeGb"
+        :min="0"
+        :step="0.5"
+        :aria-label="t('performance.minFree')"
       />
     </SettingsRow>
     <SettingsRow

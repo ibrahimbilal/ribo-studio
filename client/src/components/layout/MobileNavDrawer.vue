@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Settings, X } from '@lucide/vue'
+import { Settings, X } from '@/lib/riboIcons'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
@@ -118,7 +118,7 @@ function onNavigate() {
             :class="
               isActive(item.path)
                 ? 'nav-link--active bg-brand text-white'
-                : 'text-muted hover:bg-white/5 hover:text-ink'
+                : 'text-subtle hover:bg-white/5 hover:text-ink'
             "
             @click="onNavigate"
           >
@@ -138,7 +138,7 @@ function onNavigate() {
             :class="
               isActive(item.path)
                 ? 'nav-link--active bg-brand text-white'
-                : 'text-muted hover:bg-white/5 hover:text-ink'
+                : 'text-subtle hover:bg-white/5 hover:text-ink'
             "
             @click="onNavigate"
           >
@@ -148,7 +148,7 @@ function onNavigate() {
         </nav>
         <div class="mt-auto border-t border-line p-3">
           <button
-            class="nav-link focus-ring flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-white/5 hover:text-ink"
+            class="nav-link focus-ring flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-subtle hover:bg-white/5 hover:text-ink"
             type="button"
             @click="openSettings"
           >

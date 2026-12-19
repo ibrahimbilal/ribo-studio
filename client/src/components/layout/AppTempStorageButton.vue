@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BroomSparkles, Loader2 } from '@lucide/vue'
+import { BroomSparkles, Loader2 } from '@/lib/riboIcons'
 import { computed, onMounted, ref } from 'vue'
 import * as api from '../../lib/api'
 import { formatTempSize } from '../../lib/format'

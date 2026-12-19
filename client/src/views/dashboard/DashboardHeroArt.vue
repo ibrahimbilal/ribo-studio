@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, Image } from '@lucide/vue'
+import { AudioLines, Image } from '@/lib/riboIcons'
 import { useI18n } from '../../i18n'
 
 const { t } = useI18n()

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ScreensaverAudioAvailability } from '@shared/screensaverAudio'
 import { computed, toRef } from 'vue'
-import { Trash } from '@lucide/vue'
+import { Trash } from '@/lib/riboIcons'
 import { useI18n } from '../../i18n'
 import { formatBytes, formatClock } from '../../lib/format'
 import { useAudioFileMeta } from '../../composables/useAudioFileMeta'

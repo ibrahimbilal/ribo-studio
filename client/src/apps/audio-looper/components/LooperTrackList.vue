@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { Trash2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import { exclusiveAudioPreview } from '../../../composables/useExclusiveAudioPreview'

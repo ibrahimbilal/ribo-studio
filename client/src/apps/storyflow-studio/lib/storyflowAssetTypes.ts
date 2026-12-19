@@ -13,7 +13,7 @@ import {
   Type,
   Users,
   Video,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import type { MessageKey } from '../../../i18n'
 
 export const STORYFLOW_ASSET_ADD_MODES = [

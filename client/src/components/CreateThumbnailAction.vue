@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ImagePlus } from '@lucide/vue'
+import { ImagePlus } from '@/lib/riboIcons'
 
 defineProps<{
   disabled?: boolean

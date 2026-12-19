@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, Zap } from '@lucide/vue'
+import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, Zap } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
 import { formatClock } from '../../../lib/format'
 import { useI18n } from '../../../i18n'
 import { useAudioLooperStore } from '../stores/audioLooper'
@@ -253,8 +253,15 @@ function onRemoveConfirm(): void {
       </button>
     </div>
 
-    <AppDialog :open="confirmKeep" :title="t('looper.compatibility.keepTitle')" @cancel="confirmKeep = false">
-      <p class="text-sm text-zinc-400">
+    <AppAlertDialog
+      :open="confirmKeep"
+      :title="t('looper.compatibility.keepTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('looper.compatibility.keepAction')"
+      @cancel="confirmKeep = false"
+      @confirm="onKeepConfirm"
+    >
+      <p class="text-sm text-muted-foreground">
         {{
           t('looper.compatibility.keepBody', {
             remain: keepPreview.remain,
@@ -264,14 +271,18 @@ function onRemoveConfirm(): void {
           })
         }}
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="confirmKeep = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="onKeepConfirm">{{ t('looper.compatibility.keepAction') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
 
-    <AppDialog :open="confirmRemove" :title="t('looper.compatibility.removeTitle')" @cancel="confirmRemove = false">
-      <p class="text-sm text-zinc-400">
+    <AppAlertDialog
+      :open="confirmRemove"
+      :title="t('looper.compatibility.removeTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.remove')"
+      destructive
+      @cancel="confirmRemove = false"
+      @confirm="onRemoveConfirm"
+    >
+      <p class="text-sm text-muted-foreground">
         {{
           t('looper.compatibility.removeBody', {
             count: report.mismatchingTrackIds.length,
@@ -279,10 +290,6 @@ function onRemoveConfirm(): void {
           })
         }}
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="confirmRemove = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="onRemoveConfirm">{{ t('common.remove') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
   </section>
 </template>

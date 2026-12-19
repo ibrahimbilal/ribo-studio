@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ArrowRight, Plus, Sparkles } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { ArrowRight, Plus, Sparkles } from '@/lib/riboIcons'
 import { useI18n } from '../../i18n'
 import DashboardHeroArt from './DashboardHeroArt.vue'
 
@@ -18,7 +19,7 @@ const bannerVars =
     <section class="mb-[31px] flex items-center justify-between gap-5 max-[800px]:items-start">
       <div>
         <p
-          class="mb-[11px] flex items-center gap-[7px] text-[8px] font-medium uppercase tracking-[1.7px] text-muted max-[450px]:text-[6px] max-[450px]:tracking-[1.1px]"
+          class="mb-[11px] flex items-center gap-[7px] text-[8px] font-medium uppercase tracking-[1.7px] text-subtle max-[450px]:text-[6px] max-[450px]:tracking-[1.1px]"
         >
           <span class="size-[5px] rounded-full bg-brand" />
           {{ t('dashboard.eyebrow') }}
@@ -28,16 +29,12 @@ const bannerVars =
         >
           {{ t('dashboard.heroTitle') }}
         </h2>
-        <p class="mt-2.5 text-[10px] text-muted min-[451px]:text-[11px]">{{ t('dashboard.heroSubtitle') }}</p>
+        <p class="mt-2.5 text-[10px] text-subtle min-[451px]:text-[11px]">{{ t('dashboard.heroSubtitle') }}</p>
       </div>
-      <button
-        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[7px] bg-brand px-4 py-[11px] text-[11px] font-semibold text-brand-on hover:brightness-110"
-        type="button"
-        @click="emit('scrollToToolkit')"
-      >
-        <Plus :size="14" />
+      <Button class="shrink-0 text-[11px]" type="button" @click="emit('scrollToToolkit')">
+        <Plus data-icon="inline-start" :size="14" />
         {{ t('common.newProject') }}
-      </button>
+      </Button>
     </section>
 
     <section

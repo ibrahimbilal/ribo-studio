@@ -8,11 +8,11 @@ import {
   Paintbrush,
   SlidersHorizontal,
   Volume2,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
-import AppStudioExportBar from '../../components/ui/AppStudioExportBar.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
+import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import ClipSidebar from '../../components/ClipSidebar.vue'
 import ExportActionButton from '../../components/ExportActionButton.vue'
 import PreviewStage from '../../components/PreviewStage.vue'
@@ -110,19 +110,19 @@ onBeforeUnmount(() => {
         class="min-h-0 flex-1"
       />
       <template v-else>
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-3">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
     <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
 
     <div class="flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
       <div
-        class="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-cols-[320px_minmax(0,1fr)_360px]"
+        class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_360px]"
       >
         <div class="studio-panel min-h-0 overflow-hidden xl:flex" :class="tab === 'clips' ? 'flex' : 'hidden'">
           <ClipSidebar class="h-full w-full" />
         </div>
 
         <div
-          class="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden"
+          class="flex min-h-0 min-w-0 flex-col overflow-hidden"
           :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'"
         >
           <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">

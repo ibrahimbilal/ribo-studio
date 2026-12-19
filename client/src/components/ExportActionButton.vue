@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from '../i18n'
-import AppExportAction from './ui/AppExportAction.vue'
+import AppExportAction from './studio/AppExportAction.vue'
 import { useProjectStore } from '../stores/project'
 
 const store = useProjectStore()

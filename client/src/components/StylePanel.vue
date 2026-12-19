@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { OUTPUTS, FRAME_RATES, frameMetrics } from '@shared/frame'
-import { Hash, ListOrdered, Minus, Palette, Plus, SlidersHorizontal, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash2, Trophy, X } from '@lucide/vue'
+import { Hash, ListOrdered, Minus, Palette, Plus, SlidersHorizontal, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash2, Trophy, X } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../i18n'
 import { usePlayback } from '../composables/usePlayback'
@@ -15,6 +15,7 @@ import AudioFileField from './audio/AudioFileField.vue'
 import SourceClipAudioControls from './audio/SourceClipAudioControls.vue'
 import SettingsAccordion from './SettingsAccordion.vue'
 import SliderField from './SliderField.vue'
+import StudioSelect from './studio/StudioSelect.vue'
 import ToggleSwitch from './ToggleSwitch.vue'
 
 const store = useProjectStore()
@@ -82,10 +83,52 @@ function onAddPaletteColor(event: Event) {
   store.addPaletteColor(target.value)
 }
 
-function onResolution(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLSelectElement)) return
-  const [width, height] = target.value.split('x').map(Number)
+const fontOptions = computed(() => FONT_OPTIONS.map((font) => ({ value: font, label: font })))
+const bannerWeightOptions = computed(() => [
+  { value: '400', label: t('ranking.style.weightRegular') },
+  { value: '500', label: t('ranking.style.weightMedium') },
+  { value: '700', label: t('ranking.style.weightBold') },
+  { value: '800', label: t('ranking.style.weightExtraBold') },
+])
+const rankingFormatOptions = computed(() => [
+  { value: 'dot', label: '1.' },
+  { value: 'plain', label: '1' },
+  { value: 'hash', label: '#1' },
+  { value: 'pad', label: '01' },
+])
+const rankingSortOptions = computed(() => [
+  { value: 'list', label: t('ranking.style.sortAsListed') },
+  { value: 'reverse', label: t('ranking.style.sortReverse') },
+  { value: 'title', label: t('ranking.style.sortTitleAz') },
+  { value: 'titleDesc', label: t('ranking.style.sortTitleZa') },
+])
+const outputResolutionOptions = computed(() =>
+  OUTPUTS.map((output) => ({
+    value: `${output.width}x${output.height}`,
+    label: t('ranking.style.outputAspect', { label: output.label }),
+  })),
+)
+const fpsOptions = computed(() =>
+  FRAME_RATES.map((fps) => ({
+    value: String(fps),
+    label: t('ranking.style.fpsSuffix', { fps }),
+  })),
+)
+const scaleModeOptions = computed(() => [
+  { value: 'crop', label: t('ranking.style.scaleCrop') },
+  { value: 'fit', label: t('ranking.style.scaleFit') },
+  { value: 'blur', label: t('ranking.style.scaleBlur') },
+])
+const transitionOptions = computed(() => [
+  { value: 'cut', label: t('ranking.style.transitionCut') },
+  { value: 'fade', label: t('ranking.style.transitionFade') },
+])
+const videoResolutionKey = computed(
+  () => `${store.style.video.width}x${store.style.video.height}`,
+)
+
+function onResolutionKey(key: string) {
+  const [width, height] = key.split('x').map(Number)
   if (width && height) store.setResolution(width, height)
 }
 
@@ -248,18 +291,22 @@ function setTitleHideAfterEnabled(enabled: boolean) {
           <ColorField v-model="store.style.banner.background" :label="t('ranking.style.bannerBackground')" />
           <label class="block text-xs text-zinc-400">
             {{ t('ranking.style.font') }}
-            <select v-model="store.style.banner.fontFamily" class="field mt-1">
-              <option v-for="font in FONT_OPTIONS" :key="font" :value="font">{{ font }}</option>
-            </select>
+            <StudioSelect
+              v-model="store.style.banner.fontFamily"
+              :options="fontOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t('ranking.style.font')"
+            />
           </label>
           <label class="block text-xs text-zinc-400">
             {{ t('ranking.style.weight') }}
-            <select v-model.number="store.style.banner.fontWeight" class="field mt-1">
-              <option :value="400">{{ t('ranking.style.weightRegular') }}</option>
-              <option :value="500">{{ t('ranking.style.weightMedium') }}</option>
-              <option :value="700">{{ t('ranking.style.weightBold') }}</option>
-              <option :value="800">{{ t('ranking.style.weightExtraBold') }}</option>
-            </select>
+            <StudioSelect
+              :model-value="String(store.style.banner.fontWeight)"
+              :options="bannerWeightOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t('ranking.style.weight')"
+              @update:model-value="store.style.banner.fontWeight = Number($event)"
+            />
           </label>
           <div class="flex gap-2">
             <button
@@ -335,18 +382,21 @@ function setTitleHideAfterEnabled(enabled: boolean) {
           </button>
           <label class="block text-xs text-zinc-400">
             {{ t('ranking.style.font') }}
-            <select v-model="store.style.ranking.fontFamily" class="field mt-1">
-              <option v-for="font in FONT_OPTIONS" :key="font" :value="font">{{ font }}</option>
-            </select>
+            <StudioSelect
+              v-model="store.style.ranking.fontFamily"
+              :options="fontOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t('ranking.style.font')"
+            />
           </label>
           <label class="block text-xs text-zinc-400">
             {{ t('ranking.style.format') }}
-            <select v-model="store.style.ranking.format" class="field mt-1">
-              <option value="dot">1.</option>
-              <option value="plain">1</option>
-              <option value="hash">#1</option>
-              <option value="pad">01</option>
-            </select>
+            <StudioSelect
+              v-model="store.style.ranking.format"
+              :options="rankingFormatOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t('ranking.style.format')"
+            />
           </label>
           <SliderField v-model="store.style.ranking.fontSize" :label="t('ranking.style.numberSize')" :min="36" :max="360" suffix="px" />
           <SliderField v-model="store.style.ranking.outlineWidth" :label="t('ranking.style.outline')" :min="0" :max="28" suffix="px" />
@@ -360,12 +410,12 @@ function setTitleHideAfterEnabled(enabled: boolean) {
         <template v-if="store.style.ranking.visible || store.style.caption.enabled">
           <label class="block text-xs text-zinc-400">
             {{ t('ranking.style.sortRanking') }}
-            <select v-model="store.style.ranking.sort" class="field mt-1">
-              <option value="list">{{ t('ranking.style.sortAsListed') }}</option>
-              <option value="reverse">{{ t('ranking.style.sortReverse') }}</option>
-              <option value="title">{{ t('ranking.style.sortTitleAz') }}</option>
-              <option value="titleDesc">{{ t('ranking.style.sortTitleZa') }}</option>
-            </select>
+            <StudioSelect
+              v-model="store.style.ranking.sort"
+              :options="rankingSortOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t('ranking.style.sortRanking')"
+            />
           </label>
           <p class="text-xs leading-relaxed text-zinc-500">{{ t('ranking.style.sortHint') }}</p>
           <SliderField v-model="store.style.ranking.itemSpacing" :label="t('ranking.style.itemSpacing')" :min="0" :max="100" suffix="%" />
@@ -381,31 +431,42 @@ function setTitleHideAfterEnabled(enabled: boolean) {
     <SettingsAccordion v-show="showOutput" :title="t('ranking.style.videoSection')" open>
         <label class="block text-xs text-zinc-400">
           {{ t('ranking.style.output') }}
-          <select class="field mt-1" :value="`${store.style.video.width}x${store.style.video.height}`" @change="onResolution">
-            <option v-for="output in OUTPUTS" :key="output.label" :value="`${output.width}x${output.height}`">{{ t('ranking.style.outputAspect', { label: output.label }) }}</option>
-          </select>
+          <StudioSelect
+            :model-value="videoResolutionKey"
+            :options="outputResolutionOptions"
+            trigger-class="field mt-1 w-full"
+            :aria-label="t('ranking.style.output')"
+            @update:model-value="onResolutionKey"
+          />
         </label>
         <label class="block text-xs text-zinc-400">
           {{ t('ranking.style.frameRate') }}
-          <select v-model.number="store.style.video.fps" class="field mt-1">
-            <option v-for="fps in FRAME_RATES" :key="fps" :value="fps">{{ t('ranking.style.fpsSuffix', { fps }) }}</option>
-          </select>
+          <StudioSelect
+            :model-value="String(store.style.video.fps)"
+            :options="fpsOptions"
+            trigger-class="field mt-1 w-full"
+            :aria-label="t('ranking.style.frameRate')"
+            @update:model-value="store.style.video.fps = Number($event)"
+          />
         </label>
         <label class="block text-xs text-zinc-400">
           {{ t('ranking.style.scaling') }}
-          <select v-model="store.style.video.scaleMode" class="field mt-1">
-            <option value="crop">{{ t('ranking.style.scaleCrop') }}</option>
-            <option value="fit">{{ t('ranking.style.scaleFit') }}</option>
-            <option value="blur">{{ t('ranking.style.scaleBlur') }}</option>
-          </select>
+          <StudioSelect
+            v-model="store.style.video.scaleMode"
+            :options="scaleModeOptions"
+            trigger-class="field mt-1 w-full"
+            :aria-label="t('ranking.style.scaling')"
+          />
         </label>
         <ColorField v-if="store.style.video.scaleMode !== 'crop'" v-model="store.style.video.backgroundColor" :label="t('ranking.style.paddingColor')" />
         <label class="block text-xs text-zinc-400">
           {{ t('ranking.style.transition') }}
-          <select v-model="store.style.video.transition" class="field mt-1">
-            <option value="cut">{{ t('ranking.style.transitionCut') }}</option>
-            <option value="fade">{{ t('ranking.style.transitionFade') }}</option>
-          </select>
+          <StudioSelect
+            v-model="store.style.video.transition"
+            :options="transitionOptions"
+            trigger-class="field mt-1 w-full"
+            :aria-label="t('ranking.style.transition')"
+          />
         </label>
         <SliderField
           v-if="store.style.video.transition === 'fade'"

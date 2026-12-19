@@ -9,12 +9,13 @@ import {
   Trash2,
   Volume2,
   X,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
-import AppPanel from '../../../components/ui/AppPanel.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import AppPanel from '../../../components/studio/AppPanel.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { formatAudioTechnicalMetaLine } from '../../../lib/audioTechnicalMeta'
 import { audioFormatLabel } from '../../../lib/media'
 import { useI18n } from '../../../i18n'
@@ -690,46 +691,49 @@ watch(
             <label class="block">
               <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.startsAt') }}</span>
               <div class="relative">
-                <input
-                  class="field w-full pr-8 font-mono text-sm tabular-nums"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  :value="roundTimingSec(savedBinding!.startOffsetSec)"
-                  @input="onOffsetInput(Number(($event.target as HTMLInputElement).value))"
+                <StudioNumberField
+                  class="w-full"
+                  input-class="w-full pr-8 font-mono text-sm tabular-nums"
+                  :model-value="roundTimingSec(savedBinding!.startOffsetSec)"
+                  :min="0"
+                  :step="0.01"
+                  :aria-label="t('storyflow.voiceover.startsAt')"
+                  @update:model-value="onOffsetInput"
                 />
-                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+                <span class="pointer-events-none absolute inset-y-0 right-10 flex items-center text-xs text-zinc-500">s</span>
               </div>
             </label>
             <div class="grid grid-cols-2 gap-2">
               <label class="block">
                 <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.trimStart') }}</span>
                 <div class="relative">
-                  <input
-                    class="field w-full pr-8 font-mono text-sm tabular-nums"
-                    type="number"
-                    min="0"
+                  <StudioNumberField
+                    class="w-full"
+                    input-class="w-full pr-8 font-mono text-sm tabular-nums"
+                    :model-value="roundTimingSec(savedBinding!.trim.startSec)"
+                    :min="0"
                     :max="savedAsset.durationSec"
-                    step="0.01"
-                    :value="roundTimingSec(savedBinding!.trim.startSec)"
-                    @input="onTrimStartInput(Number(($event.target as HTMLInputElement).value))"
+                    :step="0.01"
+                    :aria-label="t('storyflow.voiceover.trimStart')"
+                    @update:model-value="onTrimStartInput"
                   />
-                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+                  <span class="pointer-events-none absolute inset-y-0 right-10 flex items-center text-xs text-zinc-500">s</span>
                 </div>
               </label>
               <label class="block">
                 <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.trimEnd') }}</span>
                 <div class="relative">
-                  <input
-                    class="field w-full pr-8 font-mono text-sm tabular-nums"
-                    type="number"
-                    min="0"
+                  <StudioNumberField
+                    class="w-full"
+                    input-class="w-full pr-8 font-mono text-sm tabular-nums"
+                    :model-value="roundTimingSec(savedBinding!.trim.endSec ?? savedAsset.durationSec)"
+                    :min="0"
                     :max="savedAsset.durationSec"
-                    step="0.01"
-                    :value="roundTimingSec(savedBinding!.trim.endSec ?? savedAsset.durationSec)"
-                    @input="onTrimEndInput(Number(($event.target as HTMLInputElement).value))"
+                    :step="0.01"
+                    :aria-label="t('storyflow.voiceover.trimEnd')"
+                    @update:model-value="onTrimEndInput"
                   />
-                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+                  <span class="pointer-events-none absolute inset-y-0 right-10 flex items-center text-xs text-zinc-500">s</span>
                 </div>
               </label>
             </div>
@@ -759,21 +763,17 @@ watch(
       </button>
     </div>
 
-    <AppDialog
+    <AppAlertDialog
       :open="deleteAllOpen"
       :title="t('storyflow.voiceover.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
       @cancel="deleteAllOpen = false"
+      @confirm="confirmDeleteAllClips"
     >
-      <p class="text-sm text-zinc-400">{{ t('storyflow.voiceover.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="deleteAllOpen = false">
-          {{ t('common.cancel') }}
-        </button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAllClips">
-          {{ t('common.deleteAll') }}
-        </button>
-      </template>
-    </AppDialog>
+      <p class="text-sm text-muted-foreground">{{ t('storyflow.voiceover.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </div>
 </template>
 

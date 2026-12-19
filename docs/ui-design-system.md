@@ -2,7 +2,9 @@
 
 Dark production workspace by default. Brand blue stays `#0078f8` (`--color-brand`) unless Global Settings Appearance selects another accent. Theme (`data-theme`), density (`data-density`), and UI animations (`data-ui-animations`) are applied on `documentElement` — chrome only; never export/canvas timelines. Inter is the application font. Overlay and badge artwork keep their own fonts and SVG assets.
 
-Tokens and control classes live in `client/src/style.css`. Presentational components live in `client/src/components/ui/`. They do not import Pinia stores.
+Tokens and control classes live in `client/src/style.css`. **shadcn-vue** primitives live in `client/src/components/shadcn/` (CLI-owned; Hugeicons via `createHugeicon` + `@hugeicons/core-free-icons`). Ribo composites live in `client/src/components/studio/` (`AppDialog`, `StudioSelect`, `StudioInput`, `StudioFileUpload`, `AppAlertDialog`, export chrome, etc.). Neither layer imports Pinia stores.
+
+shadcn semantic tokens (`--primary`, `--background`, …) are bridged from Ribo Appearance (`data-theme`, accent `--color-brand*`) in `client/src/lib/appearance.ts` and `client/src/lib/themeBridge.ts`. Legacy utilities (`bg-app`, `text-ink`, `text-subtle`, `.btn`) remain during migration; `.btn-primary` uses `--primary`.
 
 ## Tokens
 

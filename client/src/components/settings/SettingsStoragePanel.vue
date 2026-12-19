@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { ChevronDown, Download, FolderOpen, Loader2, RefreshCw } from '@lucide/vue'
+import { ChevronDown, Download, FolderOpen, Loader2, RefreshCw } from '@/lib/riboIcons'
 import {
   defaultSubscribeAnimation,
   defaultSubscribeSizePercent,
@@ -9,8 +9,10 @@ import {
 } from '@shared/screensaverSubscribeAnimation'
 import type { CacheRetentionPolicy } from '@shared/globalSettings'
 import { SUBSCRIBE_ANIMATION_STATIC_CACHE_WIDTH } from '@shared/subscribeAnimationCache'
+import StudioInput from '../studio/StudioInput.vue'
+import StudioSelect from '../studio/StudioSelect.vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
-import AppDialog from '../ui/AppDialog.vue'
+import AppAlertDialog from '../studio/AppAlertDialog.vue'
 import * as api from '../../lib/api'
 import { formatBytes } from '../../lib/formatBytes'
 import {
@@ -44,11 +46,11 @@ const confirm = ref<{
   action: () => Promise<void>
 } | null>(null)
 
-const retentionOptions = computed((): Array<{ id: CacheRetentionPolicy; label: string }> => [
-  { id: 'never', label: t('settingsExtra.storageRetentionNever') },
-  { id: '7d', label: t('settingsExtra.storageRetention7d') },
-  { id: '30d', label: t('settingsExtra.storageRetention30d') },
-  { id: '90d', label: t('settingsExtra.storageRetention90d') },
+const retentionOptions = computed(() => [
+  { value: 'never', label: t('settingsExtra.storageRetentionNever') },
+  { value: '7d', label: t('settingsExtra.storageRetention7d') },
+  { value: '30d', label: t('settingsExtra.storageRetention30d') },
+  { value: '90d', label: t('settingsExtra.storageRetention90d') },
 ])
 
 function statusLabel(status: api.SubscribeAnimationCacheInventoryEntry['status']): string {
@@ -301,13 +303,15 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         />
       </SettingsRow>
       <SettingsRow :label="t('settingsExtra.storageAutoCleanup')" :hint="t('settingsExtra.storageAutoCleanupHint')">
-        <select
-          class="field w-auto min-w-[10rem]"
-          :value="store.storage.cacheRetention"
-          @change="store.patchStorage({ cacheRetention: ($event.target as HTMLSelectElement).value as CacheRetentionPolicy })"
-        >
-          <option v-for="option in retentionOptions" :key="option.id" :value="option.id">{{ option.label }}</option>
-        </select>
+        <StudioSelect
+          :model-value="store.storage.cacheRetention"
+          :options="retentionOptions"
+          trigger-class="min-w-[10rem]"
+          :aria-label="t('settingsExtra.storageAutoCleanup')"
+          @update:model-value="
+            store.patchStorage({ cacheRetention: $event as CacheRetentionPolicy })
+          "
+        />
       </SettingsRow>
       <div class="mt-3 flex flex-wrap gap-2">
         <button
@@ -390,12 +394,12 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
       <h3 class="section-label mb-3">{{ t('settingsExtra.storageDynamicSection') }}</h3>
       <label class="block text-xs text-zinc-500">{{ t('settingsExtra.storageYoutubeUrlLabel') }}</label>
       <div class="mt-1 flex gap-2">
-        <input
+        <StudioInput
           v-model="channelUrlDraft"
-          class="field min-w-0 flex-1"
           type="url"
-          placeholder="https://www.youtube.com/@…"
+          class="min-w-0 flex-1"
           :disabled="channelFetchBusy"
+          :aria-label="t('settingsExtra.storageYoutubeUrlLabel')"
           @keydown.enter.prevent="void fetchChannelFromUrl()"
         />
         <button
@@ -502,12 +506,16 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
       </SettingsRow>
     </div>
 
-    <AppDialog :open="Boolean(confirm)" :title="confirm?.title || ''" @cancel="confirm = null">
-      <p class="text-sm text-zinc-300">{{ confirm?.body }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="confirm = null">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmAction">{{ t('common.confirm') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="Boolean(confirm)"
+      :title="confirm?.title || ''"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.confirm')"
+      destructive
+      @cancel="confirm = null"
+      @confirm="confirmAction"
+    >
+      <p>{{ confirm?.body }}</p>
+    </AppAlertDialog>
   </div>
 </template>

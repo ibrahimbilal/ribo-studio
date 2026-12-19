@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { BADGE_STYLES, THUMBNAIL_OUTPUTS, type BadgeStyleId } from '@shared/thumbnailProject'
-import { Download } from '@lucide/vue'
+import { Download } from '@/lib/riboIcons'
 import { computed, onMounted } from 'vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
-import AppFramePickerList from '../../../components/ui/AppFramePickerList.vue'
+import AppFramePickerList from '../../../components/studio/AppFramePickerList.vue'
 import { S } from '../../frame-screensaver/lib/screensaverI18n'
 import { useI18n } from '../../../i18n'
 import type { Component } from 'vue'
 import { stylePreviewSvgUrl } from '../lib/badgeAssets'
-import AppSettingsTabs from '../../../components/ui/AppSettingsTabs.vue'
+import AppSettingsTabs from '../../../components/studio/AppSettingsTabs.vue'
 import SliderField from '../../../components/SliderField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import ThumbnailBadgeSettings from './ThumbnailBadgeSettings.vue'
 import { useThumbnailStore } from '../stores/thumbnail'
 
@@ -50,9 +51,19 @@ function swatchUrl(styleId: BadgeStyleId): string | null {
   return stylePreviewSvgUrl(styleId)
 }
 
-function onExportSize(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
-  const [width, height] = value.split('x').map(Number)
+const exportSizeOptions = computed(() =>
+  THUMBNAIL_OUTPUTS.map((size) => ({
+    value: `${size.width}x${size.height}`,
+    label: size.label,
+  })),
+)
+
+const exportSizeKey = computed(
+  () => `${store.doc.export.width}x${store.doc.export.height}`,
+)
+
+function onExportSizeKey(key: string): void {
+  const [width, height] = key.split('x').map(Number)
   store.setExportSize(width, height)
 }
 </script>
@@ -119,9 +130,13 @@ function onExportSize(event: Event): void {
         <SettingsAccordion v-else key="output" :title="t('thumbnail.settings.export')" :open="true">
           <label class="mb-0 block text-xs text-zinc-500">
             {{ t('thumbnail.settings.size') }}
-            <select class="field mt-1" :value="`${store.doc.export.width}x${store.doc.export.height}`" @change="onExportSize">
-              <option v-for="size in THUMBNAIL_OUTPUTS" :key="size.label" :value="`${size.width}x${size.height}`">{{ size.label }}</option>
-            </select>
+            <StudioSelect
+              :model-value="exportSizeKey"
+              :options="exportSizeOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t('thumbnail.settings.size')"
+              @update:model-value="onExportSizeKey"
+            />
           </label>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button

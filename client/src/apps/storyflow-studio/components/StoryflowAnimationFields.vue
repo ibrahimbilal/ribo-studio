@@ -2,6 +2,8 @@
 import { ANIMATION_EASING_OPTIONS } from '@shared/storyflowAnimationPresets'
 import { computed } from 'vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -24,6 +26,10 @@ function onExitEnabled(value: boolean): void {
   if (!el.value) return
   store.patchAnimationSelected({ exit: { enabled: value } })
 }
+
+const easingOptions = computed(() =>
+  ANIMATION_EASING_OPTIONS.map((ease) => ({ value: ease, label: ease })),
+)
 </script>
 
 <template>
@@ -40,63 +46,63 @@ function onExitEnabled(value: boolean): void {
         <template v-if="el.animation.entrance.enabled">
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.startSec') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0"
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.animation.entrance.startSec"
+              :min="0"
               :max="store.scene.durationSec"
-              step="0.1"
-              :value="el.animation.entrance.startSec"
-              @input="
+              :step="0.1"
+              :aria-label="t('storyflow.inspector.animation.startSec')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  entrance: { startSec: Number(($event.target as HTMLInputElement).value) },
+                  entrance: { startSec: $event },
                 })
               "
             />
           </label>
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.delaySec') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0"
-              step="0.1"
-              :value="el.animation.entrance.delaySec"
-              @input="
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.animation.entrance.delaySec"
+              :min="0"
+              :step="0.1"
+              :aria-label="t('storyflow.inspector.animation.delaySec')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  entrance: { delaySec: Number(($event.target as HTMLInputElement).value) },
+                  entrance: { delaySec: $event },
                 })
               "
             />
           </label>
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.durationSec') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0.05"
-              step="0.05"
-              :value="el.animation.entrance.durationSec"
-              @input="
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.animation.entrance.durationSec"
+              :min="0.05"
+              :step="0.05"
+              :aria-label="t('storyflow.inspector.animation.durationSec')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  entrance: { durationSec: Number(($event.target as HTMLInputElement).value) },
+                  entrance: { durationSec: $event },
                 })
               "
             />
           </label>
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.easing') }}</span>
-            <select
-              class="field w-full"
-              :value="el.animation.entrance.easing"
-              @change="
+            <StudioSelect
+              :model-value="el.animation.entrance.easing"
+              :options="easingOptions"
+              trigger-class="field w-full"
+              :aria-label="t('storyflow.inspector.animation.easing')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  entrance: { easing: ($event.target as HTMLSelectElement).value as typeof el.animation.entrance.easing },
+                  entrance: { easing: $event as typeof el.animation.entrance.easing },
                 })
               "
-            >
-              <option v-for="ease in ANIMATION_EASING_OPTIONS" :key="ease" :value="ease">{{ ease }}</option>
-            </select>
+            />
           </label>
         </template>
       </div>
@@ -111,48 +117,48 @@ function onExitEnabled(value: boolean): void {
         <template v-if="el.animation.exit.enabled">
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.exitStartSec') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0"
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.animation.exit.startSec"
+              :min="0"
               :max="store.scene.durationSec"
-              step="0.1"
-              :value="el.animation.exit.startSec"
-              @input="
+              :step="0.1"
+              :aria-label="t('storyflow.inspector.animation.exitStartSec')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  exit: { startSec: Number(($event.target as HTMLInputElement).value) },
+                  exit: { startSec: $event },
                 })
               "
             />
           </label>
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.durationSec') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0.05"
-              step="0.05"
-              :value="el.animation.exit.durationSec"
-              @input="
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.animation.exit.durationSec"
+              :min="0.05"
+              :step="0.05"
+              :aria-label="t('storyflow.inspector.animation.durationSec')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  exit: { durationSec: Number(($event.target as HTMLInputElement).value) },
+                  exit: { durationSec: $event },
                 })
               "
             />
           </label>
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.animation.easing') }}</span>
-            <select
-              class="field w-full"
-              :value="el.animation.exit.easing"
-              @change="
+            <StudioSelect
+              :model-value="el.animation.exit.easing"
+              :options="easingOptions"
+              trigger-class="field w-full"
+              :aria-label="t('storyflow.inspector.animation.easing')"
+              @update:model-value="
                 store.patchAnimationSelected({
-                  exit: { easing: ($event.target as HTMLSelectElement).value as typeof el.animation.exit.easing },
+                  exit: { easing: $event as typeof el.animation.exit.easing },
                 })
               "
-            >
-              <option v-for="ease in ANIMATION_EASING_OPTIONS" :key="ease" :value="ease">{{ ease }}</option>
-            </select>
+            />
           </label>
         </template>
       </div>

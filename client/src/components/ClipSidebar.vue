@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { FilePlus, Plus, RotateCcw, Trash2 } from '@lucide/vue'
+import { FilePlus, Plus, RotateCcw, Trash2 } from '@/lib/riboIcons'
 import { ref } from 'vue'
 import { useCardReorder } from '../composables/useCardReorder'
 import { usePlayback } from '../composables/usePlayback'
 import { formatClock, sourceLabel } from '../lib/format'
 import { useI18n } from '../i18n'
 import { useProjectStore } from '../stores/project'
-import AppDialog from './ui/AppDialog.vue'
+import AppAlertDialog from './studio/AppAlertDialog.vue'
 import FileDropZone from './FileDropZone.vue'
+import { ScrollArea } from '@/components/shadcn/scroll-area'
 
 const store = useProjectStore()
 const { t } = useI18n()
@@ -141,12 +142,13 @@ function kept(duration: number, start: number, end: number): string {
       </button>
     </div>
 
-    <div
-      ref="listEl"
-      class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3"
-      :class="{ 'card-reorder-instant': instant }"
-      @dragover.prevent
-    >
+    <ScrollArea class="min-h-0 flex-1">
+      <div
+        ref="listEl"
+        class="space-y-2 px-3 pb-3"
+        :class="{ 'card-reorder-instant': instant }"
+        @dragover.prevent
+      >
       <p v-if="store.clips.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
         {{ t('ranking.sidebar.emptyClips') }}
       </p>
@@ -201,14 +203,19 @@ function kept(duration: number, start: number, end: number): string {
         </div>
       </article>
       <input ref="replaceInput" class="hidden" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v" @change="onReplace" />
-    </div>
+      </div>
+    </ScrollArea>
 
-    <AppDialog :open="deleteAllOpen" :title="t('ranking.sidebar.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('ranking.sidebar.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('ranking.sidebar.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('ranking.sidebar.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </aside>
 </template>

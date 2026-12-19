@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Shuffle, Trash2 } from '@lucide/vue'
+import { Shuffle, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
 import { useI18n } from '../../../i18n'
 import { useAudioLooperStore } from '../stores/audioLooper'
 import LooperCompatibilityPanel from './LooperCompatibilityPanel.vue'
@@ -73,18 +73,16 @@ function onFiles(files: File[]): void {
       </template>
     </div>
 
-    <AppDialog :open="confirmClear" :title="t('looper.source.clearTitle')" @cancel="confirmClear = false">
-      <p class="text-sm text-zinc-400">{{ t('looper.source.clearBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="confirmClear = false">{{ t('looper.source.keepTracks') }}</button>
-        <button
-          class="btn btn-danger cursor-pointer"
-          type="button"
-          @click="store.clearTracks(); confirmClear = false"
-        >
-          {{ t('looper.source.removeAll') }}
-        </button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="confirmClear"
+      :title="t('looper.source.clearTitle')"
+      :cancel-label="t('looper.source.keepTracks')"
+      :confirm-label="t('looper.source.removeAll')"
+      destructive
+      @cancel="confirmClear = false"
+      @confirm="store.clearTracks(); confirmClear = false"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('looper.source.clearBody') }}</p>
+    </AppAlertDialog>
   </div>
 </template>

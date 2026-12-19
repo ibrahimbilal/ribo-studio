@@ -1,4 +1,4 @@
-import { ImagePlay, ListVideo, MonitorPlay, SixteenthNotes } from '@lucide/vue'
+import { ImagePlay, ListVideo, MonitorPlay, SixteenthNotes } from '@/lib/riboIcons'
 import type { Component } from 'vue'
 import type { AppLanguage } from '@shared/globalSettings'
 import { translate, type MessageKey } from '../i18n'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
-import { Clapperboard, Image as ImageIcon, Mic, Music2, Shapes, Type, Video } from '@lucide/vue'
+import { Clapperboard, Image as ImageIcon, Mic, Music2, Shapes, Type, Video } from '@/lib/riboIcons'
 import type { Component } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
@@ -727,7 +727,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-inset">
+  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border border-line bg-inset">
     <div class="shrink-0 border-b border-line px-4 py-2">
       <StoryflowPreviewControls />
     </div>

@@ -5,12 +5,14 @@
 
 import { accentPalette } from '@shared/appearanceTokens'
 import type { AccentColorId, GlobalSettingsAppearance, InterfaceDensity, ThemePreference } from '@shared/globalSettings'
+import { syncShadcnThemeTokens } from './themeBridge'
 
 export type ResolvedTheme = 'light' | 'dark'
 
 let systemMedia: MediaQueryList | null = null
 let systemListener: ((event: MediaQueryListEvent) => void) | null = null
 let currentThemePreference: ThemePreference = 'dark'
+let currentAccent: AccentColorId = 'default'
 
 export function resolveTheme(preference: ThemePreference, matchesDark?: boolean): ResolvedTheme {
   if (preference === 'light') return 'light'
@@ -30,6 +32,13 @@ function setAccentVars(accent: AccentColorId): void {
   root.style.setProperty('--color-brand-deep', palette.deep)
   root.style.setProperty('--color-brand-on', palette.on)
   root.style.setProperty('--color-brand-surface', palette.surface)
+  // shadcn buttons/controls use --primary; must match brand exactly.
+  root.style.setProperty('--primary', palette.brand)
+  root.style.setProperty('--primary-foreground', palette.on)
+  root.style.setProperty('--ring', palette.brand)
+  root.style.setProperty('--sidebar-primary', palette.brand)
+  root.style.setProperty('--sidebar-primary-foreground', palette.on)
+  root.style.setProperty('--sidebar-ring', palette.brand)
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', palette.brand)
 }
@@ -38,6 +47,7 @@ function setThemeAttrs(resolved: ResolvedTheme): void {
   const root = document.documentElement
   root.dataset.theme = resolved
   root.style.colorScheme = resolved
+  root.classList.toggle('dark', resolved === 'dark')
 }
 
 function setDensity(density: InterfaceDensity): void {
@@ -62,7 +72,9 @@ function attachSystemListener(): void {
   systemMedia = window.matchMedia('(prefers-color-scheme: dark)')
   systemListener = (event) => {
     if (currentThemePreference !== 'system') return
-    setThemeAttrs(resolveTheme('system', event.matches))
+    const resolved = resolveTheme('system', event.matches)
+    setThemeAttrs(resolved)
+    syncShadcnThemeTokens(resolved, accentPalette(currentAccent))
   }
   systemMedia.addEventListener('change', systemListener)
 }
@@ -70,11 +82,13 @@ function attachSystemListener(): void {
 /** Apply appearance preferences immediately to the documentElement. */
 export function applyAppearance(appearance: GlobalSettingsAppearance): void {
   currentThemePreference = appearance.theme
+  currentAccent = appearance.accent
   const resolved = resolveTheme(appearance.theme)
   setThemeAttrs(resolved)
   setAccentVars(appearance.accent)
   setDensity(appearance.density)
   setUiAnimations(appearance.interfaceAnimations)
+  syncShadcnThemeTokens(resolved, accentPalette(appearance.accent))
   if (appearance.theme === 'system') attachSystemListener()
   else detachSystemListener()
 }

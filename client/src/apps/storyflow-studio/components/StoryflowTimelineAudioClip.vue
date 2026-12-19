@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowTimelineAudioClip } from '@shared/storyflowAudioTimeline'
-import { Mic, Music2 } from '@lucide/vue'
+import { Mic, Music2 } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import type { TimelineClipGestureMode } from './StoryflowTimelineClip.vue'
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Clock, FileOutput, MonitorPlay, Repeat, SixteenthNotes, SlidersHorizontal } from '@lucide/vue'
+import { Clock, FileOutput, MonitorPlay, Repeat, SixteenthNotes, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
-import AppEmptyState from '../../components/ui/AppEmptyState.vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
+import AppEmptyState from '../../components/studio/AppEmptyState.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
-import AppStudioExportBar from '../../components/ui/AppStudioExportBar.vue'
+import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import LooperExportBar from './components/LooperExportBar.vue'
 import LooperPreview from './components/LooperPreview.vue'
 import LooperSendToScreensaver from './components/LooperSendToScreensaver.vue'
@@ -40,7 +40,7 @@ watch(hasSource, (has) => {
 
 <template>
   <div class="relative flex h-full min-h-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
@@ -51,7 +51,7 @@ watch(hasSource, (has) => {
     </aside>
 
     <div
-      class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+      class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
     >
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">

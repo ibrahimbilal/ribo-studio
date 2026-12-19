@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { formatClock } from '../../../lib/format'
 import { useI18n } from '../../../i18n'

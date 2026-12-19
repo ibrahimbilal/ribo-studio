@@ -17,7 +17,9 @@ import {
   Undo2,
   ZoomIn,
   ZoomOut,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
+import { Slider } from '@/components/shadcn/slider'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScreensaverDrawScheduler } from '../composables/useScreensaverDrawScheduler'
@@ -843,6 +845,17 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
 
+const VIEW_ZOOM_MIN = 0.25
+const VIEW_ZOOM_MAX = 4
+const VIEW_ZOOM_STEP = 0.05
+
+function onZoomSliderChange(value: number[] | undefined): void {
+  const next = value?.[0]
+  if (next === undefined || Number.isNaN(next)) return
+  zoom.value = clamp(next, VIEW_ZOOM_MIN, VIEW_ZOOM_MAX)
+  draw()
+}
+
 watch(
   () => [store.objectUrl, store.mediaKind] as const,
   ([url, kind]) => loadMedia(url, kind),
@@ -933,7 +946,15 @@ function onImmersiveKey(event: KeyboardEvent) {
       <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomOut'))" :title="t(S('canvas.zoomOut'))" @click="zoom = clamp(zoom - 0.1, 0.25, 4); draw()">
         <ZoomOut :size="16" />
       </button>
-      <input v-model.number="zoom" class="w-24 min-w-24 flex-1 cursor-pointer sm:w-28 sm:flex-none" type="range" min="0.25" max="4" step="0.05" :aria-label="t(S('canvas.viewZoom'))" @input="draw" />
+      <Slider
+        class="w-24 min-w-24 flex-1 sm:w-28 sm:flex-none"
+        :model-value="[zoom]"
+        :min="VIEW_ZOOM_MIN"
+        :max="VIEW_ZOOM_MAX"
+        :step="VIEW_ZOOM_STEP"
+        :aria-label="t(S('canvas.viewZoom'))"
+        @update:model-value="onZoomSliderChange"
+      />
       <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomIn'))" :title="t(S('canvas.zoomIn'))" @click="zoom = clamp(zoom + 0.1, 0.25, 4); draw()">
         <ZoomIn :size="16" />
       </button>
@@ -1002,8 +1023,22 @@ function onImmersiveKey(event: KeyboardEvent) {
         {{ item[1] }}
       </button>
       <template v-if="store.composition.cropAspect === 'custom'">
-        <input v-model.number="store.composition.customAspectW" class="field w-16" type="number" min="1" max="100" @change="store.setCropAspect('custom', mediaWidth, mediaHeight)" />
-        <input v-model.number="store.composition.customAspectH" class="field w-16" type="number" min="1" max="100" @change="store.setCropAspect('custom', mediaWidth, mediaHeight)" />
+        <StudioNumberField
+          v-model="store.composition.customAspectW"
+          class="w-24"
+          :min="1"
+          :max="100"
+          :aria-label="t(S('canvas.cropAspects.customWidth'))"
+          @update:model-value="store.setCropAspect('custom', mediaWidth, mediaHeight)"
+        />
+        <StudioNumberField
+          v-model="store.composition.customAspectH"
+          class="w-24"
+          :min="1"
+          :max="100"
+          :aria-label="t(S('canvas.cropAspects.customHeight'))"
+          @update:model-value="store.setCropAspect('custom', mediaWidth, mediaHeight)"
+        />
       </template>
       <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.resetCrop()">{{ t(S('canvas.cropAspects.reset')) }}</button>
     </div>

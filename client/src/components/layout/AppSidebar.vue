@@ -1,5 +1,18 @@
 <script setup lang="ts">
-import { Settings, ShieldCheck } from '@lucide/vue'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/shadcn/sidebar'
+import { useSidebar } from '@/components/shadcn/sidebar/utils'
+import { Settings, ShieldCheck } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
@@ -7,12 +20,14 @@ import { useI18n } from '../../i18n'
 import { formatAppVersion } from '../../lib/appVersion'
 import { NAV_LABEL_KEYS } from '../../lib/navLabels'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
+import { ScrollArea } from '@/components/shadcn/scroll-area'
 
 const route = useRoute()
 const { t } = useI18n()
 const globalSettings = useGlobalSettingsStore()
+const { state } = useSidebar()
 
-const collapsed = computed(() => route.path !== '/')
+const expanded = computed(() => state.value === 'expanded')
 const workspaceItems = computed(() => navItems.filter((item) => item.path === '/'))
 const toolItems = computed(() => navItems.filter((item) => item.path !== '/'))
 const productName = computed(() => t('shell.productName'))
@@ -26,9 +41,6 @@ const brandTail = computed(() => {
 })
 const versionLabel = computed(() => t('shell.productNameVersion', { version: formatAppVersion() }))
 
-const navItemClass =
-  'nav-link focus-ring mb-1 flex h-[43px] w-full items-center gap-3 rounded-[7px] text-xs text-muted text-start whitespace-nowrap transition-colors hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink'
-
 function navLabel(path: string): string {
   const key = NAV_LABEL_KEYS[path]
   return key ? t(key) : path
@@ -39,116 +51,135 @@ function isActive(path: string): boolean {
   return route.path.startsWith(path)
 }
 
+function navButtonClass(path: string): string {
+  const base =
+    'h-[43px] gap-3 rounded-[7px] text-xs hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink'
+  if (isActive(path)) {
+    return `${base} bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] font-semibold text-brand`
+  }
+  return `${base} text-subtle`
+}
+
 function openSettings(): void {
   globalSettings.openModal()
 }
 </script>
 
 <template>
-  <aside
-    class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-e border-line bg-chrome font-sans text-ink xl:flex"
-    :class="collapsed ? 'w-[76px] px-[15px] pt-[29px]' : 'w-[222px] px-[17px] pt-[29px]'"
+  <Sidebar
+    :collapsible="'icon'"
+    class="relative z-30 border-line bg-chrome font-sans text-ink [&_[data-sidebar=sidebar]]:bg-chrome"
   >
-    <RouterLink
-      :to="{ name: 'dashboard' }"
-      class="focus-ring mb-[47px] flex items-center gap-2.5 text-[25px] font-bold leading-none tracking-[-1.3px] text-inherit"
-      :class="collapsed ? 'justify-center px-0' : 'px-[9px]'"
-      :aria-label="t('shell.goToDashboard')"
-    >
-      <img src="/logo.png" alt="" class="h-[35px] w-[33px] object-contain" />
-      <span v-if="!collapsed" class="brand-name">
-        {{ brandLead }}<span v-if="brandTail" class="font-normal text-muted">{{ brandTail }}</span>
-      </span>
-    </RouterLink>
-
-    <nav class="min-h-0 overflow-auto" :aria-label="t('shell.mainNav')">
-      <p
-        class="text-[9px] font-semibold uppercase tracking-[1.7px] text-muted"
-        :class="collapsed ? 'mb-2 h-4 overflow-hidden p-0 text-[0]' : 'mb-3.5 ps-3'"
-      >
-        {{ t('shell.workspace') }}
-      </p>
+    <SidebarHeader class="px-2 pt-6 pb-2">
       <RouterLink
-        v-for="item in workspaceItems"
-        :key="item.path"
-        :to="item.path"
-        :class="[
-          navItemClass,
-          collapsed ? 'justify-center px-0' : 'px-3',
-          isActive(item.path)
-            ? 'bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] font-semibold text-brand'
-            : '',
-        ]"
-        :aria-current="isActive(item.path) ? 'page' : undefined"
-        :aria-label="navLabel(item.path)"
+        :to="{ name: 'dashboard' }"
+        class="focus-ring flex items-center gap-2.5 text-[25px] font-bold leading-none tracking-[-1.3px] text-inherit"
+        :class="expanded ? 'px-2' : 'justify-center px-0'"
+        :aria-label="t('shell.goToDashboard')"
       >
-        <component :is="item.icon" :size="18" />
-        <span v-if="!collapsed">{{ navLabel(item.path) }}</span>
-        <span
-          v-if="isActive(item.path) && !collapsed"
-          class="ms-auto size-[5px] shrink-0 rounded-full bg-current"
-        />
+        <img src="/logo.png" alt="" class="h-[35px] w-[33px] shrink-0 object-contain" />
+        <span v-if="expanded" class="brand-name truncate">
+          {{ brandLead }}<span v-if="brandTail" class="font-normal text-subtle">{{ brandTail }}</span>
+        </span>
       </RouterLink>
+    </SidebarHeader>
 
-      <p
-        class="text-[9px] font-semibold uppercase tracking-[1.7px] text-muted"
-        :class="
-          collapsed
-            ? 'mb-2 mt-0 h-4 overflow-hidden p-0 text-[0]'
-            : 'mb-[13px] mt-[33px] ps-3'
-        "
-      >
-        {{ t('shell.creativeTools') }}
-      </p>
-      <RouterLink
-        v-for="item in toolItems"
-        :key="item.path"
-        :to="item.path"
-        :class="[
-          navItemClass,
-          collapsed ? 'justify-center px-0' : 'px-3',
-          isActive(item.path)
-            ? 'bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] font-semibold text-brand'
-            : '',
-        ]"
-        :aria-current="isActive(item.path) ? 'page' : undefined"
-        :aria-label="navLabel(item.path)"
-      >
-        <component :is="item.icon" :size="18" />
-        <span v-if="!collapsed">{{ navLabel(item.path) }}</span>
-        <span
-          v-if="isActive(item.path) && !collapsed"
-          class="ms-auto size-[5px] shrink-0 rounded-full bg-current"
-        />
-      </RouterLink>
-    </nav>
+    <SidebarContent class="px-1">
+      <ScrollArea class="min-h-0 flex-1">
+        <nav :aria-label="t('shell.mainNav')">
+          <SidebarGroup>
+            <SidebarGroupLabel class="text-[9px] font-semibold uppercase tracking-[1.7px] text-subtle">
+              {{ t('shell.workspace') }}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu :class="{ 'items-center': !expanded }">
+                <SidebarMenuItem v-for="item in workspaceItems" :key="item.path">
+                  <SidebarMenuButton
+                    as-child
+                    :is-active="isActive(item.path)"
+                    :tooltip="expanded ? undefined : navLabel(item.path)"
+                    :class="navButtonClass(item.path)"
+                  >
+                    <RouterLink
+                      :to="item.path"
+                      :aria-current="isActive(item.path) ? 'page' : undefined"
+                      :aria-label="navLabel(item.path)"
+                    >
+                      <component :is="item.icon" :size="18" />
+                      <span>{{ navLabel(item.path) }}</span>
+                      <span
+                        v-if="isActive(item.path) && expanded"
+                        class="ms-auto size-[5px] shrink-0 rounded-full bg-current"
+                      />
+                    </RouterLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-    <div class="mt-auto pt-[65px]">
+          <SidebarGroup class="mt-4">
+            <SidebarGroupLabel class="text-[9px] font-semibold uppercase tracking-[1.7px] text-subtle">
+              {{ t('shell.creativeTools') }}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu :class="{ 'items-center': !expanded }">
+                <SidebarMenuItem v-for="item in toolItems" :key="item.path">
+                  <SidebarMenuButton
+                    as-child
+                    :is-active="isActive(item.path)"
+                    :tooltip="expanded ? undefined : navLabel(item.path)"
+                    :class="navButtonClass(item.path)"
+                  >
+                    <RouterLink
+                      :to="item.path"
+                      :aria-current="isActive(item.path) ? 'page' : undefined"
+                      :aria-label="navLabel(item.path)"
+                    >
+                      <component :is="item.icon" :size="18" />
+                      <span>{{ navLabel(item.path) }}</span>
+                      <span
+                        v-if="isActive(item.path) && expanded"
+                        class="ms-auto size-[5px] shrink-0 rounded-full bg-current"
+                      />
+                    </RouterLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </nav>
+      </ScrollArea>
+    </SidebarContent>
+
+    <SidebarFooter class="px-2 pb-3">
       <div
-        v-if="!collapsed"
-        class="mb-[23px] rounded-[10px] border border-line bg-[linear-gradient(145deg,color-mix(in_srgb,var(--color-brand)_10%,var(--color-chrome,var(--color-app))),var(--color-chrome,var(--color-app)))] px-[13px] py-[17px]"
+        v-if="expanded"
+        class="mb-4 rounded-[10px] border border-line bg-[linear-gradient(145deg,color-mix(in_srgb,var(--color-brand)_10%,var(--color-chrome,var(--color-app))),var(--color-chrome,var(--color-app)))] px-[13px] py-[17px]"
       >
         <ShieldCheck :size="18" class="mb-2.5 block text-brand" />
         <strong class="block text-[11px] font-semibold leading-[1.35]">{{ t('shell.localFirstTitle') }}</strong>
-        <p class="mb-4 mt-[7px] text-[10px] leading-[1.8] text-muted">{{ t('shell.localFirstBody') }}</p>
+        <p class="mb-4 mt-[7px] text-[10px] leading-[1.8] text-subtle">{{ t('shell.localFirstBody') }}</p>
         <span class="block text-[7px] uppercase tracking-[1.2px] text-brand">{{ t('shell.madeForCreators') }}</span>
       </div>
-      <button
-        :class="[navItemClass, collapsed ? 'justify-center px-0' : 'px-3', 'cursor-pointer text-[11px]']"
-        type="button"
-        :aria-label="t('shell.openGlobalSettings')"
-        @click="openSettings"
+      <SidebarMenu :class="{ 'items-center': !expanded }">
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            :tooltip="expanded ? undefined : t('shell.globalSettings')"
+            class="h-[43px] gap-3 rounded-[7px] text-[11px] text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink"
+            @click="openSettings"
+          >
+            <Settings :size="18" />
+            <span>{{ t('shell.globalSettings') }}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+      <p
+        class="mt-4 flex items-center border-t border-line pt-2 text-[9px] text-subtle"
+        :class="expanded ? '' : 'justify-center'"
       >
-        <Settings :size="18" />
-        <span v-if="!collapsed">{{ t('shell.globalSettings') }}</span>
-      </button>
-    </div>
-
-    <p
-      class="mt-[18px] flex min-h-[58px] items-center border-t border-line text-[9px] text-muted"
-      :class="collapsed ? 'justify-center' : ''"
-    >
-      {{ collapsed ? formatAppVersion() : versionLabel }}
-    </p>
-  </aside>
+        {{ expanded ? versionLabel : formatAppVersion() }}
+      </p>
+    </SidebarFooter>
+  </Sidebar>
 </template>

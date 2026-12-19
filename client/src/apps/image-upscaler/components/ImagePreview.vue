@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppEmptyState from '../../../components/ui/AppEmptyState.vue'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useImageUpscalerStore } from '../stores/imageUpscaler'
 

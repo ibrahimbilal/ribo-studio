@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Minus, Plus, Trash2 } from '@lucide/vue'
+import { Minus, Plus, Trash2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AudioTrackCard from '../../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../../components/FileDropZone.vue'
 import { exclusiveAudioPreview } from '../../../../composables/useExclusiveAudioPreview'
 import { useI18n } from '../../../../i18n'
+import { studioConfirm } from '../../../../lib/studioAlert'
 import {
   archiveSoundEffectLibrary,
   listSoundEffectLibrary,
@@ -123,7 +124,14 @@ async function removeEntry(id: string) {
     window.alert(t(S('settings.soundEffects.libraryInUse'), { count: refs }))
     return
   }
-  if (!window.confirm(t(S('settings.soundEffects.libraryDeleteConfirm')))) return
+  const ok = await studioConfirm({
+    title: t('common.confirm'),
+    description: t(S('settings.soundEffects.libraryDeleteConfirm')),
+    confirmLabel: t('common.confirm'),
+    cancelLabel: t('common.cancel'),
+    destructive: true,
+  })
+  if (!ok) return
   try {
     await archiveSoundEffectLibrary(id)
     entries.value = entries.value.filter((row) => row.id !== id)

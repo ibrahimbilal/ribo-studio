@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { FileOutput, Image as ImageIcon, Layers, MonitorPlay, Paintbrush, SlidersHorizontal } from '@lucide/vue'
+import { FileOutput, Image as ImageIcon, Layers, MonitorPlay, Paintbrush, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
-import AppDialog from '../../components/ui/AppDialog.vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
+import AppDialog from '../../components/studio/AppDialog.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import ThumbnailEditorCanvas from './components/ThumbnailEditorCanvas.vue'
 import ThumbnailControls from './components/ThumbnailControls.vue'
@@ -54,7 +54,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
@@ -78,7 +78,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </aside>
 
     <div
-      class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+      class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
     >
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Check, Loader2, Trash2 } from '@lucide/vue'
+import { AlertCircle, Check, Loader2, Trash2 } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../i18n'
 import { FILE_STATUS_LABEL_KEYS, type FileStatusBoxStatus } from '../lib/fileStatusBox'

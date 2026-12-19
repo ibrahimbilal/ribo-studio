@@ -421,7 +421,7 @@ watch([exportW, exportH], () => {
     @pointerdown.self="onCanvasBackgroundPointerDown"
   >
     <div
-      class="preview-well relative shrink-0 overflow-hidden rounded-lg border border-line shadow-lg"
+      class="preview-well relative shrink-0 overflow-hidden rounded-lg border border-line shadow-lg transition-all duration-300"
       :style="{
         width: `${frameSize.width}px`,
         height: `${frameSize.height}px`,
@@ -455,7 +455,7 @@ watch([exportW, exportH], () => {
         <span class="rounded-full bg-white/8 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">{{
           t('storyflow.tabPreview')
         }}</span>
-        <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">{{ t('storyflow.canvas.empty') }}</p>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-subtle">{{ t('storyflow.canvas.empty') }}</p>
       </div>
       <div
         v-for="el in elements"

@@ -1,8 +1,19 @@
 <script setup lang="ts">
-import { CircleAlert, CircleCheck, FilePlus, ImagePlay, ListVideo, Menu } from '@lucide/vue'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/shadcn/breadcrumb'
+import { Button } from '@/components/shadcn/button'
+import { FilePlus, ImagePlay, ListVideo, Menu } from '@/lib/riboIcons'
 import type { Component } from 'vue'
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, watch } from 'vue'
+import { toast } from 'vue-sonner'
+import { studioConfirm } from '../../lib/studioAlert'
+import { RouterLink, useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
 import AppNotifications from './AppNotifications.vue'
 import AppThemeToggle from './AppThemeToggle.vue'
@@ -17,8 +28,11 @@ import { useImageMotionStore } from '../../apps/image-motion-shorts/stores/image
 import { useStoryflowStore } from '../../apps/storyflow-studio/stores/storyflow'
 import { shortsEditorMode } from '../../apps/image-motion-shorts/lib/shortsMode'
 import { NAV_LABEL_KEYS } from '../../lib/navLabels'
+import { SidebarTrigger } from '@/components/shadcn/sidebar'
+import { useSidebar } from '@/components/shadcn/sidebar/utils'
 
 const route = useRoute()
+const { state: sidebarState } = useSidebar()
 const { t } = useI18n()
 const platform = usePlatformStore()
 const project = useProjectStore()
@@ -30,6 +44,10 @@ const audioLooper = useAudioLooperStore()
 const storyflow = useStoryflowStore()
 
 const onShortsRoute = computed(() => route.name === 'shorts' || route.path.startsWith('/shorts'))
+
+const sidebarToggleLabel = computed(() =>
+  sidebarState.value === 'expanded' ? t('shell.collapseSidebar') : t('shell.expandSidebar'),
+)
 
 const title = computed(() => {
   if (onShortsRoute.value) {
@@ -61,7 +79,53 @@ const showNewProject = computed(() =>
   route.name === 'storyflow',
 )
 
-function startNewProject(): void {
+async function ensureNewProjectConfirmed(): Promise<boolean> {
+  const title = t('common.newProject')
+  const cancelLabel = t('common.cancel')
+  const confirmLabel = t('common.confirm')
+
+  if (route.name === 'shorts') {
+    if (shortsEditorMode.value === 'image-motion') {
+      if (imageMotion.segments.length === 0) return true
+      return studioConfirm({
+        title,
+        description: t('imageMotion.toast.newProjectConfirm'),
+        confirmLabel,
+        cancelLabel,
+      })
+    }
+    if (project.clips.length === 0) return true
+    return studioConfirm({
+      title,
+      description: t('ranking.toast.newProjectConfirm'),
+      confirmLabel,
+      cancelLabel,
+    })
+  }
+  if (route.name === 'storyflow') {
+    if (!storyflow.hasProjectContent()) return true
+    return studioConfirm({
+      title,
+      description: t('storyflow.newProjectConfirm'),
+      confirmLabel,
+      cancelLabel,
+    })
+  }
+  if (route.name === 'upscale') {
+    if (upscaler.items.length === 0 && !upscaler.jobId) return true
+    return studioConfirm({
+      title,
+      description: t('upscaler.confirmClearQueue'),
+      confirmLabel,
+      cancelLabel,
+      destructive: true,
+    })
+  }
+  return true
+}
+
+async function startNewProject(): Promise<void> {
+  if (!(await ensureNewProjectConfirmed())) return
   if (route.name === 'shorts') {
     if (shortsEditorMode.value === 'image-motion') void imageMotion.newProject()
     else void project.newProject()
@@ -74,54 +138,84 @@ function startNewProject(): void {
 }
 
 const emit = defineEmits<{ openNav: [trigger: HTMLElement] }>()
+
+const RENDERER_OFFLINE_TOAST_ID = 'ribo-renderer-offline'
+const RENDERER_ONLINE_TOAST_ID = 'ribo-renderer-online'
+
+watch(
+  () => platform.serverOnline,
+  (online) => {
+    if (online) {
+      toast.dismiss(RENDERER_OFFLINE_TOAST_ID)
+      toast.success(t('layout.online'), {
+        id: RENDERER_ONLINE_TOAST_ID,
+        description: t('layout.rendererOnlineHint'),
+        duration: 5000,
+      })
+      return
+    }
+    toast.dismiss(RENDERER_ONLINE_TOAST_ID)
+    toast.error(t('layout.offline'), {
+      id: RENDERER_OFFLINE_TOAST_ID,
+      description: t('layout.rendererOfflineHint'),
+      duration: Number.POSITIVE_INFINITY,
+      action: {
+        label: t('layout.refreshRenderer'),
+        onClick: () => {
+          void platform.refreshServer()
+        },
+      },
+    })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <header class="studio-shell flex h-[76px] shrink-0 items-center gap-3 border-b border-white/5 px-9 font-[Inter,system-ui,sans-serif]">
-    <button
-      class="btn p-0 size-8 cursor-pointer xl:hidden"
+  <header class="studio-shell flex shrink-0 items-center gap-3 border-b border-white/5 py-2 px-4">
+    <Button
+      class="xl:hidden"
+      variant="ghost"
+      size="icon-sm"
       type="button"
       :aria-label="t('layout.openNav')"
       @click="emit('openNav', $event.currentTarget as HTMLElement)"
     >
       <Menu :size="20" />
-    </button>
-    <nav class="flex min-w-0 items-center gap-[11px] text-[10px] text-muted" :aria-label="t('shell.workspace')">
-      <component
-        :is="titleIcon"
-        v-if="titleIcon"
-        class="shrink-0 text-brand"
-        :size="14"
-        aria-hidden="true"
-      />
-      <span class="hidden sm:inline">{{ t('shell.workspace') }}</span>
-      <span class="hidden sm:inline" aria-hidden="true">›</span>
-      <h1 class="min-w-0 truncate text-[10px] font-medium text-ink">{{ title }}</h1>
-    </nav>
-    <button
-      v-if="showNewProject"
-      class="btn btn-ghost shrink-0 cursor-pointer"
-      type="button"
-      @click="startNewProject()"
-    >
-      <FilePlus :size="16" />
+    </Button>
+    <SidebarTrigger
+      class="hidden shrink-0 xl:inline-flex"
+      :aria-label="sidebarToggleLabel"
+    />
+    <Breadcrumb class="min-w-0 flex-1" :aria-label="t('shell.workspace')">
+      <BreadcrumbList class="flex-nowrap text-subtle">
+        <BreadcrumbItem class="hidden sm:inline-flex">
+          <BreadcrumbLink as-child class="text-subtle">
+            <RouterLink :to="{ name: 'dashboard' }">{{ t('shell.workspace') }}</RouterLink>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator class="hidden sm:inline-flex" />
+        <BreadcrumbItem class="min-w-0">
+          <BreadcrumbPage class="flex min-w-0 items-center gap-[11px] truncate font-medium text-ink">
+            <component
+              :is="titleIcon"
+              v-if="titleIcon"
+              class="shrink-0 text-brand"
+              :size="14"
+              aria-hidden="true"
+            />
+            <span class="truncate">{{ title }}</span>
+          </BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+    <Button v-if="showNewProject" variant="secondary" class="shrink-0" type="button" @click="startNewProject()">
+      <FilePlus data-icon="inline-start" :size="16" />
       <span class="hidden sm:inline">{{ t('common.newProject') }}</span>
-    </button>
-    <div class="ms-auto flex items-center gap-[13px]">
-      <AppThemeToggle />
+    </Button>
+    <div class="ms-auto flex items-center gap-1">
       <AppNotifications />
-      <button
-        class="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-sm text-xs font-semibold"
-        type="button"
-        :aria-label="t('layout.refreshRenderer')"
-        @click="platform.refreshServer()"
-      >
-        <CircleCheck v-if="platform.serverOnline" class="text-emerald-400" :size="16" />
-        <CircleAlert v-else class="text-red-300" :size="16" />
-        <span class="hidden sm:inline" :class="platform.serverOnline ? 'text-emerald-400' : 'text-red-300'">
-          {{ platform.serverOnline ? t('layout.online') : t('layout.offline') }}
-        </span>
-      </button>
+      <AppThemeToggle />
     </div>
   </header>
 </template>

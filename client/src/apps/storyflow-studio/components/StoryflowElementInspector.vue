@@ -4,7 +4,9 @@ import { computed } from 'vue'
 import ColorField from '../../../components/ColorField.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
-import AppEmptyState from '../../../components/ui/AppEmptyState.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
@@ -27,6 +29,10 @@ const shapeFill = computed({
   get: () => (el.value?.kind === 'shape' ? el.value.fill : '#ffffff'),
   set: (value: string) => store.patchShapeSelected({ fill: value }),
 })
+
+const fontFamilyOptions = computed(() =>
+  STORYFLOW_FONT_FAMILIES.map((font) => ({ value: font, label: font })),
+)
 
 const shapeStroke = computed({
   get: () => (el.value?.kind === 'shape' ? el.value.stroke : '#000000'),
@@ -54,26 +60,26 @@ const shapeStroke = computed({
         <div class="grid grid-cols-2 gap-3">
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.startTime') }}</span>
-            <input
-              class="field w-full"
-              type="number"
-              min="0"
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.startTime"
+              :min="0"
               :max="el.endTime"
-              step="0.05"
-              :value="el.startTime"
-              @input="store.updateSelectedElementTiming({ startTime: Number(($event.target as HTMLInputElement).value) })"
+              :step="0.05"
+              :aria-label="t('storyflow.inspector.startTime')"
+              @update:model-value="store.updateSelectedElementTiming({ startTime: $event })"
             />
           </label>
           <label class="block">
             <span class="section-label mb-1 block">{{ t('storyflow.inspector.endTime') }}</span>
-            <input
-              class="field w-full"
-              type="number"
+            <StudioNumberField
+              class="w-full"
+              :model-value="el.endTime"
               :min="el.startTime"
               :max="store.scene.durationSec"
-              step="0.05"
-              :value="el.endTime"
-              @input="store.updateSelectedElementTiming({ endTime: Number(($event.target as HTMLInputElement).value) })"
+              :step="0.05"
+              :aria-label="t('storyflow.inspector.endTime')"
+              @update:model-value="store.updateSelectedElementTiming({ endTime: $event })"
             />
           </label>
         </div>
@@ -90,21 +96,23 @@ const shapeStroke = computed({
         />
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.inspector.fontFamily') }}</span>
-          <select
-            class="field w-full"
-            :value="el.fontFamily"
-            @change="store.patchTextSelected({ fontFamily: ($event.target as HTMLSelectElement).value as typeof el.fontFamily })"
-          >
-            <option v-for="font in STORYFLOW_FONT_FAMILIES" :key="font" :value="font">{{ font }}</option>
-          </select>
+          <StudioSelect
+            :model-value="el.fontFamily"
+            :options="fontFamilyOptions"
+            trigger-class="field w-full"
+            :aria-label="t('storyflow.inspector.fontFamily')"
+            @update:model-value="
+              store.patchTextSelected({ fontFamily: $event as typeof el.fontFamily })
+            "
+          />
         </label>
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.inspector.fontSize') }}</span>
-          <input
-            class="field w-full"
-            type="number"
-            :value="el.fontSize"
-            @input="store.patchTextSelected({ fontSize: Number(($event.target as HTMLInputElement).value) })"
+          <StudioNumberField
+            class="w-full"
+            :model-value="el.fontSize"
+            :aria-label="t('storyflow.inspector.fontSize')"
+            @update:model-value="store.patchTextSelected({ fontSize: $event })"
           />
         </label>
         <ColorField v-model="textColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
@@ -115,12 +123,12 @@ const shapeStroke = computed({
         <ColorField v-model="shapeStroke" :label="t('storyflow.inspector.stroke')" :show-swatches="false" />
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.inspector.strokeWidth') }}</span>
-          <input
-            class="field w-full"
-            type="number"
-            min="0"
-            :value="el.strokeWidth"
-            @input="store.patchShapeSelected({ strokeWidth: Number(($event.target as HTMLInputElement).value) })"
+          <StudioNumberField
+            class="w-full"
+            :model-value="el.strokeWidth"
+            :min="0"
+            :aria-label="t('storyflow.inspector.strokeWidth')"
+            @update:model-value="store.patchShapeSelected({ strokeWidth: $event })"
           />
         </label>
       </SettingsAccordion>

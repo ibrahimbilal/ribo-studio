@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { MonitorPlay } from '@lucide/vue'
+import { MonitorPlay } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
-import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
-import AppRadio from '../../../components/ui/AppRadio.vue'
+import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
+import AppRadio from '../../../components/studio/AppRadio.vue'
 import { useI18n } from '../../../i18n'
 import { usePlatformStore } from '../../../stores/platform'
 import { projectHasBackgroundAudio } from '../../frame-screensaver/lib/screensaverAudioRefs'

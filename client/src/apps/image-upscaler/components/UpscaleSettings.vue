@@ -6,7 +6,7 @@ import {
   resolveIntermediateDimensions,
   type ScaleFactor,
 } from '@shared/imageUpscaler'
-import { ArrowRight } from '@lucide/vue'
+import { ArrowRight } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
 import { useImageUpscalerStore } from '../stores/imageUpscaler'

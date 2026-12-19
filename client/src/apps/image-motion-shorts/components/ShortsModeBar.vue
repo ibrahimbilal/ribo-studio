@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ImagePlay, ListVideo } from '@lucide/vue'
+import { ImagePlay, ListVideo } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
 import type { ShortsEditorMode } from '../lib/shortsMode'
@@ -25,9 +25,12 @@ const items = computed(() => [
 
 const tooltipClass =
   'pointer-events-none absolute end-[calc(100%+0.5rem)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100'
+
+defineOptions({ inheritAttrs: false })
 </script>
 
 <template>
+  <div class="contents" v-bind="$attrs">
   <nav
     v-if="showRail"
     class="flex shrink-0 flex-col gap-1 overflow-visible px-2 py-2"
@@ -77,5 +80,6 @@ const tooltipClass =
     >
       {{ item.label }}
     </button>
+  </div>
   </div>
 </template>

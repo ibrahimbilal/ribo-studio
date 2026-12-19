@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Undo2, X } from '@lucide/vue'
+import { Undo2, X } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../i18n'
 import { useProjectStore } from '../stores/project'

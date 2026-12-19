@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from 'vue'
 import { ACCENT_PALETTES } from '@shared/appearanceTokens'
 import type { AccentColorId, InterfaceDensity, ThemePreference } from '@shared/globalSettings'

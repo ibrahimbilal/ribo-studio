@@ -410,6 +410,14 @@ export const screensaver = {
     loopOffAria: 'Play preview once',
     loopOffTitle: 'Loop preview off',
   },
+  audio: {
+    replaceLooperConfirm: 'Replace the current background audio with the Audio Looper export?',
+  },
+  subscribeCache: {
+    clearAll: 'Clear all subscribe animation caches?',
+    clearStatic: 'Clear all static subscribe animation caches?',
+    clearChannel: 'Clear the cache for the selected YouTube channel?',
+  },
   previewAudio: {
     volume: 'Volume',
     playAria: 'Play audio',
@@ -452,6 +460,8 @@ export const screensaver = {
       r11: '1:1',
       original: 'Original',
       custom: 'Custom',
+      customWidth: 'Custom aspect width',
+      customHeight: 'Custom aspect height',
       reset: 'Reset crop',
     },
   },

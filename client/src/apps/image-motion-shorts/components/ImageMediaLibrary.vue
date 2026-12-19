@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { Trash2 } from '@/lib/riboIcons'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../../../composables/useCardReorder'
 import FileDropZone from '../../../components/FileDropZone.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
 import { useImageMotionStore } from '../stores/imageMotion'
@@ -108,13 +109,14 @@ async function confirmDeleteAll() {
         </div>
         <label class="mt-2 flex items-center gap-2 text-xs text-zinc-400" @click.stop>
           {{ t('imageMotion.library.duration') }}
-          <input
-            class="field w-20 py-1 tabular-nums"
-            type="number"
-            min="0.3"
-            step="0.5"
-            :value="segment.motion.duration"
-            @change="store.setSegmentDuration(segment.id, Number(($event.target as HTMLInputElement).value))"
+          <StudioNumberField
+            class="w-28"
+            input-class="tabular-nums"
+            :model-value="segment.motion.duration"
+            :min="0.3"
+            :step="0.5"
+            :aria-label="t('imageMotion.library.duration')"
+            @update:model-value="store.setSegmentDuration(segment.id, $event)"
           />
           <span>{{ t('imageMotion.library.seconds') }}</span>
         </label>
@@ -126,12 +128,16 @@ async function confirmDeleteAll() {
       </article>
     </div>
 
-    <AppDialog :open="deleteAllOpen" :title="t('imageMotion.library.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('imageMotion.library.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('imageMotion.library.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('imageMotion.library.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </aside>
 </template>

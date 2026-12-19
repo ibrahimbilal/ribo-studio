@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { formatBytes } from '@shared/imageUpscaler'
-import { Download, Info, Trash2 } from '@lucide/vue'
+import { Download, Info, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
-import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
 import { useI18n } from '../../../i18n'
 import { audioFormatLabel } from '../../../lib/media'
 import { bulkRenameNames } from '../../frame-screensaver/lib/bulkProjectNames'
@@ -428,12 +429,16 @@ async function confirmDeleteAll() {
       </template>
     </AppDialog>
 
-    <AppDialog
+    <AppAlertDialog
       :open="removeTargetIds.length > 0"
       :title="removeTargetIds.length > 1 ? t('upscaler.batch.removeTitleMany') : t('upscaler.batch.removeTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.remove')"
+      destructive
       @cancel="closeRemove"
+      @confirm="confirmRemove"
     >
-      <p class="text-sm text-zinc-300">
+      <p class="text-sm text-muted-foreground">
         <template v-if="removeDialogSingle">
           {{ t('upscaler.batch.removeBody', { name: removeDialogSingle.name }) }}
         </template>
@@ -441,18 +446,18 @@ async function confirmDeleteAll() {
           {{ t('upscaler.batch.removeBodyMany', { n: removeTargetIds.length }) }}
         </template>
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRemove">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmRemove">{{ t('common.remove') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
 
-    <AppDialog :open="deleteAllOpen" :title="t('upscaler.batch.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('upscaler.batch.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('upscaler.batch.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('upscaler.batch.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </section>
 </template>

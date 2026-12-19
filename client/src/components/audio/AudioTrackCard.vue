@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheck, CircleX, LoaderCircle, Pause, Play, TriangleAlert, Zap } from '@lucide/vue'
+import { CircleCheck, CircleX, LoaderCircle, Pause, Play, TriangleAlert, Zap } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import type { AudioTrackCardStatus } from '../../lib/audioTrackCardStatus'
 import AudioFormatBadge from './AudioFormatBadge.vue'

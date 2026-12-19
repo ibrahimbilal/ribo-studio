@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
-import { Image as ImageIcon, Shapes, Type, Video } from '@lucide/vue'
+import { Image as ImageIcon, Shapes, Type, Video } from '@/lib/riboIcons'
 import { computed } from 'vue'
 
 export interface TimelineElementClip {

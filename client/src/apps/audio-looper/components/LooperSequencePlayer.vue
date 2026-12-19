@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play, Volume2, VolumeX } from '@lucide/vue'
+import { Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BRAND } from '../../../lib/brand'
 import { formatClock } from '../../../lib/format'

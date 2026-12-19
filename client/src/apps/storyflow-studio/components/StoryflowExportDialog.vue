@@ -1,5 +1,15 @@
-<script setup lang="ts">
-import { Download, X } from '@lucide/vue'
+﻿<script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/shadcn/dialog'
+import { Progress } from '@/components/shadcn/progress'
+import StudioSelect from '@/components/studio/StudioSelect.vue'
+import { Download } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import {
   defaultStoryflowExportRequest,
@@ -41,8 +51,7 @@ watch(
   { deep: true },
 )
 
-function onResolutionChange(event: Event): void {
-  const raw = (event.target as HTMLSelectElement).value
+function onResolutionChange(raw: string): void {
   const [width, height] = raw.split('x').map(Number)
   if (!width || !height) return
   const option = resolutionOptions.value.find((item) => item.width === width && item.height === height)
@@ -51,6 +60,24 @@ function onResolutionChange(event: Event): void {
   settings.value.height = option.height
   store.setExportResolution(option.width, option.height)
 }
+
+const resolutionSelectOptions = computed(() =>
+  resolutionOptions.value.map((option) => ({
+    value: `${option.width}x${option.height}`,
+    label: option.label,
+  })),
+)
+
+const fpsSelectOptions = computed(() => [
+  { value: '30', label: '30' },
+  { value: '60', label: '60' },
+])
+
+const qualitySelectOptions = computed(() => [
+  { value: 'standard', label: t('storyflow.export.qualityStandard') },
+  { value: 'high', label: t('storyflow.export.qualityHigh') },
+  { value: 'maximum', label: t('storyflow.export.qualityMaximum') },
+])
 
 const selectedResolutionKey = computed(
   () => `${settings.value.width}x${settings.value.height}`,
@@ -63,9 +90,12 @@ watch(open, (isOpen) => {
 
 let abort: AbortController | null = null
 
-function close(): void {
-  if (exporting.value) return
-  open.value = false
+function onOpenChange(next: boolean): void {
+  if (next) {
+    open.value = true
+    return
+  }
+  if (!exporting.value) open.value = false
 }
 
 async function startExport(): Promise<void> {
@@ -117,80 +147,67 @@ function exportErrorMessage(err: unknown): string {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="scrim z-40 flex items-center justify-center p-4"
-    role="dialog"
-    aria-modal="true"
-    :aria-label="t('storyflow.export.title')"
-  >
-    <div class="studio-panel w-full max-w-md space-y-4 p-5 shadow-xl">
-      <div class="flex items-start justify-between gap-3">
-        <h2 class="text-lg font-semibold text-ink">{{ t('storyflow.export.title') }}</h2>
-        <button type="button" class="-mt-2 -mr-2 rounded-full p-2 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-400/10 cursor-pointer" :disabled="exporting" @click="close">
-          <X :size="18" />
-        </button>
-      </div>
-      <p class="text-sm text-zinc-400">
+  <Dialog :open="open" @update:open="onOpenChange">
+    <DialogContent class="sm:max-w-md" :show-close-button="!exporting">
+      <DialogHeader>
+        <DialogTitle>{{ t('storyflow.export.title') }}</DialogTitle>
+      </DialogHeader>
+      <p class="text-sm text-muted-foreground">
         {{ t('storyflow.export.summary', { duration: durationSec.toFixed(1), frames: String(frameCount) }) }}
       </p>
       <div class="grid grid-cols-2 gap-3 text-sm">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.export.resolution') }}</span>
-          <select
-            :value="selectedResolutionKey"
-            class="field w-full"
+          <StudioSelect
+            :model-value="selectedResolutionKey"
+            :options="resolutionSelectOptions"
+            trigger-class="field w-full"
             :disabled="exporting"
-            @change="onResolutionChange"
-          >
-            <option
-              v-for="option in resolutionOptions"
-              :key="`${option.width}x${option.height}`"
-              :value="`${option.width}x${option.height}`"
-            >
-              {{ option.label }}
-            </option>
-          </select>
+            :aria-label="t('storyflow.export.resolution')"
+            @update:model-value="onResolutionChange"
+          />
         </label>
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.export.fps') }}</span>
-          <select v-model="settings.fps" class="field w-full" :disabled="exporting">
-            <option :value="30">30</option>
-            <option :value="60">60</option>
-          </select>
+          <StudioSelect
+            :model-value="String(settings.fps)"
+            :options="fpsSelectOptions"
+            trigger-class="field w-full"
+            :disabled="exporting"
+            :aria-label="t('storyflow.export.fps')"
+            @update:model-value="settings.fps = Number($event)"
+          />
         </label>
         <label class="col-span-2 block">
           <span class="section-label mb-1 block">{{ t('storyflow.export.quality') }}</span>
-          <select v-model="settings.quality" class="field w-full" :disabled="exporting">
-            <option value="standard">{{ t('storyflow.export.qualityStandard') }}</option>
-            <option value="high">{{ t('storyflow.export.qualityHigh') }}</option>
-            <option value="maximum">{{ t('storyflow.export.qualityMaximum') }}</option>
-          </select>
+          <StudioSelect
+            v-model="settings.quality"
+            :options="qualitySelectOptions"
+            trigger-class="field w-full"
+            :disabled="exporting"
+            :aria-label="t('storyflow.export.quality')"
+          />
         </label>
       </div>
-      <div v-if="exporting || progress > 0" class="space-y-1">
-        <div class="h-2 overflow-hidden rounded-full bg-zinc-800">
-          <div class="h-full bg-brand transition-all" :style="{ width: `${Math.round(progress * 100)}%` }" />
-        </div>
-        <p class="text-xs text-zinc-500">{{ message }}</p>
+      <div v-if="exporting || progress > 0" class="flex flex-col gap-1">
+        <Progress :model-value="Math.round(progress * 100)" class="h-2" />
+        <p class="text-xs text-muted-foreground">{{ message }}</p>
       </div>
-      <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
-      <a
-        v-if="downloadUrl && !exporting"
-        :href="downloadUrl"
-        class="btn btn-primary flex w-full cursor-pointer items-center justify-center gap-2"
-        download
-      >
-        <Download :size="16" /> {{ t('storyflow.export.download') }}
-      </a>
-      <div class="flex justify-end gap-2 pt-1">
-        <button v-if="exporting" type="button" class="btn btn-ghost cursor-pointer" @click="cancelExport">
+      <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
+      <Button v-if="downloadUrl && !exporting" as-child class="w-full">
+        <a :href="downloadUrl" download>
+          <Download data-icon="inline-start" :size="16" />
+          {{ t('storyflow.export.download') }}
+        </a>
+      </Button>
+      <DialogFooter class="gap-2 sm:justify-end">
+        <Button v-if="exporting" variant="secondary" type="button" @click="cancelExport">
           {{ t('storyflow.export.cancel') }}
-        </button>
-        <button v-else type="button" class="btn btn-primary cursor-pointer" @click="startExport">
+        </Button>
+        <Button v-else type="button" @click="startExport">
           {{ t('storyflow.export.start') }}
-        </button>
-      </div>
-    </div>
-  </div>
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>

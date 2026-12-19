@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Moon, Sun } from '@lucide/vue'
+import { Moon2, Sun } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { resolveTheme, type ResolvedTheme } from '../../lib/appearance'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
@@ -51,6 +51,6 @@ function toggleTheme(): void {
     @click="toggleTheme()"
   >
     <Sun v-if="resolved === 'dark'" :size="18" aria-hidden="true" />
-    <Moon v-else :size="18" aria-hidden="true" />
+    <Moon2 v-else :size="18" aria-hidden="true" />
   </button>
 </template>

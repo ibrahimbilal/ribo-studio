@@ -346,7 +346,6 @@ export const useImageMotionStore = defineStore('image-motion', () => {
   }
 
   async function newProject() {
-    if (segments.value.length > 0 && !window.confirm(msg('imageMotion.toast.newProjectConfirm'))) return
     for (const url of previewUrlMap.values()) URL.revokeObjectURL(url)
     previewUrlMap.clear()
     fileMap.clear()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileOutput } from '@lucide/vue'
+import { FileOutput } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'

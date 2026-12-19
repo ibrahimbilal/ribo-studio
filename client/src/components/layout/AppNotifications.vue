@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, CircleX, Download, ExternalLink, Loader2, Trash2, X } from '@lucide/vue'
+import { Bell, CircleX, Download, ExternalLink, Loader2, Trash2, X } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { formatClock } from '../../lib/format'

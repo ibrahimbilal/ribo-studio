@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Sparkles } from '@lucide/vue'
+import { Sparkles } from '@/lib/riboIcons'
 import { computed } from 'vue'
 
 export type DashboardToolId = 'shorts' | 'screensaver' | 'thumbnails' | 'upscale' | 'looper' | 'storyflow'

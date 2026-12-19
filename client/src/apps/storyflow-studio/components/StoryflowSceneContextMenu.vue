@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Copy, Pencil, Target, Trash2 } from '@lucide/vue'
-import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
-import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
-import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
+import { Copy, Pencil, Target, Trash2 } from '@/lib/riboIcons'
+import AppStudioContextMenu from '../../../components/studio/AppStudioContextMenu.vue'
+import AppStudioContextMenuItem from '../../../components/studio/AppStudioContextMenuItem.vue'
+import AppStudioContextMenuSeparator from '../../../components/studio/AppStudioContextMenuSeparator.vue'
+import { studioConfirm } from '../../../lib/studioAlert'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 
@@ -37,11 +38,18 @@ function duplicateScene(): void {
   emit('close')
 }
 
-function deleteScene(): void {
+async function deleteScene(): Promise<void> {
   const current = scene()
   if (!current || !props.sceneId) return
   if (store.doc.scenes.length <= 1) return
-  if (!window.confirm(t('storyflow.scenes.deleteConfirm', { name: current.name }))) return
+  const ok = await studioConfirm({
+    title: t('common.confirm'),
+    description: t('storyflow.scenes.deleteConfirm', { name: current.name }),
+    confirmLabel: t('common.confirm'),
+    cancelLabel: t('common.cancel'),
+    destructive: true,
+  })
+  if (!ok) return
   store.deleteSceneById(props.sceneId)
   emit('close')
 }

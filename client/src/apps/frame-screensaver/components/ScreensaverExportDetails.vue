@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppExportStatusPanel from '../../../components/ui/AppExportStatusPanel.vue'
+import AppExportStatusPanel from '../../../components/studio/AppExportStatusPanel.vue'
 import { useScreensaverStore } from '../stores/screensaver'
 import { useI18n } from '../../../i18n'
 import { S } from '../lib/screensaverI18n'

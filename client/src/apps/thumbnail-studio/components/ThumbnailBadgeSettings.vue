@@ -5,6 +5,7 @@ import type { BadgeId } from '@shared/thumbnailProject'
 import { computed } from 'vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { useI18n, type MessageKey } from '../../../i18n'
 import { useThumbnailStore } from '../stores/thumbnail'
@@ -46,8 +47,11 @@ function anchorLabel(id: string): string {
   return key ? t(key) : id
 }
 
-function onLabelChange(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
+const badgeTextOptions = computed(() =>
+  labelOptions.value.map((option) => ({ value: option.label, label: option.label })),
+)
+
+function onLabelChange(value: string): void {
   store.setBadgeText(props.badgeId, value)
 }
 </script>
@@ -67,9 +71,13 @@ function onLabelChange(event: Event): void {
         <div class="space-y-3 pt-3">
           <label class="block text-xs text-zinc-500">
             {{ textFieldLabel }}
-            <select class="field mt-1" :value="badge.text" @change="onLabelChange">
-              <option v-for="option in labelOptions" :key="option.label" :value="option.label">{{ option.label }}</option>
-            </select>
+            <StudioSelect
+              :model-value="badge.text"
+              :options="badgeTextOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="textFieldLabel"
+              @update:model-value="onLabelChange"
+            />
           </label>
           <div class="block">
             <p class="mb-2 text-xs text-zinc-500">{{ t('thumbnail.settings.position') }}</p>

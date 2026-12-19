@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Download, Image as ImageIcon, MonitorPlay, SlidersHorizontal, Sparkles } from '@lucide/vue'
+import { Download, Image as ImageIcon, MonitorPlay, SlidersHorizontal, Sparkles } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
-import AppDialog from '../../components/ui/AppDialog.vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
+import AppAlertDialog from '../../components/studio/AppAlertDialog.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import ImageBatchList from './components/ImageBatchList.vue'
 import ImageComparison from './components/ImageComparison.vue'
 import ImagePreview from './components/ImagePreview.vue'
@@ -33,7 +33,7 @@ watch(hasImages, (has) => {
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
@@ -117,18 +117,17 @@ watch(hasImages, (has) => {
       <UpscaleEngineRail variant="rail" />
     </aside>
 
-    <AppDialog
+    <AppAlertDialog
       :open="Boolean(store.confirmSendId)"
       :title="t('upscaler.replaceScreensaverTitle')"
+      :cancel-label="t('common.keep')"
+      :confirm-label="t('common.replace')"
       @cancel="store.resolveSend('cancel')"
+      @confirm="store.resolveSend('replace')"
     >
-      <p class="text-sm text-zinc-400">
+      <p class="text-sm text-muted-foreground">
         {{ t('upscaler.replaceScreensaverBody') }}
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resolveSend('cancel')">{{ t('common.keep') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="store.resolveSend('replace')">{{ t('common.replace') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
   </div>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { FolderOpen, Zap } from '@lucide/vue'
+import { FolderOpen, Zap } from '@/lib/riboIcons'
 import { navItems } from '../app/navigation'
 import { useI18n } from '../i18n'
 import { NAV_DESC_KEYS, NAV_LABEL_KEYS } from '../lib/navLabels'
@@ -68,13 +68,13 @@ function scrollToToolkit(): void {
           <div>
             <h3 class="flex items-center gap-2.5 text-[17px] font-medium tracking-[-0.3px] text-ink">
               {{ t('dashboard.toolkitTitle') }}
-              <span class="rounded border border-line px-[5px] py-0.5 text-[9px] font-medium tracking-normal text-muted">
+              <span class="rounded border border-line px-[5px] py-0.5 text-[9px] font-medium tracking-normal text-subtle">
                 {{ String(apps.length).padStart(2, '0') }}
               </span>
             </h3>
-            <p class="mt-1.5 text-[10px] text-muted">{{ t('dashboard.toolkitSubtitle') }}</p>
+            <p class="mt-1.5 text-[10px] text-subtle">{{ t('dashboard.toolkitSubtitle') }}</p>
           </div>
-          <p class="flex items-center gap-1.5 text-[9px] text-muted [&_svg]:text-brand">
+          <p class="flex items-center gap-1.5 text-[9px] text-subtle [&_svg]:text-brand">
             <Zap :size="14" />
             {{ t('dashboard.toolkitNote') }}
           </p>
@@ -120,18 +120,18 @@ function scrollToToolkit(): void {
             <h3 class="flex items-center gap-2.5 text-[17px] font-medium tracking-[-0.3px] text-ink">
               {{ t('dashboard.startTitle') }}
             </h3>
-            <p class="mt-1.5 text-[10px] text-muted">{{ t('dashboard.startSubtitle') }}</p>
+            <p class="mt-1.5 text-[10px] text-subtle">{{ t('dashboard.startSubtitle') }}</p>
           </div>
         </div>
         <div
           class="flex min-h-[121px] flex-wrap items-center gap-[21px] rounded-[10px] border border-dashed border-line bg-elevated px-[27px] py-[22px] max-[760px]:items-start"
         >
-          <span class="grid size-[49px] shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] text-muted">
+          <span class="grid size-[49px] shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] text-subtle">
             <FolderOpen :size="25" />
           </span>
           <div>
             <h3 class="text-[11px] font-medium text-ink">{{ t('dashboard.startEmptyTitle') }}</h3>
-            <p class="mt-[7px] text-[9px] text-muted">{{ t('dashboard.startEmptyBody') }}</p>
+            <p class="mt-[7px] text-[9px] text-subtle">{{ t('dashboard.startEmptyBody') }}</p>
           </div>
           <button
             type="button"

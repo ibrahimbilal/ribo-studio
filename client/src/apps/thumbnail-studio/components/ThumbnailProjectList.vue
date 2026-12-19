@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Download, Info, Trash2 } from '@lucide/vue'
+import { Download, Info, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { formatBytes } from '../../../lib/format'
 import { audioFormatLabel } from '../../../lib/media'
-import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
 import { bulkRenameNames } from '../../frame-screensaver/lib/bulkProjectNames'
 import { selectAllProjectIds } from '../../../lib/multiSelect'
 import ThumbnailProjectContextMenu from './ThumbnailProjectContextMenu.vue'
@@ -410,12 +411,16 @@ async function downloadAll() {
       </template>
     </AppDialog>
 
-    <AppDialog
+    <AppAlertDialog
       :open="deleteTargetIds.length > 0"
       :title="deleteTargetIds.length > 1 ? t('thumbnail.projects.deleteTitleMany') : t('thumbnail.projects.deleteTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.delete')"
+      destructive
       @cancel="closeDelete"
+      @confirm="confirmDelete"
     >
-      <p class="text-sm text-zinc-300">
+      <p class="text-sm text-muted-foreground">
         <template v-if="deleteDialogSingle">
           {{ t('thumbnail.projects.deleteBody', { name: deleteDialogSingle.name }) }}
         </template>
@@ -423,18 +428,18 @@ async function downloadAll() {
           {{ t('thumbnail.projects.deleteBodyMany', { n: deleteTargetIds.length }) }}
         </template>
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDelete">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDelete">{{ t('common.delete') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
 
-    <AppDialog :open="deleteAllOpen" :title="t('thumbnail.projects.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('thumbnail.projects.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('thumbnail.projects.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('thumbnail.projects.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </section>
 </template>

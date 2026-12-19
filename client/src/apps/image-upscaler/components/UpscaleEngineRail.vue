@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ImageUpscale, CpuAi } from '@lucide/vue'
+import { ImageUpscale, CpuAi } from '@/lib/riboIcons'
 import type { UpscaleEngineId } from '@shared/imageUpscaler'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
