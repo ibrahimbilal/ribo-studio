@@ -1,6 +1,5 @@
 export type AppStudioContextMenuRegistration = {
   id: symbol
-  getRootEl: () => HTMLElement | null
   close: () => void
 }
 
@@ -8,15 +7,16 @@ const open = new Set<AppStudioContextMenuRegistration>()
 let listening = false
 let suppressDismissUntil = 0
 
-function isInsideMenu(menuEl: HTMLElement, event: Event): boolean {
-  return event.composedPath().includes(menuEl)
+function isInsideStudioContextMenu(event: Event): boolean {
+  return event.composedPath().some(
+    (node) => node instanceof HTMLElement && node.dataset.appStudioContextMenu !== undefined,
+  )
 }
 
 function onDocumentPointerDown(event: Event) {
   if (performance.now() < suppressDismissUntil) return
+  if (isInsideStudioContextMenu(event)) return
   for (const menu of [...open]) {
-    const el = menu.getRootEl()
-    if (el && isInsideMenu(el, event)) continue
     menu.close()
   }
 }

@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '@/components/shadcn/alert-dialog'
 import { Button } from '@/components/shadcn/button'
+import { ref } from 'vue'
 
 defineProps<{
   open: boolean
@@ -25,8 +26,25 @@ const emit = defineEmits<{
   confirm: []
 }>()
 
+/** Confirm closes the dialog; skip the follow-up `update:open(false)` cancel race. */
+const confirmClose = ref(false)
+
+function onConfirmPointerDown(): void {
+  confirmClose.value = true
+}
+
+function onConfirm(): void {
+  confirmClose.value = true
+  emit('confirm')
+}
+
 function onOpenChange(open: boolean): void {
-  if (!open) emit('cancel')
+  if (open) {
+    confirmClose.value = false
+    return
+  }
+  if (!confirmClose.value) emit('cancel')
+  confirmClose.value = false
 }
 </script>
 
@@ -49,7 +67,8 @@ function onOpenChange(open: boolean): void {
             <Button
               :variant="destructive ? 'destructive' : 'default'"
               type="button"
-              @click="emit('confirm')"
+              @pointerdown="onConfirmPointerDown"
+              @click="onConfirm"
             >
               {{ confirmLabel }}
             </Button>

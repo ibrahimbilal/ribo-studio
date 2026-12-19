@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@/lib/riboIcons'
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
@@ -26,6 +26,7 @@ import { STORYFLOW_ASPECT_RATIOS, storyflowAspectRatioFromExport } from '@shared
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
+type StoryflowInspectorTab = (typeof STORYFLOW_INSPECTOR_TABS)[number]
 
 const store = useStoryflowStore()
 const storyflowContextMenuRegistry = createStoryflowContextMenuDismissRegistry()
@@ -41,13 +42,13 @@ const exportAspectRatio = computed(() => storyflowAspectRatioFromExport(store.do
 const aspectRatioOptions = STORYFLOW_ASPECT_RATIOS
 
 const inspectorTabs = computed(() => {
-  const items = [
-    { id: 'scene' as const, label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
-    { id: 'element' as const, label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
-    { id: 'voiceover' as const, label: t('storyflow.settings.tabVoiceover'), icon: Mic },
+  const items: Array<{ id: StoryflowInspectorTab; label: string; icon: Component }> = [
+    { id: 'scene', label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
+    { id: 'element', label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
+    { id: 'voiceover', label: t('storyflow.settings.tabVoiceover'), icon: Mic },
   ]
   if (hasBackgroundMusic.value) {
-    items.push({ id: 'music' as const, label: t('storyflow.settings.tabMusic'), icon: Music2 })
+    items.push({ id: 'music', label: t('storyflow.settings.tabMusic'), icon: Music2 })
   }
   return items
 })
@@ -66,7 +67,7 @@ const tabs = computed(() => [
   { id: 'preview' as const, label: t('storyflow.tabPreview'), icon: MonitorPlay },
   { id: 'settings' as const, label: t('storyflow.tabSettings'), icon: SlidersHorizontal },
 ])
-provide('storyflowFocusInspector', (inspectorTab: (typeof STORYFLOW_INSPECTOR_TABS)[number]) => {
+provide('storyflowFocusInspector', (inspectorTab: StoryflowInspectorTab) => {
   inspector.value = inspectorTab
   tab.value = 'settings'
 })
@@ -135,7 +136,7 @@ onBeforeUnmount(() => {
         class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
         :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
       >
-        <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
+        <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
           <StoryflowEditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
         </div>
         <StoryflowTimeline />

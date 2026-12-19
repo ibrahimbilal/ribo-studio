@@ -10,6 +10,12 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Context menus: project and timeline right-click actions respond to clicks again (shadcn/Reka menu item events).
+- Dialogs and alert dialogs: footer buttons, confirm/cancel, and close work again; content stacks above the overlay.
+- Delete confirmations: Confirm no longer races with cancel and clears IDs before the delete handler runs.
+
 ### Changed
 
 - Shell: labeled Workspace / Creative tools sidebar with collapse, header breadcrumb, and restyled dashboard (hero, brand-tinted banner, tool cards) while keeping existing routes and tools.

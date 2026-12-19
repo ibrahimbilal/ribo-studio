@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/shadcn/context-menu'
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, watch } from 'vue'
 import {
   registerAppStudioContextMenu,
   unregisterAppStudioContextMenu,
@@ -17,21 +17,8 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const menuRef = ref<HTMLElement | null>(null)
-
-function setMenuRoot(el: unknown) {
-  if (el instanceof HTMLElement) menuRef.value = el
-  else if (el && typeof el === 'object' && '$el' in el) {
-    const root = (el as { $el?: unknown }).$el
-    menuRef.value = root instanceof HTMLElement ? root : null
-  } else {
-    menuRef.value = null
-  }
-}
-
 const registration: AppStudioContextMenuRegistration = {
   id: Symbol('AppStudioContextMenu'),
-  getRootEl: () => menuRef.value,
   close: () => emit('close'),
 }
 
@@ -72,11 +59,9 @@ onUnmounted(() => {
       />
     </ContextMenuTrigger>
     <ContextMenuContent
-      :ref="setMenuRoot"
       data-app-studio-context-menu
       class="cn-menu-translucent z-[60] min-w-[12.5rem]"
       :collision-padding="8"
-      @pointerdown.stop
     >
       <slot />
     </ContextMenuContent>

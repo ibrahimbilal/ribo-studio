@@ -40,7 +40,6 @@ const brandTail = computed(() => {
   return parts.length > 1 ? parts[parts.length - 1] : ''
 })
 const versionLabel = computed(() => t('shell.productNameVersion', { version: formatAppVersion() }))
-const showUiGallery = import.meta.env.DEV
 
 function navLabel(path: string): string {
   const key = NAV_LABEL_KEYS[path]
@@ -53,12 +52,13 @@ function isActive(path: string): boolean {
 }
 
 function navButtonClass(path: string): string {
-  const base =
-    'h-[43px] gap-3 rounded-[7px] text-xs hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink'
+  const base = 'h-[43px] gap-3 rounded-[7px] text-xs transition-colors duration-200'
+
   if (isActive(path)) {
-    return `${base} bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] font-semibold text-brand`
+    return `${base} bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] font-semibold text-brand hover:bg-[color-mix(in_srgb,var(--color-brand)_30%,transparent)] hover:text-white`
   }
-  return `${base} text-subtle`
+
+  return `${base} text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink`
 }
 
 function openSettings(): void {
@@ -164,19 +164,6 @@ function openSettings(): void {
         <span class="block text-[7px] uppercase tracking-[1.2px] text-brand">{{ t('shell.madeForCreators') }}</span>
       </div>
       <SidebarMenu :class="{ 'items-center': !expanded }">
-        <SidebarMenuItem v-if="showUiGallery">
-          <SidebarMenuButton
-            as-child
-            :is-active="route.path === '/dev/shadcn'"
-            :tooltip="expanded ? undefined : 'UI Gallery'"
-            class="h-[43px] gap-3 rounded-[7px] text-[11px] text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink"
-          >
-            <RouterLink to="/dev/shadcn" aria-label="UI Gallery">
-              <LayoutGrid :size="18" />
-              <span>UI Gallery</span>
-            </RouterLink>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
             :tooltip="expanded ? undefined : t('shell.globalSettings')"

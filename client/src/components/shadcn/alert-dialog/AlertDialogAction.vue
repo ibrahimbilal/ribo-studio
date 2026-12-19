@@ -4,8 +4,12 @@ import type { HTMLAttributes } from 'vue'
 import type { ButtonVariants } from '@/components/shadcn/button'
 import { reactiveOmit } from '@vueuse/core'
 import { cn } from 'cn'
-import { AlertDialogAction } from 'reka-ui'
+import { AlertDialogAction, useForwardProps } from 'reka-ui'
 import { buttonVariants } from '@/components/shadcn/button'
+
+defineOptions({
+  inheritAttrs: false,
+})
 
 const props = withDefaults(
   defineProps</* @vue-ignore */ AlertDialogActionProps & {
@@ -19,13 +23,16 @@ const props = withDefaults(
   },
 )
 
-const delegatedProps = reactiveOmit(props, 'class', 'variant', 'size')
+const delegatedProps = reactiveOmit(props, 'class', 'variant', 'size', 'asChild')
+
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
   <AlertDialogAction
     data-slot="alert-dialog-action"
-    v-bind="delegatedProps"
+    :as-child="props.asChild"
+    v-bind="{ ...$attrs, ...forwardedProps }"
     :class="cn('', buttonVariants({ variant, size }), props.class)"
   >
     <slot />

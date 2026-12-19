@@ -4,6 +4,7 @@ import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflow
 import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Textarea } from '@/components/shadcn/textarea'
+import { Sparkles } from '@/lib/riboIcons'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
@@ -418,11 +419,14 @@ watch([exportW, exportH], () => {
 <template>
   <div
     ref="shell"
-    class="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2"
+    class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4"
     @pointerdown.self="onCanvasBackgroundPointerDown"
   >
     <div
-      class="preview-well relative shrink-0 overflow-hidden rounded-lg border border-line shadow-lg transition-all duration-300"
+      class="preview-well-container absolute inset-0 opacity-40 pointer-events-none bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"
+    />
+    <div
+      class="preview-well relative z-[1] shrink-0 max-w-full max-h-full overflow-hidden rounded shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)] transition-[aspect-ratio,width,height] duration-[250ms]"
       :style="{
         width: `${frameSize.width}px`,
         height: `${frameSize.height}px`,
@@ -451,12 +455,19 @@ watch([exportW, exportH], () => {
       />
       <div
         v-if="showCanvasEmptyHint"
-        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
+        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center"
       >
-        <span class="rounded-full bg-white/8 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">{{
-          t('storyflow.tabPreview')
-        }}</span>
-        <p class="mt-3 max-w-xs text-sm leading-relaxed text-subtle">{{ t('storyflow.canvas.empty') }}</p>
+        <span class="mb-5 grid size-14 place-items-center rounded-2xl bg-[#e5e7eb] text-[#4b5563]">
+          <Sparkles :size="28" />
+        </span>
+        <p
+          class="text-base font-semibold leading-snug tracking-[-0.02em] text-[#4b5563] sm:text-lg"
+        >
+          {{ t('storyflow.canvas.emptyTitle') }}
+        </p>
+        <p class="mt-2.5 text-xs leading-relaxed text-[#6b7280]">
+          {{ t('storyflow.canvas.emptySubtitle') }}
+        </p>
       </div>
       <div
         v-for="el in elements"

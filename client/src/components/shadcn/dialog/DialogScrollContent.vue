@@ -13,7 +13,7 @@ import {
   DialogContent,
   DialogOverlay,
   DialogPortal,
-  useForwardPropsEmits,
+  useForwardProps,
 } from 'reka-ui'
 
 defineOptions({
@@ -21,18 +21,9 @@ defineOptions({
 })
 
 const props = defineProps</* @vue-ignore */ DialogContentProps & { class?: HTMLAttributes['class'] }>()
-const emits = defineEmits([
-  'escapeKeyDown',
-  'pointerDownOutside',
-  'focusOutside',
-  'interactOutside',
-  'openAutoFocus',
-  'closeAutoFocus',
-])
-
 const delegatedProps = reactiveOmit(props, 'class')
 
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
@@ -43,11 +34,11 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <DialogContent
         :class="
           cn(
-            'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',
+            'relative z-[51] grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',
             props.class,
           )
         "
-        v-bind="{ ...$attrs, ...forwarded }"
+        v-bind="{ ...$attrs, ...forwardedProps }"
         @pointer-down-outside="(event) => {
           const originalEvent = event.detail.originalEvent;
           const target = originalEvent.target as HTMLElement;

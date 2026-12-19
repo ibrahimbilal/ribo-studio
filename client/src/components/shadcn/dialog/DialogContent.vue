@@ -12,7 +12,7 @@ import {
   DialogClose,
   DialogContent,
   DialogPortal,
-  useForwardPropsEmits,
+  useForwardProps,
 } from 'reka-ui'
 import { Button } from '@/components/shadcn/button'
 import DialogOverlay from './DialogOverlay.vue'
@@ -24,18 +24,9 @@ defineOptions({
 const props = withDefaults(defineProps</* @vue-ignore */ DialogContentProps & { class?: HTMLAttributes['class'], showCloseButton?: boolean }>(), {
   showCloseButton: true,
 })
-const emits = defineEmits([
-  'escapeKeyDown',
-  'pointerDownOutside',
-  'focusOutside',
-  'interactOutside',
-  'openAutoFocus',
-  'closeAutoFocus',
-])
-
 const delegatedProps = reactiveOmit(props, 'class', 'showCloseButton')
 
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
@@ -43,8 +34,8 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     <DialogOverlay />
     <DialogContent
       data-slot="dialog-content"
-      v-bind="{ ...$attrs, ...forwarded }"
-      :class="cn('bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-4 rounded-xl p-4 text-xs/relaxed ring-1 duration-100 sm:max-w-sm fixed top-1/2 start-1/2 z-50 w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none', props.class)"
+      v-bind="{ ...$attrs, ...forwardedProps }"
+      :class="cn('bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-4 rounded-xl p-4 text-xs/relaxed ring-1 duration-100 sm:max-w-sm fixed top-1/2 start-1/2 z-[51] w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none', props.class)"
     >
       <slot />
 

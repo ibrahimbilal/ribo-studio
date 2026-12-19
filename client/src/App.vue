@@ -91,7 +91,7 @@ function onCloseNav() {
         class="studio-shell h-[100dvh] min-h-0 overflow-hidden text-ink"
         :style="{
           '--sidebar-width': '13.875rem',
-          '--sidebar-width-icon': '4.75rem',
+          '--sidebar-width-icon': '3.75rem',
         }"
       >
         <AppSidebar />

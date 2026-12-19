@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import type { DialogRootEmits, DialogRootProps } from 'reka-ui'
-import { DialogRoot, useForwardPropsEmits } from 'reka-ui'
+import type { DialogRootProps } from 'reka-ui'
+import { DialogRoot, useForwardProps } from 'reka-ui'
 
 const props = defineProps</* @vue-ignore */ DialogRootProps>()
-const emits = defineEmits</* @vue-ignore */ DialogRootEmits>()
 
-const forwarded = useForwardPropsEmits(props, emits)
+const forwardedProps = useForwardProps(props)
 </script>
 
 <template>
   <DialogRoot
     v-slot="slotProps"
     data-slot="sheet"
-    v-bind="forwarded"
+    v-bind="forwardedProps"
   >
     <slot v-bind="slotProps" />
   </DialogRoot>

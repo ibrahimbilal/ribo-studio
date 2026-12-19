@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { ContextMenuContentEmits, ContextMenuContentProps } from 'reka-ui'
+import type { ContextMenuContentProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import { reactiveOmit } from '@vueuse/core'
 import { cn } from 'cn'
 import {
   ContextMenuContent,
   ContextMenuPortal,
-  useForwardPropsEmits,
+  useForwardProps,
 } from 'reka-ui'
 
 defineOptions({
@@ -14,18 +14,17 @@ defineOptions({
 })
 
 const props = defineProps</* @vue-ignore */ ContextMenuContentProps & { class?: HTMLAttributes['class'] }>()
-const emits = defineEmits</* @vue-ignore */ ContextMenuContentEmits>()
 
 const delegatedProps = reactiveOmit(props, 'class')
 
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
   <ContextMenuPortal>
     <ContextMenuContent
       data-slot="context-menu-content"
-      v-bind="{ ...$attrs, ...forwarded }"
+      v-bind="{ ...$attrs, ...forwardedProps }"
       :class="cn(
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-lg p-1 shadow-md ring-1 duration-100 cn-menu-translucent z-50 max-h-(--reka-context-menu-content-available-height) origin-(--reka-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto',
         props.class,

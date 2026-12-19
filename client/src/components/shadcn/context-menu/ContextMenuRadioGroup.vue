@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import type { ContextMenuRadioGroupEmits, ContextMenuRadioGroupProps } from 'reka-ui'
+import type { ContextMenuRadioGroupProps } from 'reka-ui'
 import {
   ContextMenuRadioGroup,
-  useForwardPropsEmits,
+  useForwardProps,
 } from 'reka-ui'
 
 const props = defineProps</* @vue-ignore */ ContextMenuRadioGroupProps>()
-const emits = defineEmits</* @vue-ignore */ ContextMenuRadioGroupEmits>()
 
-const forwarded = useForwardPropsEmits(props, emits)
+const forwardedProps = useForwardProps(props)
 </script>
 
 <template>
   <ContextMenuRadioGroup
     data-slot="context-menu-radio-group"
-    v-bind="forwarded"
+    v-bind="forwardedProps"
   >
     <slot />
   </ContextMenuRadioGroup>

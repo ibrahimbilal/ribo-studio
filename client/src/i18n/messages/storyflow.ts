@@ -9,7 +9,8 @@ export const storyflow = {
   tabSettings: 'Settings',
   restoring: 'Restoring saved projects…',
   canvas: {
-    empty: 'Add images, videos, text, or shapes from the left panel.',
+    emptyTitle: 'A blank scene. A world of possibilities.',
+    emptySubtitle: 'Choose a creative asset to begin shaping your story.',
     selectHint: 'Click an element to edit it.',
   },
   scenes: {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ContextMenuRadioItemEmits, ContextMenuRadioItemProps } from 'reka-ui'
+import type { ContextMenuRadioItemProps } from 'reka-ui'
 
 import type { HTMLAttributes } from 'vue'
 import { Tick02Icon as Tick02IconData } from '@hugeicons/core-free-icons'
@@ -11,21 +11,20 @@ import { cn } from 'cn'
 import {
   ContextMenuItemIndicator,
   ContextMenuRadioItem,
-  useForwardPropsEmits,
+  useForwardProps,
 } from 'reka-ui'
 
 const props = defineProps</* @vue-ignore */ ContextMenuRadioItemProps & { class?: HTMLAttributes['class'] }>()
-const emits = defineEmits</* @vue-ignore */ ContextMenuRadioItemEmits>()
 
 const delegatedProps = reactiveOmit(props, 'class')
 
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
   <ContextMenuRadioItem
     data-slot="context-menu-radio-item"
-    v-bind="forwarded"
+    v-bind="forwardedProps"
     :class="cn(
       'focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground min-h-7 gap-2 rounded-md py-1.5 pe-8 ps-2 text-xs data-inset:ps-7.5 [&_svg:not([class*=size-])]:size-3.5 relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
       props.class,

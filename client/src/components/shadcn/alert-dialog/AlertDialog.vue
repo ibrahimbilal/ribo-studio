@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import type { AlertDialogProps } from 'reka-ui'
-import { AlertDialogRoot, useForwardPropsEmits } from 'reka-ui'
+import { AlertDialogRoot, useForwardProps } from 'reka-ui'
 
 const props = defineProps</* @vue-ignore */ AlertDialogProps>()
-const emits = defineEmits(['update:open'])
 
-const forwarded = useForwardPropsEmits(props, emits)
+const forwardedProps = useForwardProps(props)
 </script>
 
 <template>
-  <AlertDialogRoot v-slot="slotProps" data-slot="alert-dialog" v-bind="forwarded">
+  <AlertDialogRoot v-slot="slotProps" data-slot="alert-dialog" v-bind="forwardedProps">
     <slot v-bind="slotProps" />
   </AlertDialogRoot>
 </template>
