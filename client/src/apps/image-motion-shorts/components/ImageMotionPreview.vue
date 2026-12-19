@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
 import { useImageMotionPlayback } from '../composables/useImageMotionPlayback'
+import PreviewSeekSlider from '../../../components/studio/PreviewSeekSlider.vue'
 import { useImageMotionStore } from '../stores/imageMotion'
 
 const store = useImageMotionStore()
@@ -17,11 +18,6 @@ const scale = ref(0.28)
 const fullscreen = ref(false)
 let paintRaf = 0
 let resizeObserver: ResizeObserver | null = null
-
-const progress = computed(() => {
-  if (playback.duration.value <= 0) return 0
-  return Math.min(100, (Math.min(playback.playhead.value, playback.duration.value) / playback.duration.value) * 100)
-})
 
 const stageStyle = computed(() => ({
   width: `${store.video.width}px`,
@@ -54,12 +50,6 @@ function measure() {
 function loopPaint() {
   playback.paint(canvasRef.value)
   paintRaf = requestAnimationFrame(loopPaint)
-}
-
-function onSeek(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
-  playback.seek(Number(target.value))
 }
 
 function toggleFullscreen() {
@@ -133,67 +123,15 @@ watch(
             <Maximize v-else :size="18" />
           </button>
         </div>
-        <input
-          class="preview-seek mt-2"
-          type="range"
-          min="0"
+        <PreviewSeekSlider
+          class="mt-2"
+          :model-value="Math.min(playback.playhead.value, playback.duration.value)"
           :max="Math.max(playback.duration.value, 0.01)"
-          step="0.01"
-          :value="Math.min(playback.playhead.value, playback.duration.value)"
           :disabled="playback.duration.value <= 0"
-          :style="{ '--progress': `${progress}%` }"
           :aria-label="t('imageMotion.preview.playbackPosition')"
-          @input="onSeek"
+          @update:model-value="playback.seek"
         />
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.preview-seek {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(to right, #f4f4f5 var(--progress, 0%), #3f3f46 var(--progress, 0%));
-  cursor: pointer;
-}
-
-.preview-seek:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.preview-seek::-webkit-slider-runnable-track {
-  height: 3px;
-  background: transparent;
-}
-
-.preview-seek::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -3.5px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-
-.preview-seek::-moz-range-track {
-  height: 3px;
-  background: transparent;
-  border: 0;
-}
-
-.preview-seek::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-</style>

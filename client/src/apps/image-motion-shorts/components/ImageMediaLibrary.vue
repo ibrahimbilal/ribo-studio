@@ -4,6 +4,7 @@ import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../../../composables/useCardReorder'
 import FileDropZone from '../../../components/FileDropZone.vue'
+import StudioInput from '../../../components/studio/StudioInput.vue'
 import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
@@ -42,7 +43,7 @@ async function confirmDeleteAll() {
     <div class="space-y-3 border-b border-line p-4">
       <label class="block">
         <span class="section-label mb-1 block">{{ t('imageMotion.library.project') }}</span>
-        <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
+        <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
       </label>
       <FileDropZone
         compact

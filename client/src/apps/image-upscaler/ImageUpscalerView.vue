@@ -10,6 +10,7 @@ import ImagePreview from './components/ImagePreview.vue'
 import ImageUploader from './components/ImageUploader.vue'
 import UpscaleProgress from './components/UpscaleProgress.vue'
 import UpscaleEngineRail from './components/UpscaleEngineRail.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
 import UpscaleSettings from './components/UpscaleSettings.vue'
 import { useImageUpscaler } from './composables/useImageUpscaler'
 
@@ -43,7 +44,7 @@ watch(hasImages, (has) => {
       <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-          <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
+          <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
         </label>
         <ImageUploader />
       </div>

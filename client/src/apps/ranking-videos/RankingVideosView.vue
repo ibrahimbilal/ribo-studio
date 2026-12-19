@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
     </div>
 
     <aside
-      class="relative z-30 hidden h-full w-16 shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell xl:flex"
+      class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell xl:flex"
     >
       <ShortsModeBar v-model="shortsEditorMode" variant="rail" rail-from="xl" />
       <div class="mx-2 border-t border-white/5" aria-hidden="true" />

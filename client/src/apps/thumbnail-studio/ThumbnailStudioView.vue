@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
 import AppDialog from '../../components/studio/AppDialog.vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import ThumbnailEditorCanvas from './components/ThumbnailEditorCanvas.vue'
@@ -64,12 +65,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-          <input
-            class="field text-sm font-semibold"
+          <StudioInput
+            :model-value="store.doc.name"
+            class="w-full min-w-0 font-semibold"
             maxlength="80"
-            type="text"
-            :value="store.doc.name"
-            @input="store.setName(($event.target as HTMLInputElement).value)"
+            @update:model-value="store.setName(String($event))"
           />
         </label>
         <ThumbnailMediaPanel />

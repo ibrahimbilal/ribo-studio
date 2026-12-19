@@ -7,6 +7,7 @@ import { audioFormatLabel } from '../../../lib/media'
 import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
 import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
 import AppDialog from '../../../components/studio/AppDialog.vue'
+import StudioInput from '../../../components/studio/StudioInput.vue'
 import { bulkRenameNames } from '../../frame-screensaver/lib/bulkProjectNames'
 import { selectAllProjectIds } from '../../../lib/multiSelect'
 import ThumbnailProjectContextMenu from './ThumbnailProjectContextMenu.vue'
@@ -400,7 +401,7 @@ async function downloadAll() {
     >
       <label class="block">
         <span class="section-label mb-1 block">{{ t('thumbnail.projects.name') }}</span>
-        <input v-model="renameValue" class="field text-sm" type="text" maxlength="80" @keydown.enter.prevent="confirmRename" />
+        <StudioInput v-model="renameValue" class="w-full min-w-0" maxlength="80" @keydown.enter.prevent="confirmRename" />
       </label>
       <p v-if="renameTargetIds.length > 1" class="mt-2 text-xs text-zinc-400">
         {{ t('thumbnail.projects.renameBulkHint', { example: bulkRenameNames(renameValue || 'Name', 2)[1] ?? 'Name (2)' }) }}

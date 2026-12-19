@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Moon2, Sun } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { resolveTheme, type ResolvedTheme } from '../../lib/appearance'
@@ -43,8 +44,9 @@ function toggleTheme(): void {
 </script>
 
 <template>
-  <button
-    class="focus-ring inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm text-zinc-300 hover:text-zinc-100"
+  <Button
+    variant="ghost"
+    size="icon-lg"
     type="button"
     :aria-label="label"
     :title="label"
@@ -52,5 +54,5 @@ function toggleTheme(): void {
   >
     <Sun v-if="resolved === 'dark'" :size="18" aria-hidden="true" />
     <Moon2 v-else :size="18" aria-hidden="true" />
-  </button>
+  </Button>
 </template>

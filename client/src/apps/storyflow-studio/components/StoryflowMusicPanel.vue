@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Trash2 } from '@/lib/riboIcons'
+import SliderField from '../../../components/SliderField.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -15,21 +16,14 @@ const asset = computed(() => store.audioAssetForId(music.value.assetId))
 <template>
   <section class="space-y-4 p-4 text-sm">
     <p class="font-medium text-zinc-200">{{ asset?.name ?? music.label }}</p>
-    <label class="block">
-      <span class="section-label mb-1 flex items-center justify-between gap-2">
-        <span>{{ t('storyflow.music.volume') }}</span>
-        <span class="text-xs font-normal tabular-nums text-zinc-500">{{ Math.round(music.volume * 100) }}%</span>
-      </span>
-      <input
-        class="w-full"
-        type="range"
-        min="0"
-        max="2"
-        step="0.05"
-        :value="music.volume"
-        @input="store.updateBackgroundMusicSettings({ volume: Number(($event.target as HTMLInputElement).value) })"
-      />
-    </label>
+    <SliderField
+      :label="t('storyflow.music.volume')"
+      :model-value="music.volume"
+      :min="0"
+      :max="2"
+      :step="0.05"
+      @update:model-value="store.updateBackgroundMusicSettings({ volume: $event })"
+    />
     <label class="block">
       <span class="section-label mb-1 block">{{ t('storyflow.music.start') }}</span>
       <StudioNumberField

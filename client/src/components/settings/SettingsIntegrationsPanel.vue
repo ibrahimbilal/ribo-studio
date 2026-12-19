@@ -21,6 +21,7 @@ import { useI18n } from '../../i18n'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
 import { usePlatformStore } from '../../stores/platform'
 import AppAlertDialog from '../studio/AppAlertDialog.vue'
+import StudioInput from '../studio/StudioInput.vue'
 import { Skeleton } from '@/components/shadcn/skeleton'
 import SettingsRow from './SettingsRow.vue'
 
@@ -188,10 +189,9 @@ const ffprobePath = computed(() => engines.value?.enginePaths?.ffprobe ?? null)
     <div class="mb-4 space-y-2">
       <label class="block text-xs text-zinc-500">{{ t('settingsExtra.integrationsAddLabel') }}</label>
       <div class="flex flex-wrap gap-2">
-        <input
+        <StudioInput
           v-model="addDraft"
-          class="field min-w-[14rem] flex-1"
-          type="text"
+          class="min-w-[14rem] flex-1"
           :placeholder="t('settingsExtra.integrationsAddPlaceholder')"
           :disabled="addBusy"
           @keydown.enter.prevent="addChannel"

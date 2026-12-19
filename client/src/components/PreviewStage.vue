@@ -6,6 +6,7 @@ import { usePlayback } from '../composables/usePlayback'
 import { drawOverlay, ensureFonts } from '../lib/drawOverlay'
 import { formatClock, overlayRanks } from '../lib/format'
 import { useI18n } from '../i18n'
+import PreviewSeekSlider from './studio/PreviewSeekSlider.vue'
 import { useProjectStore } from '../stores/project'
 
 const store = useProjectStore()
@@ -72,10 +73,6 @@ const videoBoxStyle = computed(() => {
   }
 })
 const objectFit = computed(() => (store.style.video.scaleMode === 'crop' ? 'cover' : 'contain'))
-const progress = computed(() => {
-  if (duration.value <= 0) return 0
-  return Math.min(100, (Math.min(playhead.value, duration.value) / duration.value) * 100)
-})
 const frameAspectStyle = computed(() => ({
   aspectRatio: `${metrics.value.width} / ${metrics.value.height}`,
 }))
@@ -193,11 +190,6 @@ watch(
   { deep: true },
 )
 
-function onSeek(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
-  void seek(Number(target.value))
-}
 </script>
 
 <template>
@@ -260,67 +252,15 @@ function onSeek(event: Event) {
             <Maximize v-else :size="18" />
           </button>
         </div>
-        <input
-          class="preview-seek mt-2"
-          type="range"
-          min="0"
+        <PreviewSeekSlider
+          class="mt-2"
+          :model-value="Math.min(playhead, duration)"
           :max="Math.max(duration, 0.01)"
-          step="0.01"
-          :value="Math.min(playhead, duration)"
           :disabled="duration <= 0"
-          :style="{ '--progress': `${progress}%` }"
           :aria-label="t('ranking.preview.playbackPosition')"
-          @input="onSeek"
+          @update:model-value="(value) => void seek(value)"
         />
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.preview-seek {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(to right, #f4f4f5 var(--progress, 0%), #3f3f46 var(--progress, 0%));
-  cursor: pointer;
-}
-
-.preview-seek:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.preview-seek::-webkit-slider-runnable-track {
-  height: 3px;
-  background: transparent;
-}
-
-.preview-seek::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -3.5px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-
-.preview-seek::-moz-range-track {
-  height: 3px;
-  background: transparent;
-  border: 0;
-}
-
-.preview-seek::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-</style>

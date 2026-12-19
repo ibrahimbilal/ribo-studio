@@ -15,6 +15,8 @@ import AudioFileField from './audio/AudioFileField.vue'
 import SourceClipAudioControls from './audio/SourceClipAudioControls.vue'
 import SettingsAccordion from './SettingsAccordion.vue'
 import SliderField from './SliderField.vue'
+import StudioInput from './studio/StudioInput.vue'
+import StudioTextarea from './studio/StudioTextarea.vue'
 import StudioSelect from './studio/StudioSelect.vue'
 import ToggleSwitch from './ToggleSwitch.vue'
 
@@ -223,7 +225,12 @@ function setTitleHideAfterEnabled(enabled: boolean) {
         </div>
         <label class="block text-xs text-zinc-400">
           {{ t('ranking.style.setName') }}
-          <input class="field mt-1" maxlength="40" :value="store.activeColorSet?.name ?? ''" @input="store.renameColorSet(($event.target as HTMLInputElement).value)" />
+          <StudioInput
+            class="mt-1 w-full min-w-0"
+            maxlength="40"
+            :model-value="store.activeColorSet?.name ?? ''"
+            @update:model-value="store.renameColorSet(String($event))"
+          />
         </label>
         <div class="flex flex-wrap gap-2">
           <span
@@ -263,12 +270,12 @@ function setTitleHideAfterEnabled(enabled: boolean) {
         </div>
         <p v-if="store.style.banner.visible === false" class="text-xs leading-relaxed text-zinc-500">{{ t('ranking.style.titleHiddenHint') }}</p>
         <template v-if="store.style.banner.visible !== false">
-          <textarea
-            class="field min-h-20 resize-y"
-            :value="store.titleText"
+          <StudioTextarea
+            class="min-h-20 resize-y"
+            :model-value="store.titleText"
             maxlength="180"
-            @input="store.setTitleText(($event.target as HTMLTextAreaElement).value)"
-          ></textarea>
+            @update:model-value="store.setTitleText($event)"
+          />
           <p class="text-xs text-zinc-500">{{ t('ranking.style.titleLinesHint') }}</p>
           <div class="flex flex-wrap gap-2">
             <template v-for="(span, index) in store.spans" :key="span.id">

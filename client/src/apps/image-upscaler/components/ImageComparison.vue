@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Slider } from '@/components/shadcn/slider'
 import { RotateCcw } from '@/lib/riboIcons'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -199,7 +200,15 @@ onUnmounted(() => {
     <div class="flex flex-wrap items-center gap-3">
       <label class="flex min-w-[10rem] flex-1 items-center gap-2 text-xs text-zinc-400 whitespace-nowrap">
         {{ t('upscaler.comparison.zoomTemplate', { value: zoom.toFixed(2) }) }}
-        <input :value="zoom" class="w-full" type="range" min="1" max="4" step="0.05" :aria-label="t('upscaler.comparison.ariaZoom')" @input="setZoom(Number(($event.target as HTMLInputElement).value))" />
+        <Slider
+          class="w-full"
+          :model-value="[zoom]"
+          :min="1"
+          :max="4"
+          :step="0.05"
+          :aria-label="t('upscaler.comparison.ariaZoom')"
+          @update:model-value="(v) => setZoom(v?.[0] ?? 1)"
+        />
       </label>
       <button class="cursor-pointer" type="button" :aria-label="t('upscaler.comparison.ariaResetView')" :title="t('upscaler.comparison.resetView')" @click="resetView">
         <RotateCcw :size="16" />

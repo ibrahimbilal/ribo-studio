@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import { Slider } from '@/components/shadcn/slider'
 import AppPanel from '../../../components/studio/AppPanel.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { formatAudioTechnicalMetaLine } from '../../../lib/audioTechnicalMeta'
@@ -654,14 +655,13 @@ watch(
                 <span>{{ t('storyflow.voiceover.playbackVolume') }}</span>
                 <span class="font-mono tabular-nums text-zinc-200">{{ previewVolumePercent }}%</span>
               </span>
-              <input
+              <Slider
                 class="w-full"
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                :value="player.volume.value"
-                @input="player.volume.value = Number(($event.target as HTMLInputElement).value)"
+                :model-value="[player.volume.value]"
+                :min="0"
+                :max="1"
+                :step="0.01"
+                @update:model-value="(v) => { player.volume.value = v?.[0] ?? 0 }"
               />
             </label>
             <label class="block">
@@ -669,14 +669,13 @@ watch(
                 <span>{{ t('storyflow.voiceover.narrationVolume') }}</span>
                 <span class="font-mono tabular-nums text-zinc-200">{{ volumeToDb(savedBinding!.volume) }}</span>
               </span>
-              <input
+              <Slider
                 class="w-full"
-                type="range"
-                min="0"
+                :model-value="[savedBinding!.volume]"
+                :min="0"
                 :max="STORYFLOW_MAX_AUDIO_VOLUME"
-                step="0.01"
-                :value="savedBinding!.volume"
-                @input="onVolumeInput(Number(($event.target as HTMLInputElement).value))"
+                :step="0.01"
+                @update:model-value="(v) => onVolumeInput(v?.[0] ?? 0)"
               />
             </label>
           </div>

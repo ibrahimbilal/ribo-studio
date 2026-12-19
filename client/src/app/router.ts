@@ -6,6 +6,7 @@ import ThumbnailStudioView from '../apps/thumbnail-studio/ThumbnailStudioView.vu
 import ImageUpscalerView from '../apps/image-upscaler/ImageUpscalerView.vue'
 import AudioLooperView from '../apps/audio-looper/AudioLooperView.vue'
 import StoryflowStudioView from '../apps/storyflow-studio/StoryflowStudioView.vue'
+import ShadcnGalleryView from '../views/dev/ShadcnGalleryView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -52,6 +53,16 @@ export const router = createRouter({
       component: StoryflowStudioView,
       meta: { title: 'StoryFlow' },
     },
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/dev/shadcn',
+            name: 'shadcn-gallery',
+            component: ShadcnGalleryView,
+            meta: { title: 'UI Gallery' },
+          } as const,
+        ]
+      : []),
     { path: '/ranking-videos', redirect: '/shorts' },
     { path: '/frame-screensaver', redirect: '/screensaver' },
     { path: '/thumbs', redirect: '/thumbnails' },

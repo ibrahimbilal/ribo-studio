@@ -2,6 +2,7 @@
 import { FileOutput, Image as ImageIcon, ImagePlay, Layers, MonitorPlay, Paintbrush, SlidersHorizontal, Volume2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import CreateThumbnailAction from '../../components/CreateThumbnailAction.vue'
@@ -88,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t(S('project.label')) }}</span>
-          <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
+          <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
         </label>
         <ScreensaverMediaPanel />
       </div>

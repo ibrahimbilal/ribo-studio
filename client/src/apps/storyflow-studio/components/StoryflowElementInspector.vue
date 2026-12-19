@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import ColorField from '../../../components/ColorField.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
+import StudioTextarea from '../../../components/studio/StudioTextarea.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
@@ -88,11 +89,11 @@ const shapeStroke = computed({
 
     <template v-if="el">
       <SettingsAccordion v-if="el.kind === 'text'" :title="t('storyflow.inspector.textContent')" :open="true">
-        <textarea
-          class="field w-full min-h-20"
+        <StudioTextarea
+          class="min-h-20"
           :aria-label="t('storyflow.inspector.textContent')"
-          :value="el.content"
-          @input="store.patchTextSelected({ content: ($event.target as HTMLTextAreaElement).value })"
+          :model-value="el.content"
+          @update:model-value="store.patchTextSelected({ content: $event })"
         />
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.inspector.fontFamily') }}</span>

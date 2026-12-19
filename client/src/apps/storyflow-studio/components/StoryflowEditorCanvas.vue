@@ -3,6 +3,7 @@ import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Textarea } from '@/components/shadcn/textarea'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
@@ -17,7 +18,7 @@ const shell = ref<HTMLElement | null>(null)
 const scale = ref(0.4)
 const frameSize = ref({ width: 768, height: 432 })
 const editingTextId = ref<string | null>(null)
-const textEditorRef = ref<HTMLTextAreaElement | null>(null)
+const textEditorRef = ref<InstanceType<typeof Textarea> | null>(null)
 const contextMenu = ref({ open: false, x: 0, y: 0 })
 const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 
@@ -275,10 +276,10 @@ function onTextDblClick(event: MouseEvent, el: StoryflowElement): void {
 
 async function focusTextEditor(): Promise<void> {
   await nextTick()
-  const field = textEditorRef.value
-  if (!field) return
-  field.focus()
-  field.select()
+  const root = textEditorRef.value?.$el
+  if (!(root instanceof HTMLTextAreaElement)) return
+  root.focus()
+  root.select()
 }
 
 function finishTextEdit(): void {
@@ -490,14 +491,14 @@ watch([exportW, exportH], () => {
             :source-duration-sec="el.sourceDurationSec"
             :playing="store.playbackPlaying"
           />
-          <textarea
+          <Textarea
             v-else-if="el.kind === 'text' && editingTextId === el.id"
             ref="textEditorRef"
-            class="field h-full w-full resize-none border-0 bg-transparent p-1 leading-tight shadow-none outline-none"
+            class="h-full min-h-0 w-full resize-none border-0 bg-transparent p-1 leading-tight shadow-none outline-none"
             :class="el.textAlign === 'center' ? 'text-center' : el.textAlign === 'right' ? 'text-right' : 'text-left'"
             :style="textStyle(el)"
-            :value="el.content"
-            @input="store.patchTextSelected({ content: ($event.target as HTMLTextAreaElement).value })"
+            :model-value="el.content"
+            @update:model-value="store.patchTextSelected({ content: String($event) })"
             @blur="finishTextEdit"
             @keydown.escape.prevent="finishTextEdit"
             @pointerdown.stop

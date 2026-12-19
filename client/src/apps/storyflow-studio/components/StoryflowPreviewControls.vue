@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from '@/lib
 import { computed, ref } from 'vue'
 import { formatClock } from '../../../lib/format'
 import { useI18n } from '../../../i18n'
+import PreviewSeekSlider from '../../../components/studio/PreviewSeekSlider.vue'
 import { useStoryflowStore } from '../stores/storyflow'
 
 const store = useStoryflowStore()
@@ -14,15 +15,6 @@ const timeSec = computed(() => store.playback.timeSec)
 const playing = computed(() => store.playback.playing)
 const previewMode = computed(() => store.playback.previewMode)
 const inPreview = computed(() => previewMode.value !== 'edit')
-
-const progress = computed(() => {
-  if (duration.value <= 0) return 0
-  return Math.min(100, Math.max(0, (timeSec.value / duration.value) * 100))
-})
-
-function onSeekInput(event: Event): void {
-  store.playback.seek(Number((event.target as HTMLInputElement).value))
-}
 
 function onSeekCommit(): void {
   seeking.value = false
@@ -89,69 +81,15 @@ function onSeekCommit(): void {
         {{ formatClock(timeSec) }} / {{ formatClock(duration) }}
       </span>
     </div>
-    <input
-      class="preview-seek mt-2 w-full"
-      type="range"
-      min="0"
+    <PreviewSeekSlider
+      class="mt-2 w-full"
+      :model-value="Math.min(timeSec, duration || timeSec)"
       :max="Math.max(duration, 0.01)"
-      step="0.01"
-      :value="Math.min(timeSec, duration || timeSec)"
       :disabled="duration <= 0"
-      :style="{ '--progress': `${progress}%` }"
       :aria-label="t('storyflow.timeline.rulerSeek')"
-      @pointerdown="seeking = true"
-      @input="onSeekInput"
-      @change="onSeekCommit"
-      @pointerup="onSeekCommit"
-      @pointercancel="onSeekCommit"
+      @seek-start="seeking = true"
+      @update:model-value="store.playback.seek"
+      @seek-end="onSeekCommit"
     />
   </div>
 </template>
-
-<style scoped>
-.preview-seek {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(to right, #f4f4f5 var(--progress, 0%), #3f3f46 var(--progress, 0%));
-  cursor: pointer;
-}
-
-.preview-seek:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.preview-seek::-webkit-slider-runnable-track {
-  height: 3px;
-  background: transparent;
-}
-
-.preview-seek::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -3.5px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-
-.preview-seek::-moz-range-track {
-  height: 3px;
-  background: transparent;
-  border: 0;
-}
-
-.preview-seek::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-</style>

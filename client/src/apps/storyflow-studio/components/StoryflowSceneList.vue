@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Plus } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -54,9 +55,16 @@ function onSceneContextMenu(event: MouseEvent, sceneId: string): void {
   <div class="flex flex-col">
     <div class="flex items-center justify-between border-b border-line px-4 py-2">
       <span class="section-label">{{ t('storyflow.scenes.section') }}</span>
-      <button class="btn btn-ghost btn-icon cursor-pointer" type="button" :title="t('storyflow.scenes.add')" @click="store.addNewScene()">
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        type="button"
+        :aria-label="t('storyflow.scenes.add')"
+        :title="t('storyflow.scenes.add')"
+        @click="store.addNewScene()"
+      >
         <Plus class="size-4" />
-      </button>
+      </Button>
     </div>
     <ul ref="listRef" class="flex flex-col gap-1 p-2 pb-4">
       <li

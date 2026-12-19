@@ -7,6 +7,7 @@ import { formatClock, sourceLabel } from '../lib/format'
 import { useI18n } from '../i18n'
 import { useProjectStore } from '../stores/project'
 import AppAlertDialog from './studio/AppAlertDialog.vue'
+import StudioInput from './studio/StudioInput.vue'
 import FileDropZone from './FileDropZone.vue'
 import { ScrollArea } from '@/components/shadcn/scroll-area'
 
@@ -108,10 +109,10 @@ function kept(duration: number, start: number, end: number): string {
     <div class="space-y-3 border-b border-line p-4">
       <label class="block">
         <span class="mb-1 block section-label">{{ t('ranking.sidebar.project') }}</span>
-        <input v-model="store.name" class="field text-sm font-semibold" maxlength="80" />
+        <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
       </label>
       <form class="flex gap-2" @submit.prevent="submitUrl">
-        <input v-model="urlInput" class="field" :placeholder="t('ranking.sidebar.urlPlaceholder')" />
+        <StudioInput v-model="urlInput" class="min-w-0 flex-1" :placeholder="t('ranking.sidebar.urlPlaceholder')" />
         <button class="btn cursor-pointer btn-ghost shrink-0 px-2" type="submit" :aria-label="t('ranking.sidebar.addLink')" :title="t('ranking.sidebar.addLink')">
           <Plus :size="16" />
         </button>
@@ -178,9 +179,9 @@ function kept(duration: number, start: number, end: number): string {
               <span v-if="clip.playAtEnd" class="font-semibold text-brand">{{ t('ranking.sidebar.playsLast') }}</span>
               <span v-if="clip.duration > 0" class="ms-auto tabular-nums">{{ kept(clip.duration, clip.trimStart, clip.trimEnd) }}</span>
             </div>
-            <input
+            <StudioInput
               v-model="clip.title"
-              class="field py-1"
+              class="w-full min-w-0 py-1"
               maxlength="120"
               @click.stop
             />

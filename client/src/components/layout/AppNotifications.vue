@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Bell, CircleX, Download, ExternalLink, Loader2, Trash2, X } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -135,9 +136,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
 
 <template>
   <div ref="root" class="relative">
-    <button
-      class="focus-ring relative grid h-9 w-9 cursor-pointer place-items-center rounded-sm"
+    <Button
+      variant="ghost"
+      size="icon-lg"
       type="button"
+      class="relative"
       :aria-label="t('layout.notifications')"
       :aria-expanded="open"
       @click="togglePanel"
@@ -161,7 +164,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
         </svg>
         <span class="relative text-[11px] font-bold tabular-nums text-zinc-100">{{ countLabel }}</span>
       </template>
-    </button>
+    </Button>
 
     <div
       v-if="open"

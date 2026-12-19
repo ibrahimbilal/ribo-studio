@@ -12,7 +12,7 @@ import {
   SidebarMenuItem,
 } from '@/components/shadcn/sidebar'
 import { useSidebar } from '@/components/shadcn/sidebar/utils'
-import { Settings, ShieldCheck } from '@/lib/riboIcons'
+import { LayoutGrid, Settings, ShieldCheck } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
@@ -40,6 +40,7 @@ const brandTail = computed(() => {
   return parts.length > 1 ? parts[parts.length - 1] : ''
 })
 const versionLabel = computed(() => t('shell.productNameVersion', { version: formatAppVersion() }))
+const showUiGallery = import.meta.env.DEV
 
 function navLabel(path: string): string {
   const key = NAV_LABEL_KEYS[path]
@@ -163,6 +164,19 @@ function openSettings(): void {
         <span class="block text-[7px] uppercase tracking-[1.2px] text-brand">{{ t('shell.madeForCreators') }}</span>
       </div>
       <SidebarMenu :class="{ 'items-center': !expanded }">
+        <SidebarMenuItem v-if="showUiGallery">
+          <SidebarMenuButton
+            as-child
+            :is-active="route.path === '/dev/shadcn'"
+            :tooltip="expanded ? undefined : 'UI Gallery'"
+            class="h-[43px] gap-3 rounded-[7px] text-[11px] text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink"
+          >
+            <RouterLink to="/dev/shadcn" aria-label="UI Gallery">
+              <LayoutGrid :size="18" />
+              <span>UI Gallery</span>
+            </RouterLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
             :tooltip="expanded ? undefined : t('shell.globalSettings')"
@@ -175,7 +189,7 @@ function openSettings(): void {
         </SidebarMenuItem>
       </SidebarMenu>
       <p
-        class="mt-4 flex items-center border-t border-line pt-2 text-[9px] text-subtle"
+        class="flex items-center border-t border-line pt-2 text-[9px] text-subtle"
         :class="expanded ? '' : 'justify-center'"
       >
         {{ expanded ? versionLabel : formatAppVersion() }}
