@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
-import { Image as ImageIcon, Shapes, Type, Video } from '@/lib/riboIcons'
+import { Image as ImageIcon, ShapeCollection, Type, Video } from '@/lib/riboIcons'
 import { computed } from 'vue'
 
 export interface TimelineElementClip {
@@ -54,7 +54,7 @@ const kindIcon = computed(() => {
   if (props.clip.element.kind === 'text') return Type
   if (props.clip.element.kind === 'image') return ImageIcon
   if (props.clip.element.kind === 'video') return Video
-  return Shapes
+  return ShapeCollection
 })
 
 function onGesture(mode: TimelineClipGestureMode, event: PointerEvent): void {

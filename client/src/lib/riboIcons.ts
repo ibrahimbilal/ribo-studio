@@ -88,6 +88,7 @@ import {
   Settings01Icon,
   Settings02Icon,
   ShapesIcon,
+  ShapeCollectionIcon,
   ShieldCheckIcon,
   ShuffleIcon,
   SlidersHorizontalIcon,
@@ -213,6 +214,7 @@ export const Scissors = createHugeicon(ScissorsIcon, 'Scissors')
 export const Settings = createHugeicon(Settings01Icon, 'Settings')
 export const Settings2 = createHugeicon(Settings02Icon, 'Settings2')
 export const Shapes = createHugeicon(ShapesIcon, 'Shapes')
+export const ShapeCollection = createHugeicon(ShapeCollectionIcon, 'ShapeCollection')
 export const ShieldCheck = createHugeicon(ShieldCheckIcon, 'ShieldCheck')
 export const Shuffle = createHugeicon(ShuffleIcon, 'Shuffle')
 export const SixteenthNotes = createHugeicon(MusicNote01Icon, 'SixteenthNotes')

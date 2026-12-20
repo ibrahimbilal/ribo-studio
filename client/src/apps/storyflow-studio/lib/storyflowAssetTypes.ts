@@ -8,7 +8,7 @@ import {
   Mic,
   Music2,
   Pencil,
-  Shapes,
+  ShapeCollection,
   Sparkles,
   Type,
   Users,
@@ -52,7 +52,7 @@ export type StoryflowAssetGridEntry =
 
 /** Column order per assets mockup (3 columns, top to bottom). */
 export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
-  { kind: 'button', mode: 'shape', icon: Shapes, labelKey: 'storyflow.assets.typeShape', action: 'dialog' },
+  { kind: 'button', mode: 'shape', icon: ShapeCollection, labelKey: 'storyflow.assets.typeShape', action: 'dialog' },
   { kind: 'button', mode: 'video', icon: Video, labelKey: 'storyflow.assets.typeVideo', action: 'dialog' },
   { kind: 'button', mode: 'image', icon: ImageIcon, labelKey: 'storyflow.assets.typeImage', action: 'dialog' },
   { kind: 'button', mode: 'voice', icon: Mic, labelKey: 'storyflow.assets.typeVoice', action: 'focusVoiceover' },

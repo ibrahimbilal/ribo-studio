@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
-import { Clapperboard, Image as ImageIcon, Mic, Music2, Shapes, Type, Video } from '@/lib/riboIcons'
+import { Clapperboard, Image as ImageIcon, Mic, Music2, ShapeCollection, Type, Video } from '@/lib/riboIcons'
 import type { Component } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
@@ -188,7 +188,7 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     group('text', Type, 'storyflow.timeline.track.text', 'storyflow.timeline.noText', 'text'),
     group('image', ImageIcon, 'storyflow.timeline.track.images', 'storyflow.timeline.noImages', 'image'),
     group('video', Video, 'storyflow.timeline.track.videos', 'storyflow.timeline.noVideos', 'video'),
-    group('shape', Shapes, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
+    group('shape', ShapeCollection, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
   ]
 })
 
