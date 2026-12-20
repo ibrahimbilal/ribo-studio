@@ -788,7 +788,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
       >
         <div
           data-timeline-content
-          class="relative"
+          class="relative flex flex-col"
           :style="{ width: `${timelineWidthPx}px`, minWidth: '100%' }"
         >
           <Button
@@ -821,7 +821,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           </Button>
 
           <div class="relative">
-            <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
+            <div class="relative bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
               <div
                 v-for="sc in store.doc.scenes"
                 :key="sc.id"
@@ -858,13 +858,13 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
             <div
               v-for="group in elementKindGroups"
               :key="`lanes-${group.id}`"
-              class="relative border-b border-zinc-700/50 bg-zinc-900/25 ring-1 ring-inset ring-zinc-800/40"
+              class="relative bg-zinc-900/25 ring-1 ring-inset ring-zinc-800/40"
             >
               <template v-if="group.lanes.length">
                 <div
                   v-for="(lane, laneIndex) in group.lanes"
                   :key="`${group.id}-lane-${laneIndex}`"
-                  class="relative border-b border-line/30 last:border-b-0"
+                  class="relative"
                   :class="LANE_HEIGHT_CLASS"
                 >
                   <StoryflowTimelineClip

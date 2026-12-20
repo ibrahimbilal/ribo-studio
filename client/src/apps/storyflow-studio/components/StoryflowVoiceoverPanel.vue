@@ -756,8 +756,7 @@ watch(
       <Button
         v-if="showClipSettings"
         type="button"
-        variant="ghost"
-        class="text-destructive hover:text-destructive"
+        variant="destructive"
         @click="onDeleteSaved"
       >
         <Trash2 class="size-4" />
