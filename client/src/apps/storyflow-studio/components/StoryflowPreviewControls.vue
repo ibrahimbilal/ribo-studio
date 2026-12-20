@@ -24,10 +24,10 @@ function onSeekCommit(): void {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center gap-3 text-ink">
+    <div class="flex flex-wrap items-center gap-1 text-ink">
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-lg"
         type="button"
         :aria-label="playing ? t('storyflow.preview.pause') : t('storyflow.preview.play')"
         :title="playing ? t('storyflow.preview.pause') : t('storyflow.preview.play')"
@@ -39,7 +39,7 @@ function onSeekCommit(): void {
       </Button>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-lg"
         type="button"
         :aria-label="t('storyflow.preview.restart')"
         :title="t('storyflow.preview.restart')"
@@ -50,7 +50,7 @@ function onSeekCommit(): void {
       </Button>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-lg"
         type="button"
         :aria-label="t('storyflow.preview.previousScene')"
         :title="t('storyflow.preview.previousScene')"
@@ -61,7 +61,7 @@ function onSeekCommit(): void {
       </Button>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-lg"
         type="button"
         :aria-label="t('storyflow.preview.nextScene')"
         :title="t('storyflow.preview.nextScene')"
@@ -75,7 +75,7 @@ function onSeekCommit(): void {
       <Button
         v-if="inPreview"
         variant="ghost"
-        size="icon"
+        size="icon-lg"
         type="button"
         :aria-label="t('storyflow.preview.exit')"
         :title="t('storyflow.preview.exit')"
