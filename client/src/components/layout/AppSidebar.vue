@@ -167,7 +167,7 @@ function openSettings(): void {
         <SidebarMenuItem>
           <SidebarMenuButton
             :tooltip="expanded ? undefined : t('shell.globalSettings')"
-            class="h-[43px] gap-3 rounded-[7px] text-[11px] text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink"
+            class="h-[43px] gap-3 rounded-[7px] text-[11px] text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink cursor-pointer transition-colors duration-200"
             @click="openSettings"
           >
             <Settings :size="18" />

@@ -21,10 +21,15 @@ const hardwareOptions = computed(() => [
   { value: 'disabled', label: t('performance.hwDisabled') },
 ])
 
+const autoCpuThreads = computed({
+  get: () => store.performance.autoCpuThreads,
+  set: (value: boolean) => store.patchPerformance({ autoCpuThreads: value }),
+})
+
 const cpuThreadLimit = computed({
   get: () => store.performance.cpuThreadLimit,
   set: (value: number) => {
-    store.patchPerformance({ cpuThreadLimit: Number.isFinite(value) ? Math.max(1, value) : 4 })
+    store.patchPerformance({ cpuThreadLimit: Number.isFinite(value) ? Math.max(1, Math.min(16, value)) : 4 })
   },
 })
 
@@ -87,18 +92,14 @@ watch(
 
     <h3 class="section-label mt-6">{{ t('performance.resources') }}</h3>
     <SettingsRow :label="t('performance.autoCpu')" :hint="t('performance.autoCpuHint')">
-      <ToggleSwitch
-        :model-value="store.performance.autoCpuThreads"
-        :aria-label="t('performance.autoCpu')"
-        @update:model-value="store.patchPerformance({ autoCpuThreads: $event })"
-      />
+      <ToggleSwitch v-model="autoCpuThreads" :aria-label="t('performance.autoCpu')" />
     </SettingsRow>
     <SettingsRow :label="t('performance.cpuLimit')" :hint="t('performance.cpuLimitHint')">
       <StudioNumberField
         v-model="cpuThreadLimit"
         :min="1"
         :max="16"
-        :disabled="store.performance.autoCpuThreads"
+        :disabled="autoCpuThreads"
         :aria-label="t('performance.cpuLimit')"
       />
     </SettingsRow>

@@ -302,12 +302,12 @@ function showToast(kind: 'default' | 'success' | 'error'): void {
           </label>
           <Checkbox disabled />
           <label class="flex items-center gap-2 text-xs">
-            <Switch v-model:checked="switchOn" />
+            <Switch v-model="switchOn" />
             Switch {{ switchOn ? 'on' : 'off' }}
           </label>
           <Switch disabled />
           <label class="flex items-center gap-2 text-xs">
-            <Switch v-model:checked="switchOn" size="sm" />
+            <Switch v-model="switchOn" size="sm" />
             Switch sm
           </label>
         </div>

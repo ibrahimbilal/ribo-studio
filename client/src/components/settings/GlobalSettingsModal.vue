@@ -84,22 +84,24 @@ function onOpenChange(open: boolean): void {
             class="flex flex-col gap-0.5 p-3 sm:gap-2 max-[720px]:flex-row max-[720px]:flex-wrap"
             :aria-label="t('settings.categoriesNav')"
           >
-            <button
+            <Button
               v-for="item in categories"
               :key="item.id"
               type="button"
-              class="nav-link focus-ring flex w-full items-center gap-[0.55rem] rounded-xl p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold max-[720px]:w-auto"
+              variant="ghost"
+              size="lg"
+              class="h-auto w-full justify-start gap-[0.55rem] rounded-md p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold max-[720px]:w-auto"
               :class="
                 store.activeCategory === item.id
-                  ? 'bg-brand text-white'
-                  : 'cursor-pointer text-zinc-500 hover:bg-white/5 hover:text-zinc-100'
+                  ? 'bg-brand text-white hover:bg-brand/90 hover:text-white'
+                  : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-100'
               "
               :aria-current="store.activeCategory === item.id ? 'page' : undefined"
               @click="store.setCategory(item.id)"
             >
               <component :is="item.icon" :size="16" class="shrink-0" />
               <span class="hidden sm:inline">{{ item.label }}</span>
-            </button>
+            </Button>
           </nav>
         </ScrollArea>
         <ScrollArea class="min-h-0 px-[1.1rem] pt-4 pb-5">

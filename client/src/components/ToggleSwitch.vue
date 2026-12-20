@@ -10,5 +10,5 @@ const model = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <Switch v-model:checked="model" :disabled="disabled" :aria-label="ariaLabel" />
+  <Switch v-model="model" :disabled="disabled" :aria-label="ariaLabel" />
 </template>

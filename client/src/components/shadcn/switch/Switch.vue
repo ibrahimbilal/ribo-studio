@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import type { SwitchRootEmits, SwitchRootProps } from 'reka-ui'
+import type { SwitchRootProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import { reactiveOmit } from '@vueuse/core'
 import { cn } from 'cn'
-import {
-  SwitchRoot,
-  SwitchThumb,
-  useForwardPropsEmits,
-} from 'reka-ui'
+import { SwitchRoot, SwitchThumb } from 'reka-ui'
 
 const props = withDefaults(defineProps</* @vue-ignore */ SwitchRootProps & {
   class?: HTMLAttributes['class']
@@ -16,11 +12,9 @@ const props = withDefaults(defineProps</* @vue-ignore */ SwitchRootProps & {
   size: 'default',
 })
 
-const emits = defineEmits</* @vue-ignore */ SwitchRootEmits>()
+const modelValue = defineModel<boolean>({ default: false })
 
-const delegatedProps = reactiveOmit(props, 'class', 'size')
-
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const delegatedProps = reactiveOmit(props, 'class', 'size', 'modelValue', 'defaultValue')
 </script>
 
 <template>
@@ -28,7 +22,8 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-slot="slotProps"
     data-slot="switch"
     :data-size="size"
-    v-bind="forwarded"
+    v-bind="delegatedProps"
+    v-model="modelValue"
     :class="cn(
       'data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 dark:data-unchecked:bg-input/80 shrink-0 rounded-full border border-transparent focus-visible:ring-2 aria-invalid:ring-2 data-[size=default]:h-[16.6px] data-[size=default]:w-7 data-[size=sm]:h-3.5 data-[size=sm]:w-6 peer group/switch relative inline-flex items-center transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
       props.class,
