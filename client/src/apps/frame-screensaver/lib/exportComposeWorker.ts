@@ -95,7 +95,6 @@ export async function composeExportPng(input: {
   if (!ctx) throw new Error('Could not prepare the composition.')
   paintComposition(ctx, baked, input.bitmap, input.bitmap.width, input.bitmap.height, composition, {
     flatten: true,
-    checker: false,
     frame: input.frame,
   })
   input.bitmap.close()

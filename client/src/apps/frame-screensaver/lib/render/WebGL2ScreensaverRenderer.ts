@@ -168,9 +168,7 @@ export class WebGL2ScreensaverRenderer implements ScreensaverImageRenderer {
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
       const composition = input.composition
       const flat = flattenBackground(composition.background)
-      if (composition.background.mode === 'transparent' && !flat.blur) {
-        this.drawChecker(gl, pw, ph, input.view)
-      } else {
+      if (composition.background.mode !== 'transparent' || flat.blur) {
         this.drawSolid(gl, flat.color, pw, ph, input.view)
       }
       if (input.frame && this.frameTex) {
@@ -248,9 +246,7 @@ export class WebGL2ScreensaverRenderer implements ScreensaverImageRenderer {
     gl.clear(gl.COLOR_BUFFER_BIT)
 
     const flat = flattenBackground(composition.background)
-    if (composition.background.mode === 'transparent' && !flat.blur) {
-      this.drawChecker(gl, pw, ph, input.view)
-    } else if (flat.blur && input.source) {
+    if (flat.blur && input.source) {
       this.drawBlurredBackground(gl, input, pw, ph, input.view)
     } else {
       this.drawSolid(gl, flat.color, pw, ph, input.view)

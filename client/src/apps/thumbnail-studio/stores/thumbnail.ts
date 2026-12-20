@@ -32,7 +32,7 @@ import { translate } from '../../../i18n'
 import { thumbnailExportFingerprint } from '../../../lib/exportFingerprint'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import { type FileStatusBoxStatus } from '../../../lib/fileStatusBox'
-import { compositionForFit } from '@shared/screensaverComposition'
+import { compositionForImageUpload } from '@shared/screensaverComposition'
 import { createThumbnailEditorSlice } from './thumbnailEditorSlice'
 import {
   applyThumbnailSettingsSnapshot,
@@ -86,7 +86,7 @@ function initialImageComposition(
   height: number,
   fit: 'contain' | 'cover',
 ) {
-  return compositionForFit(fit, width, height, exportWidth, exportHeight, THUMBNAIL_CANVAS_COLOR)
+  return compositionForImageUpload(fit, width, height, exportWidth, exportHeight, THUMBNAIL_CANVAS_COLOR)
 }
 
 function exportLabel(document: ThumbnailDocument): string {

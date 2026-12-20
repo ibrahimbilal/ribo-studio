@@ -1,4 +1,4 @@
-import { aspectRatio, clampComposition, compositionForFit, cropForAspect, defaultComposition, placementForFit, type CropAspect, type ScreensaverComposition } from '@shared/screensaverComposition'
+import { aspectRatio, clampComposition, compositionForFit, compositionForImageUpload, cropForAspect, defaultComposition, placementForFit, type CropAspect, type ScreensaverComposition } from '@shared/screensaverComposition'
 import { FRAME_FILE_LIMIT, isBuiltinFrameId } from '@shared/screensaverFrames'
 import {
   DEFAULT_CFR_FPS,
@@ -1708,14 +1708,24 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       encoder: encoder.value,
       renderingMode: kind === 'image' ? renderingMode.value : 'fast-vfr',
       cfrQuality: cfrQuality.value,
-      composition: compositionForFit(
-        'contain',
-        sourceWidth || 1,
-        sourceHeight || 1,
-        defaults.outputWidth,
-        defaults.outputHeight,
-        defaults.backgroundColor,
-      ),
+      composition:
+        kind === 'image'
+          ? compositionForImageUpload(
+              'contain',
+              sourceWidth || 1,
+              sourceHeight || 1,
+              defaults.outputWidth,
+              defaults.outputHeight,
+              defaults.backgroundColor,
+            )
+          : compositionForFit(
+              'contain',
+              sourceWidth || 1,
+              sourceHeight || 1,
+              defaults.outputWidth,
+              defaults.outputHeight,
+              defaults.backgroundColor,
+            ),
       subscribeAnimation: sanitizeSubscribeAnimation(defaultSubscribeAnimationWithPreference()),
     }
     await projectLibrary.saveScreensaverProjectRecord(payload)
@@ -2473,8 +2483,12 @@ export const useScreensaverStore = defineStore('screensaver', () => {
 
   function placeForSource() {
     const frameId = composition.value.frameId
+    const placed =
+      mediaKind.value === 'image'
+        ? compositionForImageUpload(fit.value, width.value, height.value, outputWidth.value, outputHeight.value, backgroundColor.value)
+        : compositionForFit(fit.value, width.value, height.value, outputWidth.value, outputHeight.value, backgroundColor.value)
     composition.value = {
-      ...compositionForFit(fit.value, width.value, height.value, outputWidth.value, outputHeight.value, backgroundColor.value),
+      ...placed,
       frameId,
     }
     history.value = [cloneComposition(composition.value)]

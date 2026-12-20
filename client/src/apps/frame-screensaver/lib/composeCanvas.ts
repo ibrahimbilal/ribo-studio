@@ -52,7 +52,7 @@ export function paintComposition(
   sourceWidth: number,
   sourceHeight: number,
   composition: ScreensaverComposition,
-  options: { flatten: boolean; checker: boolean; frame?: CanvasImageSource | null },
+  options: { flatten: boolean; frame?: CanvasImageSource | null },
 ): void {
   const width = ctx.canvas.width
   const height = ctx.canvas.height
@@ -101,13 +101,12 @@ function paintBackground(
   sourceWidth: number,
   sourceHeight: number,
   composition: ScreensaverComposition,
-  options: { flatten: boolean; checker: boolean },
+  options: { flatten: boolean },
 ): void {
   const width = ctx.canvas.width
   const height = ctx.canvas.height
   const flat = flattenBackground(composition.background)
   if (composition.background.mode === 'transparent' && !options.flatten) {
-    if (options.checker) paintChecker(ctx, width, height)
     return
   }
   if (flat.blur && source && sourceWidth > 0 && sourceHeight > 0) {
@@ -122,14 +121,4 @@ function paintBackground(
   }
   ctx.fillStyle = options.flatten || composition.background.mode !== 'transparent' ? flat.color : '#000000'
   ctx.fillRect(0, 0, width, height)
-}
-
-function paintChecker(ctx: ComposeContext, width: number, height: number): void {
-  const size = Math.max(8, Math.round(width / 40))
-  for (let y = 0; y < height; y += size) {
-    for (let x = 0; x < width; x += size) {
-      ctx.fillStyle = (x / size + y / size) % 2 === 0 ? '#2a2d34' : '#1a1c22'
-      ctx.fillRect(x, y, size, size)
-    }
-  }
 }

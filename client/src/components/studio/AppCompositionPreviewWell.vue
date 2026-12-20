@@ -2,7 +2,11 @@
 import { Maximize, Minimize } from '@/lib/riboIcons'
 import { Button } from '@/components/shadcn/button'
 import { useI18n } from '@/i18n'
-import { ref } from 'vue'
+import { ref, useAttrs } from 'vue'
+
+defineOptions({ inheritAttrs: false })
+
+const attrs = useAttrs()
 
 defineProps<{
   fullscreen: boolean
@@ -31,6 +35,7 @@ const wellShellClass =
   <Teleport to="body" :disabled="!immersiveFullscreen">
     <div
       ref="shell"
+      v-bind="attrs"
       :class="[
         wellShellClass,
         immersiveFullscreen

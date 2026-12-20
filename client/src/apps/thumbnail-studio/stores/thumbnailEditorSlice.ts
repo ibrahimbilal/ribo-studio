@@ -1,7 +1,7 @@
 import {
   aspectRatio,
   clampComposition,
-  compositionForFit,
+  compositionForImageUpload,
   cropForAspect,
   defaultComposition,
   placementForFit,
@@ -76,7 +76,7 @@ export function createThumbnailEditorSlice(options: ThumbnailEditorSliceOptions)
     if (!hasImage.value || sourceWidth.value < 1 || sourceHeight.value < 1) {
       return defaultComposition()
     }
-    return compositionForFit(
+    return compositionForImageUpload(
       doc.value.image.fit === 'cover' ? 'cover' : 'contain',
       sourceWidth.value,
       sourceHeight.value,
