@@ -140,7 +140,7 @@ async function refreshChannels(): Promise<void> {
       />
       <span v-else class="youtube-channel-selector__avatar youtube-channel-selector__avatar--empty" aria-hidden="true" />
       <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-medium text-zinc-100">{{ selected.channelName }}</p>
+        <p class="truncate text-sm font-medium text-zinc-100 !mb-0">{{ selected.channelName }}</p>
         <p v-if="selected.channelHandle" class="truncate text-xs text-zinc-500">@{{ selected.channelHandle }}</p>
       </div>
       <Button
