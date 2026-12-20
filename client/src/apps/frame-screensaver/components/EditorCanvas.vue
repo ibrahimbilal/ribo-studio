@@ -248,7 +248,7 @@ function drawSubscribeAnimationOverlay(ctx: CanvasRenderingContext2D, element: H
 }
 
 function drawPreviewOverlayContents(ctx: CanvasRenderingContext2D, element: HTMLCanvasElement) {
-  drawOutputFrameBorder(ctx, element)
+  if (store.objectUrl) drawOutputFrameBorder(ctx, element)
   drawSubscribeAnimationOverlay(ctx, element)
   if (selected.value && media.value) drawHandles(ctx, element)
 }
@@ -942,7 +942,7 @@ function onImmersiveKey(event: KeyboardEvent) {
 
 <template>
   <div class="flex min-h-0 w-full flex-1 flex-col">
-    <div class="mb-3 flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
+    <div class="mb-3 flex max-w-full flex-wrap items-center gap-1">
       <span class="text-xs text-zinc-500">{{ viewLabel }}</span>
       <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.zoomOut'))" :title="t(S('canvas.zoomOut'))" @click="zoom = clamp(zoom - 0.1, 0.25, 4); draw()">
         <ZoomOut :size="16" />
@@ -1046,7 +1046,7 @@ function onImmersiveKey(event: KeyboardEvent) {
     <Teleport to="body" :disabled="!immersiveFullscreen">
       <div
         ref="shell"
-        class="preview-well relative flex w-full max-w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line max-lg:aspect-video max-lg:max-h-[min(52vh,56vw)] max-lg:shrink-0 max-lg:min-h-[160px] lg:min-h-[180px] lg:min-h-0 lg:flex-1"
+        class="preview-well relative flex w-full max-w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-700 shadow-2xl shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)] max-lg:aspect-video max-lg:max-h-[min(52vh,56vw)] max-lg:shrink-0 max-lg:min-h-[160px] lg:min-h-[180px] lg:min-h-0 lg:flex-1"
         :class="
           immersiveFullscreen
             ? 'fixed inset-0 z-[300] h-[100dvh] w-[100vw] max-h-none max-w-none border-0'
@@ -1061,6 +1061,7 @@ function onImmersiveKey(event: KeyboardEvent) {
         @pointerup="onPointerUp"
         @pointercancel="onPointerUp"
       >
+      <div class="preview-well-container absolute inset-0 opacity-40 pointer-events-none bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"></div>
       <canvas
         :key="previewCanvasKey"
         ref="previewCanvas"

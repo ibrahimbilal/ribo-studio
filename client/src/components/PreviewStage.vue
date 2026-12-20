@@ -194,10 +194,10 @@ watch(
 </script>
 
 <template>
-  <section ref="root" class="flex min-h-0 flex-1 items-center justify-center bg-[#0b0c0f] p-4">
+  <section ref="root" class="relative flex min-h-0 flex-1 items-center justify-center p-4">
     <div
       ref="player"
-      class="preview-well relative flex max-h-full flex-col overflow-hidden rounded-lg border border-zinc-700 shadow-2xl"
+      class="preview-well relative flex max-h-full flex-col overflow-hidden rounded-lg border border-zinc-700 shadow-2xl shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)]"
       :class="fullscreen ? 'h-full w-full items-center justify-center rounded-none border-0' : 'h-full'"
       :style="fullscreen ? undefined : frameAspectStyle"
     >
@@ -238,17 +238,17 @@ watch(
       </div>
 
       <div ref="controlsEl" class="w-full shrink-0 px-3 pb-3 pt-2 absolute bottom-0 left-0 right-0">
-        <div class="flex items-center gap-3 text-white">
-          <Button variant="ghost" size="icon" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" :title="playing ? t('common.pause') : t('common.play')" :disabled="duration <= 0" @click="toggle">
+        <div class="flex items-center gap-1 text-white">
+          <Button variant="ghost" size="icon-lg" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" :title="playing ? t('common.pause') : t('common.play')" :disabled="duration <= 0" @click="toggle">
             <Pause v-if="playing" :size="18" />
             <Play v-else :size="18" />
           </Button>
-          <Button variant="ghost" size="icon" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" :title="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
+          <Button variant="ghost" size="icon-lg" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" :title="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
             <VolumeX v-if="muted" :size="18" />
             <Volume2 v-else :size="18" />
           </Button>
           <span class="text-sm tabular-nums">{{ formatClock(playhead) }} / {{ formatClock(duration) }}</span>
-          <Button variant="ghost" size="icon" class="ms-auto text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
+          <Button variant="ghost" size="icon-lg" class="ms-auto text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
             <Minimize v-if="fullscreen" :size="18" />
             <Maximize v-else :size="18" />
           </Button>

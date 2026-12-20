@@ -423,9 +423,6 @@ watch([exportW, exportH], () => {
     @pointerdown.self="onCanvasBackgroundPointerDown"
   >
     <div
-      class="preview-well-container absolute inset-0 opacity-40 pointer-events-none bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"
-    />
-    <div
       class="preview-well relative z-[1] shrink-0 max-w-full max-h-full overflow-hidden rounded shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)] transition-[aspect-ratio,width,height] duration-[250ms]"
       :style="{
         width: `${frameSize.width}px`,
