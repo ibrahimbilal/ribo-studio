@@ -828,7 +828,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 class="absolute top-1 bottom-1 flex overflow-hidden rounded border text-[10px] transition-colors"
                 :class="
                   sc.id === store.doc.activeSceneId
-                    ? 'border-amber-400/80 bg-amber-400/15 text-amber-100'
+                    ? 'border-amber-500/70 bg-amber-400/25 text-amber-950 dark:border-amber-400/80 dark:bg-amber-400/15 dark:text-amber-100'
                     : 'border-zinc-700 bg-zinc-800/80 text-zinc-300'
                 "
                 :style="sceneBlockStyle(sc.id)"
@@ -842,12 +842,12 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                   @contextmenu="onSceneContextMenu(sc.id, $event)"
                 >
                   <span class="block truncate font-medium">{{ sc.name }}</span>
-                  <span class="shrink-0 text-zinc-500 tabular-nums">{{ sc.durationSec }}s</span>
+                  <span class="shrink-0 tabular-nums opacity-70">{{ sc.durationSec }}s</span>
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
-                  class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-white/10 hover:bg-white/25"
+                  class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-black/8 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/25"
                   :aria-label="t('storyflow.timeline.sceneResizeDuration')"
                   :title="t('storyflow.timeline.sceneResizeDuration')"
                   @pointerdown="onSceneDurationResizeStart(sc.id, $event)"

@@ -27,16 +27,20 @@ const style = computed(() => {
 })
 
 const toneClass = computed(() => {
-  if (props.clip.kind === 'background') return 'border-emerald-500/60 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30'
-  if (props.clip.kind === 'continuous') return 'border-violet-500/60 bg-violet-500/20 text-violet-100 hover:bg-violet-500/30'
-  return 'border-sky-500/60 bg-sky-500/20 text-sky-100 hover:bg-sky-500/30'
+  if (props.clip.kind === 'background') {
+    return 'border-emerald-600/50 bg-emerald-500/15 text-emerald-900 hover:bg-emerald-500/25 dark:border-emerald-500/60 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30'
+  }
+  if (props.clip.kind === 'continuous') {
+    return 'border-violet-600/50 bg-violet-500/15 text-violet-900 hover:bg-violet-500/25 dark:border-violet-500/60 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30'
+  }
+  return 'border-sky-600/50 bg-sky-500/15 text-sky-900 hover:bg-sky-500/25 dark:border-sky-500/60 dark:bg-sky-500/20 dark:text-sky-100 dark:hover:bg-sky-500/30'
 })
 
 const ringClass = computed(() => {
   if (!props.selected) return ''
-  if (props.clip.kind === 'background') return 'ring-1 ring-emerald-300'
-  if (props.clip.kind === 'continuous') return 'ring-1 ring-violet-300'
-  return 'ring-1 ring-sky-300'
+  if (props.clip.kind === 'background') return 'ring-1 ring-emerald-600/50 dark:ring-emerald-300'
+  if (props.clip.kind === 'continuous') return 'ring-1 ring-violet-600/50 dark:ring-violet-300'
+  return 'ring-1 ring-sky-600/50 dark:ring-sky-300'
 })
 
 const kindIcon = computed(() => (props.clip.kind === 'background' ? Music2 : Mic))
@@ -60,7 +64,7 @@ function onGesture(mode: TimelineClipGestureMode, event: PointerEvent): void {
     <Button
       type="button"
       variant="ghost"
-      class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-white/10 hover:bg-white/25"
+      class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-black/8 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/25"
       :aria-label="`${label} trim start`"
       @pointerdown="onGesture('resize-start', $event)"
     />
@@ -77,7 +81,7 @@ function onGesture(mode: TimelineClipGestureMode, event: PointerEvent): void {
     <Button
       type="button"
       variant="ghost"
-      class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-white/10 hover:bg-white/25"
+      class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-black/8 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/25"
       :aria-label="`${label} trim end`"
       @pointerdown="onGesture('resize-end', $event)"
     />
