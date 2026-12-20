@@ -168,6 +168,7 @@ onUnmounted(() => {
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
     >
+      <div class="preview-well-container absolute inset-0 opacity-40 pointer-events-none rounded-xl bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"></div>
       <div class="preview-well absolute inset-0 select-none" :style="layerStyle">
         <img :src="store.selected?.previewUrl" :alt="t('upscaler.comparison.before')" class="pointer-events-none absolute inset-0 h-full w-full object-contain" />
         <img
@@ -195,8 +196,8 @@ onUnmounted(() => {
           ||
         </div>
       </div>
-      <span v-show="dividerLeft > 72" class="pointer-events-none absolute top-3 left-3 rounded bg-black/70 px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.before') }}</span>
-      <span v-show="viewWidth - dividerLeft > 72" class="pointer-events-none absolute top-3 right-3 rounded bg-black/70 px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.after') }}</span>
+      <span v-show="dividerLeft > 72" class="pointer-events-none absolute top-3 left-3 rounded bg-black/70 text-white px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.before') }}</span>
+      <span v-show="viewWidth - dividerLeft > 72" class="pointer-events-none absolute top-3 right-3 rounded bg-black/70 text-white px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.after') }}</span>
     </div>
     <div class="flex flex-wrap items-center gap-3">
       <label class="flex min-w-[10rem] flex-1 items-center gap-2 text-xs text-zinc-400 whitespace-nowrap">

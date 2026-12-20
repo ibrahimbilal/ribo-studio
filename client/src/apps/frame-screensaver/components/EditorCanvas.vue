@@ -248,7 +248,7 @@ function drawSubscribeAnimationOverlay(ctx: CanvasRenderingContext2D, element: H
 }
 
 function drawPreviewOverlayContents(ctx: CanvasRenderingContext2D, element: HTMLCanvasElement) {
-  if (store.objectUrl) drawOutputFrameBorder(ctx, element)
+  drawOutputFrameBorder(ctx, element)
   drawSubscribeAnimationOverlay(ctx, element)
   if (selected.value && media.value) drawHandles(ctx, element)
 }
@@ -470,9 +470,9 @@ function drawOutputFrameBorder(ctx: CanvasRenderingContext2D, element: HTMLCanva
   const viewChanged =
     Math.abs(zoom.value - 1) > 0.004 || Math.abs(panX.value) > 0.001 || Math.abs(panY.value) > 0.001
 
-  if (viewChanged) {
+  if (viewChanged && store.objectUrl) {
     ctx.save()
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)'
+    ctx.fillStyle = 'rgba(0, 0, 0, 0)'
     ctx.beginPath()
     ctx.rect(0, 0, w, h)
     ctx.moveTo(corners[0].x, corners[0].y)

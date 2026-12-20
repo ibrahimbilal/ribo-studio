@@ -509,10 +509,6 @@ input[type='color'] {
     background: var(--color-inset);
   }
 
-  .preview-well {
-    background: var(--color-preview-well);
-  }
-
   .preview-well:fullscreen {
     display: flex !important;
     box-sizing: border-box;
