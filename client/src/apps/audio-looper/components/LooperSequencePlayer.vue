@@ -422,7 +422,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="preview-well overflow-hidden rounded-2xl border border-line shadow-2xl">
+  <div class="preview-well overflow-hidden rounded-2xl border border-line">
     <audio ref="primary" class="hidden" preload="auto" />
     <audio ref="secondary" class="hidden" preload="auto" />
     <div class="px-3 pt-3">
