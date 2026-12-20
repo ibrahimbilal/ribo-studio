@@ -81,21 +81,16 @@ function onOpenChange(open: boolean): void {
       <div class="grid min-h-0 flex-1 grid-cols-[12.5rem_minmax(0,1fr)] max-[720px]:grid-cols-1">
         <ScrollArea class="min-h-0 border-e border-border max-[720px]:max-h-[6.5rem] max-[720px]:border-e-0 max-[720px]:border-b">
           <nav
-            class="flex flex-col gap-0.5 p-3 sm:gap-2 max-[720px]:flex-row max-[720px]:flex-wrap"
+            class="flex flex-col gap-0.5 p-3 sm:gap-1 max-[720px]:flex-row max-[720px]:flex-wrap"
             :aria-label="t('settings.categoriesNav')"
           >
             <Button
               v-for="item in categories"
               :key="item.id"
               type="button"
-              variant="ghost"
+              :variant="store.activeCategory === item.id ? 'default' : 'ghost'"
               size="lg"
-              class="h-auto w-full justify-start gap-[0.55rem] rounded-md p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold max-[720px]:w-auto"
-              :class="
-                store.activeCategory === item.id
-                  ? 'bg-brand text-white hover:bg-brand/90 hover:text-white'
-                  : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-100'
-              "
+              class="h-auto justify-start gap-[0.55rem] rounded-md p-[var(--density-nav-pad)] text-start text-[0.8125rem] font-semibold max-[720px]:w-auto"
               :aria-current="store.activeCategory === item.id ? 'page' : undefined"
               @click="store.setCategory(item.id)"
             >

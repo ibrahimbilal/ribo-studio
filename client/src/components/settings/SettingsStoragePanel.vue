@@ -314,7 +314,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           "
         />
       </SettingsRow>
-      <div class="mt-3 flex flex-wrap gap-2">
+      <div class="mt-2 flex flex-wrap gap-1">
         <Button
           variant="ghost"
           type="button"
@@ -332,14 +332,6 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           {{ t('settingsExtra.storageRebuildCache') }}
         </Button>
         <Button
-          variant="destructive"
-          type="button"
-          :disabled="Boolean(busyLabel)"
-          @click="clearAllCache"
-        >
-          {{ t('common.clearAll') }}
-        </Button>
-        <Button
           variant="ghost"
           type="button"
           :disabled="Boolean(busyLabel)"
@@ -354,6 +346,14 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           @click="clearDynamicCache"
         >
           {{ t('settingsExtra.storageClearDynamic') }}
+        </Button>
+        <Button
+          variant="destructive"
+          type="button"
+          :disabled="Boolean(busyLabel)"
+          @click="clearAllCache"
+        >
+          {{ t('common.clearAll') }}
         </Button>
       </div>
       <p v-if="busyLabel" class="mt-2 text-xs text-zinc-400">{{ busyLabel }}…</p>
@@ -401,11 +401,12 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           class="min-w-0 flex-1"
           :disabled="channelFetchBusy"
           :aria-label="t('settingsExtra.storageYoutubeUrlLabel')"
+          :placeholder="'https://www.youtube.com/....'"
           @keydown.enter.prevent="void fetchChannelFromUrl()"
         />
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           class="shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
           :aria-label="t('settingsExtra.storageFetchChannel')"

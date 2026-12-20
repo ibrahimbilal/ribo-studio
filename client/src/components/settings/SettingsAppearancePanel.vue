@@ -70,7 +70,7 @@ function setDensity(density: InterfaceDensity): void {
           @click="setTheme(item.id)"
         >
           <span
-            class="block h-9 rounded-[0.35rem] border border-line"
+            class="block w-full h-9 rounded-[0.35rem] border border-line"
             :class="themePreviewClass[item.id]"
             aria-hidden="true"
           />
@@ -130,7 +130,7 @@ function setDensity(density: InterfaceDensity): void {
     </SettingsRow>
 
     <div class="mt-4">
-      <Button variant="ghost" type="button" @click="store.resetAppearance()">
+      <Button variant="secondary" size="lg" type="button" @click="store.resetAppearance()">
         {{ t('appearance.reset') }}
       </Button>
     </div>
