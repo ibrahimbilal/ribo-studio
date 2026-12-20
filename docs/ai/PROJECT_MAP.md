@@ -59,7 +59,7 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 
 | Task | Open |
 | --- | --- |
-| Ranking preview/export paint | `client/src/lib/drawOverlay.ts`, `format.ts`, `shared/frame.ts`, `shared/timeline.ts`, `server/src/render.ts` |
+| Ranking preview/export paint | `client/src/components/PreviewStage.vue`, `client/src/lib/drawOverlay.ts`, `drawPreviewVideo.ts`, `format.ts`, `shared/frame.ts`, `shared/timeline.ts`, `server/src/render.ts` |
 | Ranking editor state | `client/src/stores/project.ts` |
 | Screensaver encode | `server/src/renderScreensaver.ts`, `renderScreensaverHybrid.ts`, `screensaverCfr/`, `screensaverExportRoute.ts` |
 | Screensaver subscribe animation cache | `shared/subscribeAnimationCache*.ts`, `shared/subscribeAnimationTemplates.ts`, `server/src/subscribeAnimationCache*.ts` |

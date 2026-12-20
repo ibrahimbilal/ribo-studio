@@ -17,12 +17,12 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 
 - Up to 30 clips (local or link title-only); reorder, trim, rank colors, play-at-end, delete all — `stores/project.ts`, `ClipSidebar.vue`, `SelectedClipPanel.vue`.
 - Banner word spans + presets — `StylePanel.vue`, `lib/presets.ts`, `lib/title.ts`.
-- Canvas overlay preview + MP4 export — `PreviewStage.vue`, `usePlayback.ts`, `drawOverlay.ts`, `exportJob.ts`, `server/src/render.ts`.
+- Fitted canvas preview (no CSS scale) + MP4 export — `PreviewStage.vue`, `useFittedPreviewFrame.ts`, `drawPreviewVideo.ts`, `usePlayback.ts`, `drawOverlay.ts`, `exportJob.ts`, `server/src/render.ts`.
 - Links never download video (`canDownload: false`).
 
 ## Shorts — Image Motion
 
-- Still images → pan motion + transitions + optional music — `apps/image-motion-shorts/`, `shared/imageMotion*.ts`, `renderImageMotion.ts`.
+- Still images → pan motion + transitions + optional music — `apps/image-motion-shorts/`, `shared/imageMotion*.ts`, `renderImageMotion.ts`. Preview canvas is fitted without CSS scale (`ImageMotionPreview.vue`, `useFittedPreviewFrame.ts`).
 - Mode toggle with Ranking on `/shorts` — `ShortsModeBar.vue`, `RankingVideosView.vue`.
 
 ## Screensaver
