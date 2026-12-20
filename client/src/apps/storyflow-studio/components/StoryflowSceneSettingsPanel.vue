@@ -93,7 +93,7 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
           v-if="store.scene.backgroundAssetId"
           type="button"
           variant="destructive"
-          class="w-full"
+          class="w-full px-2 !bg-transparent"
           @click="store.clearActiveSceneBackground()"
         >
           <Trash2 :size="14" class="inline" aria-hidden="true" />

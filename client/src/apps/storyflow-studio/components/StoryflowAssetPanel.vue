@@ -47,7 +47,7 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
 <template>
   <div class="space-y-3 border-b border-line p-4">
     <span class="section-label block">{{ t('storyflow.assets.section') }}</span>
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid grid-cols-4 gap-1">
       <template v-for="entry in assetTypeGrid" :key="entry.mode">
         <Button
           variant="ghost"

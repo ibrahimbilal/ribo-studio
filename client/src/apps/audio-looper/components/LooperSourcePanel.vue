@@ -59,7 +59,7 @@ function onFiles(files: File[]): void {
         <Button
           variant="destructive"
           size="lg"
-          class="px-2 bg-transparent"
+          class="px-2 !bg-transparent"
           type="button"
           :disabled="!store.hasSource"
           @click="confirmClear = true"

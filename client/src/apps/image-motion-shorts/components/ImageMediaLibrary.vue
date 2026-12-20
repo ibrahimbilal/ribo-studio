@@ -61,7 +61,7 @@ async function confirmDeleteAll() {
       <h3 class="section-label">{{ t('imageMotion.library.images') }}</h3>
       <Button
         variant="destructive"
-        class="px-2 bg-transparent"
+        class="px-2 !bg-transparent"
         size="lg"
         type="button"
         :disabled="store.segments.length === 0"

@@ -360,7 +360,7 @@ function setTitleHideAfterEnabled(enabled: boolean) {
             <input type="color" value="#ffffff" :aria-label="t('ranking.style.addColor')" @change="onAddPaletteColor" />
             {{ t('ranking.style.addColor') }}
           </Button>
-          <Button v-if="store.colorSets.length > 1" variant="destructive" type="button" @click="store.removeColorSet(store.activeColorSetId)">
+          <Button v-if="store.colorSets.length > 1" variant="destructive" class="px-2 !bg-transparent" type="button" @click="store.removeColorSet(store.activeColorSetId)">
             <Trash2 :size="16" />
             {{ t('ranking.style.deleteSet') }}
           </Button>

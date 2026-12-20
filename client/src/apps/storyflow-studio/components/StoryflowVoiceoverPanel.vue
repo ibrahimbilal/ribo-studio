@@ -608,9 +608,9 @@ watch(
           <span class="section-label">{{ t('storyflow.voiceover.projectTracksTitle') }}</span>
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
-            class="text-destructive hover:text-destructive"
+            variant="destructive"
+            size="lg"
+            class="px-2 !bg-transparent"
             :disabled="narrationClips.length === 0 || savingAudio || savingRecording"
             @click="deleteAllOpen = true"
           >
@@ -654,9 +654,6 @@ watch(
         :title="t('storyflow.voiceover.levelsSection')"
         class="border-none p-0 my-2"
       >
-          <div class="flex items-center justify-end -mt-7 mb-2 text-zinc-500">
-            <Volume2 class="size-4" aria-hidden="true" />
-          </div>
           <div class="space-y-4">
             <label class="block">
               <span class="mb-2 flex items-center justify-between gap-2 text-xs text-zinc-400">
@@ -692,7 +689,6 @@ watch(
       <AppPanel v-if="showClipSettings && savedAsset" class="border-none p-0 my-2">
           <div class="flex items-center justify-between gap-2 -mt-3 mb-3">
             <span class="section-label">{{ t('storyflow.voiceover.timingSection') }}</span>
-            <Scissors class="size-4 text-zinc-500" aria-hidden="true" />
           </div>
           <div class="space-y-3">
             <label class="block">
@@ -716,7 +712,7 @@ watch(
                 <div class="relative">
                   <StudioNumberField
                     class="w-full"
-                    input-class="w-full pr-8 font-mono text-sm tabular-nums"
+                    input-class="w-full font-mono text-sm tabular-nums"
                     :model-value="roundTimingSec(savedBinding!.trim.startSec)"
                     :min="0"
                     :max="savedAsset.durationSec"
@@ -724,7 +720,6 @@ watch(
                     :aria-label="t('storyflow.voiceover.trimStart')"
                     @update:model-value="onTrimStartInput"
                   />
-                  <span class="pointer-events-none absolute inset-y-0 right-10 flex items-center text-xs text-zinc-500">s</span>
                 </div>
               </label>
               <label class="block">
@@ -732,7 +727,7 @@ watch(
                 <div class="relative">
                   <StudioNumberField
                     class="w-full"
-                    input-class="w-full pr-8 font-mono text-sm tabular-nums"
+                    input-class="w-full font-mono text-sm tabular-nums"
                     :model-value="roundTimingSec(savedBinding!.trim.endSec ?? savedAsset.durationSec)"
                     :min="0"
                     :max="savedAsset.durationSec"
@@ -740,7 +735,6 @@ watch(
                     :aria-label="t('storyflow.voiceover.trimEnd')"
                     @update:model-value="onTrimEndInput"
                   />
-                  <span class="pointer-events-none absolute inset-y-0 right-10 flex items-center text-xs text-zinc-500">s</span>
                 </div>
               </label>
             </div>

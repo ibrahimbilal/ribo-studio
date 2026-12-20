@@ -137,7 +137,7 @@ function kept(duration: number, start: number, end: number): string {
       <Button
         variant="destructive"
         size="lg"
-        class="px-2 bg-transparent"
+        class="px-2 !bg-transparent"
         type="button"
         :disabled="store.clips.length === 0"
         @click="deleteAllOpen = true"

@@ -89,11 +89,6 @@ export const STORYFLOW_ASPECT_RATIOS = [
     hd: { width: 1440, height: 1080 },
     uhd: { width: 2880, height: 2160 },
   },
-  {
-    id: '21:9',
-    hd: { width: 2560, height: 1080 },
-    uhd: { width: 5120, height: 2160 },
-  },
 ] as const satisfies readonly StoryflowAspectRatioDefinition[]
 
 export type StoryflowAspectRatioId = (typeof STORYFLOW_ASPECT_RATIOS)[number]['id']

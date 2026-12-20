@@ -60,7 +60,7 @@ const asset = computed(() => store.audioAssetForId(music.value.assetId))
         @update:model-value="store.updateBackgroundMusicSettings({ fadeOutSec: $event })"
       />
     </label>
-    <Button type="button" variant="destructive" class="mt-2 w-full" @click="store.clearBackgroundMusic()">
+    <Button type="button" variant="destructive" class="mt-2 w-full px-2 !bg-transparent" @click="store.clearBackgroundMusic()">
       <Trash2 :size="14" aria-hidden="true" />
       {{ t('storyflow.music.remove') }}
     </Button>

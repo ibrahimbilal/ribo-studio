@@ -110,7 +110,7 @@ watch(hasImages, (has) => {
           <Sparkles :size="16" />
           {{ t('upscaler.upscaleImages') }}
         </Button>
-        <Button v-if="store.processing" variant="destructive" type="button" @click="store.cancel()">{{ t('common.cancel') }}</Button>
+        <Button v-if="store.processing" variant="destructive" class="px-2 !bg-transparent" type="button" @click="store.cancel()">{{ t('common.cancel') }}</Button>
       </div>
     </aside>
     </div>

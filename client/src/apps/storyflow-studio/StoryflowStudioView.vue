@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
             </label>
             <div>
               <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-5 gap-1">
                 <Button
                   v-for="option in aspectRatioOptions"
                   :key="option.id"

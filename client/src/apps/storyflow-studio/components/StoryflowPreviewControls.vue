@@ -94,7 +94,7 @@ function onSeekCommit(): void {
       @update:model-value="store.playback.seek"
       @seek-end="onSeekCommit"
     />
-    <span class="shrink-0 text-sm tabular-nums text-zinc-400">
+    <span class="shrink-0 text-xs tabular-nums text-zinc-400">
       {{ formatClock(timeSec) }} / {{ formatClock(duration) }}
     </span>
   </div>
