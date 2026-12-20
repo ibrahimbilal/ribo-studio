@@ -33,7 +33,7 @@ watch(
       <AccordionTrigger class="section-label px-4 py-3 hover:bg-white/[0.03] hover:no-underline">
         {{ props.title }}
       </AccordionTrigger>
-      <AccordionContent class="px-4 pb-4">
+      <AccordionContent class="px-2 pb-4">
         <div class="flex flex-col gap-3">
           <slot />
         </div>
