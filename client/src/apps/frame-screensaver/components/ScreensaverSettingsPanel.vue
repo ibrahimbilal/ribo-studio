@@ -70,6 +70,23 @@ function durationPresetLabel(seconds: number, fallback: string): string {
   return path ? t(S(path)) : fallback
 }
 
+const durationPresetOptions = computed(() => [
+  ...DURATION_PRESETS.map((preset) => ({
+    value: String(preset.seconds),
+    label: durationPresetLabel(preset.seconds, preset.label),
+  })),
+  { value: 'custom', label: t(S('settings.duration.customMinutes')) },
+])
+
+function onDurationPresetKey(key: string) {
+  if (key === 'custom') {
+    store.setCustomDurationMinutes(customMinutes.value)
+    return
+  }
+  const preset = DURATION_PRESETS.find((item) => String(item.seconds) === key)
+  if (preset) store.setDurationPreset(String(preset.seconds), preset.seconds)
+}
+
 function onSubscribeStyleChange(styleId: string) {
   const style = styleId as SubscribeAnimationStyle
   store.replaceSubscribeAnimation({
@@ -407,18 +424,13 @@ function onCustomMinutes() {
           </SettingsAccordion>
 
           <SettingsAccordion v-show="store.settingsInspector === 'output'" :title="t(S('settings.duration.accordion'))" :open="true">
-            <div class="grid grid-cols-2 gap-2">
-              <Button
-                v-for="preset in DURATION_PRESETS"
-                :key="preset.seconds"
-                class="text-xs"
-                :variant="store.durationPresetKey === String(preset.seconds) ? 'default' : 'ghost'"
-                type="button"
-                @click="store.setDurationPreset(String(preset.seconds), preset.seconds)"
-              >
-                {{ durationPresetLabel(preset.seconds, preset.label) }}
-              </Button>
-            </div>
+            <StudioSelect
+              :model-value="store.durationPresetKey"
+              :options="durationPresetOptions"
+              trigger-class="field w-full"
+              :aria-label="t(S('settings.duration.accordion'))"
+              @update:model-value="onDurationPresetKey"
+            />
             <div class="mt-3 space-y-1">
               <label class="text-xs text-zinc-500">{{ t(S('settings.duration.customMinutes')) }}</label>
               <div class="flex gap-2">

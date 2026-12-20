@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { OUTPUTS, FRAME_RATES, frameMetrics } from '@shared/frame'
-import { Hash, ListOrdered, Minus, Palette, Plus, SlidersHorizontal, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash2, Trophy, X } from '@/lib/riboIcons'
+import { Hash, ListOrdered, Palette, Plus, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash2, X } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../i18n'
 import { usePlayback } from '../composables/usePlayback'
@@ -28,11 +28,18 @@ const aligns = computed(() => [
   { id: 'center' as const, icon: TextAlignCenter, label: t('ranking.style.alignCenter') },
   { id: 'right' as const, icon: TextAlignEnd, label: t('ranking.style.alignRight') },
 ])
-const presets = computed(() => [
-  { id: 'classic' as const, label: t('ranking.style.presetClassic'), icon: Trophy },
-  { id: 'tier' as const, label: t('ranking.style.presetTier'), icon: ListOrdered },
-  { id: 'minimal' as const, label: t('ranking.style.presetMinimal'), icon: Minus },
+const presetSelectOptions = computed(() => [
+  { value: 'classic', label: t('ranking.style.presetClassic') },
+  { value: 'tier', label: t('ranking.style.presetTier') },
+  { value: 'minimal', label: t('ranking.style.presetMinimal') },
+  { value: 'custom', label: t('ranking.style.custom') },
 ])
+
+function onPresetKey(key: string): void {
+  if (key === 'classic' || key === 'tier' || key === 'minimal') {
+    store.applyPreset(key)
+  }
+}
 const globalSettings = useGlobalSettingsStore()
 const playback = usePlayback()
 
@@ -144,22 +151,16 @@ function setTitleHideAfterEnabled(enabled: boolean) {
 <template>
   <aside class="min-h-0 overflow-y-auto border-line">
     <SettingsAccordion v-show="showLook" :title="t('ranking.style.presets')" open>
-        <div class="grid grid-cols-2 gap-2">
-          <Button
-            v-for="preset in presets"
-            :key="preset.id"
-            :variant="store.activePreset === preset.id ? 'default' : 'ghost'"
-            type="button"
-            @click="store.applyPreset(preset.id)"
-          >
-            <component :is="preset.icon" :size="16" />
-            {{ preset.label }}
-          </Button>
-          <Button :variant="store.activePreset === 'custom' ? 'default' : 'ghost'" type="button">
-            <SlidersHorizontal :size="16" />
-            {{ t('ranking.style.custom') }}
-          </Button>
-        </div>
+        <label class="block">
+          <span class="mb-1 block text-xs text-zinc-500">{{ t('ranking.style.presets') }}</span>
+          <StudioSelect
+            :model-value="store.activePreset"
+            :options="presetSelectOptions"
+            trigger-class="field w-full"
+            :aria-label="t('ranking.style.presets')"
+            @update:model-value="onPresetKey"
+          />
+        </label>
         <template v-if="store.style.ranking.visible">
           <div class="mt-3 grid grid-cols-2 gap-2">
             <Button

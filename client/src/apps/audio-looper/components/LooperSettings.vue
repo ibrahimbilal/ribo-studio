@@ -41,6 +41,29 @@ function presetLabel(seconds: number, fallback: string): string {
   return key ? t(key) : fallback
 }
 
+const durationPresetOptions = computed(() => [
+  ...store.presets.map((preset) => ({
+    value: String(preset.seconds),
+    label: presetLabel(preset.seconds, preset.label),
+  })),
+  { value: 'custom', label: t('looper.settings.customMinutes') },
+])
+
+const durationSelectKey = computed(() => {
+  const key = String(store.targetDurationSeconds)
+  const isPreset = store.presets.some((preset) => String(preset.seconds) === key)
+  return isPreset ? key : 'custom'
+})
+
+function onDurationPresetKey(key: string): void {
+  if (key === 'custom') {
+    store.setCustomDurationMinutes(customMinutes.value)
+    return
+  }
+  const seconds = Number(key)
+  if (Number.isFinite(seconds)) store.setDurationPreset(seconds)
+}
+
 function onCustomMinutes(): void {
   store.setCustomDurationMinutes(customMinutes.value)
 }
@@ -74,18 +97,16 @@ const mp3BitrateOptions = computed(() =>
     <div class="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-4">
       <Transition name="settings-pane" mode="out-in">
         <div v-if="inspector === 'duration'" key="duration" class="space-y-3">
-          <div class="grid grid-cols-2 gap-2">
-            <Button
-              v-for="preset in store.presets"
-              :key="preset.seconds"
-              class="text-xs"
-              :variant="store.durationPresetKey === String(preset.seconds) ? 'default' : 'ghost'"
-              type="button"
-              @click="store.setDurationPreset(preset.seconds)"
-            >
-              {{ presetLabel(preset.seconds, preset.label) }}
-            </Button>
-          </div>
+          <label class="block">
+            <span class="mb-1 block text-xs text-zinc-500">{{ t('looper.settings.tabDuration') }}</span>
+            <StudioSelect
+              :model-value="durationSelectKey"
+              :options="durationPresetOptions"
+              trigger-class="field w-full"
+              :aria-label="t('looper.settings.tabDuration')"
+              @update:model-value="onDurationPresetKey"
+            />
+          </label>
           <div class="space-y-1">
             <label class="text-xs text-zinc-500">{{ t('looper.settings.customMinutes') }}</label>
             <div class="flex gap-2">

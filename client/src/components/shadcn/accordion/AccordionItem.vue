@@ -17,7 +17,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     v-slot="slotProps"
     data-slot="accordion-item"
     v-bind="forwardedProps"
-    :class="cn('data-[state=open]:bg-muted/50', props.class)"
+    :class="cn('', props.class)"
   >
     <slot v-bind="slotProps" />
   </AccordionItem>
