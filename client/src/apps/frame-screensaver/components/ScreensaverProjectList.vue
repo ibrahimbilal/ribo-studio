@@ -484,9 +484,9 @@ function contextDeselectAll() {
           {{ t(S('projects.exportAll')) }}
         </Button>
         <Button
-          variant="ghost"
+          variant="destructive"
           size="lg"
-          class="px-2 py-1 text-red-300 disabled:cursor-not-allowed"
+          class="px-2 bg-transparent"
           type="button"
           :disabled="store.projects.length === 0"
           @click="deleteAllOpen = true"
@@ -557,7 +557,7 @@ function contextDeselectAll() {
         <div class="mt-2 flex items-center" @click.stop>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             :class="uploadIconClass(project.upload.state)"
             type="button"
@@ -572,7 +572,7 @@ function contextDeselectAll() {
           <Button
             v-if="project.audio.present"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             :class="audioIconClass(project.audio.state)"
             type="button"
@@ -589,7 +589,7 @@ function contextDeselectAll() {
           <Button
             v-if="project.soundEffect.present"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             :class="soundEffectIconClass(project)"
             type="button"
@@ -606,7 +606,7 @@ function contextDeselectAll() {
           <Button
             v-if="project.render.outputUrl && !project.outputMissing"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             type="button"
             :aria-label="t(S('projects.downloadAria'))"
@@ -618,7 +618,7 @@ function contextDeselectAll() {
           <Button
             v-if="project.render.status === 'failed'"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             type="button"
             :aria-label="t(S('projects.retryAria'))"
@@ -629,7 +629,7 @@ function contextDeselectAll() {
           </Button>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action icon-action--danger ms-auto"
             type="button"
             :aria-label="t(S('projects.deleteAria'))"

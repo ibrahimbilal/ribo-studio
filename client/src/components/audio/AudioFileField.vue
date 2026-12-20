@@ -104,9 +104,9 @@ const metaParts = computed(() => {
     </FileStatusBox>
     <Button
       v-else-if="hideStatus && fileName"
-      variant="ghost"
+      variant="destructive"
       size="sm"
-      class="text-xs text-red-300"
+      class="px-2 bg-transparent"
       type="button"
       @click="emit('clear')"
     >

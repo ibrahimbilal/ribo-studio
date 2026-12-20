@@ -87,7 +87,6 @@ export const thumbnail = {
     export: 'Export',
     size: 'Size',
     jpegQuality: 'JPEG quality',
-    downloadThumbnail: 'Download Thumbnail',
   },
   anchors: {
     topLeft: 'Top Left',

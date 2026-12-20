@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { BADGE_STYLES, THUMBNAIL_OUTPUTS, type BadgeStyleId } from '@shared/thumbnailProject'
 import { Button } from '@/components/shadcn/button'
-import { Download } from '@/lib/riboIcons'
 import { computed, onMounted } from 'vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import AppFramePickerList from '../../../components/studio/AppFramePickerList.vue'
@@ -169,19 +168,6 @@ function onExportSizeKey(key: string): void {
           />
         </SettingsAccordion>
       </Transition>
-    </div>
-
-    <div class="shrink-0 space-y-3 border-t border-line p-4">
-      <Button
-        class="w-full py-3 text-sm"
-        type="button"
-        :disabled="Boolean(store.exportDuplicateBlocker)"
-        @click="store.download()"
-      >
-        <Download :size="16" />
-        {{ t('thumbnail.settings.downloadThumbnail') }}
-      </Button>
-      <p v-if="store.exportDuplicateBlocker" class="text-xs text-zinc-500">{{ store.exportDuplicateBlocker }}</p>
     </div>
   </aside>
 </template>

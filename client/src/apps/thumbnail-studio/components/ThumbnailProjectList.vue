@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Badge, type BadgeVariants } from '@/components/shadcn/badge'
 import { Button } from '@/components/shadcn/button'
 import { Download, Info, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
@@ -54,15 +55,20 @@ const infoProject = computed(() => store.projects.find((item) => item.id === inf
 
 type UploadState = 'uploading' | 'processing' | 'ready' | 'error'
 
-function statusClass(state: UploadState): string {
+function statusBadgeVariant(state: UploadState): BadgeVariants['variant'] {
+  if (state === 'error') return 'destructive'
+  return 'default'
+}
+
+function statusBadgeClass(state: UploadState): string | undefined {
   switch (state) {
     case 'uploading':
     case 'processing':
-      return 'bg-brand/15 text-brand'
+      return 'border-transparent bg-brand/15 text-brand'
     case 'error':
-      return 'bg-red-400/15 text-red-200'
+      return undefined
     default:
-      return 'bg-emerald-400/15 text-emerald-200'
+      return 'border-[var(--color-toast-success-border)] bg-[var(--color-toast-success)] text-[var(--color-toast-success-ink)]'
   }
 }
 
@@ -81,8 +87,8 @@ function statusLabel(state: UploadState): string {
 
 function uploadIconClass(state: UploadState): string {
   if (state === 'uploading' || state === 'processing') return 'text-brand'
-  if (state === 'error') return 'text-red-300'
-  return 'text-emerald-300'
+  if (state === 'error') return 'text-[var(--color-danger)]'
+  return '!text-[var(--color-toast-success-ink)]'
 }
 
 function uploadStatusLabel(project: (typeof store.projects)[number]): string {
@@ -257,9 +263,9 @@ async function downloadAll() {
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('thumbnail.projects.section') }}</h3>
       <Button
-        variant="ghost"
+        variant="destructive"
         size="lg"
-        class="px-2 py-1 text-red-300 disabled:cursor-not-allowed"
+        class="px-2 bg-transparent"
         type="button"
         :disabled="store.projects.length === 0"
         @click="deleteAllOpen = true"
@@ -302,13 +308,13 @@ async function downloadAll() {
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-start gap-2">
-              <p class="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-100" :title="project.name">{{ project.name }}</p>
-              <span class="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold" :class="statusClass(project.upload.state)">
+              <p class="min-w-0 flex-1 truncate text-sm font-semibold text-ink" :title="project.name">{{ project.name }}</p>
+              <Badge :variant="statusBadgeVariant(project.upload.state)">
                 {{ statusLabel(project.upload.state) }}
-              </span>
+              </Badge>
             </div>
-            <p class="mt-0.5 truncate text-xs text-zinc-500">{{ project.exportLabel }}</p>
-            <p class="mt-0.5 text-xs text-zinc-500">{{ formatUpdated(project.updatedAt) }}</p>
+            <p class="mt-0.5 truncate text-xs text-subtle">{{ project.exportLabel }}</p>
+            <p class="mt-0.5 text-xs text-faint">{{ formatUpdated(project.updatedAt) }}</p>
           </div>
         </div>
 
@@ -316,7 +322,6 @@ async function downloadAll() {
           <Button
             variant="ghost"
             size="icon"
-            class="icon-action"
             :class="uploadIconClass(project.upload.state)"
             type="button"
             :aria-label="t('thumbnail.projects.ariaUploadDetails')"
@@ -330,7 +335,6 @@ async function downloadAll() {
           <Button
             variant="ghost"
             size="icon"
-            class="icon-action"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDownload')"
             :title="t('common.download')"
@@ -341,7 +345,7 @@ async function downloadAll() {
           <Button
             variant="ghost"
             size="icon"
-            class="icon-action icon-action--danger ms-auto"
+            class="ms-auto icon-action--danger"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDelete')"
             :title="t('common.delete')"
@@ -391,7 +395,7 @@ async function downloadAll() {
     <Teleport to="body">
       <div
         v-if="infoTip && infoProject"
-        class="pointer-events-none fixed z-50 w-56 rounded-md border border-line bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
+        class="pointer-events-none fixed z-50 w-56 rounded-md border border-line bg-elevated p-2 text-xs text-subtle shadow-[var(--shadow-overlay)]"
         :style="{
           left: `${infoTip.x}px`,
           top: `${infoTip.y}px`,
@@ -399,9 +403,9 @@ async function downloadAll() {
         }"
       >
         <p class="font-semibold" :class="uploadIconClass(infoProject.upload.state)">{{ uploadStatusLabel(infoProject) }}</p>
-        <p v-if="infoProject.upload.fileName" class="mt-1 truncate text-zinc-100">{{ infoProject.upload.fileName }}</p>
-        <p v-if="uploadMeta(infoProject)" class="mt-1 text-zinc-500">{{ uploadMeta(infoProject) }}</p>
-        <p v-if="infoProject.upload.error" class="mt-1 text-red-300">{{ infoProject.upload.error }}</p>
+        <p v-if="infoProject.upload.fileName" class="mt-1 truncate text-ink">{{ infoProject.upload.fileName }}</p>
+        <p v-if="uploadMeta(infoProject)" class="mt-1 text-faint">{{ uploadMeta(infoProject) }}</p>
+        <p v-if="infoProject.upload.error" class="mt-1 text-[var(--color-danger)]">{{ infoProject.upload.error }}</p>
       </div>
     </Teleport>
 

@@ -10,9 +10,10 @@ import {
   AlertDialogTitle,
 } from '@/components/shadcn/alert-dialog'
 import { Button } from '@/components/shadcn/button'
-import { ref } from 'vue'
+import { Trash2 } from '@/lib/riboIcons'
+import { computed, ref } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   title: string
   description?: string
@@ -20,6 +21,8 @@ defineProps<{
   cancelLabel: string
   destructive?: boolean
 }>()
+
+const confirmVariant = computed(() => (props.destructive ? 'destructive' : 'default'))
 
 const emit = defineEmits<{
   cancel: []
@@ -63,13 +66,14 @@ function onOpenChange(open: boolean): void {
           <AlertDialogCancel as-child>
             <Button variant="ghost" type="button">{{ cancelLabel }}</Button>
           </AlertDialogCancel>
-          <AlertDialogAction as-child>
+          <AlertDialogAction as-child :variant="confirmVariant">
             <Button
-              :variant="destructive ? 'destructive' : 'default'"
+              :variant="confirmVariant"
               type="button"
               @pointerdown="onConfirmPointerDown"
               @click="onConfirm"
             >
+              <Trash2 v-if="destructive" :size="14" aria-hidden="true" />
               {{ confirmLabel }}
             </Button>
           </AlertDialogAction>

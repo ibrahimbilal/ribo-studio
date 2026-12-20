@@ -264,8 +264,8 @@ async function confirmDeleteAll() {
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('upscaler.batch.section') }}</h3>
       <Button
-        variant="ghost"
-        class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
+        variant="destructive"
+        class="px-2 bg-transparent"
         size="lg"
         type="button"
         :disabled="store.items.length === 0 || store.processing"

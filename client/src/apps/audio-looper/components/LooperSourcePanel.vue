@@ -56,9 +56,9 @@ function onFiles(files: File[]): void {
           <Shuffle :size="14" />
         </Button>
         <Button
-          variant="ghost"
+          variant="destructive"
           size="lg"
-          class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
+          class="px-2 bg-transparent"
           type="button"
           :disabled="!store.hasSource"
           @click="confirmClear = true"

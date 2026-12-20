@@ -71,37 +71,37 @@ function onRemoveConfirm(): void {
       <LoaderCircle
         v-if="statusIcon === 'analyzing'"
         :size="16"
-        class="mt-0.5 shrink-0 animate-spin text-zinc-400"
+        class="mt-1.5 shrink-0 animate-spin text-zinc-400"
         aria-hidden="true"
       />
       <CircleCheck
         v-else-if="statusIcon === 'ok'"
         :size="16"
-        class="mt-0.5 shrink-0 text-emerald-400"
+        class="mt-1.5 shrink-0 text-emerald-400"
         aria-hidden="true"
       />
       <Zap
         v-else-if="statusIcon === 'zap'"
         :size="16"
-        class="mt-0.5 shrink-0 text-amber-300"
+        class="mt-1.5 shrink-0 text-amber-300"
         aria-hidden="true"
       />
       <CircleX
         v-else-if="statusIcon === 'invalid'"
         :size="16"
-        class="mt-0.5 shrink-0 text-red-300"
+        class="mt-1.5 shrink-0 text-red-300"
         aria-hidden="true"
       />
       <Info
         v-else-if="statusIcon === 'info'"
         :size="16"
-        class="mt-0.5 shrink-0 text-sky-300"
+        class="mt-1.5 shrink-0 text-sky-300"
         aria-hidden="true"
       />
       <TriangleAlert
         v-else
         :size="16"
-        class="mt-0.5 shrink-0 text-amber-300"
+        class="mt-1.5 shrink-0 text-amber-300"
         aria-hidden="true"
       />
       <div class="min-w-0 flex-1">
@@ -110,7 +110,6 @@ function onRemoveConfirm(): void {
           <Button
             variant="ghost"
             size="icon"
-            class="h-auto min-h-0 w-auto px-1.5 py-0.5 text-zinc-400 hover:text-zinc-300"
             type="button"
             :aria-expanded="store.compatibilityDetailsOpen"
             :aria-label="t('looper.compatibility.detailsAria')"

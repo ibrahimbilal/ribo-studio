@@ -103,6 +103,12 @@ html[data-theme='light'] {
   --color-red-200: #991b1b;
   --color-red-300: #b91c1c;
   --color-red-400: #dc2626;
+  /* Status pills / row icons (project lists). */
+  --color-emerald-200: var(--color-toast-success-ink);
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
 }
 
 /*
@@ -150,15 +156,6 @@ html[data-theme='light'] .studio-stage {
 html[data-theme='light'] .panel,
 html[data-theme='light'] .dialog-card {
   border-color: var(--color-line);
-}
-
-html[data-theme='light'] .icon-action {
-  color: var(--color-muted);
-}
-
-html[data-theme='light'] .icon-action:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  color: var(--color-ink);
 }
 
 html[data-theme='light'] .icon-action--danger:hover:not(:disabled) {
@@ -301,39 +298,7 @@ input[type='color'] {
   }
 
   /** Compact row icon buttons (project lists, clip lists). */
-  .icon-action {
-    display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.125rem;
-    background: transparent;
-    color: #d4d4d8;
-    cursor: pointer;
-  }
-
-  .icon-action:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.1);
-    color: #ffffff;
-  }
-
-  .icon-action:focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
-  }
-
-  .icon-action:disabled {
-    cursor: not-allowed;
-    opacity: 0.4;
-  }
-
   .icon-action--danger {
-    color: var(--color-danger);
-  }
-
-  .icon-action--danger:hover:not(:disabled) {
-    background: rgb(239 68 68 / 0.1);
     color: var(--color-danger);
   }
 

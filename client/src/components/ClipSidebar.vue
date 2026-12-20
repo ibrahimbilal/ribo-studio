@@ -134,9 +134,9 @@ function kept(duration: number, start: number, end: number): string {
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('ranking.sidebar.clips') }}</h3>
       <Button
-        variant="ghost"
+        variant="destructive"
         size="lg"
-        class="text-xs text-red-300"
+        class="px-2 bg-transparent"
         type="button"
         :disabled="store.clips.length === 0"
         @click="deleteAllOpen = true"
@@ -201,7 +201,7 @@ function kept(duration: number, start: number, end: number): string {
           <Button v-if="clip.uploadState === 'empty'" variant="ghost" size="icon" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
             <FilePlus :size="16" />
           </Button>
-          <Button variant="ghost" size="icon-sm" class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">
+          <Button variant="ghost" size="icon" class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">
             <Trash2 :size="16" />
           </Button>
         </div>
