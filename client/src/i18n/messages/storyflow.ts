@@ -52,7 +52,6 @@ export const storyflow = {
     typeEffects: 'Effects',
     typeSoundFx: 'Sound FX',
     typeObjects: 'Objects',
-    typeDoodles: 'Doodles',
     addImageTitle: 'Add images',
     addVideoTitle: 'Add videos',
     addShapeTitle: 'Add shape',

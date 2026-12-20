@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   Mic,
   Music2,
-  Pencil,
   ShapeCollection,
   Sparkles,
   Type,
@@ -29,7 +28,6 @@ export const STORYFLOW_ASSET_ADD_MODES = [
   'effects',
   'soundFx',
   'objects',
-  'doodles',
 ] as const
 
 export type StoryflowAssetAddMode = (typeof STORYFLOW_ASSET_ADD_MODES)[number]
@@ -64,7 +62,6 @@ export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
   { kind: 'button', mode: 'charts', icon: BarChart3, labelKey: 'storyflow.assets.typeCharts', action: 'comingSoon' },
   { kind: 'button', mode: 'objects', icon: Boxes, labelKey: 'storyflow.assets.typeObjects', action: 'comingSoon' },
   { kind: 'button', mode: 'effects', icon: Sparkles, labelKey: 'storyflow.assets.typeEffects', action: 'comingSoon' },
-  { kind: 'button', mode: 'doodles', icon: Pencil, labelKey: 'storyflow.assets.typeDoodles', action: 'comingSoon' },
 ]
 
 export function isComingSoonAssetMode(mode: StoryflowAssetAddMode): boolean {
@@ -74,7 +71,6 @@ export function isComingSoonAssetMode(mode: StoryflowAssetAddMode): boolean {
     mode === 'characters' ||
     mode === 'effects' ||
     mode === 'soundFx' ||
-    mode === 'objects' ||
-    mode === 'doodles'
+    mode === 'objects'
   )
 }
