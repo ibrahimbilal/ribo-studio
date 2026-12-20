@@ -10,6 +10,19 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Context menus: project and timeline right-click actions respond to clicks again (shadcn/Reka menu item events).
+- Dialogs and alert dialogs: footer buttons, confirm/cancel, and close work again; content stacks above the overlay.
+- Delete confirmations: Confirm no longer races with cancel and clears IDs before the delete handler runs.
+
+### Changed
+
+- Shell: labeled Workspace / Creative tools sidebar with collapse, header breadcrumb, and restyled dashboard (hero, brand-tinted banner, tool cards) while keeping existing routes and tools.
+- Studio chrome: StoryFlow, Shorts, Screensaver, Thumbnails, Upscaler, Looper, and Global Settings use shared surface tokens instead of mixed zinc borders.
+- Shorts: Ranking and Image Motion previews use a fitted canvas without CSS scale, matching the Image Motion canvas player.
+- Export status for Shorts and Screensaver moves to the header (icon and detail panel, like notifications); the icon appears only while an export is in progress or recently finished.
+
 ## [1.19.0] — 2026-12-15
 
 ### Added

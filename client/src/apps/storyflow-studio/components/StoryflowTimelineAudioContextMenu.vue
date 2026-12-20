@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Mic, Music2, Trash2, Target, FolderOpen } from '@lucide/vue'
+import { Mic, Music2, Trash2, Target, FolderOpen } from '@/lib/riboIcons'
 import type { StoryflowTimelineAudioClip } from '@shared/storyflowAudioTimeline'
 import { computed, inject } from 'vue'
-import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
-import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
-import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
+import AppStudioContextMenu from '../../../components/studio/AppStudioContextMenu.vue'
+import AppStudioContextMenuItem from '../../../components/studio/AppStudioContextMenuItem.vue'
+import AppStudioContextMenuSeparator from '../../../components/studio/AppStudioContextMenuSeparator.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 

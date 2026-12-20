@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { Trash2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import { exclusiveAudioPreview } from '../../../composables/useExclusiveAudioPreview'
@@ -153,17 +154,18 @@ onBeforeUnmount(() => {
         <template v-else>{{ store.metaLabel(track) }}</template>
       </template>
       <template v-if="mismatchLine(track.id)" #status-extra>
-        <button
-          class="cursor-pointer text-zinc-400 underline-offset-2 hover:text-zinc-200 hover:underline"
+        <Button
+          variant="ghost"
+          class="h-auto min-h-0 px-0 py-0 text-zinc-400 underline-offset-2 hover:text-zinc-200 hover:underline"
           type="button"
           @click.stop="toggleDetails(track.id)"
         >
           {{ expandedId === track.id ? t('looper.tracks.hide') : t('looper.tracks.why') }}
-        </button>
+        </Button>
       </template>
       <template v-if="expandedId === track.id && (report.trackMismatches[track.id]?.length ?? 0) > 0" #below-meta>
         <ul
-          class="mt-1 space-y-0.5 rounded-md border border-zinc-800 bg-app/40 px-2 py-1.5 text-[0.7rem] text-zinc-400"
+          class="mt-1 space-y-0.5 rounded-md border border-line bg-app/40 px-2 py-1.5 text-[0.7rem] text-zinc-400"
           @click.stop
         >
           <li v-for="(item, mi) in report.trackMismatches[track.id]" :key="mi">
@@ -174,7 +176,9 @@ onBeforeUnmount(() => {
         </ul>
       </template>
       <template #trailing>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           class="icon-action icon-action--danger"
           type="button"
           :aria-label="store.trackCount > 1 ? t('looper.tracks.ariaRemoveTrack') : t('looper.tracks.ariaRemoveAudio')"
@@ -182,7 +186,7 @@ onBeforeUnmount(() => {
           @click.stop="store.removeTrack(track.id)"
         >
           <Trash2 :size="16" />
-        </button>
+        </Button>
       </template>
     </AudioTrackCard>
     <audio

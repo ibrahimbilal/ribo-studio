@@ -1,23 +1,9 @@
 <script setup lang="ts">
-import {
-  AlignHorizontalJustifyCenter,
-  AlignVerticalJustifyCenter,
-  Check,
-  Crop,
-  Expand,
-  Maximize,
-  Minimize,
-  Pause,
-  Play,
-  Redo2,
-  RefreshCw,
-  RotateCcw,
-  Scan,
-  Shrink,
-  Undo2,
-  ZoomIn,
-  ZoomOut,
-} from '@lucide/vue'
+import { Pause, Play } from '@/lib/riboIcons'
+import { Button } from '@/components/shadcn/button'
+import AppCompositionCanvasToolbar from '@/components/studio/AppCompositionCanvasToolbar.vue'
+import AppCompositionPreviewWell from '@/components/studio/AppCompositionPreviewWell.vue'
+import { useCompositionPreviewFullscreen } from '@/composables/useCompositionPreviewFullscreen'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScreensaverDrawScheduler } from '../composables/useScreensaverDrawScheduler'
@@ -34,43 +20,25 @@ import { drawSubscribeAnimationOnPreviewOverlay } from '../lib/subscribeAnimatio
 const store = useScreensaverStore()
 const { t } = useI18n()
 const { previewRenderer } = storeToRefs(store)
-const shell = ref<HTMLElement | null>(null)
+const previewWell = ref<InstanceType<typeof AppCompositionPreviewWell> | null>(null)
+const shell = computed(() => previewWell.value?.shell ?? null)
 const shellHeight = ref(180)
 const desktopPreview = ref(false)
-const fullscreen = ref(false)
-/** In-app fullscreen when the browser blocks element.requestFullscreen (e.g. some embedded hosts). */
-const immersiveFullscreen = ref(false)
 let desktopPreviewMq: MediaQueryList | null = null
-
-function documentFullscreenElement(): Element | null {
-  const doc = document as Document & { webkitFullscreenElement?: Element | null }
-  return document.fullscreenElement ?? doc.webkitFullscreenElement ?? null
-}
-
-async function requestElementFullscreen(element: HTMLElement): Promise<void> {
-  if (element.requestFullscreen) {
-    await element.requestFullscreen()
-    return
-  }
-  const legacy = element as HTMLElement & { webkitRequestFullscreen?: () => void }
-  if (legacy.webkitRequestFullscreen) {
-    legacy.webkitRequestFullscreen()
-  }
-}
 
 function syncDesktopPreview(): void {
   desktopPreview.value = desktopPreviewMq?.matches ?? false
 }
 
-function previewHostBox(host: HTMLElement): { width: number; height: number } {
-  let width = host.clientWidth
-  let height = host.clientHeight
-  if (fullscreen.value && (width < 240 || height < 180)) {
-    width = window.innerWidth
-    height = window.innerHeight
-  }
-  return { width, height }
+function onPreviewLayoutChange() {
+  resize()
+  requestAnimationFrame(resize)
 }
+
+const { fullscreen, immersiveFullscreen, toggleFullscreen, previewHostBox } = useCompositionPreviewFullscreen(
+  shell,
+  onPreviewLayoutChange,
+)
 
 function previewPixelSize(boxW: number, boxH: number): { width: number; height: number } {
   const widthCap = Math.max(240, boxW)
@@ -164,19 +132,6 @@ let gesture: null | { kind: 'move' | 'scale' | 'rotate'; startX: number; startY:
 let cropGesture: null | { kind: 'move' | 'resize'; handle: string; start: { x: number; y: number; w: number; h: number }; pointer: { x: number; y: number } } = null
 let pointers = new Map<number, { x: number; y: number }>()
 let pinch: { dist: number; zoom: number } | null = null
-
-const cropAspects = computed(
-  () =>
-    [
-      ['free', t(S('canvas.cropAspects.free'))],
-      ['16:9', t(S('canvas.cropAspects.r169'))],
-      ['4:3', t(S('canvas.cropAspects.r43'))],
-      ['3:2', t(S('canvas.cropAspects.r32'))],
-      ['1:1', t(S('canvas.cropAspects.r11'))],
-      ['original', t(S('canvas.cropAspects.original'))],
-      ['custom', t(S('canvas.cropAspects.custom'))],
-    ] as const,
-)
 
 const viewLabel = computed(() => `${Math.round(zoom.value * 100)}%`)
 const playing = ref(false)
@@ -352,52 +307,6 @@ function loadMedia(url: string | null, kind: 'image' | 'video' | null) {
   video.src = url
 }
 
-function syncFullscreenState() {
-  const host = shell.value
-  const native = Boolean(host && documentFullscreenElement() === host)
-  fullscreen.value = native || immersiveFullscreen.value
-}
-
-function exitPreviewFullscreen() {
-  const host = shell.value
-  if (host && documentFullscreenElement() === host) void document.exitFullscreen()
-  if (immersiveFullscreen.value) {
-    immersiveFullscreen.value = false
-    syncFullscreenState()
-    void nextTick(() => {
-      resize()
-      requestAnimationFrame(resize)
-    })
-  }
-}
-
-async function toggleFullscreen() {
-  const host = shell.value
-  if (!host) return
-  if (documentFullscreenElement() === host || immersiveFullscreen.value) {
-    exitPreviewFullscreen()
-    return
-  }
-  try {
-    await requestElementFullscreen(host)
-  } catch {
-    immersiveFullscreen.value = true
-    syncFullscreenState()
-    void nextTick(() => {
-      resize()
-      requestAnimationFrame(resize)
-    })
-  }
-}
-
-function onFullscreenChange() {
-  syncFullscreenState()
-  void nextTick(() => {
-    resize()
-    requestAnimationFrame(resize)
-  })
-}
-
 function resize() {
   const preview = previewCanvas.value
   const overlay = overlayCanvas.value
@@ -467,9 +376,9 @@ function drawOutputFrameBorder(ctx: CanvasRenderingContext2D, element: HTMLCanva
   const viewChanged =
     Math.abs(zoom.value - 1) > 0.004 || Math.abs(panX.value) > 0.001 || Math.abs(panY.value) > 0.001
 
-  if (viewChanged) {
+  if (viewChanged && store.objectUrl) {
     ctx.save()
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)'
+    ctx.fillStyle = 'rgba(0, 0, 0, 0)'
     ctx.beginPath()
     ctx.rect(0, 0, w, h)
     ctx.moveTo(corners[0].x, corners[0].y)
@@ -897,9 +806,6 @@ onMounted(() => {
   if (shell.value) observer.observe(shell.value)
   shell.value?.addEventListener('wheel', onWheel, { passive: false })
   window.addEventListener('keydown', nudge)
-  document.addEventListener('fullscreenchange', onFullscreenChange)
-  document.addEventListener('webkitfullscreenchange', onFullscreenChange)
-  window.addEventListener('keydown', onImmersiveKey)
 })
 onBeforeUnmount(() => {
   stopVideoPreviewLoop()
@@ -912,139 +818,70 @@ onBeforeUnmount(() => {
   observer?.disconnect()
   shell.value?.removeEventListener('wheel', onWheel)
   window.removeEventListener('keydown', nudge)
-  document.removeEventListener('fullscreenchange', onFullscreenChange)
-  document.removeEventListener('webkitfullscreenchange', onFullscreenChange)
-  window.removeEventListener('keydown', onImmersiveKey)
-  exitPreviewFullscreen()
 })
-
-function onImmersiveKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || !immersiveFullscreen.value) return
-  if (documentFullscreenElement()) return
-  event.preventDefault()
-  exitPreviewFullscreen()
-}
 </script>
 
 <template>
   <div class="flex min-h-0 w-full flex-1 flex-col">
-    <div class="mb-3 flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
-      <span class="text-xs text-zinc-500">{{ viewLabel }}</span>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomOut'))" :title="t(S('canvas.zoomOut'))" @click="zoom = clamp(zoom - 0.1, 0.25, 4); draw()">
-        <ZoomOut :size="16" />
-      </button>
-      <input v-model.number="zoom" class="w-24 min-w-24 flex-1 cursor-pointer sm:w-28 sm:flex-none" type="range" min="0.25" max="4" step="0.05" :aria-label="t(S('canvas.viewZoom'))" @input="draw" />
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomIn'))" :title="t(S('canvas.zoomIn'))" @click="zoom = clamp(zoom + 0.1, 0.25, 4); draw()">
-        <ZoomIn :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fitView'))" :title="t(S('canvas.fitView'))" @click="resetView">
-        <Scan :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.resetZoom'))" :title="t(S('canvas.resetZoom'))" @click="resetView">
-        <RotateCcw :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fitImage'))" :title="t(S('canvas.fitImage'))" @click="store.fitContain(); selected = true">
-        <Shrink :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fillCanvas'))" :title="t(S('canvas.fillCanvas'))" @click="store.fitCover(); selected = true">
-        <Expand :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.centerHorizontal'))" :title="t(S('canvas.centerHorizontal'))" @click="store.centerHorizontal()">
-        <AlignHorizontalJustifyCenter :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.centerVertical'))" :title="t(S('canvas.centerVertical'))" @click="store.centerVertical()">
-        <AlignVerticalJustifyCenter :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.reset'))" :title="t(S('canvas.reset'))" @click="store.resetTransform()">
-        <RefreshCw :size="16" />
-      </button>
-      <button
-        class="btn cursor-pointer px-2 py-1"
-        :class="store.cropEditing ? 'btn-primary' : 'btn-ghost'"
-        type="button"
-        :aria-label="store.cropEditing ? t(S('canvas.doneCropping')) : t(S('canvas.cropToggle'))"
-        :title="store.cropEditing ? t(S('canvas.doneCropping')) : t(S('canvas.cropToggle'))"
-        @click="store.cropEditing = !store.cropEditing"
-      >
-        <Check v-if="store.cropEditing" :size="16" />
-        <Crop v-else :size="16" />
-      </button>
-      <button
-        v-if="store.mediaKind === 'video'"
-        class="btn btn-primary cursor-pointer px-2 py-1"
-        type="button"
-        :aria-label="playing ? t('common.pause') : t('common.play')"
-        :title="playing ? t('common.pause') : t('common.play')"
-        @click="togglePlay"
-      >
-        <Pause v-if="playing" :size="16" />
-        <Play v-else :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.undo'))" :title="t(S('canvas.undo'))" @click="store.undo()">
-        <Undo2 :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.redo'))" :title="t(S('canvas.redo'))" @click="store.redo()">
-        <Redo2 :size="16" />
-      </button>
-    </div>
-    <div
-      v-if="store.cropEditing"
-      class="mb-2 flex flex-wrap items-center gap-2"
+    <AppCompositionCanvasToolbar
+      :view-label="viewLabel"
+      :zoom="zoom"
+      :crop-editing="store.cropEditing"
+      :crop-aspect="store.composition.cropAspect"
+      :custom-aspect-w="store.composition.customAspectW"
+      :custom-aspect-h="store.composition.customAspectH"
+      :media-width="mediaWidth"
+      :media-height="mediaHeight"
+      @update:zoom="zoom = $event"
+      @update:crop-editing="store.cropEditing = $event"
+      @update:custom-aspect-w="store.composition.customAspectW = $event"
+      @update:custom-aspect-h="store.composition.customAspectH = $event"
+      @reset-view="resetView"
+      @fit-contain="store.fitContain(); selected = true"
+      @fit-cover="store.fitCover(); selected = true"
+      @center-horizontal="store.centerHorizontal()"
+      @center-vertical="store.centerVertical()"
+      @reset-transform="store.resetTransform()"
+      @undo="store.undo()"
+      @redo="store.redo()"
+      @set-crop-aspect="store.setCropAspect($event, mediaWidth, mediaHeight)"
+      @reset-crop="store.resetCrop()"
+      @view-zoom-changed="draw()"
     >
-      <button
-        v-for="item in cropAspects"
-        :key="item[0]"
-        class="btn cursor-pointer text-xs"
-        :class="store.composition.cropAspect === item[0] ? 'btn-primary' : 'btn-ghost'"
-        type="button"
-        @click="store.setCropAspect(item[0], mediaWidth, mediaHeight)"
-      >
-        {{ item[1] }}
-      </button>
-      <template v-if="store.composition.cropAspect === 'custom'">
-        <input v-model.number="store.composition.customAspectW" class="field w-16" type="number" min="1" max="100" @change="store.setCropAspect('custom', mediaWidth, mediaHeight)" />
-        <input v-model.number="store.composition.customAspectH" class="field w-16" type="number" min="1" max="100" @change="store.setCropAspect('custom', mediaWidth, mediaHeight)" />
+      <template #toolbar-trailing>
+        <Button
+          v-if="store.mediaKind === 'video'"
+          class="px-2 py-1"
+          type="button"
+          :aria-label="playing ? t('common.pause') : t('common.play')"
+          :title="playing ? t('common.pause') : t('common.play')"
+          @click="togglePlay"
+        >
+          <Pause v-if="playing" :size="16" />
+          <Play v-else :size="16" />
+        </Button>
       </template>
-      <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.resetCrop()">{{ t(S('canvas.cropAspects.reset')) }}</button>
-    </div>
-    <Teleport to="body" :disabled="!immersiveFullscreen">
-      <div
-        ref="shell"
-        class="preview-well relative flex w-full max-w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line max-lg:aspect-video max-lg:max-h-[min(52vh,56vw)] max-lg:shrink-0 max-lg:min-h-[160px] lg:min-h-[180px] lg:min-h-0 lg:flex-1"
-        :class="
-          immersiveFullscreen
-            ? 'fixed inset-0 z-[300] h-[100dvh] w-[100vw] max-h-none max-w-none border-0'
-            : fullscreen
-              ? 'max-lg:aspect-auto max-lg:max-h-none max-lg:min-h-0 lg:min-h-0 rounded-none border-0'
-              : ''
-        "
-        style="touch-action: none"
-        tabindex="0"
-        @pointerdown="onPointerDown"
-        @pointermove="onPointerMove"
-        @pointerup="onPointerUp"
-        @pointercancel="onPointerUp"
-      >
+    </AppCompositionCanvasToolbar>
+    <AppCompositionPreviewWell
+      ref="previewWell"
+      :fullscreen="fullscreen"
+      :immersive-fullscreen="immersiveFullscreen"
+      :show-empty="!store.objectUrl"
+      :empty-title="t(S('canvas.emptyWellTitle'))"
+      :empty-description="t(S('canvas.emptyWellDescription'))"
+      @toggle-fullscreen="toggleFullscreen"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerUp"
+    >
       <canvas
         :key="previewCanvasKey"
         ref="previewCanvas"
         class="absolute top-1/2 left-1/2 block max-h-full max-w-full -translate-x-1/2 -translate-y-1/2"
       />
       <canvas ref="overlayCanvas" class="absolute top-1/2 left-1/2 block max-h-full max-w-full -translate-x-1/2 -translate-y-1/2 touch-none" />
-      <p v-if="!store.objectUrl" class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-zinc-500">{{ t(S('canvas.uploadMedia')) }}</p>
-      <button
-        class="absolute right-3 bottom-3 z-10 btn btn-ghost cursor-pointer border border-line bg-zinc-900/75 px-2 py-1 backdrop-blur-sm"
-        type="button"
-        :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
-        :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
-        @pointerdown.stop
-        @click.stop="toggleFullscreen"
-      >
-        <Minimize v-if="fullscreen" :size="16" />
-        <Maximize v-else :size="16" />
-      </button>
-      </div>
-    </Teleport>
+    </AppCompositionPreviewWell>
     <p class="mt-2 text-xs text-zinc-500">
       {{ t(S('canvas.help')) }}
       <span v-if="store.subscribeAnimation.enabled && store.subscribeAnimation.previewOnCanvas && (store.mediaKind === 'image' || store.mediaKind === 'video')">

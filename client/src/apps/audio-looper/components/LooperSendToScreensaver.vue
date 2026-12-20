@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { MonitorPlay } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { MonitorPlay } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
-import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
-import AppRadio from '../../../components/ui/AppRadio.vue'
+import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
+import AppRadio from '../../../components/studio/AppRadio.vue'
 import { useI18n } from '../../../i18n'
 import { usePlatformStore } from '../../../stores/platform'
 import { projectHasBackgroundAudio } from '../../frame-screensaver/lib/screensaverAudioRefs'
@@ -119,9 +121,10 @@ async function confirmSend() {
 </script>
 
 <template>
-  <button
+  <Button
     v-if="visible"
-    class="btn btn-ghost cursor-pointer px-2"
+    variant="ghost"
+    size="icon"
     type="button"
     :disabled="!canOpen"
     :aria-label="sending ? t('looper.sendScreensaver.ariaSending') : t('looper.sendScreensaver.ariaSend')"
@@ -129,7 +132,7 @@ async function confirmSend() {
     @click="openSendDialog"
   >
     <MonitorPlay :size="18" aria-hidden="true" />
-  </button>
+  </Button>
 
   <AppDialog :open="sendOpen" :title="t('looper.sendScreensaver.title')" @cancel="closeSendDialog">
     <p class="text-sm text-zinc-300">
@@ -155,10 +158,15 @@ async function confirmSend() {
       </p>
     </div>
 
-    <div class="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-md border border-zinc-800 bg-inset p-1">
-      <p v-if="editableProjects.length === 0" class="px-2 py-6 text-center text-sm text-zinc-500">
-        {{ t('looper.sendScreensaver.noProjects') }}
-      </p>
+    <div class="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-md border border-line bg-inset p-1">
+      <AppEmptyState
+        v-if="editableProjects.length === 0"
+        class="px-2 py-4"
+        :title="t('looper.sendScreensaver.noProjectsTitle')"
+        :text="t('looper.sendScreensaver.noProjectsDescription')"
+      >
+        <template #icon><MonitorPlay :size="16" /></template>
+      </AppEmptyState>
       <label
         v-for="project in editableProjects"
         :key="project.id"
@@ -225,17 +233,17 @@ async function confirmSend() {
     </p>
 
     <template #actions>
-      <button class="btn btn-ghost cursor-pointer" type="button" :disabled="sending" @click="closeSendDialog">
+      <Button variant="ghost" type="button" :disabled="sending" @click="closeSendDialog">
         {{ t('common.cancel') }}
-      </button>
-      <button
-        class="btn btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      </Button>
+      <Button
+        class="disabled:opacity-40"
         type="button"
         :disabled="!canSend"
         @click="confirmSend"
       >
         {{ primaryLabel }}
-      </button>
+      </Button>
     </template>
   </AppDialog>
 </template>

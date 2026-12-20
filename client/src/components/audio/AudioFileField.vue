@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { ScreensaverAudioAvailability } from '@shared/screensaverAudio'
 import { computed, toRef } from 'vue'
-import { Trash } from '@lucide/vue'
+import { Trash } from '@/lib/riboIcons'
 import { useI18n } from '../../i18n'
 import { formatBytes, formatClock } from '../../lib/format'
 import { useAudioFileMeta } from '../../composables/useAudioFileMeta'
 import FileDropZone from '../FileDropZone.vue'
 import FileStatusBox from '../FileStatusBox.vue'
 import AudioFormatBadge from './AudioFormatBadge.vue'
+import { Button } from '@/components/shadcn/button'
 
 const props = withDefaults(
   defineProps<{
@@ -101,14 +102,16 @@ const metaParts = computed(() => {
         </span>
       </template>
     </FileStatusBox>
-    <button
+    <Button
       v-else-if="hideStatus && fileName"
-      class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      variant="destructive"
+      size="sm"
+      class="px-2 !bg-transparent"
       type="button"
       @click="emit('clear')"
     >
       <Trash class="size-4" />
       {{ resolvedRemoveAudioLabel }}
-    </button>
+    </Button>
   </div>
 </template>

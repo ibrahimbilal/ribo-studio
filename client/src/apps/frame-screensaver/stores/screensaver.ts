@@ -1,4 +1,4 @@
-import { aspectRatio, clampComposition, compositionForFit, cropForAspect, defaultComposition, placementForFit, type CropAspect, type ScreensaverComposition } from '@shared/screensaverComposition'
+import { aspectRatio, clampComposition, compositionForFit, compositionForImageUpload, cropForAspect, defaultComposition, placementForFit, type CropAspect, type ScreensaverComposition } from '@shared/screensaverComposition'
 import { FRAME_FILE_LIMIT, isBuiltinFrameId } from '@shared/screensaverFrames'
 import {
   DEFAULT_CFR_FPS,
@@ -72,6 +72,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref, toRaw, watch } from 'vue'
 import { loadSettingsTab, saveSettingsTab } from '../../../lib/settingsTabMemory'
 import * as api from '../../../lib/api'
+import { studioConfirm } from '../../../lib/studioAlert'
 import * as idb from '../../../lib/idb'
 import { titleFromFileName } from '../../../lib/format'
 import {
@@ -1707,14 +1708,24 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       encoder: encoder.value,
       renderingMode: kind === 'image' ? renderingMode.value : 'fast-vfr',
       cfrQuality: cfrQuality.value,
-      composition: compositionForFit(
-        'contain',
-        sourceWidth || 1,
-        sourceHeight || 1,
-        defaults.outputWidth,
-        defaults.outputHeight,
-        defaults.backgroundColor,
-      ),
+      composition:
+        kind === 'image'
+          ? compositionForImageUpload(
+              'contain',
+              sourceWidth || 1,
+              sourceHeight || 1,
+              defaults.outputWidth,
+              defaults.outputHeight,
+              defaults.backgroundColor,
+            )
+          : compositionForFit(
+              'contain',
+              sourceWidth || 1,
+              sourceHeight || 1,
+              defaults.outputWidth,
+              defaults.outputHeight,
+              defaults.backgroundColor,
+            ),
       subscribeAnimation: sanitizeSubscribeAnimation(defaultSubscribeAnimationWithPreference()),
     }
     await projectLibrary.saveScreensaverProjectRecord(payload)
@@ -2120,7 +2131,12 @@ export const useScreensaverStore = defineStore('screensaver', () => {
       audioMode.value === 'upload' &&
       (audioAvailability.value === 'available' || Boolean(audioAssetId.value) || Boolean(audioFileName.value))
     if (hasExisting && options.replaceConfirm !== false) {
-      const ok = window.confirm('Replace the current background audio with the Audio Looper export?')
+      const ok = await studioConfirm({
+        title: t('common.confirm'),
+        description: t('screensaver.audio.replaceLooperConfirm'),
+        confirmLabel: t('common.confirm'),
+        cancelLabel: t('common.cancel'),
+      })
       if (!ok) return false
     }
     const previousAssetId = audioAssetId.value
@@ -2467,8 +2483,12 @@ export const useScreensaverStore = defineStore('screensaver', () => {
 
   function placeForSource() {
     const frameId = composition.value.frameId
+    const placed =
+      mediaKind.value === 'image'
+        ? compositionForImageUpload(fit.value, width.value, height.value, outputWidth.value, outputHeight.value, backgroundColor.value)
+        : compositionForFit(fit.value, width.value, height.value, outputWidth.value, outputHeight.value, backgroundColor.value)
     composition.value = {
-      ...compositionForFit(fit.value, width.value, height.value, outputWidth.value, outputHeight.value, backgroundColor.value),
+      ...placed,
       frameId,
     }
     history.value = [cloneComposition(composition.value)]
@@ -2607,12 +2627,19 @@ export const useScreensaverStore = defineStore('screensaver', () => {
   }
 
   async function clearSubscribeAnimationCacheScope(scope: 'all' | 'static' | 'channel'): Promise<void> {
-    const labels = {
-      all: 'Clear all subscribe animation caches?',
-      static: 'Clear all static subscribe animation caches?',
-      channel: 'Clear the cache for the selected YouTube channel?',
-    }
-    if (!window.confirm(labels[scope])) return
+    const descriptionByScope = {
+      all: t('screensaver.subscribeCache.clearAll'),
+      static: t('screensaver.subscribeCache.clearStatic'),
+      channel: t('screensaver.subscribeCache.clearChannel'),
+    } as const
+    const ok = await studioConfirm({
+      title: t('common.confirm'),
+      description: descriptionByScope[scope],
+      confirmLabel: t('common.confirm'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    })
+    if (!ok) return
     if (scope === 'channel' && !subscribeAnimation.value.channelId) {
       toast('Fetch a YouTube channel first.', 'info')
       return

@@ -1,15 +1,45 @@
 <script setup lang="ts">
-import { Settings } from '@lucide/vue'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/shadcn/sidebar'
+import { useSidebar } from '@/components/shadcn/sidebar/utils'
+import { LayoutGrid, Settings, ShieldCheck } from '@/lib/riboIcons'
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
 import { useI18n } from '../../i18n'
+import { formatAppVersion } from '../../lib/appVersion'
 import { NAV_LABEL_KEYS } from '../../lib/navLabels'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
-import AppVersionLabel from './AppVersionLabel.vue'
+import { ScrollArea } from '@/components/shadcn/scroll-area'
 
 const route = useRoute()
 const { t } = useI18n()
 const globalSettings = useGlobalSettingsStore()
+const { state } = useSidebar()
+
+const expanded = computed(() => state.value === 'expanded')
+const workspaceItems = computed(() => navItems.filter((item) => item.path === '/'))
+const toolItems = computed(() => navItems.filter((item) => item.path !== '/'))
+const productName = computed(() => t('shell.productName'))
+const brandLead = computed(() => {
+  const parts = productName.value.split(' ')
+  return parts.length > 1 ? parts.slice(0, -1).join(' ') : productName.value
+})
+const brandTail = computed(() => {
+  const parts = productName.value.split(' ')
+  return parts.length > 1 ? parts[parts.length - 1] : ''
+})
+const versionLabel = computed(() => t('shell.productNameVersion', { version: formatAppVersion() }))
 
 function navLabel(path: string): string {
   const key = NAV_LABEL_KEYS[path]
@@ -21,69 +51,136 @@ function isActive(path: string): boolean {
   return route.path.startsWith(path)
 }
 
+function navButtonClass(path: string): string {
+  const base = 'h-[43px] gap-3 rounded-[7px] text-xs transition-colors duration-200'
+
+  if (isActive(path)) {
+    return `${base} bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] font-semibold text-brand hover:bg-[color-mix(in_srgb,var(--color-brand)_30%,transparent)] hover:text-white`
+  }
+
+  return `${base} text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink`
+}
+
 function openSettings(): void {
   globalSettings.openModal()
 }
 </script>
 
 <template>
-  <aside
-    class="studio-shell relative z-30 hidden h-full w-16 shrink-0 flex-col overflow-visible border-e border-white/5 xl:flex"
+  <Sidebar
+    :collapsible="'icon'"
+    class="relative z-30 border-line bg-chrome font-sans text-ink [&_[data-sidebar=sidebar]]:bg-chrome"
   >
-    <div class="flex h-16 items-center justify-center">
+    <SidebarHeader class="px-2 pt-6 pb-2">
       <RouterLink
         :to="{ name: 'dashboard' }"
-        class="group relative focus-ring grid h-11 w-11 place-items-center rounded-2xl"
+        class="focus-ring flex items-center gap-2.5 text-[25px] font-bold leading-none tracking-[-1.3px] text-inherit"
+        :class="expanded ? 'px-2' : 'justify-center px-0'"
         :aria-label="t('shell.goToDashboard')"
       >
-        <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
-        <span
-          class="pointer-events-none absolute start-[calc(100%+0.5rem)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-          role="tooltip"
-        >
-          {{ t('shell.dashboard') }}
+        <img src="/logo.png" alt="" class="h-[35px] w-[33px] shrink-0 object-contain" />
+        <span v-if="expanded" class="brand-name truncate">
+          {{ brandLead }}<span v-if="brandTail" class="font-normal text-subtle">{{ brandTail }}</span>
         </span>
       </RouterLink>
-    </div>
-    <nav class="flex flex-1 flex-col gap-1 px-2" :aria-label="t('shell.mainNav')">
-      <RouterLink
-        v-for="item in navItems"
-        :key="item.path"
-        :to="item.path"
-        class="nav-link group relative focus-ring flex items-center justify-center rounded-xl px-1 py-2.5"
-        :class="
-          isActive(item.path)
-            ? 'nav-link--active bg-brand text-white'
-            : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-100'
-        "
-        :aria-current="isActive(item.path) ? 'page' : undefined"
-        :aria-label="navLabel(item.path)"
+    </SidebarHeader>
+
+    <SidebarContent class="px-1">
+      <ScrollArea class="min-h-0 flex-1">
+        <nav :aria-label="t('shell.mainNav')">
+          <SidebarGroup>
+            <SidebarGroupLabel class="text-[9px] font-semibold uppercase tracking-[1.7px] text-subtle">
+              {{ t('shell.workspace') }}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu :class="{ 'items-center': !expanded }">
+                <SidebarMenuItem v-for="item in workspaceItems" :key="item.path">
+                  <SidebarMenuButton
+                    as-child
+                    :is-active="isActive(item.path)"
+                    :tooltip="expanded ? undefined : navLabel(item.path)"
+                    :class="navButtonClass(item.path)"
+                  >
+                    <RouterLink
+                      :to="item.path"
+                      :aria-current="isActive(item.path) ? 'page' : undefined"
+                      :aria-label="navLabel(item.path)"
+                    >
+                      <component :is="item.icon" :size="18" />
+                      <span>{{ navLabel(item.path) }}</span>
+                      <span
+                        v-if="isActive(item.path) && expanded"
+                        class="ms-auto size-[5px] shrink-0 rounded-full bg-current"
+                      />
+                    </RouterLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup class="mt-4">
+            <SidebarGroupLabel class="text-[9px] font-semibold uppercase tracking-[1.7px] text-subtle">
+              {{ t('shell.creativeTools') }}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu :class="{ 'items-center': !expanded }">
+                <SidebarMenuItem v-for="item in toolItems" :key="item.path">
+                  <SidebarMenuButton
+                    as-child
+                    :is-active="isActive(item.path)"
+                    :tooltip="expanded ? undefined : navLabel(item.path)"
+                    :class="navButtonClass(item.path)"
+                  >
+                    <RouterLink
+                      :to="item.path"
+                      :aria-current="isActive(item.path) ? 'page' : undefined"
+                      :aria-label="navLabel(item.path)"
+                    >
+                      <component :is="item.icon" :size="18" />
+                      <span>{{ navLabel(item.path) }}</span>
+                      <span
+                        v-if="isActive(item.path) && expanded"
+                        class="ms-auto size-[5px] shrink-0 rounded-full bg-current"
+                      />
+                    </RouterLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </nav>
+      </ScrollArea>
+    </SidebarContent>
+
+    <SidebarFooter class="px-2 pb-3">
+      <div
+        v-if="expanded"
+        class="mb-4 rounded-[10px] border border-line bg-[linear-gradient(145deg,color-mix(in_srgb,var(--color-brand)_10%,var(--color-chrome,var(--color-app))),var(--color-chrome,var(--color-app)))] px-[13px] py-[17px]"
       >
-        <component :is="item.icon" class="shrink-0" :size="18" />
-        <span
-          class="pointer-events-none absolute start-[calc(100%+0.5rem)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-          role="tooltip"
-        >
-          {{ navLabel(item.path) }}
-        </span>
-      </RouterLink>
-    </nav>
-    <div class="mx-2 mb-1 flex flex-col gap-1">
-      <button
-        class="group relative focus-ring flex cursor-pointer items-center justify-center rounded-xl py-2 text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
-        type="button"
-        :aria-label="t('shell.openGlobalSettings')"
-        @click="openSettings"
+        <ShieldCheck :size="18" class="mb-2.5 block text-brand" />
+        <strong class="block text-[11px] font-semibold leading-[1.35]">{{ t('shell.localFirstTitle') }}</strong>
+        <p class="mb-4 mt-[7px] text-[10px] leading-[1.8] text-subtle">{{ t('shell.localFirstBody') }}</p>
+        <span class="block text-[7px] uppercase tracking-[1.2px] text-brand">{{ t('shell.madeForCreators') }}</span>
+      </div>
+      <SidebarMenu :class="{ 'items-center': !expanded }">
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            :tooltip="expanded ? undefined : t('shell.globalSettings')"
+            class="h-[43px] gap-3 rounded-[7px] text-[11px] text-subtle hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,transparent)] hover:text-ink cursor-pointer transition-colors duration-200"
+            @click="openSettings"
+          >
+            <Settings :size="18" />
+            <span>{{ t('shell.globalSettings') }}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+      <p
+        class="flex items-center border-t border-line pt-2 text-[9px] text-subtle"
+        :class="expanded ? '' : 'justify-center'"
       >
-        <Settings :size="16" />
-        <span
-          class="pointer-events-none absolute start-[calc(100%+0.5rem)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-          role="tooltip"
-        >
-          {{ t('shell.globalSettings') }}
-        </span>
-      </button>
-    </div>
-    <AppVersionLabel compact class="mx-1 mb-3" />
-  </aside>
+        {{ expanded ? versionLabel : formatAppVersion() }}
+      </p>
+    </SidebarFooter>
+  </Sidebar>
 </template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { FileOutput } from '@lucide/vue'
+import { FileOutput } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
+import { Button } from '@/components/shadcn/button'
 import { useStoryflowStore } from '../stores/storyflow'
 
 const emit = defineEmits<{
@@ -15,8 +16,8 @@ const disabled = computed(() => store.totalDurationSec <= 0)
 </script>
 
 <template>
-  <button
-    class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+  <Button
+    class="w-full"
     type="button"
     :disabled="disabled"
     :title="disabled ? t('storyflow.export.noDuration') : t('storyflow.export.exportMp4')"
@@ -24,5 +25,5 @@ const disabled = computed(() => store.totalDurationSec <= 0)
   >
     <FileOutput :size="16" aria-hidden="true" />
     {{ t('storyflow.export.exportMp4') }}
-  </button>
+  </Button>
 </template>

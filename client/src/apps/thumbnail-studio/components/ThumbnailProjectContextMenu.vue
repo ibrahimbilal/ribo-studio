@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ClipboardPaste, Copy, Download, Files, Pencil, Square, SquareCheckBig, Trash2 } from '@lucide/vue'
+import { ClipboardPaste, Copy, Download, Files, Pencil, Square, SquareCheckBig, Trash2 } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
-import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
-import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
-import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
+import AppStudioContextMenu from '../../../components/studio/AppStudioContextMenu.vue'
+import AppStudioContextMenuItem from '../../../components/studio/AppStudioContextMenuItem.vue'
+import AppStudioContextMenuSeparator from '../../../components/studio/AppStudioContextMenuSeparator.vue'
 
 const props = defineProps<{
   open: boolean

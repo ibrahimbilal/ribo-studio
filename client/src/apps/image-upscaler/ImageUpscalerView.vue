@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { Download, Image as ImageIcon, MonitorPlay, SlidersHorizontal, Sparkles } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { Download, Image as ImageIcon, MonitorPlay, SlidersHorizontal, Sparkles } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
-import AppDialog from '../../components/ui/AppDialog.vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
+import AppAlertDialog from '../../components/studio/AppAlertDialog.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import ImageBatchList from './components/ImageBatchList.vue'
 import ImageComparison from './components/ImageComparison.vue'
 import ImagePreview from './components/ImagePreview.vue'
 import ImageUploader from './components/ImageUploader.vue'
 import UpscaleProgress from './components/UpscaleProgress.vue'
 import UpscaleEngineRail from './components/UpscaleEngineRail.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
 import UpscaleSettings from './components/UpscaleSettings.vue'
 import { useImageUpscaler } from './composables/useImageUpscaler'
 
@@ -33,17 +35,17 @@ watch(hasImages, (has) => {
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
       :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+      <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-          <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
+          <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
         </label>
         <ImageUploader />
       </div>
@@ -63,22 +65,24 @@ watch(hasImages, (has) => {
       <ImagePreview v-else />
       <UpscaleProgress />
       <div v-if="store.selected?.status === 'completed'" class="flex flex-wrap gap-2">
-        <button class="btn btn-primary cursor-pointer" type="button" @click="store.downloadItem(store.selected.localId)">
+        <Button type="button" @click="store.downloadItem(store.selected.localId)">
           <Download :size="15" />
           {{ t('common.download') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="store.completedCount > 1"
-          class="btn btn-ghost cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          variant="ghost"
+          class="disabled:opacity-40"
           type="button"
           :disabled="store.downloadableCount === 0"
           @click="store.downloadZip()"
         >
           <Download :size="15" />
           {{ t('upscaler.downloadAllZip') }}
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer px-2"
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :disabled="!canSend"
           :aria-label="t('upscaler.sendToScreensaverAria')"
@@ -86,49 +90,48 @@ watch(hasImages, (has) => {
           @click="store.requestSend(store.selected.localId)"
         >
           <MonitorPlay :size="18" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </section>
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s"
       :class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 border-b border-zinc-800 pb-0 lg:border-b-0">
-        <h2 class="px-4 pb-3 pt-4 text-sm font-bold text-zinc-100">{{ t('upscaler.settingsTitle') }}</h2>
+      <div class="shrink-0 border-b border-line pb-0 lg:border-b-0">
+        <h2 class="px-4 pb-3 pt-4 text-sm font-bold text-ink">{{ t('upscaler.settingsTitle') }}</h2>
         <UpscaleEngineRail variant="bar" />
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <UpscaleSettings />
       </div>
-      <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-zinc-800 p-4">
-        <button class="btn btn-primary cursor-pointer py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
+      <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-line p-4">
+        <Button class="py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
           <Sparkles :size="16" />
           {{ t('upscaler.upscaleImages') }}
-        </button>
-        <button v-if="store.processing" class="btn btn-danger cursor-pointer" type="button" @click="store.cancel()">{{ t('common.cancel') }}</button>
+        </Button>
+        <Button v-if="store.processing" variant="destructive" class="px-2 !bg-transparent" type="button" @click="store.cancel()">{{ t('common.cancel') }}</Button>
       </div>
     </aside>
     </div>
 
     <aside
-      class="relative z-30 hidden h-full w-16 shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell lg:flex"
+      class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell lg:flex"
     >
       <UpscaleEngineRail variant="rail" />
     </aside>
 
-    <AppDialog
+    <AppAlertDialog
       :open="Boolean(store.confirmSendId)"
       :title="t('upscaler.replaceScreensaverTitle')"
+      :cancel-label="t('common.keep')"
+      :confirm-label="t('common.replace')"
       @cancel="store.resolveSend('cancel')"
+      @confirm="store.resolveSend('replace')"
     >
-      <p class="text-sm text-zinc-400">
+      <p class="text-sm text-muted-foreground">
         {{ t('upscaler.replaceScreensaverBody') }}
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resolveSend('cancel')">{{ t('common.keep') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="store.resolveSend('replace')">{{ t('common.replace') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
   </div>
 </template>

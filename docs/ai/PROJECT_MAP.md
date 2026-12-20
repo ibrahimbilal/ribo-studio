@@ -29,9 +29,10 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 | --- | --- |
 | Shell, toasts, page transition | `client/src/App.vue` |
 | Design tokens / shared classes | `client/src/style.css`, `docs/ui-design-system.md` |
-| Sidebar / header / mobile drawer / app version | `client/src/components/layout/` (`AppVersionLabel.vue`, `AppTempStorageButton.vue`, `AppThemeToggle.vue`) |
+| Sidebar / header / mobile drawer / app version | `client/src/components/layout/` (`AppSidebar.vue` labeled + collapse, `AppHeader.vue`, `AppExportStatus.vue`, `AppNotifications.vue`, `AppVersionLabel.vue`, `AppTempStorageButton.vue`, `AppThemeToggle.vue`) |
 | Global Settings modal + panels | `client/src/components/settings/` (Appearance / Integrations / Backup), store `client/src/stores/globalSettings.ts`, schema `shared/globalSettings.ts`, backup `shared/settingsBackup.ts`, appearance `client/src/lib/appearance.ts`, language `client/src/lib/locale.ts`, i18n `client/src/i18n/` (`messages/*` + `locales/*`) |
-| Shared UI primitives | `client/src/components/ui/` |
+| shadcn-vue primitives | `client/src/components/shadcn/` (`client/components.json`) |
+| Shared UI composites | `client/src/components/studio/` |
 | Renderer health, notifications | `client/src/stores/platform.ts` |
 | Export queue / job poll / notifications | `client/src/lib/managedExportJobs.ts`, `exportQueueRunner.ts`, `jobPoll.ts`, `renderNotifications.ts` |
 | IndexedDB / session reset | `client/src/lib/idb.ts`, `sessionCleanup.ts`, `serverUploadCleanup.ts` |
@@ -58,7 +59,7 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 
 | Task | Open |
 | --- | --- |
-| Ranking preview/export paint | `client/src/lib/drawOverlay.ts`, `format.ts`, `shared/frame.ts`, `shared/timeline.ts`, `server/src/render.ts` |
+| Ranking preview/export paint | `client/src/components/PreviewStage.vue`, `client/src/lib/drawOverlay.ts`, `drawPreviewVideo.ts`, `format.ts`, `shared/frame.ts`, `shared/timeline.ts`, `server/src/render.ts` |
 | Ranking editor state | `client/src/stores/project.ts` |
 | Screensaver encode | `server/src/renderScreensaver.ts`, `renderScreensaverHybrid.ts`, `screensaverCfr/`, `screensaverExportRoute.ts` |
 | Screensaver subscribe animation cache | `shared/subscribeAnimationCache*.ts`, `shared/subscribeAnimationTemplates.ts`, `server/src/subscribeAnimationCache*.ts` |
@@ -68,12 +69,12 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 | Screensaver Export All | `client/.../frame-screensaver/lib/exportAllPlan.ts`, `ScreensaverProjectList.vue`, store `exportAllProjects` |
 | Screensaver copy/paste settings | `client/.../frame-screensaver/lib/copyProjectSettings.ts`, `ScreensaverProjectContextMenu.vue` |
 | Thumbnail composition / frames | `client/.../thumbnail-studio/components/ThumbnailEditorCanvas.vue`, `ThumbnailControls.vue`, `stores/thumbnailEditorSlice.ts` |
-| Studio project context menus | `client/src/components/ui/AppStudioContextMenu*.vue` |
-| Shared frame picker | `client/src/components/ui/AppFramePickerList.vue`, `client/src/apps/frame-screensaver/lib/defaultFrames.ts`, `client/src/assets/frames/` |
+| Studio project context menus | `client/src/components/studio/AppStudioContextMenu*.vue` |
+| Shared frame picker | `client/src/components/studio/AppFramePickerList.vue`, `client/src/apps/frame-screensaver/lib/defaultFrames.ts`, `client/src/assets/frames/` |
 | Download-all ZIP (Screensaver/Thumbnails) | `client/src/lib/storedZip.ts` |
-| Settings inspector tabs / rails | `client/src/components/ui/AppSettingsTabs.vue` |
+| Settings inspector tabs / rails | `client/src/components/studio/AppSettingsTabs.vue` |
 | Upscaler engine rail | `client/src/apps/image-upscaler/components/UpscaleEngineRail.vue` |
-| Shared UI look | `client/src/style.css`, `client/src/components/ui/` |
+| Shared UI look | `client/src/style.css`, `client/src/components/shadcn/`, `client/src/components/studio/` |
 | StoryFlow editor / timeline / export | `client/src/apps/storyflow-studio/`, `shared/storyflow*.ts`, IndexedDB `storyflow` + `storyflow-audio`; export `renderStoryflow.ts` |
 | New app route | `router.ts`, `navigation.ts`, new `client/src/apps/<name>/` |
 

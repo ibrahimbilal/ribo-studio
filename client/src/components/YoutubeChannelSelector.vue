@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ExternalLink, Settings2, RefreshCcw } from '@lucide/vue'
+import { ExternalLink, Settings2, RefreshCcw } from '@/lib/riboIcons'
 import {
   listSubscribeChannelPreferences,
   onSubscribeChannelsChanged,
@@ -11,9 +11,11 @@ import {
   refreshYoutubeChannel,
   youtubeChannelAvatarImgSrc,
 } from '../lib/youtubeChannelLookup'
+import StudioSelect from './studio/StudioSelect.vue'
 import { useI18n } from '../i18n'
 import { useGlobalSettingsStore } from '../stores/globalSettings'
 import { usePlatformStore } from '../stores/platform'
+import { Button } from '@/components/shadcn/button'
 
 const props = defineProps<{
   modelValue: string | null
@@ -51,9 +53,19 @@ const selectedAvatarSrc = computed(() =>
   youtubeChannelAvatarImgSrc(selected.value?.channelAvatarUrl, selected.value?.channelId),
 )
 
-function onSelect(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value.trim()
-  if (value) emit('update:modelValue', value)
+const channelOptions = computed(() => {
+  if (channels.value.length === 0) {
+    return [{ value: '', label: t('settingsExtra.youtubeSelectorEmpty') }]
+  }
+  return channels.value.map((channel) => ({
+    value: channel.channelId,
+    label: channel.channelName,
+  }))
+})
+
+function onSelect(value: string): void {
+  const id = value.trim()
+  if (id) emit('update:modelValue', id)
 }
 
 function openManage(): void {
@@ -128,35 +140,34 @@ async function refreshChannels(): Promise<void> {
       />
       <span v-else class="youtube-channel-selector__avatar youtube-channel-selector__avatar--empty" aria-hidden="true" />
       <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-medium text-zinc-100">{{ selected.channelName }}</p>
+        <p class="truncate text-sm font-medium text-zinc-100 !mb-0">{{ selected.channelName }}</p>
         <p v-if="selected.channelHandle" class="truncate text-xs text-zinc-500">@{{ selected.channelHandle }}</p>
       </div>
-      <button
+      <Button
         v-if="selected.channelUrl"
-        class="focus-ring grid h-8 w-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/5 hover:text-zinc-100 cursor-pointer"
+        variant="ghost"
+        size="icon"
+        class="focus-ring"
         type="button"
         :aria-label="t('settingsExtra.youtubeSelectorOpen')"
         @click="openChannel"
       >
         <ExternalLink :size="14" />
-      </button>
+      </Button>
     </div>
-    <select
-      class="field mt-2"
-      :value="modelValue ?? ''"
+    <StudioSelect
+      :model-value="modelValue ?? ''"
+      :options="channelOptions"
+      trigger-class="field mt-2 w-full"
       :disabled="disabled || channels.length === 0"
       :aria-label="t('settingsExtra.youtubeSelectorLabel')"
-      @change="onSelect"
-    >
-      <option v-if="channels.length === 0" value="">{{ t('settingsExtra.youtubeSelectorEmpty') }}</option>
-      <option v-for="channel in channels" :key="channel.channelId" :value="channel.channelId">
-        {{ channel.channelName }}
-      </option>
-    </select>
+      @update:model-value="onSelect"
+    />
 
     <div class="flex items-center gap-1">
-      <button
-        class="mt-1 cursor-pointer text-xs font-semibold text-brand underline-offset-2 hover:underline"
+      <Button
+        variant="link"
+        class="mt-1 h-auto p-0 text-xs font-semibold text-brand"
         type="button"
         :disabled="disabled"
         @click="openManage"
@@ -165,10 +176,11 @@ async function refreshChannels(): Promise<void> {
           <Settings2 :size="12" />
           {{ t('settingsExtra.youtubeSelectorManage') }}
         </span>
-      </button>
+      </Button>
 
-      <button
-        class="mt-1 ms-auto cursor-pointer text-xs font-semibold text-brand underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+      <Button
+        variant="link"
+        class="mt-1 ms-auto h-auto p-0 text-xs font-semibold text-brand"
         type="button"
         :title="t('settingsExtra.youtubeSelectorRefresh')"
         :aria-label="t('settingsExtra.youtubeSelectorRefresh')"
@@ -179,7 +191,7 @@ async function refreshChannels(): Promise<void> {
           <RefreshCcw :size="12" :class="refreshing ? 'animate-spin' : undefined" />
           <span class="sr-only">{{ refreshing ? t('settingsExtra.youtubeSelectorRefreshing') : t('settingsExtra.youtubeSelectorRefresh') }}</span>
         </span>
-      </button>
+      </Button>
     </div>
   </div>
 </template>

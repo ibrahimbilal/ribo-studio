@@ -1,10 +1,25 @@
 <script setup lang="ts">
-import { ANCHORS, maxBadgeMarginPx } from '@shared/thumbnailLayout'
+import { ANCHORS, maxBadgeMarginPx, type FixedAnchor } from '@shared/thumbnailLayout'
 import { DURATION_BADGE_OPTIONS, RESOLUTION_BADGE_OPTIONS } from '@shared/thumbnailBadges'
 import type { BadgeId } from '@shared/thumbnailProject'
+import { Button } from '@/components/shadcn/button'
+import {
+  SquareArrowDown02,
+  SquareArrowDownLeft,
+  SquareArrowDownRight,
+  SquareDot,
+  SquareArrowLeft02,
+  SquareArrowRight02,
+  SquareArrowUp02,
+  SquareArrowUpLeft,
+  SquareArrowUpRight02,
+  Undo2,
+} from '@/lib/riboIcons'
+import type { Component } from 'vue'
 import { computed } from 'vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { useI18n, type MessageKey } from '../../../i18n'
 import { useThumbnailStore } from '../stores/thumbnail'
@@ -41,13 +56,29 @@ const ANCHOR_LABEL_KEYS: Record<string, MessageKey> = {
   'bottom-right': 'thumbnail.anchors.bottomRight',
 }
 
-function anchorLabel(id: string): string {
-  const key = ANCHOR_LABEL_KEYS[id]
-  return key ? t(key) : id
+const ANCHOR_ICONS: Record<FixedAnchor, Component> = {
+  'top-left': SquareArrowUpLeft,
+  'top-center': SquareArrowUp02,
+  'top-right': SquareArrowUpRight02,
+  'middle-left': SquareArrowLeft02,
+  center: SquareDot,
+  'middle-right': SquareArrowRight02,
+  'bottom-left': SquareArrowDownLeft,
+  'bottom-center': SquareArrowDown02,
+  'bottom-right': SquareArrowDownRight,
 }
 
-function onLabelChange(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
+const anchorGridItems = ANCHORS.map((anchor) => ({
+  id: anchor.id,
+  labelKey: ANCHOR_LABEL_KEYS[anchor.id],
+  icon: ANCHOR_ICONS[anchor.id],
+}))
+
+const badgeTextOptions = computed(() =>
+  labelOptions.value.map((option) => ({ value: option.label, label: option.label })),
+)
+
+function onLabelChange(value: string): void {
   store.setBadgeText(props.badgeId, value)
 }
 </script>
@@ -67,23 +98,29 @@ function onLabelChange(event: Event): void {
         <div class="space-y-3 pt-3">
           <label class="block text-xs text-zinc-500">
             {{ textFieldLabel }}
-            <select class="field mt-1" :value="badge.text" @change="onLabelChange">
-              <option v-for="option in labelOptions" :key="option.label" :value="option.label">{{ option.label }}</option>
-            </select>
+            <StudioSelect
+              :model-value="badge.text"
+              :options="badgeTextOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="textFieldLabel"
+              @update:model-value="onLabelChange"
+            />
           </label>
           <div class="block">
             <p class="mb-2 text-xs text-zinc-500">{{ t('thumbnail.settings.position') }}</p>
-            <div class="grid grid-cols-3 gap-2">
-              <button
-                v-for="anchor in ANCHORS"
-                :key="anchor.id"
-                class="btn cursor-pointer px-1 py-2 text-xs leading-tight"
-                :class="badge.anchor === anchor.id && !badge.deliberate ? 'btn-primary' : 'btn-ghost'"
+            <div class="grid grid-cols-3 gap-2 max-w-max mx-auto">
+              <Button
+                v-for="item in anchorGridItems"
+                :key="item.id"
+                size="icon-lg"
+                :variant="badge.anchor === item.id && !badge.deliberate ? 'default' : 'ghost'"
                 type="button"
-                @click="store.place(badgeId, anchor.id)"
+                :aria-label="item.labelKey ? t(item.labelKey) : item.id"
+                :title="item.labelKey ? t(item.labelKey) : item.id"
+                @click="store.place(badgeId, item.id)"
               >
-                {{ anchorLabel(anchor.id) }}
-              </button>
+                <component :is="item.icon" class="size-4" aria-hidden="true" />
+              </Button>
             </div>
           </div>
           <SliderField
@@ -111,9 +148,10 @@ function onLabelChange(event: Event): void {
             suffix="%"
             @update:model-value="store.setVertical(badgeId, $event / 100)"
           />
-          <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.resetPosition(badgeId)">
+          <Button variant="secondary" size="lg" type="button" @click="store.resetPosition(badgeId)">
+            <Undo2 class="size-4" aria-hidden="true" />
             {{ t('thumbnail.settings.resetPosition') }}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

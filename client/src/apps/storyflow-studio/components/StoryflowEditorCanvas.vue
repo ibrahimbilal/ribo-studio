@@ -3,6 +3,9 @@ import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Textarea } from '@/components/shadcn/textarea'
+import { Sparkles } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
@@ -17,7 +20,7 @@ const shell = ref<HTMLElement | null>(null)
 const scale = ref(0.4)
 const frameSize = ref({ width: 768, height: 432 })
 const editingTextId = ref<string | null>(null)
-const textEditorRef = ref<HTMLTextAreaElement | null>(null)
+const textEditorRef = ref<InstanceType<typeof Textarea> | null>(null)
 const contextMenu = ref({ open: false, x: 0, y: 0 })
 const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 
@@ -275,10 +278,10 @@ function onTextDblClick(event: MouseEvent, el: StoryflowElement): void {
 
 async function focusTextEditor(): Promise<void> {
   await nextTick()
-  const field = textEditorRef.value
-  if (!field) return
-  field.focus()
-  field.select()
+  const root = textEditorRef.value?.$el
+  if (!(root instanceof HTMLTextAreaElement)) return
+  root.focus()
+  root.select()
 }
 
 function finishTextEdit(): void {
@@ -417,11 +420,14 @@ watch([exportW, exportH], () => {
 <template>
   <div
     ref="shell"
-    class="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2"
+    class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4"
     @pointerdown.self="onCanvasBackgroundPointerDown"
   >
     <div
-      class="preview-well relative shrink-0 overflow-hidden rounded-lg border border-line shadow-lg"
+      class="preview-well-container absolute inset-0 opacity-40 pointer-events-none bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"
+    />
+    <div
+      class="preview-well relative z-[1] shrink-0 max-w-full max-h-full overflow-hidden rounded shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)] transition-[aspect-ratio,width,height] duration-[250ms]"
       :style="{
         width: `${frameSize.width}px`,
         height: `${frameSize.height}px`,
@@ -448,17 +454,20 @@ watch([exportW, exportH], () => {
         alt=""
         class="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <p
+      <AppEmptyState
         v-if="showCanvasEmptyHint"
-        class="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-sm text-zinc-400"
+        fill
+        class="pointer-events-none absolute inset-0 z-[1] px-6 sm:px-8"
+        :title="t('storyflow.canvas.emptyTitle')"
+        :text="t('storyflow.canvas.emptySubtitle')"
       >
-        {{ t('storyflow.canvas.empty') }}
-      </p>
+        <template #icon><Sparkles :size="16" /></template>
+      </AppEmptyState>
       <div
         v-for="el in elements"
         :key="el.id"
         class="absolute touch-none select-none"
-        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-sky-500' : ''"
+        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : ''"
         :style="{
           ...elementStyle(el),
           cursor: canEditCanvas() && editingTextId !== el.id ? 'move' : 'default',
@@ -487,14 +496,14 @@ watch([exportW, exportH], () => {
             :source-duration-sec="el.sourceDurationSec"
             :playing="store.playbackPlaying"
           />
-          <textarea
+          <Textarea
             v-else-if="el.kind === 'text' && editingTextId === el.id"
             ref="textEditorRef"
-            class="field h-full w-full resize-none border-0 bg-transparent p-1 leading-tight shadow-none outline-none"
+            class="h-full min-h-0 w-full resize-none border-0 bg-transparent p-1 leading-tight shadow-none outline-none"
             :class="el.textAlign === 'center' ? 'text-center' : el.textAlign === 'right' ? 'text-right' : 'text-left'"
             :style="textStyle(el)"
-            :value="el.content"
-            @input="store.patchTextSelected({ content: ($event.target as HTMLTextAreaElement).value })"
+            :model-value="el.content"
+            @update:model-value="store.patchTextSelected({ content: String($event) })"
             @blur="finishTextEdit"
             @keydown.escape.prevent="finishTextEdit"
             @pointerdown.stop

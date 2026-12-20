@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { frameMetrics } from '@shared/frame'
-import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@lucide/vue'
+import { AlertCircle, FilePlus, Film, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
+import AppEmptyState from './studio/AppEmptyState.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useFittedPreviewFrame } from '../composables/useFittedPreviewFrame'
 import { usePlayback } from '../composables/usePlayback'
 import { drawOverlay, ensureFonts } from '../lib/drawOverlay'
+import { drawPreviewVideo, drawPreviewVideoBlur } from '../lib/drawPreviewVideo'
 import { formatClock, overlayRanks } from '../lib/format'
 import { useI18n } from '../i18n'
+import PreviewSeekSlider from './studio/PreviewSeekSlider.vue'
 import { useProjectStore } from '../stores/project'
+import { Button } from '@/components/shadcn/button'
 
 const store = useProjectStore()
 const { t } = useI18n()
@@ -30,14 +35,10 @@ const {
   slotZ,
 } = usePlayback()
 
-const root = ref<HTMLElement | null>(null)
-const player = ref<HTMLElement | null>(null)
-const controlsEl = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
-const scale = ref(0.3)
 const fontsReady = ref(false)
-const fullscreen = ref(false)
-let resizeObserver: ResizeObserver | null = null
+let overlayCanvas: HTMLCanvasElement | null = null
+let paintRaf = 0
 
 const hasVideo = computed(() => store.clips.some((clip) => Boolean(clip.objectUrl)))
 const metrics = computed(() =>
@@ -47,71 +48,43 @@ const metrics = computed(() =>
     store.style.banner.visible === false ? 0 : store.style.banner.height,
   ),
 )
-const stageStyle = computed(() => ({
-  width: `${metrics.value.width}px`,
-  height: `${metrics.value.height}px`,
-  transform: `scale(${scale.value})`,
-  transformOrigin: 'top left',
-}))
-const scaleBoxStyle = computed(() => ({
-  width: `${metrics.value.width * scale.value}px`,
-  height: `${metrics.value.height * scale.value}px`,
-}))
-const videoBoxStyle = computed(() => {
-  if (!hasVideo.value) {
-    return {
-      top: '0px',
-      height: `${metrics.value.height}px`,
-      background: '#000000',
-    }
-  }
-  return {
-    top: `${metrics.value.bannerHeight}px`,
-    height: `${metrics.value.videoHeight}px`,
-    background: store.style.video.scaleMode === 'crop' ? '#000000' : store.style.video.backgroundColor,
-  }
+const frameWidth = computed(() => metrics.value.width)
+const frameHeight = computed(() => metrics.value.height)
+const {
+  root,
+  player,
+  controlsEl,
+  fullscreen,
+  displayStyle,
+  frameAspectStyle,
+  toggleFullscreen,
+} = useFittedPreviewFrame(frameWidth, frameHeight)
+const placeholderKind = computed(() => {
+  if (!activeClip.value) return 'addVideo' as const
+  if (!activeClip.value.objectUrl) return 'needsUpload' as const
+  if (activeClip.value.previewBlocked) return 'codecBlocked' as const
+  return null
 })
-const objectFit = computed(() => (store.style.video.scaleMode === 'crop' ? 'cover' : 'contain'))
-const progress = computed(() => {
-  if (duration.value <= 0) return 0
-  return Math.min(100, (Math.min(playhead.value, duration.value) / duration.value) * 100)
+const placeholderTitle = computed(() => {
+  const kind = placeholderKind.value
+  if (kind === 'addVideo') return t('ranking.preview.addVideoTitle')
+  if (kind === 'needsUpload') return t('ranking.preview.needsUploadTitle')
+  if (kind === 'codecBlocked') return t('ranking.preview.codecBlockedTitle')
+  return ''
 })
-const frameAspectStyle = computed(() => ({
-  aspectRatio: `${metrics.value.width} / ${metrics.value.height}`,
-}))
-const placeholder = computed(() => {
-  if (!activeClip.value) return t('ranking.preview.addVideo')
-  if (!activeClip.value.objectUrl) return t('ranking.preview.needsUpload')
-  if (activeClip.value.previewBlocked) return t('ranking.preview.codecBlocked')
+const placeholderDescription = computed(() => {
+  const kind = placeholderKind.value
+  if (kind === 'addVideo') return t('ranking.preview.addVideoDescription')
+  if (kind === 'needsUpload') return t('ranking.preview.needsUploadDescription')
+  if (kind === 'codecBlocked') return t('ranking.preview.codecBlockedDescription')
   return ''
 })
 
-function measure() {
-  const box = player.value ?? root.value
-  if (!box || box.clientWidth < 20 || box.clientHeight < 20) return
-  if (fullscreen.value) {
-    const chrome = controlsEl.value?.offsetHeight ?? 68
-    const availableH = Math.max(40, box.clientHeight - chrome)
-    scale.value = Math.min(box.clientWidth / metrics.value.width, availableH / metrics.value.height)
-    return
-  }
-  scale.value = Math.min(box.clientWidth / metrics.value.width, box.clientHeight / metrics.value.height)
-}
-
-function toggleFullscreen() {
-  const node = player.value
-  if (!node) return
-  if (document.fullscreenElement) {
-    void document.exitFullscreen()
-    return
-  }
-  void node.requestFullscreen()
-}
-
-function onFullscreenChange() {
-  fullscreen.value = document.fullscreenElement === player.value
-  measure()
-  requestAnimationFrame(measure)
+function overlayContext(width: number, height: number): CanvasRenderingContext2D | null {
+  if (!overlayCanvas) overlayCanvas = document.createElement('canvas')
+  if (overlayCanvas.width !== width) overlayCanvas.width = width
+  if (overlayCanvas.height !== height) overlayCanvas.height = height
+  return overlayCanvas.getContext('2d')
 }
 
 function paint() {
@@ -119,18 +92,43 @@ function paint() {
   if (!target || !fontsReady.value) return
   const context = target.getContext('2d')
   if (!context) return
-  target.width = metrics.value.width
-  target.height = metrics.value.height
-  if (!hasVideo.value) {
-    context.clearRect(0, 0, target.width, target.height)
-    return
+  const { width, height, bannerHeight, videoHeight } = metrics.value
+  if (target.width !== width) target.width = width
+  if (target.height !== height) target.height = height
+  context.setTransform(1, 0, 0, 1, 0, 0)
+  context.globalAlpha = 1
+  context.filter = 'none'
+  context.fillStyle = '#000000'
+  context.fillRect(0, 0, width, height)
+  if (!hasVideo.value) return
+
+  const mode = store.style.video.scaleMode
+  context.fillStyle = mode === 'crop' ? '#000000' : store.style.video.backgroundColor
+  context.fillRect(0, bannerHeight, width, videoHeight)
+
+  if (mode === 'blur') drawPreviewVideoBlur(context, back.value, 0, bannerHeight, width, videoHeight)
+
+  const layers = (
+    [
+      { video: videoA.value, slot: 'a' as const },
+      { video: videoB.value, slot: 'b' as const },
+    ] as const
+  )
+    .map((layer) => ({ ...layer, opacity: slotOpacity(layer.slot), z: slotZ(layer.slot) }))
+    .sort((left, right) => left.z - right.z)
+
+  for (const layer of layers) {
+    drawPreviewVideo(context, layer.video, 0, bannerHeight, width, videoHeight, mode === 'crop' ? 'crop' : 'fit', layer.opacity)
   }
+
+  const overlay = overlayContext(width, height)
+  if (!overlay || !overlayCanvas) return
   const clip = activeClip.value
   const index = activeIndex.value
-  drawOverlay(context, {
-    width: metrics.value.width,
-    height: metrics.value.height,
-    bannerHeight: metrics.value.bannerHeight,
+  drawOverlay(overlay, {
+    width,
+    height,
+    bannerHeight,
     banner: store.style.banner,
     spans: store.spans,
     ranking: store.style.ranking,
@@ -151,176 +149,92 @@ function paint() {
       clipLocalTime.value,
     ),
   })
+  context.drawImage(overlayCanvas, 0, 0)
+}
+
+function loopPaint() {
+  paint()
+  paintRaf = requestAnimationFrame(loopPaint)
 }
 
 onMounted(async () => {
   await ensureFonts()
   fontsReady.value = true
-  measure()
-  paint()
-  resizeObserver = new ResizeObserver(() => measure())
-  if (root.value) resizeObserver.observe(root.value)
-  if (player.value) resizeObserver.observe(player.value)
-  if (controlsEl.value) resizeObserver.observe(controlsEl.value)
-  document.addEventListener('fullscreenchange', onFullscreenChange)
+  paintRaf = requestAnimationFrame(loopPaint)
   await nextTick()
-  measure()
   if (segments.value.length > 0) void seek(0)
 })
 
 onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
-  document.removeEventListener('fullscreenchange', onFullscreenChange)
-  if (document.fullscreenElement === player.value) void document.exitFullscreen()
+  cancelAnimationFrame(paintRaf)
 })
 
-watch(metrics, () => {
-  measure()
-  paint()
-})
+watch(metrics, () => paint())
 watch(
-  () => [
-    store.spans,
-    store.style.banner,
-    store.style.ranking,
-    store.style.caption,
-    activeIndex.value,
-    clipLocalTime.value,
-    playhead.value,
-    store.clips.map((clip) => `${clip.title}\n${clip.rankColor ?? ''}\n${clip.titleColor ?? ''}\n${clip.playAtEnd ? '1' : '0'}\n${clip.objectUrl ? '1' : '0'}`).join('\n'),
-  ],
-  () => paint(),
-  { deep: true },
+  () => store.style.video.scaleMode,
+  () => {
+    void seek(playhead.value)
+  },
 )
-
-function onSeek(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
-  void seek(Number(target.value))
-}
 </script>
 
 <template>
-  <section ref="root" class="flex min-h-0 flex-1 items-center justify-center bg-[#0b0c0f] p-4">
+  <section ref="root" class="relative flex min-h-0 flex-1 items-center justify-center p-4">
+    <div class="preview-well-container absolute inset-0 opacity-40 pointer-events-none bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"></div>
     <div
       ref="player"
-      class="preview-well relative flex max-h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 shadow-2xl"
+      class="preview-well relative flex max-h-full flex-col overflow-hidden rounded-lg border border-zinc-700 shadow-2xl shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)]"
       :class="fullscreen ? 'h-full w-full items-center justify-center rounded-none border-0' : 'h-full'"
       :style="fullscreen ? undefined : frameAspectStyle"
     >
       <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
-      <div :style="scaleBoxStyle">
-        <div class="preview-well relative cursor-pointer" :style="stageStyle" :title="t('ranking.preview.playOrPause')" @click="toggle">
-          <div class="absolute left-0 z-0 w-full overflow-hidden" :style="videoBoxStyle">
-            <div v-if="placeholder" class="absolute inset-0 z-0 flex items-center justify-center px-16 text-center text-[42px] leading-snug text-zinc-400">
-              {{ placeholder }}
-            </div>
-            <video
-              ref="back"
-              class="absolute inset-0 h-full w-full origin-center scale-110 object-cover blur-2xl"
-              :class="store.style.video.scaleMode === 'blur' ? '' : 'hidden'"
-              muted
-              playsinline
-            ></video>
-            <video
-              ref="videoA"
-              class="absolute inset-0 h-full w-full"
-              :class="hasVideo ? '' : 'hidden'"
-              :style="{ objectFit, opacity: slotOpacity('a'), zIndex: slotZ('a') }"
-              playsinline
-              @error="onVideoError"
-            ></video>
-            <video
-              ref="videoB"
-              class="absolute inset-0 h-full w-full"
-              :class="hasVideo ? '' : 'hidden'"
-              :style="{ objectFit, opacity: slotOpacity('b'), zIndex: slotZ('b') }"
-              playsinline
-              @error="onVideoError"
-            ></video>
-          </div>
-          <canvas ref="canvas" class="pointer-events-none absolute inset-0 z-10 h-full w-full"></canvas>
+        <div class="relative cursor-pointer" :style="displayStyle" :title="t('ranking.preview.playOrPause')" @click="toggle">
+          <canvas ref="canvas" class="block h-full w-full"></canvas>
+          <AppEmptyState
+            v-if="placeholderKind"
+            fill
+            surface="dark"
+            class="pointer-events-none absolute inset-0 z-[1] px-4 sm:px-6"
+            :title="placeholderTitle"
+            :text="placeholderDescription"
+          >
+            <template #icon>
+              <Film v-if="placeholderKind === 'addVideo'" :size="16" />
+              <FilePlus v-else-if="placeholderKind === 'needsUpload'" :size="16" />
+              <AlertCircle v-else :size="16" />
+            </template>
+          </AppEmptyState>
         </div>
       </div>
-      </div>
+      <video ref="back" class="pointer-events-none absolute h-px w-px opacity-0" muted playsinline></video>
+      <video ref="videoA" class="pointer-events-none absolute h-px w-px opacity-0" playsinline @error="onVideoError"></video>
+      <video ref="videoB" class="pointer-events-none absolute h-px w-px opacity-0" playsinline @error="onVideoError"></video>
 
       <div ref="controlsEl" class="w-full shrink-0 px-3 pb-3 pt-2 absolute bottom-0 left-0 right-0">
-        <div class="flex items-center gap-3 text-white">
-          <button class="cursor-pointer disabled:cursor-default disabled:opacity-40" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" :title="playing ? t('common.pause') : t('common.play')" :disabled="duration <= 0" @click="toggle">
+        <div class="flex items-center gap-1 text-white">
+          <Button variant="ghost" size="icon-lg" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" :title="playing ? t('common.pause') : t('common.play')" :disabled="duration <= 0" @click="toggle">
             <Pause v-if="playing" :size="18" />
             <Play v-else :size="18" />
-          </button>
-          <button class="cursor-pointer" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" :title="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
+          </Button>
+          <Button variant="ghost" size="icon-lg" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" :title="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
             <VolumeX v-if="muted" :size="18" />
             <Volume2 v-else :size="18" />
-          </button>
+          </Button>
           <span class="text-sm tabular-nums">{{ formatClock(playhead) }} / {{ formatClock(duration) }}</span>
-          <button class="ms-auto cursor-pointer" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
+          <Button variant="ghost" size="icon-lg" class="ms-auto text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
             <Minimize v-if="fullscreen" :size="18" />
             <Maximize v-else :size="18" />
-          </button>
+          </Button>
         </div>
-        <input
-          class="preview-seek mt-2"
-          type="range"
-          min="0"
+        <PreviewSeekSlider
+          class="mt-2"
+          :model-value="Math.min(playhead, duration)"
           :max="Math.max(duration, 0.01)"
-          step="0.01"
-          :value="Math.min(playhead, duration)"
           :disabled="duration <= 0"
-          :style="{ '--progress': `${progress}%` }"
           :aria-label="t('ranking.preview.playbackPosition')"
-          @input="onSeek"
+          @update:model-value="(value) => void seek(value)"
         />
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.preview-seek {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(to right, #f4f4f5 var(--progress, 0%), #3f3f46 var(--progress, 0%));
-  cursor: pointer;
-}
-
-.preview-seek:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.preview-seek::-webkit-slider-runnable-track {
-  height: 3px;
-  background: transparent;
-}
-
-.preview-seek::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -3.5px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-
-.preview-seek::-moz-range-track {
-  height: 3px;
-  background: transparent;
-  border: 0;
-}
-
-.preview-seek::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-</style>

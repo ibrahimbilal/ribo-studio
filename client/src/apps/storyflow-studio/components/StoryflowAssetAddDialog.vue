@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { STORYFLOW_SHAPE_KINDS, type StoryflowShapeKind } from '@shared/storyflowProject'
-import { STORYFLOW_IMPORT_AUDIO_EXTENSIONS } from '@shared/storyflowVoiceover'
 import { inject, ref, watch } from 'vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import { Button } from '@/components/shadcn/button'
+import AppDialog from '../../../components/studio/AppDialog.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import { useI18n } from '../../../i18n'
 import { isComingSoonAssetMode, type StoryflowAssetAddMode } from '../lib/storyflowAssetTypes'
@@ -101,16 +101,17 @@ async function onMusicFiles(files: File[]): Promise<void> {
     <template v-else-if="mode === 'shape'">
       <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.assets.pickShapeHint') }}</p>
       <div class="grid grid-cols-3 gap-2">
-        <button
+        <Button
           v-for="kind in shapeKinds"
           :key="kind"
-          class="btn btn-ghost flex cursor-pointer flex-col items-center gap-1.5 py-3 text-center"
+          variant="ghost"
+          class="h-auto min-h-0 flex flex-col items-center gap-1.5 py-3 text-center"
           type="button"
           @click="onPickShape(kind)"
         >
           <component :is="STORYFLOW_SHAPE_KIND_ICONS[kind]" class="size-6 shrink-0" aria-hidden="true" />
           <span class="font-medium leading-tight">{{ t(`storyflow.assets.shape.${kind}`) }}</span>
-        </button>
+        </Button>
       </div>
     </template>
     <template v-else-if="mode === 'music'">
@@ -120,7 +121,6 @@ async function onMusicFiles(files: File[]): Promise<void> {
         :disabled="uploading"
         :label="t('storyflow.assets.dropMusic')"
         :hint="t('storyflow.assets.musicFormats')"
-        :formats="STORYFLOW_IMPORT_AUDIO_EXTENSIONS.join(', ')"
         @files="onMusicFiles"
       />
     </template>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Pause, Play } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { ImagePlus, Pause, Play } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref, watch } from 'vue'
 import { useScreensaverStore } from '../stores/screensaver'
 import { useI18n } from '../../../i18n'
@@ -117,18 +119,27 @@ watch(
             @pause="playing = false"
           />
         </template>
-        <p v-else class="absolute inset-0 flex items-center justify-center text-sm text-zinc-500">{{ t(S('preview.uploadMedia')) }}</p>
+        <AppEmptyState
+          v-else
+          fill
+          surface="dark"
+          class="absolute inset-0 z-[1] px-4"
+          :title="t(S('preview.emptyTitle'))"
+          :text="t(S('preview.emptyDescription'))"
+        >
+          <template #icon><ImagePlus :size="16" /></template>
+        </AppEmptyState>
 
-        <button
+        <Button
           v-if="store.mediaKind === 'video'"
-          class="absolute bottom-3 left-3 z-10 btn btn-primary cursor-pointer"
+          class="absolute bottom-3 left-3 z-10"
           type="button"
           @click="togglePlay"
         >
           <Play v-if="!playing" :size="16" />
           <Pause v-else :size="16" />
           {{ playing ? t('common.pause') : t('common.play') }}
-        </button>
+        </Button>
       </div>
     </div>
     <audio ref="audioRef" class="hidden" />

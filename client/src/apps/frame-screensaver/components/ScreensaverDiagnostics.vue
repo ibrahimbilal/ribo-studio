@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { webGl2Available } from '../lib/render/createScreensaverRenderer'
 import {
@@ -52,9 +53,9 @@ function toggle(): void {
 
 <template>
   <div class="pointer-events-auto fixed end-4 bottom-4 z-40 max-w-xs">
-    <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="toggle">
+    <Button variant="ghost" size="xs" type="button" @click="toggle">
       {{ toggleLabel }}
-    </button>
+    </Button>
     <div v-if="visible" class="mt-2 rounded-lg border border-zinc-700 bg-app/95 p-3 text-xs text-zinc-300 shadow-lg">
       <p><span class="text-zinc-500">{{ t(S('diagnostics.backend')) }}</span> {{ metrics.lastBackend }}</p>
       <p>

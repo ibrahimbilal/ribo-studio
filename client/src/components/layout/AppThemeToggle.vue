@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Moon, Sun } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { Moon2, Sun } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { resolveTheme, type ResolvedTheme } from '../../lib/appearance'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
@@ -43,14 +44,15 @@ function toggleTheme(): void {
 </script>
 
 <template>
-  <button
-    class="focus-ring inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm text-zinc-300 hover:text-zinc-100"
+  <Button
+    variant="ghost"
+    size="icon-lg"
     type="button"
     :aria-label="label"
     :title="label"
     @click="toggleTheme()"
   >
     <Sun v-if="resolved === 'dark'" :size="18" aria-hidden="true" />
-    <Moon v-else :size="18" aria-hidden="true" />
-  </button>
+    <Moon2 v-else :size="18" aria-hidden="true" />
+  </Button>
 </template>

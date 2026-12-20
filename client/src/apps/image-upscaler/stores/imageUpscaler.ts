@@ -500,7 +500,6 @@ export const useImageUpscalerStore = defineStore('image-upscaler', () => {
       name.value = t('upscaler.defaultName')
       return
     }
-    if (!window.confirm(t('upscaler.confirmClearQueue'))) return
     const id = jobId.value
     clearItems()
     busy.value = false

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { FileOutput, Image as ImageIcon, Layers, MonitorPlay, Paintbrush, SlidersHorizontal } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { FileOutput, Image as ImageIcon, Layers, MonitorPlay, Paintbrush, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
-import AppDialog from '../../components/ui/AppDialog.vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
+import AppDialog from '../../components/studio/AppDialog.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import ThumbnailEditorCanvas from './components/ThumbnailEditorCanvas.vue'
 import ThumbnailControls from './components/ThumbnailControls.vue'
@@ -54,22 +56,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
       :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+      <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-          <input
-            class="field text-sm font-semibold"
+          <StudioInput
+            :model-value="store.doc.name"
+            class="w-full min-w-0 font-semibold"
             maxlength="80"
-            type="text"
-            :value="store.doc.name"
-            @input="store.setName(($event.target as HTMLInputElement).value)"
+            @update:model-value="store.setName(String($event))"
           />
         </label>
         <ThumbnailMediaPanel />
@@ -78,7 +79,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </aside>
 
     <div
-      class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+      class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
     >
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
@@ -98,8 +99,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <AppDialog :open="store.promptOpen" :title="t('thumbnail.replaceTitle')" @cancel="store.acceptTransfer('keep')">
       <p class="text-sm text-zinc-400">{{ t('thumbnail.replaceBody') }}</p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="store.acceptTransfer('keep')">{{ t('common.keep') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="store.acceptTransfer('replace')">{{ t('common.replace') }}</button>
+        <Button variant="ghost" type="button" @click="store.acceptTransfer('keep')">{{ t('common.keep') }}</Button>
+        <Button type="button" @click="store.acceptTransfer('replace')">{{ t('common.replace') }}</Button>
       </template>
     </AppDialog>
   </div>

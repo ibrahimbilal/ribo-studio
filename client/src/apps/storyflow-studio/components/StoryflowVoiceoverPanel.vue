@@ -9,12 +9,15 @@ import {
   Trash2,
   Volume2,
   X,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
-import AppPanel from '../../../components/ui/AppPanel.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import { Button } from '@/components/shadcn/button'
+import { Slider } from '@/components/shadcn/slider'
+import AppPanel from '../../../components/studio/AppPanel.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { formatAudioTechnicalMetaLine } from '../../../lib/audioTechnicalMeta'
 import { audioFormatLabel } from '../../../lib/media'
 import { useI18n } from '../../../i18n'
@@ -482,7 +485,7 @@ watch(
     <div class="flex flex-col gap-4 px-4 pb-4 pt-3">
       <section
         class="overflow-hidden"
-        :class="recordingState === 'recording' ? 'border-rose-500/35' : 'border-zinc-800/90'"
+        :class="recordingState === 'recording' ? 'border-rose-500/35' : 'border-line/90'"
       >
         <div class="mb-3 flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2 text-xs text-zinc-400">
@@ -508,59 +511,64 @@ watch(
           v-if="showRecordingControls"
           class="mt-4 grid grid-cols-[2.75rem_4.25rem_2.75rem] items-center justify-center gap-4"
         >
-          <button
+          <Button
             v-if="recordingState === 'recording'"
             type="button"
-            class="btn btn-ghost btn-icon size-11 cursor-pointer rounded-full border border-zinc-700/90 bg-zinc-900/80"
+            variant="outline"
+            size="icon-lg"
+            class="size-11 rounded-full border-zinc-700/90 bg-zinc-900/80"
             :title="t('storyflow.voiceover.pause')"
             :disabled="isFinishingRecording"
             @click="onPauseRecording"
           >
             <Pause class="size-5" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-else-if="recordingState === 'paused'"
             type="button"
-            class="btn btn-ghost btn-icon size-11 cursor-pointer rounded-full border border-zinc-700/90 bg-zinc-900/80"
+            variant="outline"
+            size="icon-lg"
+            class="size-11 rounded-full border-zinc-700/90 bg-zinc-900/80"
             :title="t('storyflow.voiceover.resume')"
             :disabled="isFinishingRecording"
             @click="onResumeRecording"
           >
             <Play class="size-5" />
-          </button>
+          </Button>
           <span v-else class="size-11" aria-hidden="true" />
 
-          <button
+          <Button
             type="button"
-            class="sf-record-btn relative flex size-[4.25rem] items-center justify-center rounded-full bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] disabled:cursor-not-allowed disabled:opacity-60"
-            :class="isFinishingRecording ? 'cursor-not-allowed' : 'cursor-pointer'"
+            class="sf-record-btn relative size-[4.25rem] rounded-full border-transparent bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] hover:bg-rose-600/90"
             :title="t('storyflow.voiceover.stop')"
             :disabled="isFinishingRecording"
             @click="onStopRecording"
           >
             <Loader v-if="isFinishingRecording" class="size-6 animate-spin" />
             <Square v-else class="size-6 fill-current" />
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
-            class="btn btn-ghost btn-icon size-11 cursor-pointer rounded-full border border-zinc-700/90 bg-zinc-900/80"
+            variant="outline"
+            size="icon-lg"
+            class="size-11 rounded-full border-zinc-700/90 bg-zinc-900/80"
             :title="t('common.cancel')"
             :disabled="isFinishingRecording"
             @click="onCancelRecording"
           >
             <X class="size-5" />
-          </button>
+          </Button>
         </div>
 
         <div v-else class="mt-4 flex items-center justify-center">
-          <button
+          <Button
             type="button"
-            class="sf-record-btn relative flex size-[4.25rem] items-center justify-center rounded-full bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] transition-transform disabled:cursor-not-allowed disabled:opacity-60"
+            class="sf-record-btn relative size-[4.25rem] rounded-full border-transparent bg-rose-600 text-white shadow-[0_0_32px_rgba(244,63,94,0.35)] transition-transform hover:bg-rose-600/90"
             :class="
               recordCountdown !== null
-                ? 'sf-countdown-active cursor-pointer'
-                : 'cursor-pointer hover:scale-[1.02] active:scale-[0.98]'
+                ? 'sf-countdown-active'
+                : 'hover:scale-[1.02] active:scale-[0.98]'
             "
             :title="
               recordCountdown !== null ? t('common.cancel') : t('storyflow.voiceover.start')
@@ -576,7 +584,7 @@ watch(
               {{ recordCountdown }}
             </span>
             <Mic v-else class="size-7" />
-          </button>
+          </Button>
         </div>
 
         <p class="mt-4 text-center text-[11px] leading-snug text-zinc-500">
@@ -598,17 +606,19 @@ watch(
       <section class="space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="section-label">{{ t('storyflow.voiceover.projectTracksTitle') }}</span>
-          <button
+          <Button
             type="button"
-            class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+            variant="destructive"
+            size="lg"
+            class="px-2 !bg-transparent"
             :disabled="narrationClips.length === 0 || savingAudio || savingRecording"
             @click="deleteAllOpen = true"
           >
             <Trash2 :size="14" />
             {{ t('common.deleteAll') }}
-          </button>
+          </Button>
         </div>
-        <div v-if="narrationClips.length === 0" class="rounded-xl border border-dashed border-zinc-800 px-3 py-4 text-center text-xs text-zinc-500">
+        <div v-if="narrationClips.length === 0" class="rounded-xl border border-dashed border-line px-3 py-4 text-center text-xs text-zinc-500">
           {{ t('storyflow.voiceover.noProjectTracks') }}
         </div>
         <div v-else class="space-y-2" role="listbox">
@@ -644,23 +654,19 @@ watch(
         :title="t('storyflow.voiceover.levelsSection')"
         class="border-none p-0 my-2"
       >
-          <div class="flex items-center justify-end -mt-7 mb-2 text-zinc-500">
-            <Volume2 class="size-4" aria-hidden="true" />
-          </div>
           <div class="space-y-4">
             <label class="block">
               <span class="mb-2 flex items-center justify-between gap-2 text-xs text-zinc-400">
                 <span>{{ t('storyflow.voiceover.playbackVolume') }}</span>
                 <span class="font-mono tabular-nums text-zinc-200">{{ previewVolumePercent }}%</span>
               </span>
-              <input
+              <Slider
                 class="w-full"
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                :value="player.volume.value"
-                @input="player.volume.value = Number(($event.target as HTMLInputElement).value)"
+                :model-value="[player.volume.value]"
+                :min="0"
+                :max="1"
+                :step="0.01"
+                @update:model-value="(v) => { player.volume.value = v?.[0] ?? 0 }"
               />
             </label>
             <label class="block">
@@ -668,14 +674,13 @@ watch(
                 <span>{{ t('storyflow.voiceover.narrationVolume') }}</span>
                 <span class="font-mono tabular-nums text-zinc-200">{{ volumeToDb(savedBinding!.volume) }}</span>
               </span>
-              <input
+              <Slider
                 class="w-full"
-                type="range"
-                min="0"
+                :model-value="[savedBinding!.volume]"
+                :min="0"
                 :max="STORYFLOW_MAX_AUDIO_VOLUME"
-                step="0.01"
-                :value="savedBinding!.volume"
-                @input="onVolumeInput(Number(($event.target as HTMLInputElement).value))"
+                :step="0.01"
+                @update:model-value="(v) => onVolumeInput(v?.[0] ?? 0)"
               />
             </label>
           </div>
@@ -684,52 +689,52 @@ watch(
       <AppPanel v-if="showClipSettings && savedAsset" class="border-none p-0 my-2">
           <div class="flex items-center justify-between gap-2 -mt-3 mb-3">
             <span class="section-label">{{ t('storyflow.voiceover.timingSection') }}</span>
-            <Scissors class="size-4 text-zinc-500" aria-hidden="true" />
           </div>
           <div class="space-y-3">
             <label class="block">
               <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.startsAt') }}</span>
               <div class="relative">
-                <input
-                  class="field w-full pr-8 font-mono text-sm tabular-nums"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  :value="roundTimingSec(savedBinding!.startOffsetSec)"
-                  @input="onOffsetInput(Number(($event.target as HTMLInputElement).value))"
+                <StudioNumberField
+                  class="w-full"
+                  input-class="w-full pr-8 font-mono text-sm tabular-nums"
+                  :model-value="roundTimingSec(savedBinding!.startOffsetSec)"
+                  :min="0"
+                  :step="0.01"
+                  :aria-label="t('storyflow.voiceover.startsAt')"
+                  @update:model-value="onOffsetInput"
                 />
-                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
+                <span class="pointer-events-none absolute inset-y-0 right-10 flex items-center text-xs text-zinc-500">s</span>
               </div>
             </label>
             <div class="grid grid-cols-2 gap-2">
               <label class="block">
                 <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.trimStart') }}</span>
                 <div class="relative">
-                  <input
-                    class="field w-full pr-8 font-mono text-sm tabular-nums"
-                    type="number"
-                    min="0"
+                  <StudioNumberField
+                    class="w-full"
+                    input-class="w-full font-mono text-sm tabular-nums"
+                    :model-value="roundTimingSec(savedBinding!.trim.startSec)"
+                    :min="0"
                     :max="savedAsset.durationSec"
-                    step="0.01"
-                    :value="roundTimingSec(savedBinding!.trim.startSec)"
-                    @input="onTrimStartInput(Number(($event.target as HTMLInputElement).value))"
+                    :step="0.01"
+                    :aria-label="t('storyflow.voiceover.trimStart')"
+                    @update:model-value="onTrimStartInput"
                   />
-                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
                 </div>
               </label>
               <label class="block">
                 <span class="section-label mb-1.5 block">{{ t('storyflow.voiceover.trimEnd') }}</span>
                 <div class="relative">
-                  <input
-                    class="field w-full pr-8 font-mono text-sm tabular-nums"
-                    type="number"
-                    min="0"
+                  <StudioNumberField
+                    class="w-full"
+                    input-class="w-full font-mono text-sm tabular-nums"
+                    :model-value="roundTimingSec(savedBinding!.trim.endSec ?? savedAsset.durationSec)"
+                    :min="0"
                     :max="savedAsset.durationSec"
-                    step="0.01"
-                    :value="roundTimingSec(savedBinding!.trim.endSec ?? savedAsset.durationSec)"
-                    @input="onTrimEndInput(Number(($event.target as HTMLInputElement).value))"
+                    :step="0.01"
+                    :aria-label="t('storyflow.voiceover.trimEnd')"
+                    @update:model-value="onTrimEndInput"
                   />
-                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">s</span>
                 </div>
               </label>
             </div>
@@ -748,32 +753,28 @@ watch(
         <span>{{ t('storyflow.voiceover.saving') }}</span>
       </div>
 
-      <button
+      <Button
         v-if="showClipSettings"
         type="button"
-        class="btn btn-ghost cursor-pointer p-2 text-sm text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+        variant="destructive"
         @click="onDeleteSaved"
       >
         <Trash2 class="size-4" />
         {{ t('storyflow.voiceover.removeClip') }}
-      </button>
+      </Button>
     </div>
 
-    <AppDialog
+    <AppAlertDialog
       :open="deleteAllOpen"
       :title="t('storyflow.voiceover.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
       @cancel="deleteAllOpen = false"
+      @confirm="confirmDeleteAllClips"
     >
-      <p class="text-sm text-zinc-400">{{ t('storyflow.voiceover.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="deleteAllOpen = false">
-          {{ t('common.cancel') }}
-        </button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAllClips">
-          {{ t('common.deleteAll') }}
-        </button>
-      </template>
-    </AppDialog>
+      <p class="text-sm text-muted-foreground">{{ t('storyflow.voiceover.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </div>
 </template>
 

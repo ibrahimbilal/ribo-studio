@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,11 +7,24 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
+const require = createRequire(import.meta.url)
+const vueTypescript = require('typescript')
 const repoRoot = path.resolve(root, '..')
 const appVersion = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).version as string
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss()],
+  plugins: [
+    vue({
+      script: {
+        fs: {
+          fileExists: (file: string) => fs.existsSync(file),
+          readFile: (file: string) => fs.readFileSync(file, 'utf-8'),
+        },
+        typescript: vueTypescript,
+      },
+    }),
+    tailwindcss(),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },

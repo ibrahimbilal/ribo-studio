@@ -6,7 +6,8 @@ import {
   resolveIntermediateDimensions,
   type ScaleFactor,
 } from '@shared/imageUpscaler'
-import { ArrowRight } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { ArrowRight } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
 import { useImageUpscalerStore } from '../stores/imageUpscaler'
@@ -76,20 +77,20 @@ const resultDimensions = computed(() => {
       <p class="text-xs font-medium text-zinc-400">{{ t('upscaler.settings.factor') }}</p>
       <p class="mt-1 text-xs text-zinc-500">{{ t('upscaler.settings.factorHint') }}</p>
       <div class="mt-3 grid grid-cols-5 gap-2">
-        <button
+        <Button
           v-for="scale in scaleChoices"
           :key="String(scale.id)"
-          class="btn cursor-pointer px-2 text-xs"
-          :class="store.settings.scaleFactor === scale.id ? 'btn-primary' : 'btn-ghost'"
+          class="px-2 text-xs"
+          :variant="store.settings.scaleFactor === scale.id ? 'default' : 'ghost'"
           type="button"
           @click="store.settings.scaleFactor = scale.id"
         >
           {{ scale.label }}
-        </button>
+        </Button>
       </div>
       <div
         v-if="resultDimensions"
-        class="mt-3 rounded-lg border border-zinc-800 bg-inset p-3"
+        class="mt-3 rounded-lg border border-line bg-inset p-3"
         aria-live="polite"
       >
         <p class="text-xs font-medium text-zinc-400 mb-2">{{ t('upscaler.settings.factorResultLabel') }}
@@ -107,7 +108,7 @@ const resultDimensions = computed(() => {
       </div>
       <p
         v-else
-        class="mt-3 rounded-lg border border-dashed border-zinc-800 bg-inset/50 px-3 py-2.5 text-center text-xs leading-relaxed text-zinc-500"
+        class="mt-3 rounded-lg border border-dashed border-line bg-inset/50 px-3 py-2.5 text-center text-xs leading-relaxed text-zinc-500"
       >
         {{ t('upscaler.settings.factorResultPickImage') }}
       </p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import {
   AudioLines,
   Pause,
@@ -7,9 +8,10 @@ import {
   SixteenthNotes,
   Volume2,
   VolumeX,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AudioPreviewVolumeSlider from '../../../components/audio/AudioPreviewVolumeSlider.vue'
+import PreviewSeekSlider from '../../../components/studio/PreviewSeekSlider.vue'
 import * as api from '../../../lib/api'
 import { formatClock } from '../../../lib/format'
 import { useScreensaverStore } from '../stores/screensaver'
@@ -94,10 +96,6 @@ const segments = computed<TimelineSegment[]>(() => {
 const totalDuration = computed(() => segments.value.reduce((sum, segment) => sum + segment.length, 0))
 const currentSegment = computed(() => segments.value[trackIndex.value] ?? null)
 const isPlaylist = computed(() => tracks.value.length > 1)
-const progress = computed(() => {
-  if (totalDuration.value <= 0) return 0
-  return Math.min(100, Math.max(0, (timelineTime.value / totalDuration.value) * 100))
-})
 const boundaryMarks = computed(() => {
   if (totalDuration.value <= 0 || segments.value.length < 2) return []
   return segments.value.slice(1).map((segment) => ({
@@ -139,11 +137,6 @@ function sfxLabel(itemId: string) {
   return sfxItem(itemId)?.fileName || t(S('previewSoundEffect.fallbackLabel'))
 }
 
-function sfxProgress(itemId: string) {
-  const ui = ensureSfxUi(itemId)
-  if (ui.duration <= 0) return 0
-  return Math.min(100, Math.max(0, (ui.timelineTime / ui.duration) * 100))
-}
 
 function sfxVolumePercent(itemId: string) {
   return sfxItem(itemId)?.volume ?? 0
@@ -271,18 +264,9 @@ async function seekTimeline(next: number) {
   }
 }
 
-function onSeekInput(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
+function onTimelineSeek(value: number) {
   seeking.value = true
-  void seekTimeline(Number(target.value))
-}
-
-function onSeekCommit(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
-  seeking.value = true
-  void seekTimeline(Number(target.value))
+  void seekTimeline(value)
 }
 
 function onSeeked() {
@@ -529,12 +513,10 @@ function toggleSfxLoop(itemId: string) {
   applySfxPlaybackSettings(itemId)
 }
 
-function onSfxSeekInput(itemId: string, event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
+function onSfxSeekValue(itemId: string, value: number) {
   const ui = ensureSfxUi(itemId)
   ui.seeking = true
-  ui.timelineTime = Number(target.value)
+  ui.timelineTime = value
   const audio = sfxAudioEls[itemId]
   if (!audio) return
   try {
@@ -675,8 +657,9 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="visible" class="mt-3 shrink-0 rounded-lg border border-line bg-elevated/90 px-3 py-2">
     <div class="flex min-w-0 items-center gap-3 text-zinc-200">
-      <button
-        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="playing ? t(S('previewAudio.pauseAria')) : t(S('previewAudio.playAria'))"
         :title="playing ? t(S('previewAudio.pauseTitle')) : t(S('previewAudio.playTitle'))"
@@ -685,10 +668,11 @@ onBeforeUnmount(() => {
       >
         <Pause v-if="playing" :size="18" />
         <Play v-else :size="18" />
-      </button>
+      </Button>
       <div class="flex shrink-0 items-center gap-1.5">
-        <button
-          class="cursor-pointer"
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :aria-label="isMuted ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
           :title="isMuted ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
@@ -696,7 +680,7 @@ onBeforeUnmount(() => {
         >
           <VolumeX v-if="isMuted" :size="18" />
           <Volume2 v-else :size="18" />
-        </button>
+        </Button>
         <AudioPreviewVolumeSlider
           v-model="volumePercent"
           :ariaLabel="t(S('previewAudio.volume'))"
@@ -717,21 +701,15 @@ onBeforeUnmount(() => {
         :style="{ left: `${mark.percent}%` }"
         aria-hidden="true"
       />
-      <input
-        class="preview-seek relative z-0"
-        type="range"
-        min="0"
+      <PreviewSeekSlider
+        class="relative z-0"
+        :model-value="Math.min(timelineTime, totalDuration || timelineTime)"
         :max="Math.max(totalDuration, 0.01)"
-        step="0.01"
-        :value="Math.min(timelineTime, totalDuration || timelineTime)"
         :disabled="!ready || totalDuration <= 0"
-        :style="{ '--progress': `${progress}%` }"
         :aria-label="t(S('previewAudio.seekAria'))"
-        @pointerdown="seeking = true"
-        @input="onSeekInput"
-        @change="onSeekCommit"
-        @pointerup="onSeekCommit"
-        @pointercancel="onSeeked"
+        @seek-start="seeking = true"
+        @update:model-value="onTimelineSeek"
+        @seek-end="onSeeked"
       />
     </div>
     <p v-if="playlistError" class="mt-1 text-xs text-amber-300">{{ playlistError }}</p>
@@ -757,8 +735,9 @@ onBeforeUnmount(() => {
       class="shrink-0 rounded-lg border border-line bg-elevated/90 px-3 py-2"
     >
       <div class="flex min-w-0 items-center gap-3 text-zinc-200">
-        <button
-          class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :aria-label="
             ensureSfxUi(itemId).playing ? t(S('previewAudio.pauseAria')) : t(S('previewAudio.playAria'))
@@ -771,10 +750,11 @@ onBeforeUnmount(() => {
         >
           <Pause v-if="ensureSfxUi(itemId).playing" :size="18" />
           <Play v-else :size="18" />
-        </button>
+        </Button>
         <div class="flex shrink-0 items-center gap-1.5">
-          <button
-            class="cursor-pointer"
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             :aria-label="sfxIsMuted(itemId) ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
             :title="sfxIsMuted(itemId) ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
@@ -782,7 +762,7 @@ onBeforeUnmount(() => {
           >
             <VolumeX v-if="sfxIsMuted(itemId)" :size="18" />
             <Volume2 v-else :size="18" />
-          </button>
+          </Button>
           <AudioPreviewVolumeSlider
             :model-value="sfxVolumePercent(itemId)"
             :ariaLabel="t(S('previewSoundEffect.volume'))"
@@ -790,8 +770,10 @@ onBeforeUnmount(() => {
             @update:model-value="setSfxVolumePercent(itemId, $event)"
           />
         </div>
-        <button
-          class="cursor-pointer rounded p-0.5 disabled:cursor-default disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="icon"
+          class="disabled:cursor-default"
           type="button"
           :class="ensureSfxUi(itemId).previewLoop ? 'text-brand' : 'text-zinc-400 hover:text-zinc-200'"
           :aria-label="
@@ -808,7 +790,7 @@ onBeforeUnmount(() => {
           @click="toggleSfxLoop(itemId)"
         >
           <Repeat :size="18" />
-        </button>
+        </Button>
         <AudioLines class="hidden size-4 shrink-0 text-zinc-500 sm:block" aria-hidden="true" />
         <span class="min-w-0 flex-1 truncate text-sm text-zinc-300" :title="sfxLabel(itemId)">{{
           sfxLabel(itemId)
@@ -819,21 +801,15 @@ onBeforeUnmount(() => {
         </span>
       </div>
       <div class="relative mt-2">
-        <input
-          class="preview-seek relative z-0"
-          type="range"
-          min="0"
+        <PreviewSeekSlider
+          class="relative z-0"
+          :model-value="Math.min(ensureSfxUi(itemId).timelineTime, ensureSfxUi(itemId).duration || ensureSfxUi(itemId).timelineTime)"
           :max="Math.max(ensureSfxUi(itemId).duration, 0.01)"
-          step="0.01"
-          :value="Math.min(ensureSfxUi(itemId).timelineTime, ensureSfxUi(itemId).duration || ensureSfxUi(itemId).timelineTime)"
           :disabled="!ensureSfxUi(itemId).ready || ensureSfxUi(itemId).duration <= 0"
-          :style="{ '--progress': `${sfxProgress(itemId)}%` }"
           :aria-label="t(S('previewSoundEffect.seekAria'))"
-          @pointerdown="ensureSfxUi(itemId).seeking = true"
-          @input="onSfxSeekInput(itemId, $event)"
-          @change="onSfxSeekCommit(itemId)"
-          @pointerup="onSfxSeekCommit(itemId)"
-          @pointercancel="onSfxSeekCommit(itemId)"
+          @seek-start="ensureSfxUi(itemId).seeking = true"
+          @update:model-value="(value) => onSfxSeekValue(itemId, value)"
+          @seek-end="onSfxSeekCommit(itemId)"
         />
       </div>
       <audio
@@ -852,51 +828,3 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.preview-seek {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(to right, #f4f4f5 var(--progress, 0%), #3f3f46 var(--progress, 0%));
-  cursor: pointer;
-}
-
-.preview-seek:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.preview-seek::-webkit-slider-runnable-track {
-  height: 3px;
-  background: transparent;
-}
-
-.preview-seek::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -3.5px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-
-.preview-seek::-moz-range-track {
-  height: 3px;
-  background: transparent;
-  border: 0;
-}
-
-.preview-seek::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-}
-</style>

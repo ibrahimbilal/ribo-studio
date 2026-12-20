@@ -1,19 +1,18 @@
 import type { Component } from 'vue'
 import {
   AudioWaveform,
-  BarChart3,
-  Boxes,
+  ChartAnalysis,
+  Crown03,
   Image as ImageIcon,
-  LayoutGrid,
   Mic,
+  Stone,
   Music2,
-  Pencil,
-  Shapes,
+  ShapeCollection,
   Sparkles,
   Type,
   Users,
   Video,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import type { MessageKey } from '../../../i18n'
 
 export const STORYFLOW_ASSET_ADD_MODES = [
@@ -29,7 +28,6 @@ export const STORYFLOW_ASSET_ADD_MODES = [
   'effects',
   'soundFx',
   'objects',
-  'doodles',
 ] as const
 
 export type StoryflowAssetAddMode = (typeof STORYFLOW_ASSET_ADD_MODES)[number]
@@ -52,19 +50,18 @@ export type StoryflowAssetGridEntry =
 
 /** Column order per assets mockup (3 columns, top to bottom). */
 export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
-  { kind: 'button', mode: 'shape', icon: Shapes, labelKey: 'storyflow.assets.typeShape', action: 'dialog' },
+  { kind: 'button', mode: 'shape', icon: ShapeCollection, labelKey: 'storyflow.assets.typeShape', action: 'dialog' },
   { kind: 'button', mode: 'video', icon: Video, labelKey: 'storyflow.assets.typeVideo', action: 'dialog' },
   { kind: 'button', mode: 'image', icon: ImageIcon, labelKey: 'storyflow.assets.typeImage', action: 'dialog' },
   { kind: 'button', mode: 'voice', icon: Mic, labelKey: 'storyflow.assets.typeVoice', action: 'focusVoiceover' },
   { kind: 'button', mode: 'music', icon: Music2, labelKey: 'storyflow.assets.typeMusic', action: 'focusMusic' },
   { kind: 'button', mode: 'text', icon: Type, labelKey: 'storyflow.assets.typeText', action: 'addText' },
-  { kind: 'button', mode: 'icons', icon: LayoutGrid, labelKey: 'storyflow.assets.typeIcons', action: 'comingSoon' },
+  { kind: 'button', mode: 'icons', icon: Crown03, labelKey: 'storyflow.assets.typeIcons', action: 'comingSoon' },
   { kind: 'button', mode: 'characters', icon: Users, labelKey: 'storyflow.assets.typeCharacters', action: 'comingSoon' },
   { kind: 'button', mode: 'soundFx', icon: AudioWaveform, labelKey: 'storyflow.assets.typeSoundFx', action: 'comingSoon' },
-  { kind: 'button', mode: 'charts', icon: BarChart3, labelKey: 'storyflow.assets.typeCharts', action: 'comingSoon' },
-  { kind: 'button', mode: 'objects', icon: Boxes, labelKey: 'storyflow.assets.typeObjects', action: 'comingSoon' },
+  { kind: 'button', mode: 'charts', icon: ChartAnalysis, labelKey: 'storyflow.assets.typeCharts', action: 'comingSoon' },
+  { kind: 'button', mode: 'objects', icon: Stone, labelKey: 'storyflow.assets.typeObjects', action: 'comingSoon' },
   { kind: 'button', mode: 'effects', icon: Sparkles, labelKey: 'storyflow.assets.typeEffects', action: 'comingSoon' },
-  { kind: 'button', mode: 'doodles', icon: Pencil, labelKey: 'storyflow.assets.typeDoodles', action: 'comingSoon' },
 ]
 
 export function isComingSoonAssetMode(mode: StoryflowAssetAddMode): boolean {
@@ -74,7 +71,6 @@ export function isComingSoonAssetMode(mode: StoryflowAssetAddMode): boolean {
     mode === 'characters' ||
     mode === 'effects' ||
     mode === 'soundFx' ||
-    mode === 'objects' ||
-    mode === 'doodles'
+    mode === 'objects'
   )
 }

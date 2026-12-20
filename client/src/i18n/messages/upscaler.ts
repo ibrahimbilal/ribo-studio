@@ -23,7 +23,8 @@ export const upscaler = {
   },
   batch: {
     section: 'Images',
-    empty:
+    emptyTitle: 'No images yet',
+    emptyDescription:
       'Drop PNG, JPEG, or WebP files above. Upscale stays off until there is at least one image.',
     deleteAllTitle: 'Delete all images',
     deleteAllBody: 'Remove every image from this list?',

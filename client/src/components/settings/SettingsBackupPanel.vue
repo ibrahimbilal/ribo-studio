@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, ref } from 'vue'
 import {
   ALL_SETTINGS_BACKUP_CATEGORIES,
@@ -7,16 +8,24 @@ import {
   type SettingsImportMode,
   type SettingsImportPreview,
 } from '@shared/settingsBackup'
-import AppCheckbox from '../ui/AppCheckbox.vue'
-import AppDialog from '../ui/AppDialog.vue'
+import AppCheckbox from '../studio/AppCheckbox.vue'
+import AppAlertDialog from '../studio/AppAlertDialog.vue'
+import StudioSelect from '../studio/StudioSelect.vue'
 import { useI18n, type MessageKey } from '../../i18n'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
 import { usePlatformStore } from '../../stores/platform'
+import { FileCodeCorner } from '@/lib/riboIcons'
+import FileDropZone from '../FileDropZone.vue'
 import SettingsRow from './SettingsRow.vue'
 
 const store = useGlobalSettingsStore()
 const { t } = useI18n()
 const platform = usePlatformStore()
+
+const importModeOptions = computed(() => [
+  { value: 'merge', label: t('backup.merge') },
+  { value: 'replace-categories', label: t('backup.replaceSelected') },
+])
 
 const CATEGORY_KEYS: Record<SettingsBackupCategory, MessageKey> = {
   general: 'backup.catGeneral',
@@ -34,7 +43,6 @@ function categoryLabel(cat: SettingsBackupCategory): string {
 const exportCats = ref<SettingsBackupCategory[]>([...ALL_SETTINGS_BACKUP_CATEGORIES])
 const importCats = ref<SettingsBackupCategory[]>([...ALL_SETTINGS_BACKUP_CATEGORIES])
 const importMode = ref<SettingsImportMode>('merge')
-const dragOver = ref(false)
 const importError = ref<string | null>(null)
 const pendingEnvelope = ref<SettingsBackupEnvelope | null>(null)
 const pendingPreview = ref<SettingsImportPreview | null>(null)
@@ -44,8 +52,6 @@ const confirmOpen = ref(false)
 const resetOpen = ref(false)
 const resetScope = ref<'selected' | 'all'>('selected')
 const resetCats = ref<SettingsBackupCategory[]>(['general', 'appearance', 'performance', 'export', 'storage'])
-
-const fileInput = ref<HTMLInputElement | null>(null)
 
 const canExport = computed(() => exportCats.value.length > 0)
 
@@ -105,17 +111,8 @@ async function readFile(file: File): Promise<void> {
   }
 }
 
-function onFilePicked(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (file) void readFile(file)
-}
-
-function onDrop(event: DragEvent): void {
-  event.preventDefault()
-  dragOver.value = false
-  const file = event.dataTransfer?.files?.[0]
+function onBackupFiles(files: File[]): void {
+  const file = files[0]
   if (file) void readFile(file)
 }
 
@@ -188,26 +185,23 @@ function confirmReset(): void {
       </label>
     </div>
     <div class="mt-3">
-      <button class="btn btn-primary cursor-pointer" type="button" :disabled="!canExport" @click="downloadBackup">
+      <Button  type="button" size="lg" :disabled="!canExport" @click="downloadBackup">
         {{ t('settingsExtra.backupExportJson') }}
-      </button>
+      </Button>
     </div>
 
     <h3 class="section-label mt-8 mb-1">{{ t('backup.importSection') }}</h3>
-    <div
-      class="rounded-lg border border-dashed px-4 py-6 text-center transition-colors"
-      :class="dragOver ? 'border-brand bg-brand/10' : 'border-white/15 bg-inset/40'"
-      @dragenter.prevent="dragOver = true"
-      @dragover.prevent="dragOver = true"
-      @dragleave.prevent="dragOver = false"
-      @drop="onDrop"
-    >
-      <p class="text-sm text-zinc-300">{{ t('settingsExtra.backupDropFile') }}</p>
-      <button class="btn btn-ghost mt-3 cursor-pointer" type="button" @click="fileInput?.click()">
-        {{ t('settingsExtra.backupChooseFile') }}
-      </button>
-      <input ref="fileInput" class="hidden" type="file" accept="application/json,.json" @change="onFilePicked" />
-    </div>
+    <FileDropZone
+      accept="application/json,.json"
+      prominent
+      :icon="FileCodeCorner"
+      :icon-stroke-width="1.25"
+      :label="t('settingsExtra.backupDropFile')"
+      :drop-label="t('settingsExtra.backupDropFile')"
+      :hint="t('settingsExtra.backupChooseFile')"
+      formats="JSON"
+      @files="onBackupFiles"
+    />
     <p v-if="importError" class="mt-2 text-xs text-amber-300">{{ importError }}</p>
 
     <div v-if="pendingPreview && pendingEnvelope" class="mt-4 space-y-3 rounded-lg border border-white/5 bg-inset/50 p-3">
@@ -240,10 +234,12 @@ function confirmReset(): void {
         </label>
       </div>
       <SettingsRow :label="t('backup.importMode')" :hint="t('backup.importModeHint')">
-        <select v-model="importMode" class="field w-auto" @change="refreshPreview">
-          <option value="merge">{{ t('backup.merge') }}</option>
-          <option value="replace-categories">{{ t('backup.replaceSelected') }}</option>
-        </select>
+        <StudioSelect
+          v-model="importMode"
+          :options="importModeOptions"
+          :aria-label="t('backup.importMode')"
+          @update:model-value="refreshPreview()"
+        />
       </SettingsRow>
       <ul v-if="pendingPreview.invalidNotes.length" class="list-disc ps-4 text-xs text-amber-200">
         <li v-for="(note, i) in pendingPreview.invalidNotes" :key="i">{{ note }}</li>
@@ -251,9 +247,9 @@ function confirmReset(): void {
       <ul v-if="pendingPreview.machineSpecificNotes.length" class="list-disc ps-4 text-xs text-zinc-400">
         <li v-for="(note, i) in pendingPreview.machineSpecificNotes" :key="i">{{ note }}</li>
       </ul>
-      <button class="btn btn-primary cursor-pointer" type="button" :disabled="importCats.length === 0" @click="askImport">
+      <Button  type="button" size="lg" :disabled="importCats.length === 0" @click="askImport">
         {{ t('settingsExtra.backupReviewImport') }}
-      </button>
+      </Button>
     </div>
 
     <h3 class="section-label mt-8">{{ t('backup.resetSection') }}</h3>
@@ -280,21 +276,29 @@ function confirmReset(): void {
       </label>
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
-      <button
-        class="btn btn-ghost cursor-pointer"
+      <Button
+        variant="secondary"
+        size="lg"
         type="button"
         :disabled="resetCats.length === 0"
         @click="askReset('selected')"
       >
         {{ t('backup.resetSelected') }}
-      </button>
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="askReset('all')">
+      </Button>
+      <Button variant="secondary" size="lg" type="button" @click="askReset('all')">
         {{ t('backup.resetAll') }}
-      </button>
+      </Button>
     </div>
 
-    <AppDialog :open="confirmOpen" :title="t('backup.confirmImportTitle')" @cancel="confirmOpen = false">
-      <p class="text-sm text-zinc-300">
+    <AppAlertDialog
+      :open="confirmOpen"
+      :title="t('backup.confirmImportTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('backup.applyImport')"
+      @cancel="confirmOpen = false"
+      @confirm="confirmImport"
+    >
+      <p>
         {{
           t('settingsExtra.backupImportConfirm', {
             n: importCats.length,
@@ -303,32 +307,28 @@ function confirmReset(): void {
           })
         }}
       </p>
-      <p class="mt-2 text-xs text-zinc-500">{{ t('settingsExtra.backupImportRollback') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="confirmOpen = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="confirmImport">{{ t('backup.applyImport') }}</button>
-      </template>
-    </AppDialog>
+      <p class="mt-2 text-xs text-muted-foreground">{{ t('settingsExtra.backupImportRollback') }}</p>
+    </AppAlertDialog>
 
-    <AppDialog
+    <AppAlertDialog
       :open="resetOpen"
       :title="resetScope === 'all' ? t('backup.confirmResetAllTitle') : t('backup.confirmResetSelectedTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.reset')"
+      destructive
       @cancel="resetOpen = false"
+      @confirm="confirmReset"
     >
-      <p class="text-sm text-zinc-300">
+      <p>
         {{
           resetScope === 'all'
             ? t('settingsExtra.backupResetAllBody')
             : t('settingsExtra.backupResetSelectedBody', { categories: resetCats.map((c) => categoryLabel(c)).join(', ') })
         }}
       </p>
-      <p class="mt-2 text-xs text-zinc-500">
+      <p class="mt-2 text-xs text-muted-foreground">
         {{ t('settingsExtra.backupResetPreserve') }}
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="resetOpen = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmReset">{{ t('common.reset') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
   </div>
 </template>

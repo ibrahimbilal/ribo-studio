@@ -116,7 +116,6 @@ function baseCanvas(
     const baked = bakePlacement(art.source, art.width, art.height, composition, width, height, false)
     paintComposition(ctx, baked, art.source, art.width, art.height, composition, {
       flatten: options.flatten === true,
-      checker: false,
       frame,
     })
   } else {

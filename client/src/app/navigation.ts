@@ -6,7 +6,7 @@ import {
   LayoutDashboard,
   ListVideo,
   MonitorPlay,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import type { Component } from 'vue'
 
 export interface NavItem {

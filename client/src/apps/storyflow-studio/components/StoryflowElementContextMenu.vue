@@ -10,7 +10,7 @@ import {
   LogOut,
   Target,
   Trash2,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import {
   ANIMATION_PRESET_CATEGORY_ORDER,
   animationPresetById,
@@ -21,10 +21,10 @@ import {
   type AnimationPresetDef,
 } from '@shared/storyflowAnimationPresets'
 import { computed, watch } from 'vue'
-import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
-import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
-import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
-import AppStudioContextMenuSubmenu from '../../../components/ui/AppStudioContextMenuSubmenu.vue'
+import AppStudioContextMenu from '../../../components/studio/AppStudioContextMenu.vue'
+import AppStudioContextMenuItem from '../../../components/studio/AppStudioContextMenuItem.vue'
+import AppStudioContextMenuSeparator from '../../../components/studio/AppStudioContextMenuSeparator.vue'
+import AppStudioContextMenuSubmenu from '../../../components/studio/AppStudioContextMenuSubmenu.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 

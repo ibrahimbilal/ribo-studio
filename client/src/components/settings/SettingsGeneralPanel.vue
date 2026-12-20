@@ -1,18 +1,29 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { APP_LANGUAGES, type AppLanguage } from '@shared/globalSettings'
 import { isUsableMicrophoneDeviceId } from '@shared/storyflowMicrophoneDevice'
+import StudioSelect from '../studio/StudioSelect.vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
 import { useI18n } from '../../i18n'
 import { useMicrophoneDevices } from '../../lib/useMicrophoneDevices'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
 import SettingsRow from './SettingsRow.vue'
+import { computed } from 'vue'
 
 const store = useGlobalSettingsStore()
 const { t } = useI18n()
 const { micDevices, micPermission, refreshMicrophones } = useMicrophoneDevices()
 
-function onMicrophoneChange(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
+const languageOptions = computed(() =>
+  APP_LANGUAGES.map((item) => ({ value: item.id, label: item.nativeLabel })),
+)
+
+const microphoneOptions = computed(() => [
+  { value: '', label: t('general.microphoneSystemDefault') },
+  ...micDevices.value.map((device) => ({ value: device.deviceId, label: device.label })),
+])
+
+function onMicrophoneChange(value: string): void {
   store.patchGeneral({
     microphoneDeviceId: isUsableMicrophoneDeviceId(value) ? value : null,
   })
@@ -38,14 +49,12 @@ async function onDesktopNotifications(value: boolean): Promise<void> {
   <div>
     <h3 class="section-label">{{ t('general.section') }}</h3>
     <SettingsRow :label="t('general.language')" :hint="t('general.languageHint')">
-      <select
-        class="field w-auto min-w-[12rem]"
-        :value="store.general.language"
+      <StudioSelect
+        :model-value="store.general.language"
+        :options="languageOptions"
         :aria-label="t('general.language')"
-        @change="store.patchGeneral({ language: ($event.target as HTMLSelectElement).value as AppLanguage })"
-      >
-        <option v-for="item in APP_LANGUAGES" :key="item.id" :value="item.id">{{ item.nativeLabel }}</option>
-      </select>
+        @update:model-value="store.patchGeneral({ language: $event as AppLanguage })"
+      />
     </SettingsRow>
     <SettingsRow
       :label="t('general.desktopNotifications')"
@@ -78,29 +87,26 @@ async function onDesktopNotifications(value: boolean): Promise<void> {
     <h3 class="section-label mt-6">{{ t('general.microphoneSection') }}</h3>
     <SettingsRow :label="t('general.microphone')" :hint="t('general.microphoneHint')">
       <div class="flex min-w-0 flex-col items-end gap-2">
-        <select
-          class="field w-full min-w-[12rem] max-w-xs"
-          :value="store.general.microphoneDeviceId ?? ''"
+        <StudioSelect
+          :model-value="store.general.microphoneDeviceId ?? ''"
+          :options="microphoneOptions"
+          trigger-class="w-full min-w-[12rem] max-w-xs"
           :aria-label="t('general.microphone')"
-          @change="onMicrophoneChange"
-        >
-          <option value="">{{ t('general.microphoneSystemDefault') }}</option>
-          <option v-for="device in micDevices" :key="device.deviceId" :value="device.deviceId">
-            {{ device.label }}
-          </option>
-        </select>
-        <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="onRefreshMicrophones">
+          @update:model-value="onMicrophoneChange"
+        />
+        <Button variant="outline"
+          class="text-xs" type="button" @click="onRefreshMicrophones">
           {{ t('general.microphoneRefresh') }}
-        </button>
+        </Button>
       </div>
     </SettingsRow>
     <p v-if="micDevices.length === 0" class="-mt-2 text-xs text-zinc-500">{{ t('general.microphoneNone') }}</p>
     <p v-if="micPermission === 'denied'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphonePermissionDenied') }}</p>
     <p v-if="micPermission === 'unsupported'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphoneUnsupported') }}</p>
     <div class="mt-4">
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resetGeneral()">
+      <Button variant="outline" type="button" @click="store.resetGeneral()">
         {{ t('general.reset') }}
-      </button>
+      </Button>
     </div>
   </div>
 </template>

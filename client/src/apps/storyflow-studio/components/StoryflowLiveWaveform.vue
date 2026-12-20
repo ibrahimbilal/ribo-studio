@@ -16,7 +16,7 @@ const showBars = computed(() => !props.idle && (props.active || props.paused))
 
 <template>
   <div
-    class="sf-live-wave flex h-[4.5rem] items-center justify-center overflow-hidden rounded-xl border border-zinc-800/90 bg-zinc-950/70 px-3"
+    class="sf-live-wave flex h-[4.5rem] items-center justify-center overflow-hidden rounded-xl border border-line/90 bg-zinc-950/70 px-3"
     :class="
       active && isRecord
         ? 'border-rose-500/30 shadow-[inset_0_0_20px_rgba(244,63,94,0.06)]'

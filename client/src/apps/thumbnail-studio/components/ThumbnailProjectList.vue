@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { Download, Info, Trash2 } from '@lucide/vue'
+import { Badge, type BadgeVariants } from '@/components/shadcn/badge'
+import { Button } from '@/components/shadcn/button'
+import { Download, Image, Info, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { formatBytes } from '../../../lib/format'
 import { audioFormatLabel } from '../../../lib/media'
-import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
+import StudioInput from '../../../components/studio/StudioInput.vue'
 import { bulkRenameNames } from '../../frame-screensaver/lib/bulkProjectNames'
 import { selectAllProjectIds } from '../../../lib/multiSelect'
 import ThumbnailProjectContextMenu from './ThumbnailProjectContextMenu.vue'
@@ -51,15 +56,20 @@ const infoProject = computed(() => store.projects.find((item) => item.id === inf
 
 type UploadState = 'uploading' | 'processing' | 'ready' | 'error'
 
-function statusClass(state: UploadState): string {
+function statusBadgeVariant(state: UploadState): BadgeVariants['variant'] {
+  if (state === 'error') return 'destructive'
+  return 'default'
+}
+
+function statusBadgeClass(state: UploadState): string | undefined {
   switch (state) {
     case 'uploading':
     case 'processing':
-      return 'bg-brand/15 text-brand'
+      return 'border-transparent bg-brand/15 text-brand'
     case 'error':
-      return 'bg-red-400/15 text-red-200'
+      return undefined
     default:
-      return 'bg-emerald-400/15 text-emerald-200'
+      return 'border-[var(--color-toast-success-border)] bg-[var(--color-toast-success)] text-[var(--color-toast-success-ink)]'
   }
 }
 
@@ -78,8 +88,8 @@ function statusLabel(state: UploadState): string {
 
 function uploadIconClass(state: UploadState): string {
   if (state === 'uploading' || state === 'processing') return 'text-brand'
-  if (state === 'error') return 'text-red-300'
-  return 'text-emerald-300'
+  if (state === 'error') return 'text-[var(--color-danger)]'
+  return '!text-[var(--color-toast-success-ink)]'
 }
 
 function uploadStatusLabel(project: (typeof store.projects)[number]): string {
@@ -253,28 +263,35 @@ async function downloadAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('thumbnail.projects.section') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="destructive"
+        size="lg"
+        class="px-2 !bg-transparent"
         type="button"
         :disabled="store.projects.length === 0"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
-      <p v-if="store.projects.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('thumbnail.projects.empty') }}
-      </p>
+      <AppEmptyState
+        v-if="store.projects.length === 0"
+        class="px-2 py-6"
+        :title="t('thumbnail.projects.emptyTitle')"
+        :text="t('thumbnail.projects.emptyDescription')"
+      >
+        <template #icon><Image :size="16" /></template>
+      </AppEmptyState>
 
       <article
         v-for="project in store.projects"
         :key="project.id"
         class="relative cursor-pointer rounded-lg border bg-inset p-2 transition-opacity"
         :class="[
-          project.id === store.projectId ? 'border-zinc-200' : 'border-zinc-800',
+          project.id === store.projectId ? 'border-brand' : 'border-line',
           project.downloadedUnchanged ? 'opacity-50' : 'opacity-100',
           cardSelectedIds.includes(project.id) ? 'ring-1 ring-inset ring-brand/40' : '',
         ]"
@@ -297,19 +314,20 @@ async function downloadAll() {
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-start gap-2">
-              <p class="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-100" :title="project.name">{{ project.name }}</p>
-              <span class="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold" :class="statusClass(project.upload.state)">
+              <p class="min-w-0 flex-1 truncate text-sm font-semibold text-ink" :title="project.name">{{ project.name }}</p>
+              <Badge :variant="statusBadgeVariant(project.upload.state)">
                 {{ statusLabel(project.upload.state) }}
-              </span>
+              </Badge>
             </div>
-            <p class="mt-0.5 truncate text-xs text-zinc-500">{{ project.exportLabel }}</p>
-            <p class="mt-0.5 text-xs text-zinc-500">{{ formatUpdated(project.updatedAt) }}</p>
+            <p class="mt-0.5 truncate text-xs text-subtle">{{ project.exportLabel }}</p>
+            <p class="mt-0.5 text-xs text-faint">{{ formatUpdated(project.updatedAt) }}</p>
           </div>
         </div>
 
         <div class="mt-2 flex items-center" @click.stop>
-          <button
-            class="icon-action"
+          <Button
+            variant="ghost"
+            size="icon"
             :class="uploadIconClass(project.upload.state)"
             type="button"
             :aria-label="t('thumbnail.projects.ariaUploadDetails')"
@@ -319,39 +337,44 @@ async function downloadAll() {
             @blur="hideUploadInfo"
           >
             <Info :size="16" />
-          </button>
-          <button
-            class="icon-action"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDownload')"
             :title="t('common.download')"
             @click="store.downloadProject(project.id)"
           >
             <Download :size="16" />
-          </button>
-          <button
-            class="icon-action icon-action--danger ms-auto"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="ms-auto icon-action--danger"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDelete')"
             :title="t('common.delete')"
             @click="openDeleteDialog([project.id])"
           >
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>
 
-    <div class="shrink-0 border-t border-zinc-800 p-3">
-      <button
-        class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+    <div class="shrink-0 border-t border-line p-3">
+      <Button
+        variant="ghost"
+        size="lg"
+        class="w-full disabled:cursor-not-allowed"
         type="button"
         :disabled="downloadableCount === 0 || downloadingAll || store.exporting"
         @click="downloadAll"
       >
         <Download :size="16" />
         {{ t('thumbnail.projects.downloadAll') }}
-      </button>
+      </Button>
     </div>
 
     <ThumbnailProjectContextMenu
@@ -378,7 +401,7 @@ async function downloadAll() {
     <Teleport to="body">
       <div
         v-if="infoTip && infoProject"
-        class="pointer-events-none fixed z-50 w-56 rounded-md border border-zinc-800 bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
+        class="pointer-events-none fixed z-50 w-56 rounded-md border border-line bg-elevated p-2 text-xs text-subtle shadow-[var(--shadow-overlay)]"
         :style="{
           left: `${infoTip.x}px`,
           top: `${infoTip.y}px`,
@@ -386,9 +409,9 @@ async function downloadAll() {
         }"
       >
         <p class="font-semibold" :class="uploadIconClass(infoProject.upload.state)">{{ uploadStatusLabel(infoProject) }}</p>
-        <p v-if="infoProject.upload.fileName" class="mt-1 truncate text-zinc-100">{{ infoProject.upload.fileName }}</p>
-        <p v-if="uploadMeta(infoProject)" class="mt-1 text-zinc-500">{{ uploadMeta(infoProject) }}</p>
-        <p v-if="infoProject.upload.error" class="mt-1 text-red-300">{{ infoProject.upload.error }}</p>
+        <p v-if="infoProject.upload.fileName" class="mt-1 truncate text-ink">{{ infoProject.upload.fileName }}</p>
+        <p v-if="uploadMeta(infoProject)" class="mt-1 text-faint">{{ uploadMeta(infoProject) }}</p>
+        <p v-if="infoProject.upload.error" class="mt-1 text-[var(--color-danger)]">{{ infoProject.upload.error }}</p>
       </div>
     </Teleport>
 
@@ -399,23 +422,27 @@ async function downloadAll() {
     >
       <label class="block">
         <span class="section-label mb-1 block">{{ t('thumbnail.projects.name') }}</span>
-        <input v-model="renameValue" class="field text-sm" type="text" maxlength="80" @keydown.enter.prevent="confirmRename" />
+        <StudioInput v-model="renameValue" class="w-full min-w-0" maxlength="80" @keydown.enter.prevent="confirmRename" />
       </label>
       <p v-if="renameTargetIds.length > 1" class="mt-2 text-xs text-zinc-400">
         {{ t('thumbnail.projects.renameBulkHint', { example: bulkRenameNames(renameValue || 'Name', 2)[1] ?? 'Name (2)' }) }}
       </p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRename">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="confirmRename">{{ t('common.save') }}</button>
+        <Button variant="ghost" type="button" @click="closeRename">{{ t('common.cancel') }}</Button>
+        <Button type="button" @click="confirmRename">{{ t('common.save') }}</Button>
       </template>
     </AppDialog>
 
-    <AppDialog
+    <AppAlertDialog
       :open="deleteTargetIds.length > 0"
       :title="deleteTargetIds.length > 1 ? t('thumbnail.projects.deleteTitleMany') : t('thumbnail.projects.deleteTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.delete')"
+      destructive
       @cancel="closeDelete"
+      @confirm="confirmDelete"
     >
-      <p class="text-sm text-zinc-300">
+      <p class="text-sm text-muted-foreground">
         <template v-if="deleteDialogSingle">
           {{ t('thumbnail.projects.deleteBody', { name: deleteDialogSingle.name }) }}
         </template>
@@ -423,18 +450,18 @@ async function downloadAll() {
           {{ t('thumbnail.projects.deleteBodyMany', { n: deleteTargetIds.length }) }}
         </template>
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDelete">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDelete">{{ t('common.delete') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
 
-    <AppDialog :open="deleteAllOpen" :title="t('thumbnail.projects.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('thumbnail.projects.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('thumbnail.projects.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('thumbnail.projects.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </section>
 </template>

@@ -42,7 +42,6 @@ export class Canvas2DScreensaverRenderer implements ScreensaverImageRenderer {
     ctx.translate(-element.width / 2, -element.height / 2)
     paintComposition(ctx, baked, input.source, input.sourceWidth, input.sourceHeight, input.composition, {
       flatten: false,
-      checker: true,
       frame: input.frame,
     })
     ctx.setTransform(1, 0, 0, 1, 0, 0)

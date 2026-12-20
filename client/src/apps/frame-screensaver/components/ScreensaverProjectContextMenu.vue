@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ClipboardPaste, Copy, ImagePlay, ImagePlus, Files, Pencil, Square, SquareCheckBig } from '@lucide/vue'
+import { ClipboardPaste, Copy, ImagePlay, ImagePlus, Files, Pencil, Square, SquareCheckBig } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
-import AppStudioContextMenu from '../../../components/ui/AppStudioContextMenu.vue'
-import AppStudioContextMenuItem from '../../../components/ui/AppStudioContextMenuItem.vue'
-import AppStudioContextMenuSeparator from '../../../components/ui/AppStudioContextMenuSeparator.vue'
+import AppStudioContextMenu from '../../../components/studio/AppStudioContextMenu.vue'
+import AppStudioContextMenuItem from '../../../components/studio/AppStudioContextMenuItem.vue'
+import AppStudioContextMenuSeparator from '../../../components/studio/AppStudioContextMenuSeparator.vue'
 import { S } from '../lib/screensaverI18n'
 
 const props = defineProps<{

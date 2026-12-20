@@ -1,20 +1,8 @@
 <script setup lang="ts">
-import {
-  AlignHorizontalJustifyCenter,
-  AlignVerticalJustifyCenter,
-  Check,
-  Crop,
-  Expand,
-  Redo2,
-  RefreshCw,
-  RotateCcw,
-  Scan,
-  Shrink,
-  Undo2,
-  ZoomIn,
-  ZoomOut,
-} from '@lucide/vue'
-import type { BadgeId } from '@shared/thumbnailProject'
+import AppCompositionCanvasToolbar from '@/components/studio/AppCompositionCanvasToolbar.vue'
+import AppCompositionPreviewWell from '@/components/studio/AppCompositionPreviewWell.vue'
+import { useCompositionPreviewFullscreen } from '@/composables/useCompositionPreviewFullscreen'
+import { badgeAnchorPoint, type BadgeId, type ThumbnailBadge } from '@shared/thumbnailProject'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScreensaverDrawScheduler } from '../../frame-screensaver/composables/useScreensaverDrawScheduler'
 import { imageContains } from '../../frame-screensaver/lib/composeCanvas'
@@ -22,17 +10,21 @@ import { createCanvas2DScreensaverRenderer } from '../../frame-screensaver/lib/r
 import type { ScreensaverImageRenderer, ScreensaverRenderInput } from '../../frame-screensaver/lib/render/types'
 import { S } from '../../frame-screensaver/lib/screensaverI18n'
 import { useThumbnailStore } from '../stores/thumbnail'
+import {
+  badgePreviewNormBox,
+  drawThumbnailBadgesOnPreviewOverlay,
+} from '../lib/thumbnailBadgeCanvasPreview'
+import { rasterizeBadge, type RasterBadge } from '../lib/rasterizeBadge'
 import { BRAND } from '../../../lib/brand'
 import { useI18n } from '../../../i18n'
-import ThumbnailBadge from './ThumbnailBadge.vue'
 
 const store = useThumbnailStore()
 const { t } = useI18n()
 const badgeIds = ['resolution', 'duration'] as const
-const dragging = ref<BadgeId | null>(null)
 const badgeShell = ref<HTMLElement | null>(null)
 let badgeDrag: { id: BadgeId; grabX: number; grabY: number } | null = null
-const shell = ref<HTMLElement | null>(null)
+const previewWell = ref<InstanceType<typeof AppCompositionPreviewWell> | null>(null)
+const shell = computed(() => previewWell.value?.shell ?? null)
 const shellHeight = ref(180)
 const displaySize = ref({ width: 640, height: 360 })
 const desktopPreview = ref(false)
@@ -42,12 +34,23 @@ function syncDesktopPreview(): void {
   desktopPreview.value = desktopPreviewMq?.matches ?? false
 }
 
+function onPreviewLayoutChange() {
+  resize()
+  requestAnimationFrame(resize)
+}
+
+const { fullscreen, immersiveFullscreen, toggleFullscreen, previewHostBox } = useCompositionPreviewFullscreen(
+  shell,
+  onPreviewLayoutChange,
+)
+
 function previewPixelSize(boxW: number, boxH: number): { width: number; height: number } {
   const outW = Math.max(1, store.outputWidth)
   const outH = Math.max(1, store.outputHeight)
   const aspect = outH / outW
   const widthCap = Math.max(240, boxW)
-  if (!desktopPreview.value || boxH < 120) {
+  const useLargeLayout = fullscreen.value || (desktopPreview.value && boxH >= 120)
+  if (!useLargeLayout) {
     const height = Math.round(widthCap * aspect)
     return { width: widthCap, height }
   }
@@ -99,29 +102,73 @@ let cropGesture: null | { kind: 'move' | 'resize'; handle: string; start: { x: n
 let pointers = new Map<number, { x: number; y: number }>()
 let pinch: { dist: number; zoom: number } | null = null
 
-const cropAspects = computed(
-  () =>
-    [
-      ['free', t(S('canvas.cropAspects.free'))],
-      ['16:9', t(S('canvas.cropAspects.r169'))],
-      ['4:3', t(S('canvas.cropAspects.r43'))],
-      ['3:2', t(S('canvas.cropAspects.r32'))],
-      ['1:1', t(S('canvas.cropAspects.r11'))],
-      ['original', t(S('canvas.cropAspects.original'))],
-      ['custom', t(S('canvas.cropAspects.custom'))],
-    ] as const,
-)
-
 const viewLabel = computed(() => `${Math.round(zoom.value * 100)}%`)
-const badgeFrameWidth = computed(() => {
-  const overlay = overlayCanvas.value
-  if (!overlay) return 640
-  const rect = overlay.getBoundingClientRect()
-  return Math.max(1, rect.width)
-})
+
+const badgeRasterCache = new Map<string, RasterBadge | null>()
+const badgeRasterLoading = new Set<string>()
+
+function badgeRasterKey(badge: ThumbnailBadge, framePixelWidth: number): string {
+  return `${badge.appearance.styleId}|${badge.text}|${badge.appearance.scale}|${framePixelWidth}`
+}
+
+function cachedBadgeRaster(badge: ThumbnailBadge, framePixelWidth: number): RasterBadge | null | undefined {
+  const key = badgeRasterKey(badge, framePixelWidth)
+  if (badgeRasterCache.has(key)) return badgeRasterCache.get(key)
+  if (!badge.enabled || !badge.text.trim()) return null
+  if (badgeRasterLoading.has(key)) return undefined
+  badgeRasterLoading.add(key)
+  void rasterizeBadge(badge.appearance.styleId, badge.text, Math.max(48, framePixelWidth), badge.appearance.scale).then(
+    (raster) => {
+      badgeRasterLoading.delete(key)
+      badgeRasterCache.set(key, raster)
+      draw()
+    },
+    () => {
+      badgeRasterLoading.delete(key)
+      badgeRasterCache.set(key, null)
+    },
+  )
+  return undefined
+}
+
+function clearBadgeRasterCache(): void {
+  badgeRasterCache.clear()
+  badgeRasterLoading.clear()
+}
+
+function showBadgesOnCanvas(): boolean {
+  return Boolean(store.objectUrl) && !store.cropEditing
+}
+
+function drawBadgeOverlay(ctx: CanvasRenderingContext2D, element: HTMLCanvasElement): void {
+  if (!showBadgesOnCanvas()) return
+  drawThumbnailBadgesOnPreviewOverlay({
+    ctx,
+    element,
+    exportWidth: store.doc.export.width,
+    exportHeight: store.doc.export.height,
+    badges: [store.doc.resolution, store.doc.duration],
+    mapPoint: (nx, ny) => forward(nx, ny, element),
+    rasterFor: (badge, framePixelWidth) => cachedBadgeRaster(badge, framePixelWidth),
+  })
+}
+
+function hitBadgeNorm(at: { x: number; y: number }, element: HTMLCanvasElement): BadgeId | null {
+  if (!showBadgesOnCanvas()) return null
+  const pw = element.width
+  const ph = element.height
+  for (const id of [...badgeIds].reverse()) {
+    const badge = store.doc[id]
+    const box = badgePreviewNormBox(badge, store.doc.export.width, store.doc.export.height, pw, ph)
+    if (!box) continue
+    if (at.x >= box.nx && at.x <= box.nx + box.nw && at.y >= box.ny && at.y <= box.ny + box.nh) return id
+  }
+  return null
+}
 
 function drawPreviewOverlayContents(ctx: CanvasRenderingContext2D, element: HTMLCanvasElement) {
   drawOutputFrameBorder(ctx, element)
+  drawBadgeOverlay(ctx, element)
   if (selected.value && media.value) drawHandles(ctx, element)
 }
 
@@ -150,46 +197,13 @@ function loadMedia(url: string | null) {
   image.src = url
 }
 
-function badgePoint(event: PointerEvent): { x: number; y: number } | null {
-  const rect = badgeShell.value?.getBoundingClientRect()
-  if (!rect || rect.width < 1 || rect.height < 1) return null
-  return { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height }
-}
-
-function onBadgePointerDown(id: BadgeId, event: PointerEvent): void {
-  const shellEl = badgeShell.value
-  const target = event.currentTarget as HTMLElement | null
-  if (!shellEl || !target) return
-  const shellRect = shellEl.getBoundingClientRect()
-  const badgeRect = target.getBoundingClientRect()
-  const at = badgePoint(event)
-  if (!at) return
-  const centerX = (badgeRect.left + badgeRect.width / 2 - shellRect.left) / shellRect.width
-  const centerY = (badgeRect.top + badgeRect.height / 2 - shellRect.top) / shellRect.height
-  badgeDrag = { id, grabX: at.x - centerX, grabY: at.y - centerY }
-  dragging.value = id
-  target.setPointerCapture(event.pointerId)
-  event.preventDefault()
-}
-
-function onBadgePointerMove(event: PointerEvent): void {
-  if (!badgeDrag) return
-  const at = badgePoint(event)
-  if (!at) return
-  store.moveBadge(badgeDrag.id, at.x - badgeDrag.grabX, at.y - badgeDrag.grabY)
-}
-
-function onBadgePointerUp(): void {
-  badgeDrag = null
-  dragging.value = null
-}
-
 function resize() {
   const preview = previewCanvas.value
   const overlay = overlayCanvas.value
   const host = shell.value
   if (!preview || !overlay || !host) return
-  const { width, height } = previewPixelSize(host.clientWidth, host.clientHeight)
+  const box = previewHostBox(host)
+  const { width, height } = previewPixelSize(box.width, box.height)
   shellHeight.value = height
   displaySize.value = { width, height }
   const ratio = Math.min(2, window.devicePixelRatio || 1)
@@ -253,7 +267,7 @@ function drawOutputFrameBorder(ctx: CanvasRenderingContext2D, element: HTMLCanva
 
   if (viewChanged) {
     ctx.save()
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)'
+    ctx.fillStyle = 'rgba(0, 0, 0, 0)'
     ctx.beginPath()
     ctx.rect(0, 0, w, h)
     ctx.moveTo(corners[0].x, corners[0].y)
@@ -396,6 +410,13 @@ function onPointerDown(event: PointerEvent) {
   }
   const point = normFromEvent(event)
   if (!point) return
+  const badgeHit = hitBadgeNorm(point, element)
+  if (badgeHit) {
+    const badge = store.doc[badgeHit]
+    const anchor = badgeAnchorPoint(badge, store.doc.export.width, store.doc.export.height)
+    badgeDrag = { id: badgeHit, grabX: point.x - anchor.x, grabY: point.y - anchor.y }
+    return
+  }
   const handle = hitHandle(event)
   if (handle === 'rotate') {
     const centerX = store.composition.x + store.composition.width / 2
@@ -458,6 +479,12 @@ function onPointerMove(event: PointerEvent) {
     moveCrop(event)
     return
   }
+  if (badgeDrag) {
+    const point = normFromEvent(event)
+    if (point) store.moveBadge(badgeDrag.id, point.x - badgeDrag.grabX, point.y - badgeDrag.grabY)
+    draw()
+    return
+  }
   if (!gesture) return
   const point = normFromEvent(event)
   if (!point) return
@@ -493,6 +520,7 @@ function onPointerUp(event: PointerEvent) {
   if (gesture || cropGesture) store.commitComposition()
   gesture = null
   cropGesture = null
+  badgeDrag = null
   if (pointers.size === 0) store.setPreviewInteracting(false)
 }
 
@@ -647,6 +675,20 @@ watch(
   () => draw(),
   { deep: true },
 )
+watch(
+  () =>
+    [
+      store.doc.resolution,
+      store.doc.duration,
+      store.doc.export.width,
+      store.doc.export.height,
+    ] as const,
+  () => {
+    clearBadgeRasterCache()
+    draw()
+  },
+  { deep: true },
+)
 watch(desktopPreview, () => {
   resize()
 })
@@ -666,6 +708,7 @@ onMounted(() => {
   window.addEventListener('keydown', nudge)
 })
 onBeforeUnmount(() => {
+  clearBadgeRasterCache()
   desktopPreviewMq?.removeEventListener('change', syncDesktopPreview)
   desktopPreviewMq = null
   scheduler.cancel()
@@ -679,79 +722,39 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flex min-h-0 w-full flex-1 flex-col">
-    <div class="mb-3 flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
-      <span class="text-xs text-zinc-500">{{ viewLabel }}</span>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomOut'))" :title="t(S('canvas.zoomOut'))" @click="zoom = clamp(zoom - 0.1, 0.25, 4); draw()">
-        <ZoomOut :size="16" />
-      </button>
-      <input v-model.number="zoom" class="w-24 min-w-24 flex-1 cursor-pointer sm:w-28 sm:flex-none" type="range" min="0.25" max="4" step="0.05" :aria-label="t(S('canvas.viewZoom'))" @input="draw" />
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomIn'))" :title="t(S('canvas.zoomIn'))" @click="zoom = clamp(zoom + 0.1, 0.25, 4); draw()">
-        <ZoomIn :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fitView'))" :title="t(S('canvas.fitView'))" @click="resetView">
-        <Scan :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.resetZoom'))" :title="t(S('canvas.resetZoom'))" @click="resetView">
-        <RotateCcw :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fitImage'))" :title="t(S('canvas.fitImage'))" @click="store.fitContain(); selected = true">
-        <Shrink :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fillCanvas'))" :title="t(S('canvas.fillCanvas'))" @click="store.fitCover(); selected = true">
-        <Expand :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.centerHorizontal'))" :title="t(S('canvas.centerHorizontal'))" @click="store.centerHorizontal()">
-        <AlignHorizontalJustifyCenter :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.centerVertical'))" :title="t(S('canvas.centerVertical'))" @click="store.centerVertical()">
-        <AlignVerticalJustifyCenter :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.reset'))" :title="t(S('canvas.reset'))" @click="store.resetTransform()">
-        <RefreshCw :size="16" />
-      </button>
-      <button
-        class="btn cursor-pointer px-2 py-1"
-        :class="store.cropEditing ? 'btn-primary' : 'btn-ghost'"
-        type="button"
-        :aria-label="store.cropEditing ? t(S('canvas.doneCropping')) : t(S('canvas.cropToggle'))"
-        :title="store.cropEditing ? t(S('canvas.doneCropping')) : t(S('canvas.cropToggle'))"
-        @click="store.cropEditing = !store.cropEditing"
-      >
-        <Check v-if="store.cropEditing" :size="16" />
-        <Crop v-else :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.undo'))" :title="t(S('canvas.undo'))" @click="store.undo()">
-        <Undo2 :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.redo'))" :title="t(S('canvas.redo'))" @click="store.redo()">
-        <Redo2 :size="16" />
-      </button>
-    </div>
-    <div
-      v-if="store.cropEditing"
-      class="mb-2 flex flex-wrap items-center gap-2"
-    >
-      <button
-        v-for="item in cropAspects"
-        :key="item[0]"
-        class="btn cursor-pointer text-xs"
-        :class="store.composition.cropAspect === item[0] ? 'btn-primary' : 'btn-ghost'"
-        type="button"
-        @click="store.setCropAspect(item[0], mediaWidth, mediaHeight)"
-      >
-        {{ item[1] }}
-      </button>
-      <template v-if="store.composition.cropAspect === 'custom'">
-        <input v-model.number="store.composition.customAspectW" class="field w-16" type="number" min="1" max="100" @change="store.setCropAspect('custom', mediaWidth, mediaHeight)" />
-        <input v-model.number="store.composition.customAspectH" class="field w-16" type="number" min="1" max="100" @change="store.setCropAspect('custom', mediaWidth, mediaHeight)" />
-      </template>
-      <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.resetCrop()">{{ t(S('canvas.cropAspects.reset')) }}</button>
-    </div>
-    <div
-      ref="shell"
-      class="preview-well relative flex w-full max-w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line max-lg:aspect-video max-lg:max-h-[min(52vh,56vw)] max-lg:shrink-0 max-lg:min-h-[160px] lg:min-h-[180px] lg:min-h-0 lg:flex-1"
-      style="touch-action: none"
-      tabindex="0"
+    <AppCompositionCanvasToolbar
+      :view-label="viewLabel"
+      :zoom="zoom"
+      :crop-editing="store.cropEditing"
+      :crop-aspect="store.composition.cropAspect"
+      :custom-aspect-w="store.composition.customAspectW"
+      :custom-aspect-h="store.composition.customAspectH"
+      :media-width="mediaWidth"
+      :media-height="mediaHeight"
+      @update:zoom="zoom = $event"
+      @update:crop-editing="store.cropEditing = $event"
+      @update:custom-aspect-w="store.composition.customAspectW = $event"
+      @update:custom-aspect-h="store.composition.customAspectH = $event"
+      @reset-view="resetView"
+      @fit-contain="store.fitContain(); selected = true"
+      @fit-cover="store.fitCover(); selected = true"
+      @center-horizontal="store.centerHorizontal()"
+      @center-vertical="store.centerVertical()"
+      @reset-transform="store.resetTransform()"
+      @undo="store.undo()"
+      @redo="store.redo()"
+      @set-crop-aspect="store.setCropAspect($event, mediaWidth, mediaHeight)"
+      @reset-crop="store.resetCrop()"
+      @view-zoom-changed="draw()"
+    />
+    <AppCompositionPreviewWell
+      ref="previewWell"
+      :fullscreen="fullscreen"
+      :immersive-fullscreen="immersiveFullscreen"
+      :show-empty="!store.objectUrl"
+      :empty-title="t('thumbnail.emptyWellTitle')"
+      :empty-description="t('thumbnail.emptyWellDescription')"
+      @toggle-fullscreen="toggleFullscreen"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
@@ -768,22 +771,8 @@ onBeforeUnmount(() => {
           class="absolute inset-0 block h-full w-full"
         />
         <canvas ref="overlayCanvas" class="absolute inset-0 block h-full w-full touch-none" />
-        <ThumbnailBadge
-          v-for="id in badgeIds"
-          :key="id"
-          :badge="store.doc[id]"
-          :frame-width="badgeFrameWidth"
-          :export-width="store.doc.export.width"
-          :export-height="store.doc.export.height"
-          :class="dragging === id ? 'cursor-grabbing' : ''"
-          @pointerdown="onBadgePointerDown(id, $event)"
-          @pointermove="onBadgePointerMove"
-          @pointerup="onBadgePointerUp"
-          @pointercancel="onBadgePointerUp"
-        />
       </div>
-      <p v-if="!store.objectUrl" class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-zinc-500">{{ t('thumbnail.uploadHint') }}</p>
-    </div>
+    </AppCompositionPreviewWell>
     <p class="mt-2 text-xs text-zinc-500">
       {{ t(S('canvas.help')) }}
     </p>

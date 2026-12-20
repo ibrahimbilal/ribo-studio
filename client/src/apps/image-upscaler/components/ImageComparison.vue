@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { RotateCcw } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { Slider } from '@/components/shadcn/slider'
+import { RotateCcw } from '@/lib/riboIcons'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { itemPreviewUrl, upscaleOutputCacheStamp } from '../lib/upscalerApi'
@@ -166,6 +168,7 @@ onUnmounted(() => {
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
     >
+      <div class="preview-well-container absolute inset-0 opacity-40 pointer-events-none rounded-xl bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"></div>
       <div class="preview-well absolute inset-0 select-none" :style="layerStyle">
         <img :src="store.selected?.previewUrl" :alt="t('upscaler.comparison.before')" class="pointer-events-none absolute inset-0 h-full w-full object-contain" />
         <img
@@ -193,17 +196,25 @@ onUnmounted(() => {
           ||
         </div>
       </div>
-      <span v-show="dividerLeft > 72" class="pointer-events-none absolute top-3 left-3 rounded bg-black/70 px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.before') }}</span>
-      <span v-show="viewWidth - dividerLeft > 72" class="pointer-events-none absolute top-3 right-3 rounded bg-black/70 px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.after') }}</span>
+      <span v-show="dividerLeft > 72" class="pointer-events-none absolute top-3 left-3 rounded bg-black/70 text-white px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.before') }}</span>
+      <span v-show="viewWidth - dividerLeft > 72" class="pointer-events-none absolute top-3 right-3 rounded bg-black/70 text-white px-2 py-1 text-[11px] font-semibold">{{ t('upscaler.comparison.after') }}</span>
     </div>
     <div class="flex flex-wrap items-center gap-3">
       <label class="flex min-w-[10rem] flex-1 items-center gap-2 text-xs text-zinc-400 whitespace-nowrap">
         {{ t('upscaler.comparison.zoomTemplate', { value: zoom.toFixed(2) }) }}
-        <input :value="zoom" class="w-full" type="range" min="1" max="4" step="0.05" :aria-label="t('upscaler.comparison.ariaZoom')" @input="setZoom(Number(($event.target as HTMLInputElement).value))" />
+        <Slider
+          class="w-full"
+          :model-value="[zoom]"
+          :min="1"
+          :max="4"
+          :step="0.05"
+          :aria-label="t('upscaler.comparison.ariaZoom')"
+          @update:model-value="(v) => setZoom(v?.[0] ?? 1)"
+        />
       </label>
-      <button class="cursor-pointer" type="button" :aria-label="t('upscaler.comparison.ariaResetView')" :title="t('upscaler.comparison.resetView')" @click="resetView">
+      <Button variant="ghost" size="icon" type="button" :aria-label="t('upscaler.comparison.ariaResetView')" :title="t('upscaler.comparison.resetView')" @click="resetView">
         <RotateCcw :size="16" />
-      </button>
+      </Button>
     </div>
     <p class="text-[11px] leading-relaxed text-zinc-500">
       {{ t('upscaler.comparison.help') }}

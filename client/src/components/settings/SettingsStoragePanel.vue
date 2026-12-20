@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, onMounted, ref, watch } from 'vue'
-import { ChevronDown, Download, FolderOpen, Loader2, RefreshCw } from '@lucide/vue'
+import { ChevronDown, Download, FolderOpen, Loader2, RefreshCw } from '@/lib/riboIcons'
 import {
   defaultSubscribeAnimation,
   defaultSubscribeSizePercent,
@@ -9,8 +10,10 @@ import {
 } from '@shared/screensaverSubscribeAnimation'
 import type { CacheRetentionPolicy } from '@shared/globalSettings'
 import { SUBSCRIBE_ANIMATION_STATIC_CACHE_WIDTH } from '@shared/subscribeAnimationCache'
+import StudioInput from '../studio/StudioInput.vue'
+import StudioSelect from '../studio/StudioSelect.vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
-import AppDialog from '../ui/AppDialog.vue'
+import AppAlertDialog from '../studio/AppAlertDialog.vue'
 import * as api from '../../lib/api'
 import { formatBytes } from '../../lib/formatBytes'
 import {
@@ -44,11 +47,11 @@ const confirm = ref<{
   action: () => Promise<void>
 } | null>(null)
 
-const retentionOptions = computed((): Array<{ id: CacheRetentionPolicy; label: string }> => [
-  { id: 'never', label: t('settingsExtra.storageRetentionNever') },
-  { id: '7d', label: t('settingsExtra.storageRetention7d') },
-  { id: '30d', label: t('settingsExtra.storageRetention30d') },
-  { id: '90d', label: t('settingsExtra.storageRetention90d') },
+const retentionOptions = computed(() => [
+  { value: 'never', label: t('settingsExtra.storageRetentionNever') },
+  { value: '7d', label: t('settingsExtra.storageRetention7d') },
+  { value: '30d', label: t('settingsExtra.storageRetention30d') },
+  { value: '90d', label: t('settingsExtra.storageRetention90d') },
 ])
 
 function statusLabel(status: api.SubscribeAnimationCacheInventoryEntry['status']): string {
@@ -238,15 +241,15 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
     <div>
       <div class="mb-2 flex items-center justify-between gap-2">
         <h3 class="section-label mb-0">{{ t('storage.overview') }}</h3>
-        <button
-          class="btn btn-ghost cursor-pointer"
+        <Button
+          variant="outline"
           type="button"
           :disabled="loading"
           @click="refresh(true)"
         >
           <RefreshCw :size="14" />
           {{ t('common.refresh') }}
-        </button>
+        </Button>
       </div>
       <div class="grid gap-2 sm:grid-cols-2">
         <div class="rounded-lg bg-inset px-3 py-2 text-sm">
@@ -275,16 +278,16 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         </div>
       </div>
       <SettingsRow :label="t('settingsExtra.storageCacheDirectory')" :hint="overview?.cacheDirectory || '—'">
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="openPath('cache')">
+        <Button variant="outline" type="button" @click="openPath('cache')">
           <FolderOpen :size="14" />
           {{ t('common.open') }}
-        </button>
+        </Button>
       </SettingsRow>
       <SettingsRow :label="t('settingsExtra.storageTempDirectory')" :hint="overview?.temporaryDirectory || '—'">
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="openPath('temp')">
+        <Button variant="outline" type="button" @click="openPath('temp')">
           <FolderOpen :size="14" />
           {{ t('common.open') }}
-        </button>
+        </Button>
       </SettingsRow>
     </div>
 
@@ -301,55 +304,57 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         />
       </SettingsRow>
       <SettingsRow :label="t('settingsExtra.storageAutoCleanup')" :hint="t('settingsExtra.storageAutoCleanupHint')">
-        <select
-          class="field w-auto min-w-[10rem]"
-          :value="store.storage.cacheRetention"
-          @change="store.patchStorage({ cacheRetention: ($event.target as HTMLSelectElement).value as CacheRetentionPolicy })"
-        >
-          <option v-for="option in retentionOptions" :key="option.id" :value="option.id">{{ option.label }}</option>
-        </select>
+        <StudioSelect
+          :model-value="store.storage.cacheRetention"
+          :options="retentionOptions"
+          trigger-class="min-w-[10rem]"
+          :aria-label="t('settingsExtra.storageAutoCleanup')"
+          @update:model-value="
+            store.patchStorage({ cacheRetention: $event as CacheRetentionPolicy })
+          "
+        />
       </SettingsRow>
-      <div class="mt-3 flex flex-wrap gap-2">
-        <button
-          class="btn btn-ghost cursor-pointer"
+      <div class="mt-2 flex flex-wrap gap-1">
+        <Button
+          variant="outline"
           type="button"
           :disabled="!canManageCache || Boolean(busyLabel)"
           @click="runAction(t('settingsExtra.storagePreRenderStatic'), () => prepareDefaultStaticAnimations(DEFAULT_CACHE_WIDTH))"
         >
           {{ t('settingsExtra.storagePreRenderEligible') }}
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer"
+        </Button>
+        <Button
+          variant="outline"
           type="button"
           :disabled="!canManageCache || Boolean(busyLabel)"
           @click="rebuildStaticCache"
         >
           {{ t('settingsExtra.storageRebuildCache') }}
-        </button>
-        <button
-          class="btn btn-danger cursor-pointer"
-          type="button"
-          :disabled="Boolean(busyLabel)"
-          @click="clearAllCache"
-        >
-          {{ t('common.clearAll') }}
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer"
+        </Button>
+        <Button
+          variant="outline"
           type="button"
           :disabled="Boolean(busyLabel)"
           @click="clearStaticCache"
         >
           {{ t('settingsExtra.storageClearStatic') }}
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer"
+        </Button>
+        <Button
+          variant="outline"
           type="button"
           :disabled="Boolean(busyLabel)"
           @click="clearDynamicCache"
         >
           {{ t('settingsExtra.storageClearDynamic') }}
-        </button>
+        </Button>
+        <Button
+          variant="destructive"
+          type="button"
+          :disabled="Boolean(busyLabel)"
+          @click="clearAllCache"
+        >
+          {{ t('common.clearAll') }}
+        </Button>
       </div>
       <p v-if="busyLabel" class="mt-2 text-xs text-zinc-400">{{ busyLabel }}…</p>
     </div>
@@ -371,15 +376,15 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
               </p>
             </div>
             <div class="flex flex-wrap gap-1">
-              <button class="btn btn-ghost cursor-pointer" type="button" :disabled="!canManageCache" @click="generateStatic(item.templateId as SubscribeAnimationStyle)">
+              <Button variant="outline" type="button" :disabled="!canManageCache" @click="generateStatic(item.templateId as SubscribeAnimationStyle)">
                 {{ t('settingsExtra.storageGenerate') }}
-              </button>
-              <button class="btn btn-ghost cursor-pointer" type="button" :disabled="!canManageCache || !item.cacheKey" @click="rebuildStatic(item.templateId as SubscribeAnimationStyle)">
+              </Button>
+              <Button variant="outline" type="button" :disabled="!canManageCache || !item.cacheKey" @click="rebuildStatic(item.templateId as SubscribeAnimationStyle)">
                 {{ t('settingsExtra.storageRebuild') }}
-              </button>
-              <button class="btn btn-danger cursor-pointer" type="button" :disabled="!item.cacheKey || item.busy" @click="deleteEntry(item.cacheKey)">
+              </Button>
+              <Button variant="destructive" type="button" :disabled="!item.cacheKey || item.busy" @click="deleteEntry(item.cacheKey)">
                 {{ t('common.delete') }}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -390,16 +395,19 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
       <h3 class="section-label mb-3">{{ t('settingsExtra.storageDynamicSection') }}</h3>
       <label class="block text-xs text-zinc-500">{{ t('settingsExtra.storageYoutubeUrlLabel') }}</label>
       <div class="mt-1 flex gap-2">
-        <input
+        <StudioInput
           v-model="channelUrlDraft"
-          class="field min-w-0 flex-1"
           type="url"
-          placeholder="https://www.youtube.com/@…"
+          class="min-w-0 flex-1"
           :disabled="channelFetchBusy"
+          :aria-label="t('settingsExtra.storageYoutubeUrlLabel')"
+          :placeholder="'https://www.youtube.com/....'"
           @keydown.enter.prevent="void fetchChannelFromUrl()"
         />
-        <button
-          class="btn btn-ghost shrink-0 cursor-pointer px-2 py-1 disabled:cursor-not-allowed disabled:opacity-40"
+        <Button
+          variant="outline"
+          size="icon"
+          class="shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
           :aria-label="t('settingsExtra.storageFetchChannel')"
           :title="t('settingsExtra.storageFetch')"
@@ -408,7 +416,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         >
           <Loader2 v-if="channelFetchBusy" :size="16" class="animate-spin" />
           <Download v-else :size="16" />
-        </button>
+        </Button>
       </div>
       <p class="mt-1 text-xs text-zinc-500">
         {{ t('settingsExtra.storageDynamicHint') }}
@@ -420,8 +428,9 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           :key="channel.channelId"
           class="rounded-lg border border-white/5 bg-inset"
         >
-          <button
-            class="flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-start"
+          <Button
+            variant="outline"
+            class="flex h-auto w-full items-center justify-start gap-3 px-3 py-2 text-start whitespace-normal"
             type="button"
             @click="expandedChannels[channel.channelId] = !expandedChannels[channel.channelId]"
           >
@@ -444,16 +453,16 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
               class="shrink-0 text-zinc-500 transition-transform"
               :class="expandedChannels[channel.channelId] ? 'rotate-180' : ''"
             />
-          </button>
+          </Button>
           <div v-if="expandedChannels[channel.channelId]" class="space-y-2 border-t border-white/5 px-3 py-2">
             <div class="flex flex-wrap gap-2">
-              <button
-                class="btn btn-danger cursor-pointer"
+              <Button
+                variant="destructive"
                 type="button"
                 @click="clearChannelCache(channel.channelId, channel.channelName || channel.channelId)"
               >
                 {{ t('settingsExtra.storageClearChannel') }}
-              </button>
+              </Button>
             </div>
             <div
               v-for="item in channel.animations"
@@ -468,9 +477,9 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
                     {{ formatDate(item.lastUsedAt || item.createdAt) }}
                   </p>
                 </div>
-                <button class="btn btn-danger cursor-pointer" type="button" :disabled="!item.cacheKey || item.busy" @click="deleteEntry(item.cacheKey)">
+                <Button variant="destructive" type="button" :disabled="!item.cacheKey || item.busy" @click="deleteEntry(item.cacheKey)">
                   {{ t('common.delete') }}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -484,14 +493,14 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         :label="t('settingsExtra.storageCleanUnused')"
         :hint="t('settingsExtra.storageCleanUnusedHint')"
       >
-        <button
-          class="btn btn-ghost cursor-pointer"
+        <Button
+          variant="outline"
           type="button"
           :disabled="Boolean(busyLabel)"
           @click="cleanTemp"
         >
           {{ t('settingsExtra.storageCleanNow') }}
-        </button>
+        </Button>
       </SettingsRow>
       <SettingsRow :label="t('settingsExtra.storageAutoAbandoned')" :hint="t('settingsExtra.storageAutoAbandonedHint')">
         <ToggleSwitch
@@ -502,12 +511,16 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
       </SettingsRow>
     </div>
 
-    <AppDialog :open="Boolean(confirm)" :title="confirm?.title || ''" @cancel="confirm = null">
-      <p class="text-sm text-zinc-300">{{ confirm?.body }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="confirm = null">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmAction">{{ t('common.confirm') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="Boolean(confirm)"
+      :title="confirm?.title || ''"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.confirm')"
+      destructive
+      @cancel="confirm = null"
+      @confirm="confirmAction"
+    >
+      <p>{{ confirm?.body }}</p>
+    </AppAlertDialog>
   </div>
 </template>

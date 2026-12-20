@@ -44,6 +44,7 @@ import { defineStore } from 'pinia'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useStoryflowScenePlayback } from '../lib/useStoryflowScenePlayback'
 import { useStoryflowProjectAudio } from '../lib/useStoryflowProjectAudio'
+import { studioConfirm } from '../../../lib/studioAlert'
 import { usePlatformStore } from '../../../stores/platform'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import {
@@ -78,6 +79,25 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   function msg(key: MessageKey): string {
     return translate(globalSettings.general.language, key)
+  }
+
+  function confirmLabels() {
+    return {
+      title: msg('common.confirm'),
+      confirmLabel: msg('common.confirm'),
+      cancelLabel: msg('common.cancel'),
+    }
+  }
+
+  async function confirmMessage(descriptionKey: MessageKey, destructive = false): Promise<boolean> {
+    const labels = confirmLabels()
+    return studioConfirm({
+      title: labels.title,
+      description: msg(descriptionKey),
+      confirmLabel: labels.confirmLabel,
+      cancelLabel: labels.cancelLabel,
+      destructive,
+    })
   }
   const doc = ref<StoryflowDocument>(createStoryflowDocument())
   const hydrated = ref(false)
@@ -322,7 +342,6 @@ export const useStoryflowStore = defineStore('storyflow', () => {
 
   async function newProject(): Promise<void> {
     await saveNow()
-    if (hasProjectContent() && !window.confirm(msg('storyflow.newProjectConfirm'))) return
 
     const previousId = doc.value.id
     const previousAssetIds = [...savedAssetIds]
@@ -372,20 +391,17 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     voiceoverSessionActive.value = active
   }
 
-  function canLeaveVoiceoverSession(): boolean {
-    if (!voiceoverSessionActive.value) return true
-    return window.confirm(msg('storyflow.voiceover.leaveWhileRecording'))
-  }
-
-  function setActiveScene(sceneId: string, options?: { seek?: 'start' | 'keep'; skipVoiceoverGuard?: boolean }): void {
-    if (
-      !options?.skipVoiceoverGuard &&
-      sceneId !== doc.value.activeSceneId &&
-      !canLeaveVoiceoverSession()
-    ) {
-      return
+  async function setActiveScene(
+    sceneId: string,
+    options?: { seek?: 'start' | 'keep'; skipVoiceoverGuard?: boolean },
+  ): Promise<void> {
+    if (!options?.skipVoiceoverGuard && sceneId !== doc.value.activeSceneId && voiceoverSessionActive.value) {
+      const ok = await confirmMessage('storyflow.voiceover.leaveWhileRecording')
+      if (!ok) return
+      setVoiceoverSessionActive(false)
+    } else if (sceneId !== doc.value.activeSceneId) {
+      setVoiceoverSessionActive(false)
     }
-    if (sceneId !== doc.value.activeSceneId) setVoiceoverSessionActive(false)
     edit((draft) => {
       if (draft.scenes.some((s) => s.id === sceneId)) draft.activeSceneId = sceneId
     })
@@ -428,18 +444,18 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function setSceneDurationById(
+  async function setSceneDurationById(
     sceneId: string,
     durationSec: number,
     options?: { confirmTrim?: boolean },
-  ): void {
+  ): Promise<void> {
     const sceneRow = doc.value.scenes.find((item) => item.id === sceneId)
     if (!sceneRow) return
     const confirmTrim = options?.confirmTrim ?? true
     if (confirmTrim) {
       const conflicts = sceneDurationConflicts(sceneRow, durationSec)
       if (conflicts.length > 0) {
-        const ok = window.confirm(msg('storyflow.scenes.durationTrimWarning'))
+        const ok = await confirmMessage('storyflow.scenes.durationTrimWarning')
         if (!ok) return
       }
     }
@@ -451,7 +467,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   }
 
   function setActiveSceneDuration(durationSec: number): void {
-    setSceneDurationById(doc.value.activeSceneId, durationSec)
+    void setSceneDurationById(doc.value.activeSceneId, durationSec)
   }
 
   function patchSceneTransition(
@@ -916,8 +932,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function clearNarrationClip(clipId: string): void {
-    if (!window.confirm(msg('storyflow.voiceover.deleteConfirm'))) return
+  async function clearNarrationClip(clipId: string): Promise<void> {
+    if (!(await confirmMessage('storyflow.voiceover.deleteConfirm', true))) return
     edit((draft) => {
       if (!draft.narrationClips) return
       draft.narrationClips = draft.narrationClips.filter((item) => item.id !== clipId)
@@ -934,8 +950,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     focusedSceneVoiceoverId.value = null
   }
 
-  function clearContinuousVoiceover(): void {
-    if (!window.confirm(msg('storyflow.voiceover.deleteConfirm'))) return
+  async function clearContinuousVoiceover(): Promise<void> {
+    if (!(await confirmMessage('storyflow.voiceover.deleteConfirm', true))) return
     patchContinuousVoiceover(null)
   }
 
@@ -952,7 +968,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     mime?: string,
   ): Promise<void> {
     try {
-      if (doc.value.backgroundMusic?.assetId && !window.confirm(msg('storyflow.music.replaceConfirm'))) return
+      if (doc.value.backgroundMusic?.assetId && !(await confirmMessage('storyflow.music.replaceConfirm'))) return
       const record = await audioAssetStore.storeAudioBlob(blob, name, doc.value.id, source, mime)
       const base = sanitizeBackgroundMusic(defaultBackgroundMusic(record.id, source, name), record.durationSec)
       patchBackgroundMusic(base)
@@ -971,8 +987,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function clearBackgroundMusic(): void {
-    if (!window.confirm(msg('storyflow.music.deleteConfirm'))) return
+  async function clearBackgroundMusic(): Promise<void> {
+    if (!(await confirmMessage('storyflow.music.deleteConfirm', true))) return
     patchBackgroundMusic(null)
   }
 
@@ -984,14 +1000,14 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     const index = doc.value.scenes.findIndex((item) => item.id === doc.value.activeSceneId)
     if (index <= 0) return
     const prev = doc.value.scenes[index - 1]!
-    setActiveScene(prev.id, { seek: 'start' })
+    void setActiveScene(prev.id, { seek: 'start' })
   }
 
   function seekToNextScene(): void {
     const index = doc.value.scenes.findIndex((item) => item.id === doc.value.activeSceneId)
     if (index < 0 || index >= doc.value.scenes.length - 1) return
     const next = doc.value.scenes[index + 1]!
-    setActiveScene(next.id, { seek: 'start' })
+    void setActiveScene(next.id, { seek: 'start' })
   }
 
   function audioAssetForId(assetId: string | null | undefined): StoredStoryflowAudioAsset | null {
@@ -1026,6 +1042,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     setName,
     setExportAspectRatio,
     setExportResolution,
+    hasProjectContent,
     newProject,
     setActiveScene,
     seekSceneLocal,

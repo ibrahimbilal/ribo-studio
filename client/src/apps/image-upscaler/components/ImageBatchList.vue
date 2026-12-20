@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { formatBytes } from '@shared/imageUpscaler'
-import { Download, Info, Trash2 } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { Download, ImageUpscale, Info, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
-import AppCheckbox from '../../../components/ui/AppCheckbox.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
+import AppDialog from '../../../components/studio/AppDialog.vue'
+import StudioInput from '../../../components/studio/StudioInput.vue'
 import { useI18n } from '../../../i18n'
 import { audioFormatLabel } from '../../../lib/media'
 import { bulkRenameNames } from '../../frame-screensaver/lib/bulkProjectNames'
@@ -260,28 +264,35 @@ async function confirmDeleteAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('upscaler.batch.section') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="destructive"
+        class="px-2 !bg-transparent"
+        size="lg"
         type="button"
         :disabled="store.items.length === 0 || store.processing"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
-      <p v-if="store.items.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('upscaler.batch.empty') }}
-      </p>
+      <AppEmptyState
+        v-if="store.items.length === 0"
+        class="px-2 py-6"
+        :title="t('upscaler.batch.emptyTitle')"
+        :text="t('upscaler.batch.emptyDescription')"
+      >
+        <template #icon><ImageUpscale :size="16" /></template>
+      </AppEmptyState>
 
       <article
         v-for="item in store.items"
         :key="item.localId"
         class="relative cursor-pointer rounded-lg border bg-inset p-2 transition-opacity"
         :class="[
-          item.localId === store.selectedId ? 'border-zinc-200' : 'border-zinc-800',
+          item.localId === store.selectedId ? 'border-brand' : 'border-line',
           downloaded(item) ? 'opacity-50' : 'opacity-100',
           cardSelectedIds.includes(item.localId) ? 'ring-1 ring-inset ring-brand/40' : '',
         ]"
@@ -317,7 +328,9 @@ async function confirmDeleteAll() {
         <p v-if="item.error" class="mt-2 text-xs text-red-300">{{ item.error }}</p>
 
         <div class="mt-2 flex items-center" @click.stop>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             class="icon-action"
             :class="sourceIconClass(sourceState(item))"
             type="button"
@@ -328,9 +341,11 @@ async function confirmDeleteAll() {
             @blur="hideSourceInfo"
           >
             <Info :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="item.status === 'completed'"
+            variant="ghost"
+            size="icon"
             class="icon-action"
             type="button"
             :aria-label="t('upscaler.batch.ariaDownload')"
@@ -338,8 +353,10 @@ async function confirmDeleteAll() {
             @click="store.downloadItem(item.localId)"
           >
             <Download :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             class="icon-action icon-action--danger ms-auto"
             type="button"
             :aria-label="t('upscaler.batch.ariaRemove')"
@@ -348,21 +365,22 @@ async function confirmDeleteAll() {
             @click="openRemoveDialog([item.localId])"
           >
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>
 
-    <div class="shrink-0 border-t border-zinc-800 p-3">
-      <button
-        class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+    <div class="shrink-0 border-t border-line p-3">
+      <Button
+        variant="ghost"
+        class="w-full disabled:opacity-40"
         type="button"
         :disabled="store.downloadableCount === 0"
         @click="store.downloadZip()"
       >
         <Download :size="16" />
         {{ t('upscaler.batch.downloadAll') }}
-      </button>
+      </Button>
     </div>
 
     <ImageBatchContextMenu
@@ -392,7 +410,7 @@ async function confirmDeleteAll() {
     <Teleport to="body">
       <div
         v-if="infoTip && infoItem"
-        class="pointer-events-none fixed z-50 w-56 rounded-md border border-zinc-800 bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
+        class="pointer-events-none fixed z-50 w-56 rounded-md border border-line bg-elevated p-2 text-xs text-zinc-200 shadow-[var(--shadow-overlay)]"
         :style="{
           left: `${infoTip.x}px`,
           top: `${infoTip.y}px`,
@@ -417,23 +435,27 @@ async function confirmDeleteAll() {
     >
       <label class="block">
         <span class="section-label mb-1 block">{{ t('upscaler.batch.name') }}</span>
-        <input v-model="renameValue" class="field text-sm" type="text" maxlength="80" @keydown.enter.prevent="confirmRename" />
+        <StudioInput v-model="renameValue" class="w-full min-w-0" maxlength="80" @keydown.enter.prevent="confirmRename" />
       </label>
       <p v-if="renameTargetIds.length > 1" class="mt-2 text-xs text-zinc-400">
         {{ t('upscaler.batch.renameBulkHint', { example: bulkRenameNames(renameValue || 'Name', 2)[1] ?? 'Name (2)' }) }}
       </p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRename">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="confirmRename">{{ t('common.save') }}</button>
+        <Button variant="ghost" type="button" @click="closeRename">{{ t('common.cancel') }}</Button>
+        <Button type="button" @click="confirmRename">{{ t('common.save') }}</Button>
       </template>
     </AppDialog>
 
-    <AppDialog
+    <AppAlertDialog
       :open="removeTargetIds.length > 0"
       :title="removeTargetIds.length > 1 ? t('upscaler.batch.removeTitleMany') : t('upscaler.batch.removeTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.remove')"
+      destructive
       @cancel="closeRemove"
+      @confirm="confirmRemove"
     >
-      <p class="text-sm text-zinc-300">
+      <p class="text-sm text-muted-foreground">
         <template v-if="removeDialogSingle">
           {{ t('upscaler.batch.removeBody', { name: removeDialogSingle.name }) }}
         </template>
@@ -441,18 +463,18 @@ async function confirmDeleteAll() {
           {{ t('upscaler.batch.removeBodyMany', { n: removeTargetIds.length }) }}
         </template>
       </p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRemove">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmRemove">{{ t('common.remove') }}</button>
-      </template>
-    </AppDialog>
+    </AppAlertDialog>
 
-    <AppDialog :open="deleteAllOpen" :title="t('upscaler.batch.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('upscaler.batch.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('upscaler.batch.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('upscaler.batch.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </section>
 </template>

@@ -4,12 +4,12 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 
 ## Platform
 
-- Multi-app shell with sidebar, header, notifications, renderer health, New project — `App.vue`, `components/layout/`, `stores/platform.ts`.
+- Multi-app shell with labeled (collapsible) sidebar, header breadcrumb, notifications, renderer health, New project — `App.vue`, `components/layout/`, `stores/platform.ts` (`sidebarCollapsed` persisted as `vf-sidebar-collapsed`).
 - Header theme toggle — flips resolved light/dark via `patchAppearance` (System still in Appearance settings) — `AppThemeToggle.vue`.
 - **Global Settings** — fixed icon-rail sidebar Settings button opens a category modal (General, Appearance, Performance, Storage & Cache, Export, Integrations, Backup & Restore, About) and restores the last-visited category. Schema `shared/globalSettings.ts` (v2 + appearance); client `stores/globalSettings.ts` + `localStorage`; server-enforced prefs `GET/PUT /api/global-settings` → `server/tmp/global-settings.json`. General includes interface **Language** (`general.language` / `APP_LANGUAGES` in `shared/globalSettings.ts`; applied via `client/src/lib/locale.ts` → `html[lang]` + `dir` for RTL). Client i18n in `client/src/i18n/` (`useI18n` / `messages/*` modules + locale overlays) covers Global Settings, shell/dashboard, and all app editors (Ranking, Image Motion, Screensaver, Thumbnails, Upscaler, Looper) for en/zh/hi/es/ar/fr/bn/pt/ru/ur/id/de/ja; missing overlay keys fall back to English. Shell/settings chrome uses logical CSS (`ms`/`me`/`ps`/`pe`/`start`/`end`/`border-e`) so ar/ur mirror correctly. Appearance (theme/accent/density/UI animations) is chrome-only via `client/src/lib/appearance.ts` + `index.html` boot script. Integrations: shared YouTube channel registry (`subscribeAnimationChannelPreference.ts`), public metadata lookup, external engine status. Backup envelope `shared/settingsBackup.ts` (no secrets/media). Storage overview `GET /api/storage/overview`; system info `GET /api/system/info` (+ `enginePaths`); open local folders `POST /api/system/open-path` (verified temp/cache only). Subscribe Animation cache inventory/clear/retention in Storage panel. Encoding method (`screensaver.encoder`) is shared by Screensaver and both Shorts apps.
 - Last-visited **settings inspector tabs** are remembered per app (Ranking, Image Motion, Screensaver, Thumbnails, Looper) and Global Settings via `client/src/lib/settingsTabMemory.ts` / `usePersistedSettingsTab` (`localStorage` keys `ribo-settings-tab:*`). Desktop uses icon rails (`AppSettingsTabs` `variant="rail"`) outside the settings panel; smaller breakpoints keep the in-panel bar.
 - Header temp-storage control — shows `server/tmp/` size (MB/GB, 2 decimals) and clears disposable temp on click; keeps subscribe-animation-cache — `AppTempStorageButton.vue`, `GET/POST /api/storage/temp*`.
-- Dashboard cards from `navItems` — `client/src/app/navigation.ts`, `views/`.
+- Dashboard hero, brand-tinted banner, and tool cards from `navItems` — `client/src/app/navigation.ts`, `views/DashboardView.vue`.
 - Shared export notifications / cancel / download / clear all — `AppNotifications.vue`, `renderNotifications.ts`, `managedExportJobs.ts`, `platform.clearAllNotifications` (honors Global Settings notification prefs).
 - Reload recovery for active FFmpeg jobs — `persistedRenderJobs.ts`, `resumePersistedRenderJobs.ts`, `GET /api/jobs/active`.
 
@@ -17,12 +17,12 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 
 - Up to 30 clips (local or link title-only); reorder, trim, rank colors, play-at-end, delete all — `stores/project.ts`, `ClipSidebar.vue`, `SelectedClipPanel.vue`.
 - Banner word spans + presets — `StylePanel.vue`, `lib/presets.ts`, `lib/title.ts`.
-- Canvas overlay preview + MP4 export — `PreviewStage.vue`, `usePlayback.ts`, `drawOverlay.ts`, `exportJob.ts`, `server/src/render.ts`.
+- Fitted canvas preview (no CSS scale) + MP4 export — `PreviewStage.vue`, `useFittedPreviewFrame.ts`, `drawPreviewVideo.ts`, `usePlayback.ts`, `drawOverlay.ts`, `exportJob.ts`, `server/src/render.ts`.
 - Links never download video (`canDownload: false`).
 
 ## Shorts — Image Motion
 
-- Still images → pan motion + transitions + optional music — `apps/image-motion-shorts/`, `shared/imageMotion*.ts`, `renderImageMotion.ts`.
+- Still images → pan motion + transitions + optional music — `apps/image-motion-shorts/`, `shared/imageMotion*.ts`, `renderImageMotion.ts`. Preview canvas is fitted without CSS scale (`ImageMotionPreview.vue`, `useFittedPreviewFrame.ts`).
 - Mode toggle with Ranking on `/shorts` — `ShortsModeBar.vue`, `RankingVideosView.vue`.
 
 ## Screensaver

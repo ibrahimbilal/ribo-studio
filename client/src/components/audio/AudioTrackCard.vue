@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { CircleCheck, CircleX, LoaderCircle, Pause, Play, TriangleAlert, Zap } from '@lucide/vue'
+import { CircleCheck, CircleX, LoaderCircle, Pause, Play, TriangleAlert, Zap } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import type { AudioTrackCardStatus } from '../../lib/audioTrackCardStatus'
 import AudioFormatBadge from './AudioFormatBadge.vue'
+import { Button } from '@/components/shadcn/button'
 
 const props = withDefaults(
   defineProps<{
@@ -76,7 +77,7 @@ const progressWidth = computed(() => {
 const cardClass = computed(() => ({
   'border-brand ring-1 ring-brand/40': props.playing,
   'border-zinc-300': props.selected && !props.playing,
-  'border-zinc-800': !props.selected && !props.playing,
+  'border-line': !props.selected && !props.playing,
 }))
 </script>
 
@@ -89,8 +90,10 @@ const cardClass = computed(() => ({
     <div class="flex items-stretch gap-2 p-2">
       <slot name="leading" />
 
-      <button
+      <Button
         v-if="showPlay"
+        variant="ghost"
+        size="icon"
         type="button"
         class="audio-track-card__play shrink-0"
         :class="{ 'audio-track-card__play--active': playing }"
@@ -101,7 +104,7 @@ const cardClass = computed(() => ({
       >
         <Pause v-if="playing" :size="18" class="shrink-0" aria-hidden="true" />
         <Play v-else :size="18" class="shrink-0" aria-hidden="true" />
-      </button>
+      </Button>
       <slot v-else name="play" />
 
       <div class="min-w-0 flex-1">
@@ -175,7 +178,7 @@ const cardClass = computed(() => ({
         </div>
         <slot name="below-meta" />
         <p v-if="errorMessage" class="mt-0.5 text-xs text-amber-200">{{ errorMessage }}</p>
-        <div v-if="$slots.body" class="mt-3 space-y-3 border-t border-zinc-800/80 pt-3">
+        <div v-if="$slots.body" class="mt-3 space-y-3 border-t border-line/80 pt-3">
           <slot name="body" />
         </div>
       </div>

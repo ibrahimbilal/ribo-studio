@@ -37,7 +37,6 @@ self.onmessage = async (event: MessageEvent<ExportComposeRequest & { bitmap: Ima
     }
     paintComposition(ctx, baked, bitmap, bitmap.width, bitmap.height, composition, {
       flatten: true,
-      checker: false,
       frame,
     })
     bitmap.close()

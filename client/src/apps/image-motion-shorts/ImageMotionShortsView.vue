@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { Image as ImageIcon, MonitorPlay, SlidersHorizontal } from '@lucide/vue'
+import { Image as ImageIcon, MonitorPlay, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import type { Component } from 'vue'
-import AppStudioExportBar from '../../components/ui/AppStudioExportBar.vue'
+import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import ImageMediaLibrary from './components/ImageMediaLibrary.vue'
 import ImageMotionExportAction from './components/ImageMotionExportAction.vue'
-import ImageMotionExportDetails from './components/ImageMotionExportDetails.vue'
 import ImageMotionPreview from './components/ImageMotionPreview.vue'
 import ImageMotionSettings from './components/ImageMotionSettings.vue'
 import ImageMotionTimeline from './components/ImageMotionTimeline.vue'
@@ -68,16 +67,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3">
+  <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
     <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
 
-    <div class="flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
-      <div class="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-cols-[320px_minmax(0,1fr)_360px]">
-        <div class="studio-panel min-h-0 overflow-hidden xl:flex" :class="tab === 'source' ? 'flex' : 'hidden'">
+    <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+      <div class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
+        <div class="studio-panel min-h-0 overflow-hidden xl:flex border-white/5 xl:border-e" :class="tab === 'source' ? 'flex' : 'hidden'">
           <ImageMediaLibrary class="h-full w-full" />
         </div>
 
-        <div class="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden" :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'">
+        <div class="flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e" :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'">
           <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
             <ImageMotionPreview class="h-full w-full" />
           </div>
@@ -90,9 +89,6 @@ onBeforeUnmount(() => {
         <div class="studio-panel flex min-h-0 flex-col overflow-hidden xl:flex" :class="tab === 'settings' ? 'flex' : 'hidden'">
           <ImageMotionSettings v-model="inspector" :inspector-tabs="inspectorTabs" class="min-h-0 flex-1" />
         </div>
-      </div>
-      <div class="hidden xl:contents">
-        <ImageMotionExportDetails />
       </div>
     </div>
 

@@ -587,7 +587,6 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   async function newProject() {
-    if (clips.value.length > 0 && !window.confirm(msg('ranking.toast.newProjectConfirm'))) return
     for (const clip of clips.value) {
       if (clip.objectUrl) URL.revokeObjectURL(clip.objectUrl)
     }

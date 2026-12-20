@@ -1,4 +1,5 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed } from 'vue'
 import { ACCENT_PALETTES } from '@shared/appearanceTokens'
 import type { AccentColorId, InterfaceDensity, ThemePreference } from '@shared/globalSettings'
@@ -53,11 +54,12 @@ function setDensity(density: InterfaceDensity): void {
         role="radiogroup"
         :aria-label="t('appearance.theme')"
       >
-        <button
+        <Button
           v-for="item in themes"
           :key="item.id"
+          variant="ghost"
           type="button"
-          class="flex cursor-pointer flex-col gap-1 rounded-[0.55rem] border border-line bg-inset p-[0.45rem] text-start"
+          class="flex h-auto flex-col justify-start gap-1 rounded-[0.55rem] border border-line bg-inset p-[0.45rem] text-start whitespace-normal"
           :class="
             store.appearance.theme === item.id
               ? 'border-brand shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-brand)_40%,transparent)]'
@@ -68,23 +70,25 @@ function setDensity(density: InterfaceDensity): void {
           @click="setTheme(item.id)"
         >
           <span
-            class="block h-9 rounded-[0.35rem] border border-line"
+            class="block w-full h-9 rounded-[0.35rem] border border-line"
             :class="themePreviewClass[item.id]"
             aria-hidden="true"
           />
           <span class="text-xs font-[650] text-ink">{{ item.label }}</span>
           <span class="text-[0.65rem] text-faint">{{ item.hint }}</span>
-        </button>
+        </Button>
       </div>
     </SettingsRow>
 
     <SettingsRow :label="t('appearance.accent')" :hint="t('appearance.accentHint')">
       <div class="flex flex-wrap justify-end gap-[0.4rem]" role="list">
-        <button
+        <Button
           v-for="swatch in ACCENT_PALETTES"
           :key="swatch.id"
+          variant="ghost"
+          size="icon"
           type="button"
-          class="size-[1.55rem] cursor-pointer rounded-full border-2 bg-[var(--swatch,var(--color-brand))]"
+          class="size-[1.55rem] rounded-full border-2 bg-[var(--swatch,var(--color-brand))] p-0 hover:bg-[var(--swatch,var(--color-brand))]"
           :class="
             store.appearance.accent === swatch.id
               ? 'border-ink shadow-[0_0_0_2px_var(--color-elevated),0_0_0_4px_var(--swatch,var(--color-brand))]'
@@ -100,17 +104,16 @@ function setDensity(density: InterfaceDensity): void {
     </SettingsRow>
 
     <SettingsRow :label="t('appearance.density')" :hint="t('appearance.densityHint')">
-      <div class="flex flex-wrap gap-2">
-        <button
+      <div class="flex flex-wrap gap-1">
+        <Button
           v-for="item in densities"
           :key="item.id"
           type="button"
-          class="btn cursor-pointer"
-          :class="store.appearance.density === item.id ? 'btn-primary' : 'btn-ghost'"
+          :variant="store.appearance.density === item.id ? 'default' : 'outline'"
           @click="setDensity(item.id)"
         >
           {{ item.label }}
-        </button>
+        </Button>
       </div>
     </SettingsRow>
 
@@ -127,9 +130,9 @@ function setDensity(density: InterfaceDensity): void {
     </SettingsRow>
 
     <div class="mt-4">
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resetAppearance()">
+      <Button variant="outline" size="lg" type="button" @click="store.resetAppearance()">
         {{ t('appearance.reset') }}
-      </button>
+      </Button>
     </div>
   </div>
 </template>

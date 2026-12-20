@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as api from '../lib/api'
+import { resolveMainSidebarOpen } from '../lib/mainSidebarState'
 import { cancelTrackedRender } from '../lib/renderJobTracking'
 import type { RenderAppId } from '../lib/renderNotifications'
 
@@ -41,20 +42,10 @@ function clampProgress(value: number): number {
   return Math.min(1, Math.max(0, value))
 }
 
-const SIDEBAR_KEY = 'vf-sidebar-collapsed'
-
-function readCollapsed(): boolean {
-  try {
-    return localStorage.getItem(SIDEBAR_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 export const usePlatformStore = defineStore('platform', () => {
   const serverOnline = ref(false)
   const toasts = ref<{ id: string; text: string; tone: 'info' | 'error' | 'success' }[]>([])
-  const sidebarCollapsed = ref(readCollapsed())
+  const sidebarCollapsed = ref(!resolveMainSidebarOpen(typeof window !== 'undefined' ? window.location.pathname : '/'))
   const mobileNavOpen = ref(false)
   const renderNotifications = ref<RenderReadyNotification[]>([])
   const activeRenderJobs = ref<ActiveRenderJob[]>([])
@@ -229,13 +220,12 @@ export const usePlatformStore = defineStore('platform', () => {
     toasts.value = toasts.value.filter((item) => item.id !== id)
   }
 
+  function syncMainSidebarOpen(open: boolean) {
+    sidebarCollapsed.value = !open
+  }
+
   function setSidebarCollapsed(value: boolean) {
-    sidebarCollapsed.value = value
-    try {
-      localStorage.setItem(SIDEBAR_KEY, value ? '1' : '0')
-    } catch {
-      // ignore
-    }
+    syncMainSidebarOpen(!value)
   }
 
   function toggleSidebarCollapsed() {
@@ -277,6 +267,7 @@ export const usePlatformStore = defineStore('platform', () => {
     clearRenderQueues,
     toast,
     dismissToast,
+    syncMainSidebarOpen,
     setSidebarCollapsed,
     toggleSidebarCollapsed,
     openMobileNav,

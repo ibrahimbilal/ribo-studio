@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { Minus, Plus, Trash2 } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { Minus, Music2, Plus, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../../components/studio/AppEmptyState.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AudioTrackCard from '../../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../../components/FileDropZone.vue'
 import { exclusiveAudioPreview } from '../../../../composables/useExclusiveAudioPreview'
 import { useI18n } from '../../../../i18n'
+import { studioConfirm } from '../../../../lib/studioAlert'
 import {
   archiveSoundEffectLibrary,
   listSoundEffectLibrary,
@@ -123,7 +126,14 @@ async function removeEntry(id: string) {
     window.alert(t(S('settings.soundEffects.libraryInUse'), { count: refs }))
     return
   }
-  if (!window.confirm(t(S('settings.soundEffects.libraryDeleteConfirm')))) return
+  const ok = await studioConfirm({
+    title: t('common.confirm'),
+    description: t(S('settings.soundEffects.libraryDeleteConfirm')),
+    confirmLabel: t('common.confirm'),
+    cancelLabel: t('common.cancel'),
+    destructive: true,
+  })
+  if (!ok) return
   try {
     await archiveSoundEffectLibrary(id)
     entries.value = entries.value.filter((row) => row.id !== id)
@@ -178,9 +188,14 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-3">
     <p v-if="loading" class="text-xs text-zinc-500">{{ t('common.loading') }}</p>
-    <p v-else-if="entries.length === 0" class="text-xs text-zinc-500">
-      {{ t(S('settings.soundEffects.libraryEmptyList')) }}
-    </p>
+    <AppEmptyState
+      v-else-if="entries.length === 0"
+      class="py-2"
+      :title="t(S('settings.soundEffects.libraryEmptyListTitle'))"
+      :text="t(S('settings.soundEffects.libraryEmptyListDescription'))"
+    >
+      <template #icon><Music2 :size="16" /></template>
+    </AppEmptyState>
     <div v-else class="max-h-94 space-y-4 overflow-y-auto pr-1">
       <section v-for="group in groupedEntries" :key="group.category" class="space-y-2">
         <h4 class="section-label text-zinc-400">{{ group.category }}</h4>
@@ -204,19 +219,23 @@ onBeforeUnmount(() => {
             >
               <template #trailing>
                 <div class="flex items-center gap-0.5">
-                  <button
+                  <Button
                     v-if="isInProject(entry)"
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     class="icon-action"
                     :aria-label="t(S('settings.soundEffects.libraryRemoveFromProject'))"
                     :title="t(S('settings.soundEffects.libraryRemoveFromProject'))"
                     @click="removeFromProject(entry)"
                   >
                     <Minus :size="16" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     v-else
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     class="icon-action"
                     :aria-label="t(S('settings.soundEffects.libraryAddToProject'))"
                     :title="t(S('settings.soundEffects.libraryAddToProject'))"
@@ -224,17 +243,19 @@ onBeforeUnmount(() => {
                     @click="addToProject(entry)"
                   >
                     <Plus :size="16" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     v-if="!isBuiltinSoundEffectId(entry.id)"
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     class="icon-action icon-action--danger"
                     :aria-label="t(S('settings.soundEffects.remove'))"
                     :title="t(S('settings.soundEffects.remove'))"
                     @click="removeEntry(entry.id)"
                   >
                     <Trash2 :size="16" />
-                  </button>
+                  </Button>
                 </div>
               </template>
             </AudioTrackCard>

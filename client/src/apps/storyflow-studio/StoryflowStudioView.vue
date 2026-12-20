@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@lucide/vue'
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
+import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@/lib/riboIcons'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from 'vue'
+import { Button } from '@/components/shadcn/button'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import { useI18n } from '../../i18n'
 import StoryflowAssetPanel from './components/StoryflowAssetPanel.vue'
@@ -25,6 +27,7 @@ import { STORYFLOW_ASPECT_RATIOS, storyflowAspectRatioFromExport } from '@shared
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
+type StoryflowInspectorTab = (typeof STORYFLOW_INSPECTOR_TABS)[number]
 
 const store = useStoryflowStore()
 const storyflowContextMenuRegistry = createStoryflowContextMenuDismissRegistry()
@@ -40,13 +43,13 @@ const exportAspectRatio = computed(() => storyflowAspectRatioFromExport(store.do
 const aspectRatioOptions = STORYFLOW_ASPECT_RATIOS
 
 const inspectorTabs = computed(() => {
-  const items = [
-    { id: 'scene' as const, label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
-    { id: 'element' as const, label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
-    { id: 'voiceover' as const, label: t('storyflow.settings.tabVoiceover'), icon: Mic },
+  const items: Array<{ id: StoryflowInspectorTab; label: string; icon: Component }> = [
+    { id: 'scene', label: t('storyflow.settings.tabScene'), icon: PanelsTopLeft },
+    { id: 'element', label: t('storyflow.settings.tabElement'), icon: SlidersHorizontal },
+    { id: 'voiceover', label: t('storyflow.settings.tabVoiceover'), icon: Mic },
   ]
   if (hasBackgroundMusic.value) {
-    items.push({ id: 'music' as const, label: t('storyflow.settings.tabMusic'), icon: Music2 })
+    items.push({ id: 'music', label: t('storyflow.settings.tabMusic'), icon: Music2 })
   }
   return items
 })
@@ -65,7 +68,7 @@ const tabs = computed(() => [
   { id: 'preview' as const, label: t('storyflow.tabPreview'), icon: MonitorPlay },
   { id: 'settings' as const, label: t('storyflow.tabSettings'), icon: SlidersHorizontal },
 ])
-provide('storyflowFocusInspector', (inspectorTab: (typeof STORYFLOW_INSPECTOR_TABS)[number]) => {
+provide('storyflowFocusInspector', (inspectorTab: StoryflowInspectorTab) => {
   inspector.value = inspectorTab
   tab.value = 'settings'
 })
@@ -84,34 +87,33 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
       <AppMobileTabs v-model="tab" :items="tabs" />
 
       <aside
-        class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
+        class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
         :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
       >
         <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+          <div class="shrink-0 space-y-3 border-b border-line p-4">
             <label class="block">
               <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-              <input
-                class="field text-sm font-semibold"
+              <StudioInput
+                :model-value="store.doc.name"
+                class="w-full min-w-0 font-semibold"
                 maxlength="80"
-                type="text"
-                :value="store.doc.name"
-                @input="store.setName(($event.target as HTMLInputElement).value)"
+                @update:model-value="store.setName(String($event))"
               />
             </label>
             <div>
               <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button
+              <div class="grid grid-cols-5 gap-1">
+                <Button
                   v-for="option in aspectRatioOptions"
                   :key="option.id"
                   type="button"
-                  class="btn flex cursor-pointer flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
-                  :class="exportAspectRatio === option.id ? 'btn-primary' : 'btn-ghost'"
+                  class="h-auto min-h-0 flex flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
+                  :variant="exportAspectRatio === option.id ? 'default' : 'ghost'"
                   :aria-pressed="exportAspectRatio === option.id"
                   :aria-label="option.id"
                   :title="option.id"
@@ -119,30 +121,30 @@ onBeforeUnmount(() => {
                 >
                   <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
                   <span>{{ option.id }}</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
           <StoryflowAssetPanel />
           <StoryflowSceneList />
         </div>
-        <div class="shrink-0 border-t border-zinc-800 p-3">
+        <div class="shrink-0 border-t border-line p-3">
           <StoryflowExportAction @export="exportOpen = true" />
         </div>
       </aside>
 
       <div
-        class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
         :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
       >
-        <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
+        <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
           <StoryflowEditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
         </div>
         <StoryflowTimeline />
       </div>
 
       <aside
-        class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
+        class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s"
         :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
       >
         <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />

@@ -142,7 +142,7 @@ export const settingsExtra = {
     'Downloads a versioned JSON backup of preferences. API keys, projects, media, and caches are never included.',
   backupExportJson: 'Export Settings JSON',
   backupDropFile: 'Drop a settings JSON file here',
-  backupChooseFile: 'Choose File',
+  backupChooseFile: 'or click to choose a .json file',
   backupImportPreview: 'Import preview',
   backupCreated: 'Created',
   backupSourceVersion: 'Source version',

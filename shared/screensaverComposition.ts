@@ -126,6 +126,21 @@ export function compositionForFit(
   }
 }
 
+/** Initial editor background for a newly uploaded still image (checker preview, transparent export when supported). */
+export function compositionForImageUpload(
+  fit: ScreensaverFit,
+  sourceWidth: number,
+  sourceHeight: number,
+  outputWidth: number,
+  outputHeight: number,
+  backgroundColor = '#000000',
+): ScreensaverComposition {
+  return {
+    ...compositionForFit(fit, sourceWidth, sourceHeight, outputWidth, outputHeight, backgroundColor),
+    background: { mode: 'transparent', color: backgroundColor, blur: 100 },
+  }
+}
+
 export function aspectRatio(aspect: CropAspect, sourceWidth: number, sourceHeight: number, customW: number, customH: number): number | null {
   if (aspect === 'free') return null
   if (aspect === 'original') return sourceWidth > 0 && sourceHeight > 0 ? sourceWidth / sourceHeight : null

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ImagePlus } from '@lucide/vue'
+import { ImagePlus } from '@/lib/riboIcons'
+import { Button } from '@/components/shadcn/button'
 
 defineProps<{
   disabled?: boolean
@@ -11,8 +12,9 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <button
-    class="btn btn-ghost cursor-pointer px-2"
+  <Button
+    variant="ghost"
+    size="icon"
     type="button"
     aria-label="Create Thumbnail"
     title="Create Thumbnail"
@@ -20,5 +22,5 @@ const emit = defineEmits<{
     @click="emit('create')"
   >
     <ImagePlus :size="18" />
-  </button>
+  </Button>
 </template>

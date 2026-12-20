@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import type { Component } from 'vue'
 import { computed } from 'vue'
 import { OUTPUTS, FRAME_RATES } from '@shared/frame'
@@ -7,7 +8,11 @@ import AdvancedAudioControls from '../../../components/audio/AdvancedAudioContro
 import AudioFileField from '../../../components/audio/AudioFileField.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
-import AppSettingsTabs from '../../../components/ui/AppSettingsTabs.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
+import AppSettingsTabs from '../../../components/studio/AppSettingsTabs.vue'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
+import { ImagePlay } from '@/lib/riboIcons'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import { useI18n } from '../../../i18n'
 import { useImageMotionStore } from '../stores/imageMotion'
@@ -39,89 +44,124 @@ const start = computed({
   get: () => Math.round((motion.value?.startPosition ?? 0) * 100),
   set: (value: number) => store.patchSelectedMotion({ startPosition: value / 100 }),
 })
+
+const motionModeOptions = computed(() => [
+  { value: 'full', label: t('imageMotion.settings.modeFull') },
+  { value: 'slow', label: t('imageMotion.settings.modeSlow') },
+])
+const motionDirectionOptions = computed(() => [
+  { value: 'rtl', label: t('imageMotion.settings.directionRtl') },
+  { value: 'ltr', label: t('imageMotion.settings.directionLtr') },
+])
+const motionEasingOptions = computed(() => [
+  { value: 'linear', label: t('imageMotion.settings.easingLinear') },
+  { value: 'easeInOut', label: t('imageMotion.settings.easingEaseInOut') },
+  { value: 'easeIn', label: t('imageMotion.settings.easingEaseIn') },
+  { value: 'easeOut', label: t('imageMotion.settings.easingEaseOut') },
+])
+const transitionTypeOptions = computed(() => [
+  { value: 'cut', label: t('imageMotion.settings.transitionCut') },
+  { value: 'fade', label: t('imageMotion.settings.transitionFade') },
+])
+const outputResolutionOptions = computed(() =>
+  OUTPUTS.map((out) => ({ value: `${out.width}x${out.height}`, label: out.label })),
+)
+const outputFpsOptions = computed(() =>
+  FRAME_RATES.map((fps) => ({
+    value: String(fps),
+    label: t('imageMotion.settings.fpsSuffix', { fps }),
+  })),
+)
+const videoResolutionKey = computed(
+  () => `${store.video.width}x${store.video.height}`,
+)
+
+function onOutputResolutionKey(key: string) {
+  const [w, h] = key.split('x').map(Number)
+  if (w && h) store.setResolution(w, h)
+}
 </script>
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="shrink-0 border-b border-zinc-800 px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
-      <h2 class="text-sm font-bold text-zinc-100">{{ t('imageMotion.settings.title') }}</h2>
+    <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
+      <h2 class="text-sm font-bold text-ink">{{ t('imageMotion.settings.title') }}</h2>
       <AppSettingsTabs v-model="tab" :items="inspectorTabs" variant="bar" />
     </div>
     <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
       <Transition name="settings-pane" mode="out-in">
         <div :key="tab">
-          <div v-if="tab === 'motion' && !selectedSegment" class="px-4 py-8 text-center text-sm text-zinc-500">
-            {{ t('imageMotion.settings.selectImageHint') }}
-          </div>
+          <AppEmptyState
+            v-if="tab === 'motion' && !selectedSegment"
+            class="px-4 py-6"
+            :title="t('imageMotion.settings.selectImageTitle')"
+            :text="t('imageMotion.settings.selectImageDescription')"
+          >
+            <template #icon><ImagePlay :size="16" /></template>
+          </AppEmptyState>
           <template v-else-if="tab === 'motion' && motion">
             <SettingsAccordion :title="t('imageMotion.settings.motion')" open>
               <div class="space-y-3">
                 <label class="block">
                   <span class="section-label mb-1 block">{{ t('imageMotion.settings.mode') }}</span>
-                  <select
-                    class="field w-full"
-                    :value="motion.mode"
-                    @change="store.patchSelectedMotion({ mode: ($event.target as HTMLSelectElement).value as 'full' | 'slow' })"
-                  >
-                    <option value="full">{{ t('imageMotion.settings.modeFull') }}</option>
-                    <option value="slow">{{ t('imageMotion.settings.modeSlow') }}</option>
-                  </select>
+                  <StudioSelect
+                    :model-value="motion.mode"
+                    :options="motionModeOptions"
+                    trigger-class="field w-full"
+                    :aria-label="t('imageMotion.settings.mode')"
+                    @update:model-value="store.patchSelectedMotion({ mode: $event as 'full' | 'slow' })"
+                  />
                 </label>
                 <label class="block">
                   <span class="section-label mb-1 block">{{ t('imageMotion.settings.direction') }}</span>
-                  <select
-                    class="field w-full"
-                    :value="motion.direction"
-                    @change="store.patchSelectedMotion({ direction: ($event.target as HTMLSelectElement).value as 'rtl' | 'ltr' })"
-                  >
-                    <option value="rtl">{{ t('imageMotion.settings.directionRtl') }}</option>
-                    <option value="ltr">{{ t('imageMotion.settings.directionLtr') }}</option>
-                  </select>
+                  <StudioSelect
+                    :model-value="motion.direction"
+                    :options="motionDirectionOptions"
+                    trigger-class="field w-full"
+                    :aria-label="t('imageMotion.settings.direction')"
+                    @update:model-value="store.patchSelectedMotion({ direction: $event as 'rtl' | 'ltr' })"
+                  />
                 </label>
                 <label class="block">
                   <span class="section-label mb-1 block">{{ t('imageMotion.settings.easing') }}</span>
-                  <select
-                    class="field w-full"
-                    :value="motion.easing"
-                    @change="store.patchSelectedMotion({ easing: ($event.target as HTMLSelectElement).value as MotionEasing })"
-                  >
-                    <option value="linear">{{ t('imageMotion.settings.easingLinear') }}</option>
-                    <option value="easeInOut">{{ t('imageMotion.settings.easingEaseInOut') }}</option>
-                    <option value="easeIn">{{ t('imageMotion.settings.easingEaseIn') }}</option>
-                    <option value="easeOut">{{ t('imageMotion.settings.easingEaseOut') }}</option>
-                  </select>
+                  <StudioSelect
+                    :model-value="motion.easing"
+                    :options="motionEasingOptions"
+                    trigger-class="field w-full"
+                    :aria-label="t('imageMotion.settings.easing')"
+                    @update:model-value="store.patchSelectedMotion({ easing: $event as MotionEasing })"
+                  />
                 </label>
                 <SliderField v-model="zoom" :label="t('imageMotion.settings.zoom')" :min="1" :max="2" :step="0.05" suffix="×" />
                 <template v-if="slowMode">
                   <SliderField v-model="travel" :label="t('imageMotion.settings.travelDistance')" :min="5" :max="100" suffix="%" />
                   <SliderField v-model="start" :label="t('imageMotion.settings.startPosition')" :min="0" :max="100" suffix="%" />
                 </template>
-                <button type="button" class="btn btn-ghost w-full cursor-pointer" @click="store.resetMotionDefaults()">{{ t('imageMotion.settings.resetDefaults') }}</button>
+                <Button type="button" variant="outline" class="w-full" @click="store.resetMotionDefaults()">{{ t('imageMotion.settings.resetDefaults') }}</Button>
               </div>
             </SettingsAccordion>
             <SettingsAccordion :title="t('imageMotion.settings.transitionNext')" open>
               <div class="space-y-3">
                 <label class="block">
                   <span class="section-label mb-1 block">{{ t('imageMotion.settings.type') }}</span>
-                  <select
-                    class="field w-full"
-                    :value="selectedSegment!.transitionAfter.type"
-                    @change="store.patchSelectedTransition({ type: ($event.target as HTMLSelectElement).value as 'cut' | 'fade' })"
-                  >
-                    <option value="cut">{{ t('imageMotion.settings.transitionCut') }}</option>
-                    <option value="fade">{{ t('imageMotion.settings.transitionFade') }}</option>
-                  </select>
+                  <StudioSelect
+                    :model-value="selectedSegment!.transitionAfter.type"
+                    :options="transitionTypeOptions"
+                    trigger-class="field w-full"
+                    :aria-label="t('imageMotion.settings.type')"
+                    @update:model-value="store.patchSelectedTransition({ type: $event as 'cut' | 'fade' })"
+                  />
                 </label>
                 <label v-if="selectedSegment!.transitionAfter.type === 'fade'" class="block">
                   <span class="section-label mb-1 block">{{ t('imageMotion.settings.crossfade') }}</span>
-                  <input
-                    class="field w-full"
-                    type="number"
-                    min="0.1"
-                    max="3"
-                    step="0.1"
-                    :value="selectedSegment!.transitionAfter.fadeDuration"
-                    @change="store.patchSelectedTransition({ fadeDuration: Number(($event.target as HTMLInputElement).value) })"
+                  <StudioNumberField
+                    class="w-full"
+                    :model-value="selectedSegment!.transitionAfter.fadeDuration"
+                    :min="0.1"
+                    :max="3"
+                    :step="0.1"
+                    :aria-label="t('imageMotion.settings.crossfade')"
+                    @update:model-value="store.patchSelectedTransition({ fadeDuration: $event })"
                   />
                 </label>
               </div>
@@ -132,22 +172,23 @@ const start = computed({
             <div class="space-y-3">
               <label class="block">
                 <span class="section-label mb-1 block">{{ t('imageMotion.settings.resolution') }}</span>
-                <select
-                  class="field w-full"
-                  :value="`${store.video.width}x${store.video.height}`"
-                  @change="(e) => {
-                    const [w, h] = (e.target as HTMLSelectElement).value.split('x').map(Number)
-                    store.setResolution(w!, h!)
-                  }"
-                >
-                  <option v-for="out in OUTPUTS" :key="out.label" :value="`${out.width}x${out.height}`">{{ out.label }}</option>
-                </select>
+                <StudioSelect
+                  :model-value="videoResolutionKey"
+                  :options="outputResolutionOptions"
+                  trigger-class="field w-full"
+                  :aria-label="t('imageMotion.settings.resolution')"
+                  @update:model-value="onOutputResolutionKey"
+                />
               </label>
               <label class="block">
                 <span class="section-label mb-1 block">{{ t('imageMotion.settings.frameRate') }}</span>
-                <select class="field w-full" :value="store.video.fps" @change="store.setFps(Number(($event.target as HTMLSelectElement).value))">
-                  <option v-for="fps in FRAME_RATES" :key="fps" :value="fps">{{ t('imageMotion.settings.fpsSuffix', { fps }) }}</option>
-                </select>
+                <StudioSelect
+                  :model-value="String(store.video.fps)"
+                  :options="outputFpsOptions"
+                  trigger-class="field w-full"
+                  :aria-label="t('imageMotion.settings.frameRate')"
+                  @update:model-value="store.setFps(Number($event))"
+                />
               </label>
             </div>
           </SettingsAccordion>

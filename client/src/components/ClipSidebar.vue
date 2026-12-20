@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { FilePlus, Plus, RotateCcw, Trash2 } from '@lucide/vue'
+import { FilePlus, Film, Plus, RotateCcw, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from './studio/AppEmptyState.vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../composables/useCardReorder'
 import { usePlayback } from '../composables/usePlayback'
 import { formatClock, sourceLabel } from '../lib/format'
 import { useI18n } from '../i18n'
 import { useProjectStore } from '../stores/project'
-import AppDialog from './ui/AppDialog.vue'
+import AppAlertDialog from './studio/AppAlertDialog.vue'
+import StudioInput from './studio/StudioInput.vue'
 import FileDropZone from './FileDropZone.vue'
+import { ScrollArea } from '@/components/shadcn/scroll-area'
+import { Button } from '@/components/shadcn/button'
 
 const store = useProjectStore()
 const { t } = useI18n()
@@ -98,22 +102,22 @@ function kept(duration: number, start: number, end: number): string {
 
 <template>
   <aside
-    class="flex min-h-0 flex-col border-zinc-800 xl:border-e"
+    class="flex min-h-0 flex-col border-line xl:border-e"
     @dragenter.prevent="onFileDragEnter"
     @dragover.prevent
     @dragleave.prevent="onFileDragLeave"
     @drop.prevent="onSidebarDrop"
   >
-    <div class="space-y-3 border-b border-zinc-800 p-4">
+    <div class="space-y-3 border-b border-line p-4">
       <label class="block">
         <span class="mb-1 block section-label">{{ t('ranking.sidebar.project') }}</span>
-        <input v-model="store.name" class="field text-sm font-semibold" maxlength="80" />
+        <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
       </label>
       <form class="flex gap-2" @submit.prevent="submitUrl">
-        <input v-model="urlInput" class="field" :placeholder="t('ranking.sidebar.urlPlaceholder')" />
-        <button class="btn cursor-pointer btn-ghost shrink-0 px-2" type="submit" :aria-label="t('ranking.sidebar.addLink')" :title="t('ranking.sidebar.addLink')">
+        <StudioInput v-model="urlInput" class="min-w-0 flex-1" :placeholder="t('ranking.sidebar.urlPlaceholder')" />
+        <Button variant="ghost" size="icon" class="shrink-0" type="submit" :aria-label="t('ranking.sidebar.addLink')" :title="t('ranking.sidebar.addLink')">
           <Plus :size="16" />
-        </button>
+        </Button>
       </form>
       <p v-if="store.urlNotice" class="text-xs leading-relaxed text-amber-200/90">{{ store.urlNotice }}</p>
       <FileDropZone
@@ -130,26 +134,34 @@ function kept(duration: number, start: number, end: number): string {
 
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('ranking.sidebar.clips') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="destructive"
+        size="lg"
+        class="px-2 !bg-transparent"
         type="button"
         :disabled="store.clips.length === 0"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
-    <div
-      ref="listEl"
-      class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3"
-      :class="{ 'card-reorder-instant': instant }"
-      @dragover.prevent
-    >
-      <p v-if="store.clips.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('ranking.sidebar.emptyClips') }}
-      </p>
+    <ScrollArea class="min-h-0 flex-1">
+      <div
+        ref="listEl"
+        class="space-y-2 px-3 pb-3"
+        :class="{ 'card-reorder-instant': instant }"
+        @dragover.prevent
+      >
+      <AppEmptyState
+        v-if="store.clips.length === 0"
+        class="px-2 py-6"
+        :title="t('ranking.sidebar.emptyClipsTitle')"
+        :text="t('ranking.sidebar.emptyClipsDescription')"
+      >
+        <template #icon><Film :size="16" /></template>
+      </AppEmptyState>
       <article
         v-for="(clip, index) in store.clips"
         :key="clip.id"
@@ -157,7 +169,7 @@ function kept(duration: number, start: number, end: number): string {
         class="card-reorder-item rounded-lg border bg-inset p-2 touch-none select-none"
         :class="[
           store.clips.length > 1 ? 'cursor-grab' : 'cursor-pointer',
-          store.selectedClipId === clip.id ? 'border-zinc-200' : 'border-zinc-800',
+          store.selectedClipId === clip.id ? 'border-brand' : 'border-line',
           isPlaceholder(index) ? 'card-reorder-placeholder' : '',
         ]"
         :style="itemStyle(index)"
@@ -176,9 +188,9 @@ function kept(duration: number, start: number, end: number): string {
               <span v-if="clip.playAtEnd" class="font-semibold text-brand">{{ t('ranking.sidebar.playsLast') }}</span>
               <span v-if="clip.duration > 0" class="ms-auto tabular-nums">{{ kept(clip.duration, clip.trimStart, clip.trimEnd) }}</span>
             </div>
-            <input
+            <StudioInput
               v-model="clip.title"
-              class="field py-1"
+              class="w-full min-w-0 py-1"
               maxlength="120"
               @click.stop
             />
@@ -189,26 +201,31 @@ function kept(duration: number, start: number, end: number): string {
         </div>
         <p v-if="clip.error" class="mt-2 text-xs text-red-300">{{ clip.error }}</p>
         <div class="mt-2 flex">
-          <button v-if="clip.uploadState === 'error'" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
+          <Button v-if="clip.uploadState === 'error'" variant="ghost" size="icon" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
             <RotateCcw :size="16" />
-          </button>
-          <button v-if="clip.uploadState === 'empty'" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
+          </Button>
+          <Button v-if="clip.uploadState === 'empty'" variant="ghost" size="icon" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
             <FilePlus :size="16" />
-          </button>
-          <button class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">
+          </Button>
+          <Button variant="ghost" size="icon" class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
       <input ref="replaceInput" class="hidden" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v" @change="onReplace" />
-    </div>
+      </div>
+    </ScrollArea>
 
-    <AppDialog :open="deleteAllOpen" :title="t('ranking.sidebar.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('ranking.sidebar.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('ranking.sidebar.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('ranking.sidebar.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </aside>
 </template>

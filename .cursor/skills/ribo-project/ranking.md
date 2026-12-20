@@ -17,7 +17,7 @@
 2. Reorder by drag. The card lifts and tilts under the pointer, and the other cards slide to open the drop gap. The same drag is used for Image Motion stills and Audio Looper tracks. Edit a clip title in the sidebar. Select a clip to trim, recolor its number and title, replace the file, or mark it "Play at the end".
 3. Edit the banner sentence. Each word is a span with its own color. A newline in the title sets `breakBefore` on the first word of the next line.
 4. Pick a preset (Classic Ranking, Tier List, Minimal) or keep Custom. Style banner, ranking, video, and audio.
-5. Play the preview. Banner and ranks stay painted on a canvas while `<video>` elements play underneath.
+5. Play the preview. Hidden `<video>` elements decode and play audio; the fitted canvas paints the video band plus banner and ranks.
 6. Export MP4. Queue multiple exports (each click snapshots the current project); the server encodes one at a time. Download starts only after the server verifies the file. Shorts and Screensaver **Export MP4** / **Queue export** buttons only enqueue work; progress, cancel, and download live in the header notification panel (`AppNotifications.vue`). Thumbnail **Download Thumbnail** only runs the browser export (no progress on the button).
 
 A link stores a title and thumbnail when the platform allows it. It does not download the video. `uploadState: 'empty'` until the user attaches a file. Instagram never fetches a title (no Meta token).
@@ -89,7 +89,7 @@ Two orders:
 - `playhead` is the sequence clock. Seek loads the right clip and trims inside `trimStart`…`trimEnd`.
 - `previewBlocked` is set when the browser cannot decode a file. Export may still succeed.
 
-`PreviewStage.vue` sizes the player with CSS `aspect-ratio` from export width/height, then scales the 1080×1920 (or 720×1280) stage to fit. Image Motion Shorts preview uses the same pattern (`ImageMotionPreview.vue`). The video box starts at `bannerHeight` and is `videoHeight` tall. Crop uses `object-fit: cover`. Fit and blur use `contain`. Blur shows the background video with a CSS blur. The canvas is full frame and calls `drawOverlay` with the active clip's list index.
+`PreviewStage.vue` and Image Motion `ImageMotionPreview.vue` fit a canvas into the preview well with `useFittedPreviewFrame` (CSS size only, no `transform: scale`). The canvas bitmap stays at export width/height. Ranking paints decoded video frames into the band starting at `bannerHeight` (`drawPreviewVideo.ts`: crop = cover, fit/blur = contain, blur adds a blurred cover background), then composites `drawOverlay`. Image Motion paints pan frames onto the same fitted canvas.
 
 `frameMetrics` (`shared/frame.ts`) is the shared layout: even banner height, min 80, max 42% of frame height, video height even. A height of 0 means no banner. Preview, `startExport`, and `runExport` all pass 0 when `banner.visible === false`, so the video fills the frame in both places. The Title section has a Show title toggle. `drawOverlay` also skips the banner rectangle when `visible` is false.
 

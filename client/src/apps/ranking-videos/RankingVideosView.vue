@@ -8,17 +8,17 @@ import {
   Paintbrush,
   SlidersHorizontal,
   Volume2,
-} from '@lucide/vue'
+} from '@/lib/riboIcons'
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
-import AppStudioExportBar from '../../components/ui/AppStudioExportBar.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
+import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
+import AppEmptyState from '../../components/studio/AppEmptyState.vue'
 import ClipSidebar from '../../components/ClipSidebar.vue'
 import ExportActionButton from '../../components/ExportActionButton.vue'
 import PreviewStage from '../../components/PreviewStage.vue'
 import SelectedClipPanel from '../../components/SelectedClipPanel.vue'
 import StylePanel from '../../components/StylePanel.vue'
-import RankingExportDetails from '../../components/RankingExportDetails.vue'
 import { useI18n } from '../../i18n'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import { usePlayback } from '../../composables/usePlayback'
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex h-full min-h-0 overflow-hidden text-zinc-100">
+  <div class="relative flex h-full min-h-0 overflow-hidden text-ink">
     <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <ShortsModeBar v-model="shortsEditorMode" variant="bar" rail-from="xl" />
       <ImageMotionShortsView
@@ -110,19 +110,19 @@ onBeforeUnmount(() => {
         class="min-h-0 flex-1"
       />
       <template v-else>
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-3">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
     <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
 
     <div class="flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
       <div
-        class="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-cols-[320px_minmax(0,1fr)_360px]"
+        class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_320px]"
       >
         <div class="studio-panel min-h-0 overflow-hidden xl:flex" :class="tab === 'clips' ? 'flex' : 'hidden'">
           <ClipSidebar class="h-full w-full" />
         </div>
 
         <div
-          class="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden"
+          class="flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e"
           :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'"
         >
           <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
@@ -134,15 +134,22 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="studio-panel flex min-h-0 flex-col overflow-hidden xl:flex" :class="tab === 'edit' ? 'flex' : 'hidden'">
-          <div class="shrink-0 border-b border-zinc-800 px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
-            <h2 class="text-sm font-bold text-zinc-100">{{ t('ranking.settingsTitle') }}</h2>
+          <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
+            <h2 class="text-sm font-bold text-ink">{{ t('ranking.settingsTitle') }}</h2>
             <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
           </div>
           <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Transition name="settings-pane" mode="out-in">
               <div v-if="inspector === 'clip'" key="clip" class="w-full">
                 <SelectedClipPanel class="h-full w-full" />
-                <p v-if="!store.selectedClip" class="px-4 pb-4 mt-3 text-xs text-zinc-500">{{ t('ranking.selectClipHint') }}</p>
+                <AppEmptyState
+                  v-if="!store.selectedClip"
+                  class="px-4 pb-4 pt-2"
+                  :title="t('ranking.selectClipTitle')"
+                  :text="t('ranking.selectClipDescription')"
+                >
+                  <template #icon><ListVideo :size="16" /></template>
+                </AppEmptyState>
               </div>
               <StylePanel
                 v-else
@@ -152,9 +159,6 @@ onBeforeUnmount(() => {
             </Transition>
           </div>
         </div>
-      </div>
-      <div class="hidden xl:contents">
-        <RankingExportDetails />
       </div>
     </div>
     </div>
@@ -166,7 +170,7 @@ onBeforeUnmount(() => {
     </div>
 
     <aside
-      class="relative z-30 hidden h-full w-16 shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell xl:flex"
+      class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell xl:flex"
     >
       <ShortsModeBar v-model="shortsEditorMode" variant="rail" rail-from="xl" />
       <div class="mx-2 border-t border-white/5" aria-hidden="true" />

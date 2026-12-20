@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { ImagePlus, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../../../composables/useCardReorder'
 import FileDropZone from '../../../components/FileDropZone.vue'
-import AppDialog from '../../../components/ui/AppDialog.vue'
+import StudioInput from '../../../components/studio/StudioInput.vue'
+import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
 import { useImageMotionStore } from '../stores/imageMotion'
@@ -38,10 +42,10 @@ async function confirmDeleteAll() {
 
 <template>
   <aside class="flex h-full min-h-0 flex-col">
-    <div class="space-y-3 border-b border-zinc-800 p-4">
+    <div class="space-y-3 border-b border-line p-4">
       <label class="block">
         <span class="section-label mb-1 block">{{ t('imageMotion.library.project') }}</span>
-        <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
+        <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
       </label>
       <FileDropZone
         compact
@@ -55,15 +59,17 @@ async function confirmDeleteAll() {
 
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('imageMotion.library.images') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="destructive"
+        class="px-2 !bg-transparent"
+        size="lg"
         type="button"
         :disabled="store.segments.length === 0"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <div
@@ -71,9 +77,14 @@ async function confirmDeleteAll() {
       class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3"
       :class="{ 'card-reorder-instant': instant }"
     >
-      <p v-if="store.segments.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('imageMotion.library.emptyImages') }}
-      </p>
+      <AppEmptyState
+        v-if="store.segments.length === 0"
+        class="px-2 py-6"
+        :title="t('imageMotion.library.emptyImagesTitle')"
+        :text="t('imageMotion.library.emptyImagesDescription')"
+      >
+        <template #icon><ImagePlus :size="16" /></template>
+      </AppEmptyState>
       <article
         v-for="(segment, index) in store.segments"
         :key="segment.id"
@@ -81,7 +92,7 @@ async function confirmDeleteAll() {
         class="card-reorder-item rounded-lg border bg-inset p-2 touch-none select-none"
         :class="[
           store.segments.length > 1 ? 'cursor-grab' : 'cursor-pointer',
-          store.selectedSegmentId === segment.id ? 'border-zinc-200' : 'border-zinc-800',
+          store.selectedSegmentId === segment.id ? 'border-brand' : 'border-line',
           isPlaceholder(index) ? 'card-reorder-placeholder' : '',
         ]"
         :style="itemStyle(index)"
@@ -108,30 +119,35 @@ async function confirmDeleteAll() {
         </div>
         <label class="mt-2 flex items-center gap-2 text-xs text-zinc-400" @click.stop>
           {{ t('imageMotion.library.duration') }}
-          <input
-            class="field w-20 py-1 tabular-nums"
-            type="number"
-            min="0.3"
-            step="0.5"
-            :value="segment.motion.duration"
-            @change="store.setSegmentDuration(segment.id, Number(($event.target as HTMLInputElement).value))"
+          <StudioNumberField
+            class="w-28"
+            input-class="tabular-nums"
+            :model-value="segment.motion.duration"
+            :min="0.3"
+            :step="0.5"
+            :aria-label="t('imageMotion.library.duration')"
+            @update:model-value="store.setSegmentDuration(segment.id, $event)"
           />
           <span>{{ t('imageMotion.library.seconds') }}</span>
         </label>
         <div class="mt-2 flex justify-end">
-          <button class="icon-action icon-action--danger" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeSegment(segment.id)">
+          <Button variant="ghost" size="icon" class="icon-action icon-action--danger" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeSegment(segment.id)">
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>
 
-    <AppDialog :open="deleteAllOpen" :title="t('imageMotion.library.deleteAllTitle')" @cancel="closeDeleteAll">
-      <p class="text-sm text-zinc-300">{{ t('imageMotion.library.deleteAllBody') }}</p>
-      <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeDeleteAll">{{ t('common.cancel') }}</button>
-        <button class="btn btn-danger cursor-pointer" type="button" @click="confirmDeleteAll">{{ t('common.deleteAll') }}</button>
-      </template>
-    </AppDialog>
+    <AppAlertDialog
+      :open="deleteAllOpen"
+      :title="t('imageMotion.library.deleteAllTitle')"
+      :cancel-label="t('common.cancel')"
+      :confirm-label="t('common.deleteAll')"
+      destructive
+      @cancel="closeDeleteAll"
+      @confirm="confirmDeleteAll"
+    >
+      <p class="text-sm text-muted-foreground">{{ t('imageMotion.library.deleteAllBody') }}</p>
+    </AppAlertDialog>
   </aside>
 </template>

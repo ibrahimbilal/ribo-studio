@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { FileOutput, Image as ImageIcon, ImagePlay, Layers, MonitorPlay, Paintbrush, SlidersHorizontal, Volume2 } from '@lucide/vue'
+import { Button } from '@/components/shadcn/button'
+import { FileOutput, Image as ImageIcon, ImagePlay, Layers, MonitorPlay, Paintbrush, SlidersHorizontal, Volume2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import AppMobileTabs from '../../components/ui/AppMobileTabs.vue'
-import AppSettingsTabs from '../../components/ui/AppSettingsTabs.vue'
-import AppStudioExportBar from '../../components/ui/AppStudioExportBar.vue'
+import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioInput from '../../components/studio/StudioInput.vue'
+import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
+import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import CreateThumbnailAction from '../../components/CreateThumbnailAction.vue'
 import { createThumbnailFromScreensaver } from './lib/createThumbnail'
 import { sendScreensaverImageToImageMotion } from './lib/sendToImageMotion'
 import ScreensaverExportBar from './components/ScreensaverExportBar.vue'
-import ScreensaverExportDetails from './components/ScreensaverExportDetails.vue'
 import EditorCanvas from './components/EditorCanvas.vue'
 import ScreensaverMediaPanel from './components/ScreensaverMediaPanel.vue'
 import ScreensaverPreviewAudio from './components/ScreensaverPreviewAudio.vue'
@@ -78,17 +79,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="relative flex h-full min-h-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
       :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-zinc-800 p-4">
+      <div class="shrink-0 space-y-3 border-b border-line p-4">
         <label class="block">
           <span class="section-label mb-1 block">{{ t(S('project.label')) }}</span>
-          <input v-model="store.name" class="field text-sm font-semibold" type="text" maxlength="80" />
+          <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
         </label>
         <ScreensaverMediaPanel />
       </div>
@@ -96,7 +97,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </aside>
 
     <div
-      class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+      class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
     >
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
@@ -109,8 +110,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :disabled="!canThumbnail"
             @create="createThumbnailFromScreensaver()"
           />
-          <button
-            class="btn btn-ghost cursor-pointer px-2"
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             :aria-label="t(S('sendToImageMotion.aria'))"
             :title="t(S('sendToImageMotion.title'))"
@@ -118,17 +120,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             @click="sendScreensaverImageToImageMotion()"
           >
             <ImagePlay :size="18" />
-          </button>
+          </Button>
         </template>
         <ScreensaverExportBar />
       </AppStudioExportBar>
-      <div class="contents lg:hidden">
-        <ScreensaverExportDetails />
-      </div>
     </div>
 
     <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[360px] lg:max-w-[360px] lg:flex-none"
+      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s"
       :class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
       <ScreensaverSettingsPanel
@@ -138,9 +137,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       />
     </aside>
 
-    <div class="hidden lg:contents">
-      <ScreensaverExportDetails />
-    </div>
     </div>
     <AppSettingsTabs v-model="settingsInspector" :items="inspectorTabs" variant="rail" />
 

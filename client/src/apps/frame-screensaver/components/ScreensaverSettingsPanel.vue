@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed } from 'vue'
-import { Eye, RotateCcw, SquareSplitHorizontal } from '@lucide/vue'
+import { Eye, RotateCcw, SquareSplitHorizontal } from '@/lib/riboIcons'
 import { ADJUSTMENT_FIELDS } from '@shared/screensaverAdjust'
 import { DURATION_PRESETS, SCREENSAVER_OUTPUTS } from '@shared/screensaver'
 import {
@@ -25,12 +26,14 @@ import AdvancedAudioControls from '../../../components/audio/AdvancedAudioContro
 import ScreensaverSoundEffectsFields from './ScreensaverSoundEffectsFields.vue'
 import AudioFileField from '../../../components/audio/AudioFileField.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
-import AppFramePickerList from '../../../components/ui/AppFramePickerList.vue'
+import AppFramePickerList from '../../../components/studio/AppFramePickerList.vue'
 import YoutubeChannelSelector from '../../../components/YoutubeChannelSelector.vue'
-import AppRadio from '../../../components/ui/AppRadio.vue'
-import AppSettingsTabs from '../../../components/ui/AppSettingsTabs.vue'
-import type { SettingsTabItem } from '../../../components/ui/AppSettingsTabs.vue'
+import AppRadio from '../../../components/studio/AppRadio.vue'
+import AppSettingsTabs from '../../../components/studio/AppSettingsTabs.vue'
+import type { SettingsTabItem } from '../../../components/studio/AppSettingsTabs.vue'
 import SliderField from '../../../components/SliderField.vue'
+import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
+import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { useScreensaverStore } from '../stores/screensaver'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
@@ -67,13 +70,104 @@ function durationPresetLabel(seconds: number, fallback: string): string {
   return path ? t(S(path)) : fallback
 }
 
-function onSubscribeStyleChange(event: Event) {
-  const style = (event.target as HTMLSelectElement).value as SubscribeAnimationStyle
+const durationPresetOptions = computed(() => [
+  ...DURATION_PRESETS.map((preset) => ({
+    value: String(preset.seconds),
+    label: durationPresetLabel(preset.seconds, preset.label),
+  })),
+  { value: 'custom', label: t(S('settings.duration.customMinutes')) },
+])
+
+function onDurationPresetKey(key: string) {
+  if (key === 'custom') {
+    store.setCustomDurationMinutes(customMinutes.value)
+    return
+  }
+  const preset = DURATION_PRESETS.find((item) => String(item.seconds) === key)
+  if (preset) store.setDurationPreset(String(preset.seconds), preset.seconds)
+}
+
+function onSubscribeStyleChange(styleId: string) {
+  const style = styleId as SubscribeAnimationStyle
   store.replaceSubscribeAnimation({
     style,
     sizePercent: defaultSubscribeSizePercent(style),
     edgeDistance: 0,
   })
+}
+
+const subscribeStyleOptions = computed(() =>
+  SUBSCRIBE_ANIMATION_STYLES.map((item) => ({
+    value: item.id,
+    label: t(S(SUBSCRIBE_STYLE_I18N[item.id])),
+  })),
+)
+
+const subscribeThemeOptions = computed(() =>
+  SUBSCRIBE_CHANNEL_CARD_THEMES.map((item) => ({
+    value: item,
+    label: item === 'light' ? t(S('settings.subscribe.themeLight')) : t(S('settings.subscribe.themeDark')),
+  })),
+)
+
+const subscribeRepeatUnitOptions = computed(() =>
+  SUBSCRIBE_REPEAT_UNITS.map((unit) => ({ value: unit, label: repeatUnitLabel(unit) })),
+)
+
+const subscribePositionOptions = computed(() =>
+  SUBSCRIBE_ANIMATION_POSITIONS.map((item) => ({ value: item, label: positionLabel(item) })),
+)
+
+const screensaverOutputOptions = computed(() =>
+  SCREENSAVER_OUTPUTS.map((output) => ({
+    value: `${output.width}x${output.height}`,
+    label: output.label,
+  })),
+)
+
+const screensaverFpsOptions = computed(() =>
+  fpsOptions.value.map((rate) => ({
+    value: String(rate),
+    label: t(S('settings.output.fpsOption'), { fps: rate }),
+  })),
+)
+
+const screensaverFitOptions = computed(() => [
+  { value: 'contain', label: t(S('settings.output.fitContain')) },
+  { value: 'cover', label: t(S('settings.output.fitCover')) },
+  { value: 'blur', label: t(S('settings.output.fitBlur')) },
+])
+
+const audioModeOptions = computed(() => [
+  { value: 'none', label: t(S('settings.audio.none')) },
+  {
+    value: 'source',
+    label: t(S('settings.audio.source')),
+    disabled: !store.hasAudio,
+  },
+  { value: 'upload', label: t(S('settings.audio.upload')) },
+])
+
+const backgroundModeOptions = computed(() => [
+  { value: 'color', label: t(S('settings.background.color')) },
+  { value: 'black', label: t(S('settings.background.black')) },
+  { value: 'white', label: t(S('settings.background.white')) },
+  { value: 'blur', label: t(S('settings.background.blur')) },
+  { value: 'transparent', label: t(S('settings.background.transparent')) },
+])
+
+const screensaverResolutionKey = computed(
+  () => `${store.outputWidth}x${store.outputHeight}`,
+)
+
+function onScreensaverResolutionKey(key: string) {
+  const [w, h] = key.split('x').map(Number)
+  if (w && h) store.setResolution(w, h)
+}
+
+function onBackgroundModeChange(mode: string) {
+  store.composition.background.mode = mode as typeof store.composition.background.mode
+  store.commitComposition()
 }
 
 function repeatUnitLabel(unit: SubscribeRepeatUnit): string {
@@ -88,9 +182,8 @@ const repeatEveryMax = computed(() =>
     : MAX_SUBSCRIBE_REPEAT_EVERY_VALUE_MINUTES,
 )
 
-function onSubscribeRepeatUnitChange(event: Event) {
-  const unit = (event.target as HTMLSelectElement).value as SubscribeRepeatUnit
-  store.replaceSubscribeAnimation({ repeatEveryUnit: unit })
+function onSubscribeRepeatUnitChange(unit: string) {
+  store.replaceSubscribeAnimation({ repeatEveryUnit: unit as SubscribeRepeatUnit })
 }
 
 function onSubscribeChannelSelect(channelId: string) {
@@ -130,8 +223,7 @@ function openChannelIntegrations(): void {
   globalSettings.openModal('integrations')
 }
 
-function setPixel(key: 'x' | 'y' | 'width' | 'height', event: Event) {
-  const value = Number((event.target as HTMLInputElement).value)
+function setPixelValue(key: 'x' | 'y' | 'width' | 'height', value: number) {
   if (!Number.isFinite(value)) return
   const next = { ...store.composition }
   if (key === 'x') next.x = value / store.outputWidth
@@ -142,15 +234,13 @@ function setPixel(key: 'x' | 'y' | 'width' | 'height', event: Event) {
   store.commitComposition()
 }
 
-function setNumber(key: 'rotation', event: Event) {
-  const value = Number((event.target as HTMLInputElement).value)
+function setRotation(value: number) {
   if (!Number.isFinite(value)) return
-  store.replaceComposition({ ...store.composition, [key]: value })
+  store.replaceComposition({ ...store.composition, rotation: value })
   store.commitComposition()
 }
 
-function setOpacity(event: Event) {
-  const value = Number((event.target as HTMLInputElement).value)
+function setOpacityPercent(value: number) {
   if (!Number.isFinite(value)) return
   store.replaceComposition({ ...store.composition, opacity: value / 100 })
   store.commitComposition()
@@ -174,8 +264,8 @@ function onCustomMinutes() {
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="shrink-0 border-b border-zinc-800 px-4 pb-0 pt-4 lg:border-b-0 lg:pb-3">
-      <h2 class="text-sm font-bold text-zinc-100">{{ t(S('settings.title')) }}</h2>
+    <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 lg:border-b-0 lg:pb-3">
+      <h2 class="text-sm font-bold text-ink">{{ t(S('settings.title')) }}</h2>
       <AppSettingsTabs v-model="store.settingsInspector" :items="inspectorTabs" variant="bar" />
     </div>
     <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
@@ -206,15 +296,13 @@ function onCustomMinutes() {
               <div class="settings-reveal__inner">
                 <div class="space-y-0 pt-3">
                   <label class="block text-xs text-zinc-500">{{ t(S('settings.subscribe.style')) }}</label>
-                  <select
-                    class="field mt-1"
-                    :value="store.subscribeAnimation.style"
-                    @change="onSubscribeStyleChange"
-                  >
-                    <option v-for="item in SUBSCRIBE_ANIMATION_STYLES" :key="item.id" :value="item.id">
-                      {{ t(S(SUBSCRIBE_STYLE_I18N[item.id])) }}
-                    </option>
-                  </select>
+                  <StudioSelect
+                    :model-value="store.subscribeAnimation.style"
+                    :options="subscribeStyleOptions"
+                    trigger-class="field mt-1 w-full"
+                    :aria-label="t(S('settings.subscribe.style'))"
+                    @update:model-value="onSubscribeStyleChange"
+                  />
                   <div
                     class="settings-reveal"
                     :class="{ 'is-open': store.subscribeAnimation.style === 'channel-card' }"
@@ -223,15 +311,15 @@ function onCustomMinutes() {
                     <div class="settings-reveal__inner">
                       <div class="pt-3">
                         <label class="block text-xs text-zinc-500">{{ t(S('settings.subscribe.channelCardTheme')) }}</label>
-                        <select
-                          class="field mt-1"
-                          :value="store.subscribeAnimation.channelCardTheme"
-                          @change="store.replaceSubscribeAnimation({ channelCardTheme: ($event.target as HTMLSelectElement).value as never })"
-                        >
-                          <option v-for="item in SUBSCRIBE_CHANNEL_CARD_THEMES" :key="item" :value="item">
-                            {{ item === 'light' ? t(S('settings.subscribe.themeLight')) : t(S('settings.subscribe.themeDark')) }}
-                          </option>
-                        </select>
+                        <StudioSelect
+                          :model-value="store.subscribeAnimation.channelCardTheme"
+                          :options="subscribeThemeOptions"
+                          trigger-class="field mt-1 w-full"
+                          :aria-label="t(S('settings.subscribe.channelCardTheme'))"
+                          @update:model-value="
+                            store.replaceSubscribeAnimation({ channelCardTheme: $event as typeof store.subscribeAnimation.channelCardTheme })
+                          "
+                        />
                         <label class="mt-3 block text-xs text-zinc-500">{{ t(S('settings.subscribe.channel')) }}</label>
                         <YoutubeChannelSelector
                           class="mt-1"
@@ -243,46 +331,48 @@ function onCustomMinutes() {
                     </div>
                   </div>
                   <label class="mt-3 block text-xs text-zinc-500">{{ t(S('settings.subscribe.startSec')) }}</label>
-                  <input
-                    class="field mt-1"
-                    type="number"
-                    min="0"
+                  <StudioNumberField
+                    class="mt-1 w-full"
+                    :model-value="store.subscribeAnimation.startSec"
+                    :min="0"
                     :max="Math.max(0, store.durationSeconds - SUBSCRIBE_ANIMATION_DURATION_SEC)"
-                    step="1"
-                    :value="store.subscribeAnimation.startSec"
-                    @change="store.replaceSubscribeAnimation({ startSec: Number(($event.target as HTMLInputElement).value) })"
+                    :step="1"
+                    :aria-label="t(S('settings.subscribe.startSec'))"
+                    @update:model-value="store.replaceSubscribeAnimation({ startSec: $event })"
                   />
                   <label class="mt-3 block text-xs text-zinc-500">{{ t(S('settings.subscribe.repeatEvery')) }}</label>
                   <div class="mt-1 flex gap-2">
-                    <select
-                      class="field min-w-0 flex-1"
-                      :value="store.subscribeAnimation.repeatEveryUnit"
-                      @change="onSubscribeRepeatUnitChange"
-                    >
-                      <option v-for="unit in SUBSCRIBE_REPEAT_UNITS" :key="unit" :value="unit">
-                        {{ repeatUnitLabel(unit) }}
-                      </option>
-                    </select>
-                    <input
+                    <div class="min-w-0 flex-1">
+                      <StudioSelect
+                        :model-value="store.subscribeAnimation.repeatEveryUnit"
+                        :options="subscribeRepeatUnitOptions"
+                        trigger-class="field w-full min-w-0"
+                        :aria-label="t(S('settings.subscribe.repeatEvery'))"
+                        @update:model-value="onSubscribeRepeatUnitChange"
+                      />
+                    </div>
+                    <StudioNumberField
                       v-if="store.subscribeAnimation.repeatEveryUnit !== 'off'"
-                      class="field w-24 shrink-0"
-                      type="number"
+                      class="w-28 shrink-0"
+                      :model-value="store.subscribeAnimation.repeatEveryValue"
                       :min="MIN_SUBSCRIBE_REPEAT_EVERY_VALUE"
                       :max="repeatEveryMax"
-                      step="1"
-                      :value="store.subscribeAnimation.repeatEveryValue"
-                      @change="store.replaceSubscribeAnimation({ repeatEveryValue: Number(($event.target as HTMLInputElement).value) })"
+                      :step="1"
+                      :aria-label="t(S('settings.subscribe.repeatEvery'))"
+                      @update:model-value="store.replaceSubscribeAnimation({ repeatEveryValue: $event })"
                     />
                   </div>
                   <p class="mt-1 text-xs text-zinc-500">{{ t(S('settings.subscribe.repeatEveryHint')) }}</p>
                   <label class="mt-3 block text-xs text-zinc-500">{{ t(S('settings.subscribe.position')) }}</label>
-                  <select
-                    class="field mt-1"
-                    :value="store.subscribeAnimation.position"
-                    @change="store.replaceSubscribeAnimation({ position: ($event.target as HTMLSelectElement).value as never })"
-                  >
-                    <option v-for="item in SUBSCRIBE_ANIMATION_POSITIONS" :key="item" :value="item">{{ positionLabel(item) }}</option>
-                  </select>
+                  <StudioSelect
+                    :model-value="store.subscribeAnimation.position"
+                    :options="subscribePositionOptions"
+                    trigger-class="field mt-1 w-full"
+                    :aria-label="t(S('settings.subscribe.position'))"
+                    @update:model-value="
+                      store.replaceSubscribeAnimation({ position: $event as typeof store.subscribeAnimation.position })
+                    "
+                  />
                   <SliderField
                     class="mt-3"
                     :label="t(S('settings.subscribe.size'))"
@@ -313,9 +403,9 @@ function onCustomMinutes() {
                   <p class="mt-1 text-xs text-zinc-500">{{ t(S('settings.subscribe.previewOnCanvasHint')) }}</p>
                   <p class="mt-3 text-xs text-zinc-500">
                     {{ t(S('settings.subscribe.cacheHintBefore')) }}
-                    <button class="cursor-pointer font-semibold text-brand underline-offset-2 hover:underline" type="button" @click="openGlobalCacheSettings">
+                    <Button variant="link" class="h-auto min-h-0 p-0 font-semibold text-brand underline-offset-2" type="button" @click="openGlobalCacheSettings">
                       {{ t(S('settings.subscribe.cacheHintLink')) }}
-                    </button>{{ t(S('settings.subscribe.cacheHintAfter')) }}
+                    </Button>{{ t(S('settings.subscribe.cacheHintAfter')) }}
                   </p>
                 </div>
               </div>
@@ -334,23 +424,18 @@ function onCustomMinutes() {
           </SettingsAccordion>
 
           <SettingsAccordion v-show="store.settingsInspector === 'output'" :title="t(S('settings.duration.accordion'))" :open="true">
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                v-for="preset in DURATION_PRESETS"
-                :key="preset.seconds"
-                class="btn cursor-pointer text-xs"
-                :class="store.durationPresetKey === String(preset.seconds) ? 'btn-primary' : 'btn-ghost'"
-                type="button"
-                @click="store.setDurationPreset(String(preset.seconds), preset.seconds)"
-              >
-                {{ durationPresetLabel(preset.seconds, preset.label) }}
-              </button>
-            </div>
+            <StudioSelect
+              :model-value="store.durationPresetKey"
+              :options="durationPresetOptions"
+              trigger-class="field w-full"
+              :aria-label="t(S('settings.duration.accordion'))"
+              @update:model-value="onDurationPresetKey"
+            />
             <div class="mt-3 space-y-1">
               <label class="text-xs text-zinc-500">{{ t(S('settings.duration.customMinutes')) }}</label>
               <div class="flex gap-2">
-                <input v-model.number="customMinutes" class="field flex-1" type="number" min="5" max="600" step="1" />
-                <button class="btn btn-ghost cursor-pointer" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</button>
+                <StudioNumberField v-model="customMinutes" class="min-w-0 flex-1" :min="5" :max="600" :step="1" :aria-label="t(S('settings.duration.customMinutes'))" />
+                <Button variant="ghost" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</Button>
               </div>
               <p class="text-xs text-zinc-500">{{ t(S('settings.duration.output'), { label: store.durationLabel }) }}</p>
             </div>
@@ -358,24 +443,21 @@ function onCustomMinutes() {
 
           <SettingsAccordion v-show="store.settingsInspector === 'output'" :title="t(S('settings.output.accordion'))" :open="false">
             <label class="text-xs text-zinc-500">{{ t(S('settings.output.resolution')) }}</label>
-            <select
-              class="field mt-1"
-              :value="`${store.outputWidth}x${store.outputHeight}`"
-              @change="
-                (e) => {
-                  const [w, h] = (e.target as HTMLSelectElement).value.split('x').map(Number)
-                  store.setResolution(w, h)
-                }
-              "
-            >
-              <option v-for="output in SCREENSAVER_OUTPUTS" :key="output.label" :value="`${output.width}x${output.height}`">
-                {{ output.label }}
-              </option>
-            </select>
+            <StudioSelect
+              :model-value="screensaverResolutionKey"
+              :options="screensaverOutputOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t(S('settings.output.resolution'))"
+              @update:model-value="onScreensaverResolutionKey"
+            />
             <label class="mb-0 block text-xs text-zinc-500">{{ t(S('settings.output.frameRate')) }}</label>
-            <select v-model.number="store.fps" class="field mt-1 mb-0">
-              <option v-for="rate in fpsOptions" :key="rate" :value="rate">{{ t(S('settings.output.fpsOption'), { fps: rate }) }}</option>
-            </select>
+            <StudioSelect
+              :model-value="String(store.fps)"
+              :options="screensaverFpsOptions"
+              trigger-class="field mt-1 mb-0 w-full"
+              :aria-label="t(S('settings.output.frameRate'))"
+              @update:model-value="store.fps = Number($event)"
+            />
             <p class="mt-1 text-xs text-zinc-500">
               {{
                 store.effectiveRenderingMode === 'optimized-cfr'
@@ -384,17 +466,19 @@ function onCustomMinutes() {
               }}
             </p>
             <label class="mt-3 mb-0 block text-xs text-zinc-500">{{ t(S('settings.output.fit')) }}</label>
-            <select class="field mt-1" :value="store.fit" @change="store.setFit(($event.target as HTMLSelectElement).value as 'contain' | 'cover' | 'blur')">
-              <option value="contain">{{ t(S('settings.output.fitContain')) }}</option>
-              <option value="cover">{{ t(S('settings.output.fitCover')) }}</option>
-              <option value="blur">{{ t(S('settings.output.fitBlur')) }}</option>
-            </select>
+            <StudioSelect
+              :model-value="store.fit"
+              :options="screensaverFitOptions"
+              trigger-class="field mt-1 w-full"
+              :aria-label="t(S('settings.output.fit'))"
+              @update:model-value="store.setFit($event as 'contain' | 'cover' | 'blur')"
+            />
 
             <p class="text-xs text-zinc-500">
               {{ t(S('settings.output.globalHintBefore')) }}
-              <button class="cursor-pointer font-semibold text-brand underline-offset-2 hover:underline" type="button" @click="openGlobalOutputSettings">
+              <Button variant="link" class="h-auto min-h-0 p-0 font-semibold text-brand underline-offset-2" type="button" @click="openGlobalOutputSettings">
                 {{ t(S('settings.output.globalHintLink')) }}
-              </button>{{ t(S('settings.output.globalHintAfter')) }}
+              </Button>{{ t(S('settings.output.globalHintAfter')) }}
             </p>
           </SettingsAccordion>
 
@@ -440,11 +524,12 @@ function onCustomMinutes() {
           </SettingsAccordion>
 
           <SettingsAccordion v-show="store.settingsInspector === 'sound'" :title="t(S('settings.audio.accordion'))" :open="true">
-            <select v-model="store.audioMode" class="field">
-              <option value="none">{{ t(S('settings.audio.none')) }}</option>
-              <option value="source" :disabled="!store.hasAudio">{{ t(S('settings.audio.source')) }}</option>
-              <option value="upload">{{ t(S('settings.audio.upload')) }}</option>
-            </select>
+            <StudioSelect
+              v-model="store.audioMode"
+              :options="audioModeOptions"
+              trigger-class="field w-full"
+              :aria-label="t(S('settings.audio.accordion'))"
+            />
             <AudioFileField
               v-if="store.audioMode === 'upload'"
               class="mt-3"
@@ -492,18 +577,19 @@ function onCustomMinutes() {
               @pointercancel="store.setPreviewInteracting(false)"
             >
             <div class="mb-2 flex gap-2">
-              <button
-                class="btn btn-ghost cursor-pointer px-2 py-1"
+              <Button
+                variant="ghost"
+                class="px-2 py-1"
                 type="button"
                 :aria-label="t(S('settings.adjustments.resetAllAria'))"
                 :title="t(S('settings.adjustments.resetAll'))"
                 @click="store.resetAdjustments()"
               >
                 <RotateCcw :size="16" />
-              </button>
-              <button
-                class="btn cursor-pointer px-2 py-1"
-                :class="store.compareAdjustments ? 'btn-primary' : 'btn-ghost'"
+              </Button>
+              <Button
+                class="px-2 py-1"
+                :variant="store.compareAdjustments ? 'default' : 'ghost'"
                 type="button"
                 :aria-label="store.compareAdjustments ? t(S('settings.adjustments.showingOriginalAria')) : t(S('settings.adjustments.beforeAfterAria'))"
                 :title="store.compareAdjustments ? t(S('settings.adjustments.showingOriginal')) : t(S('settings.adjustments.beforeAfter'))"
@@ -511,7 +597,7 @@ function onCustomMinutes() {
               >
                 <Eye v-if="store.compareAdjustments" :size="16" />
                 <SquareSplitHorizontal v-else :size="16" />
-              </button>
+              </Button>
             </div>
             <div v-for="field in ADJUSTMENT_FIELDS" :key="field.key" class="flex items-center gap-2">
               <SliderField
@@ -524,27 +610,28 @@ function onCustomMinutes() {
                 @update:model-value="(value) => (store.composition.adjustments[field.key] = value)"
                 @change="store.commitComposition()"
               />
-              <button
-                class="btn btn-ghost mt-4 shrink-0 cursor-pointer px-2 py-1"
+              <Button
+                variant="ghost"
+                class="mt-4 shrink-0 px-2 py-1"
                 type="button"
                 :aria-label="t(S('settings.adjustments.resetField'), { label: adjustmentLabel(field.key) })"
                 :title="t(S('settings.adjustments.resetField'), { label: adjustmentLabel(field.key) })"
                 @click="resetOne(field.key)"
               >
                 <RotateCcw :size="16" />
-              </button>
+              </Button>
             </div>
             </div>
           </SettingsAccordion>
 
           <SettingsAccordion v-show="store.settingsInspector === 'style'" :title="t(S('settings.background.accordion'))">
-            <select v-model="store.composition.background.mode" class="field" @change="store.commitComposition()">
-              <option value="color">{{ t(S('settings.background.color')) }}</option>
-              <option value="black">{{ t(S('settings.background.black')) }}</option>
-              <option value="white">{{ t(S('settings.background.white')) }}</option>
-              <option value="blur">{{ t(S('settings.background.blur')) }}</option>
-              <option value="transparent">{{ t(S('settings.background.transparent')) }}</option>
-            </select>
+            <StudioSelect
+              :model-value="store.composition.background.mode"
+              :options="backgroundModeOptions"
+              trigger-class="field w-full"
+              :aria-label="t(S('settings.background.accordion'))"
+              @update:model-value="onBackgroundModeChange"
+            />
             <label v-if="store.composition.background.mode === 'color' || store.composition.background.mode === 'transparent'" class="mt-2 block text-xs text-zinc-500">
               {{ t(S('settings.background.colorLabel')) }}
               <input v-model="store.composition.background.color" class="mt-1" type="color" @change="store.backgroundColor = store.composition.background.color; store.commitComposition()" />
@@ -565,16 +652,71 @@ function onCustomMinutes() {
 
           <SettingsAccordion v-show="store.settingsInspector === 'style'" :title="t(S('settings.transform.accordion'))">
             <div class="grid grid-cols-2 gap-2">
-              <label class="text-xs text-zinc-500">{{ t(S('settings.transform.x')) }}<input class="field mt-1" type="number" :value="Math.round(store.composition.x * store.outputWidth)" @change="setPixel('x', $event)" /></label>
-              <label class="text-xs text-zinc-500">{{ t(S('settings.transform.y')) }}<input class="field mt-1" type="number" :value="Math.round(store.composition.y * store.outputHeight)" @change="setPixel('y', $event)" /></label>
-              <label class="text-xs text-zinc-500">{{ t(S('settings.transform.width')) }}<input class="field mt-1" type="number" min="2" :value="Math.round(store.composition.width * store.outputWidth)" @change="setPixel('width', $event)" /></label>
-              <label class="text-xs text-zinc-500">{{ t(S('settings.transform.height')) }}<input class="field mt-1" type="number" min="2" :value="Math.round(store.composition.height * store.outputHeight)" @change="setPixel('height', $event)" /></label>
-              <label class="text-xs text-zinc-500">{{ t(S('settings.transform.rotation')) }}<input class="field mt-1" type="number" min="-180" max="180" step="0.1" :value="store.composition.rotation" @change="setNumber('rotation', $event)" /></label>
-              <label class="text-xs text-zinc-500">{{ t(S('settings.transform.opacity')) }}<input class="field mt-1" type="number" min="0" max="100" :value="Math.round(store.composition.opacity * 100)" @change="setOpacity($event)" /></label>
+              <label class="block text-xs text-zinc-500">
+                {{ t(S('settings.transform.x')) }}
+                <StudioNumberField
+                  class="mt-1 w-full"
+                  :model-value="Math.round(store.composition.x * store.outputWidth)"
+                  :aria-label="t(S('settings.transform.x'))"
+                  @update:model-value="setPixelValue('x', $event)"
+                />
+              </label>
+              <label class="block text-xs text-zinc-500">
+                {{ t(S('settings.transform.y')) }}
+                <StudioNumberField
+                  class="mt-1 w-full"
+                  :model-value="Math.round(store.composition.y * store.outputHeight)"
+                  :aria-label="t(S('settings.transform.y'))"
+                  @update:model-value="setPixelValue('y', $event)"
+                />
+              </label>
+              <label class="block text-xs text-zinc-500">
+                {{ t(S('settings.transform.width')) }}
+                <StudioNumberField
+                  class="mt-1 w-full"
+                  :model-value="Math.round(store.composition.width * store.outputWidth)"
+                  :min="2"
+                  :aria-label="t(S('settings.transform.width'))"
+                  @update:model-value="setPixelValue('width', $event)"
+                />
+              </label>
+              <label class="block text-xs text-zinc-500">
+                {{ t(S('settings.transform.height')) }}
+                <StudioNumberField
+                  class="mt-1 w-full"
+                  :model-value="Math.round(store.composition.height * store.outputHeight)"
+                  :min="2"
+                  :aria-label="t(S('settings.transform.height'))"
+                  @update:model-value="setPixelValue('height', $event)"
+                />
+              </label>
+              <label class="block text-xs text-zinc-500">
+                {{ t(S('settings.transform.rotation')) }}
+                <StudioNumberField
+                  class="mt-1 w-full"
+                  :model-value="store.composition.rotation"
+                  :min="-180"
+                  :max="180"
+                  :step="0.1"
+                  :aria-label="t(S('settings.transform.rotation'))"
+                  @update:model-value="setRotation"
+                />
+              </label>
+              <label class="block text-xs text-zinc-500">
+                {{ t(S('settings.transform.opacity')) }}
+                <StudioNumberField
+                  class="mt-1 w-full"
+                  :model-value="Math.round(store.composition.opacity * 100)"
+                  :min="0"
+                  :max="100"
+                  :aria-label="t(S('settings.transform.opacity'))"
+                  @update:model-value="setOpacityPercent"
+                />
+              </label>
             </div>
             <div class="mt-2 grid grid-cols-2 gap-2">
-              <button class="btn cursor-pointer" :class="store.composition.flipH ? 'btn-primary' : 'btn-ghost'" type="button" @click="toggleFlip('flipH')">{{ t(S('settings.transform.flipH')) }}</button>
-              <button class="btn cursor-pointer" :class="store.composition.flipV ? 'btn-primary' : 'btn-ghost'" type="button" @click="toggleFlip('flipV')">{{ t(S('settings.transform.flipV')) }}</button>
+              <Button :variant="store.composition.flipH ? 'default' : 'outline'" type="button" @click="toggleFlip('flipH')">{{ t(S('settings.transform.flipH')) }}</Button>
+              <Button :variant="store.composition.flipV ? 'default' : 'outline'" type="button" @click="toggleFlip('flipV')">{{ t(S('settings.transform.flipV')) }}</Button>
             </div>
           </SettingsAccordion>
 
