@@ -1,11 +1,11 @@
 import type { Component } from 'vue'
 import {
   AudioWaveform,
-  BarChart3,
-  Boxes,
+  ChartAnalysis,
+  Crown03,
   Image as ImageIcon,
-  LayoutGrid,
   Mic,
+  Stone,
   Music2,
   ShapeCollection,
   Sparkles,
@@ -56,11 +56,11 @@ export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
   { kind: 'button', mode: 'voice', icon: Mic, labelKey: 'storyflow.assets.typeVoice', action: 'focusVoiceover' },
   { kind: 'button', mode: 'music', icon: Music2, labelKey: 'storyflow.assets.typeMusic', action: 'focusMusic' },
   { kind: 'button', mode: 'text', icon: Type, labelKey: 'storyflow.assets.typeText', action: 'addText' },
-  { kind: 'button', mode: 'icons', icon: LayoutGrid, labelKey: 'storyflow.assets.typeIcons', action: 'comingSoon' },
+  { kind: 'button', mode: 'icons', icon: Crown03, labelKey: 'storyflow.assets.typeIcons', action: 'comingSoon' },
   { kind: 'button', mode: 'characters', icon: Users, labelKey: 'storyflow.assets.typeCharacters', action: 'comingSoon' },
   { kind: 'button', mode: 'soundFx', icon: AudioWaveform, labelKey: 'storyflow.assets.typeSoundFx', action: 'comingSoon' },
-  { kind: 'button', mode: 'charts', icon: BarChart3, labelKey: 'storyflow.assets.typeCharts', action: 'comingSoon' },
-  { kind: 'button', mode: 'objects', icon: Boxes, labelKey: 'storyflow.assets.typeObjects', action: 'comingSoon' },
+  { kind: 'button', mode: 'charts', icon: ChartAnalysis, labelKey: 'storyflow.assets.typeCharts', action: 'comingSoon' },
+  { kind: 'button', mode: 'objects', icon: Stone, labelKey: 'storyflow.assets.typeObjects', action: 'comingSoon' },
   { kind: 'button', mode: 'effects', icon: Sparkles, labelKey: 'storyflow.assets.typeEffects', action: 'comingSoon' },
 ]
 

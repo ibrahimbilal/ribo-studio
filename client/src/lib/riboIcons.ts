@@ -29,8 +29,10 @@ import {
   ClipboardPasteIcon,
   Clock01Icon,
   Copy01Icon,
+  ChartAnalysisIcon,
   CpuIcon,
   CropIcon,
+  Crown03Icon,
   DashboardSpeed01Icon,
   Database01Icon,
   Delete01Icon,
@@ -106,6 +108,7 @@ import {
   SquareIcon,
   SquareSplitHorizontalIcon,
   StarIcon,
+  StoneIcon,
   Sun01Icon,
   Target01Icon,
   TextAlignCenterIcon,
@@ -142,6 +145,7 @@ export const ArrowUp = createHugeicon(ArrowUp01Icon, 'ArrowUp')
 export const AudioLines = createHugeicon(AudioWaveformIcon, 'AudioLines')
 export const AudioWaveform = createHugeicon(AudioWaveformIcon, 'AudioWaveform')
 export const BarChart3 = createHugeicon(BarChartIcon, 'BarChart3')
+export const ChartAnalysis = createHugeicon(ChartAnalysisIcon, 'ChartAnalysis')
 export const Bell = createHugeicon(BellIcon, 'Bell')
 export const Boxes = createHugeicon(BoxesIcon, 'Boxes')
 export const BroomSparkles = createHugeicon(BrushCleaningIcon, 'BroomSparkles')
@@ -162,6 +166,7 @@ export const Clapperboard = createHugeicon(ClapperboardIcon, 'Clapperboard')
 export const ClipboardPaste = createHugeicon(ClipboardPasteIcon, 'ClipboardPaste')
 export const Clock = createHugeicon(Clock01Icon, 'Clock')
 export const Copy = createHugeicon(Copy01Icon, 'Copy')
+export const Crown03 = createHugeicon(Crown03Icon, 'Crown03')
 export const Cpu = createHugeicon(CpuIcon, 'Cpu')
 export const CpuAi = createHugeicon(AiChipIcon, 'CpuAi')
 export const Crop = createHugeicon(CropIcon, 'Crop')
@@ -268,6 +273,7 @@ export const SquareSplitHorizontal = createHugeicon(
 )
 export const SquareDot = createHugeicon(SquareDotIcon, 'SquareDot')
 export const Star = createHugeicon(StarIcon, 'Star')
+export const Stone = createHugeicon(StoneIcon, 'Stone')
 export const Sun = createHugeicon(Sun01Icon, 'Sun')
 export const Target = createHugeicon(Target01Icon, 'Target')
 export const TextAlignCenter = createHugeicon(
