@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { STORYFLOW_SHAPE_KINDS, type StoryflowShapeKind } from '@shared/storyflowProject'
-import { STORYFLOW_IMPORT_AUDIO_EXTENSIONS } from '@shared/storyflowVoiceover'
 import { inject, ref, watch } from 'vue'
 import AppDialog from '../../../components/studio/AppDialog.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
@@ -120,7 +119,6 @@ async function onMusicFiles(files: File[]): Promise<void> {
         :disabled="uploading"
         :label="t('storyflow.assets.dropMusic')"
         :hint="t('storyflow.assets.musicFormats')"
-        :formats="STORYFLOW_IMPORT_AUDIO_EXTENSIONS.join(', ')"
         @files="onMusicFiles"
       />
     </template>
