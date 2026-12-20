@@ -244,7 +244,7 @@ const ffprobePath = computed(() => engines.value?.enginePaths?.ffprobe ?? null)
         <div class="relative shrink-0" @click.stop>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="focus-ring text-zinc-400 hover:text-zinc-100"
             type="button"
             :aria-label="t('settingsExtra.integrationsChannelActions')"

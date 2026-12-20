@@ -178,7 +178,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
           <Button
             v-if="platform.renderNotifications.length > 0"
             variant="ghost"
-            size="xs"
+            size="lg"
             class="rounded-sm px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 hover:text-zinc-200"
             type="button"
             :title="t('layout.clearAllFinished')"
@@ -259,7 +259,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                     </div>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       class="focus-ring shrink-0 self-start text-zinc-500 hover:text-zinc-200"
                       type="button"
                       :title="openAppLabel(row.job.app)"
@@ -278,7 +278,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                     </div>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       class="focus-ring shrink-0 text-red-300/90 hover:text-red-200 disabled:cursor-default disabled:opacity-80"
                       type="button"
                       :disabled="cancellingIds.includes(row.job.id)"
@@ -314,7 +314,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                       <div class="mt-2 flex flex-wrap items-center gap-1.5">
                         <Button
                           v-if="row.item.outcome !== 'failed' && row.item.outcome !== 'cancelled'"
-                          size="sm"
+                          size="lg"
                           class="py-1 text-xs"
                           type="button"
                           @click="download(row.item)"
@@ -324,7 +324,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           class="focus-ring text-zinc-500 hover:text-zinc-300"
                           type="button"
                           :title="openAppLabel(row.item.app)"
@@ -335,7 +335,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           class="focus-ring text-zinc-500 hover:text-zinc-300"
                           type="button"
                           :title="t('layout.dismissNotification')"

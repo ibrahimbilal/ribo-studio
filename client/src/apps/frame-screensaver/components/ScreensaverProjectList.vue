@@ -473,7 +473,7 @@ function contextDeselectAll() {
       <div class="flex items-center gap-1">
         <Button
           variant="ghost"
-          size="xs"
+          size="lg"
           class="px-2 py-1 disabled:cursor-not-allowed"
           type="button"
           :disabled="approxExportableCount === 0 || exportingAll"
@@ -485,7 +485,7 @@ function contextDeselectAll() {
         </Button>
         <Button
           variant="ghost"
-          size="xs"
+          size="lg"
           class="px-2 py-1 text-red-300 disabled:cursor-not-allowed"
           type="button"
           :disabled="store.projects.length === 0"

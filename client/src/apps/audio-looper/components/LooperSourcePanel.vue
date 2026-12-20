@@ -45,7 +45,7 @@ function onFiles(files: File[]): void {
       <div class="flex items-center gap-1">
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-lg"
           class="text-zinc-300 disabled:opacity-40"
           type="button"
           :disabled="store.trackCount < 2"
@@ -57,6 +57,7 @@ function onFiles(files: File[]): void {
         </Button>
         <Button
           variant="ghost"
+          size="lg"
           class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
           type="button"
           :disabled="!store.hasSource"

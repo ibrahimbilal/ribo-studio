@@ -135,7 +135,7 @@ function kept(duration: number, start: number, end: number): string {
       <h3 class="section-label">{{ t('ranking.sidebar.clips') }}</h3>
       <Button
         variant="ghost"
-        size="sm"
+        size="lg"
         class="text-xs text-red-300"
         type="button"
         :disabled="store.clips.length === 0"
@@ -195,10 +195,10 @@ function kept(duration: number, start: number, end: number): string {
         </div>
         <p v-if="clip.error" class="mt-2 text-xs text-red-300">{{ clip.error }}</p>
         <div class="mt-2 flex">
-          <Button v-if="clip.uploadState === 'error'" variant="ghost" size="icon-sm" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
+          <Button v-if="clip.uploadState === 'error'" variant="ghost" size="icon" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
             <RotateCcw :size="16" />
           </Button>
-          <Button v-if="clip.uploadState === 'empty'" variant="ghost" size="icon-sm" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
+          <Button v-if="clip.uploadState === 'empty'" variant="ghost" size="icon" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
             <FilePlus :size="16" />
           </Button>
           <Button variant="ghost" size="icon-sm" class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">

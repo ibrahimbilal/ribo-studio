@@ -61,6 +61,7 @@ async function confirmDeleteAll() {
       <Button
         variant="ghost"
         class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
+        size="lg"
         type="button"
         :disabled="store.segments.length === 0"
         @click="deleteAllOpen = true"

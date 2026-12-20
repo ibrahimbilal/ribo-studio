@@ -258,7 +258,7 @@ async function downloadAll() {
       <h3 class="section-label">{{ t('thumbnail.projects.section') }}</h3>
       <Button
         variant="ghost"
-        size="xs"
+        size="lg"
         class="px-2 py-1 text-red-300 disabled:cursor-not-allowed"
         type="button"
         :disabled="store.projects.length === 0"
@@ -315,7 +315,7 @@ async function downloadAll() {
         <div class="mt-2 flex items-center" @click.stop>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             :class="uploadIconClass(project.upload.state)"
             type="button"
@@ -329,7 +329,7 @@ async function downloadAll() {
           </Button>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDownload')"
@@ -340,7 +340,7 @@ async function downloadAll() {
           </Button>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             class="icon-action icon-action--danger ms-auto"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDelete')"
@@ -356,6 +356,7 @@ async function downloadAll() {
     <div class="shrink-0 border-t border-line p-3">
       <Button
         variant="ghost"
+        size="lg"
         class="w-full disabled:cursor-not-allowed"
         type="button"
         :disabled="downloadableCount === 0 || downloadingAll || store.exporting"
