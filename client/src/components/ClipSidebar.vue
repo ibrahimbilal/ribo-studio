@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { FilePlus, Plus, RotateCcw, Trash2 } from '@/lib/riboIcons'
+import { FilePlus, Film, Plus, RotateCcw, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from './studio/AppEmptyState.vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../composables/useCardReorder'
 import { usePlayback } from '../composables/usePlayback'
@@ -153,9 +154,14 @@ function kept(duration: number, start: number, end: number): string {
         :class="{ 'card-reorder-instant': instant }"
         @dragover.prevent
       >
-      <p v-if="store.clips.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('ranking.sidebar.emptyClips') }}
-      </p>
+      <AppEmptyState
+        v-if="store.clips.length === 0"
+        class="px-2 py-6"
+        :title="t('ranking.sidebar.emptyClipsTitle')"
+        :text="t('ranking.sidebar.emptyClipsDescription')"
+      >
+        <template #icon><Film :size="16" /></template>
+      </AppEmptyState>
       <article
         v-for="(clip, index) in store.clips"
         :key="clip.id"

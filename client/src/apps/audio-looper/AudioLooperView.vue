@@ -58,10 +58,14 @@ watch(hasSource, (has) => {
         <LooperPreview v-if="hasSource" class="min-h-0 flex-1 overflow-y-auto" />
         <AppEmptyState
           v-else
-          class="grid min-h-0 flex-1 place-items-center"
-          :title="t('looper.tabPreview')"
-          :text="t('looper.emptyPreview')"
-        />
+          fill
+          surface="light"
+          class="min-h-0 flex-1"
+          :title="t('looper.emptyPreviewTitle')"
+          :text="t('looper.emptyPreviewDescription')"
+        >
+          <template #icon><MonitorPlay :size="16" /></template>
+        </AppEmptyState>
       </div>
       <AppStudioExportBar :status="store.exportStatusLabel">
         <template #actions>

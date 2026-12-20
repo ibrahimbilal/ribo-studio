@@ -3,6 +3,7 @@ import { Button } from '@/components/shadcn/button'
 import { MonitorPlay } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import AppDialog from '../../../components/studio/AppDialog.vue'
 import AppRadio from '../../../components/studio/AppRadio.vue'
 import { useI18n } from '../../../i18n'
@@ -158,9 +159,14 @@ async function confirmSend() {
     </div>
 
     <div class="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-md border border-line bg-inset p-1">
-      <p v-if="editableProjects.length === 0" class="px-2 py-6 text-center text-sm text-zinc-500">
-        {{ t('looper.sendScreensaver.noProjects') }}
-      </p>
+      <AppEmptyState
+        v-if="editableProjects.length === 0"
+        class="px-2 py-4"
+        :title="t('looper.sendScreensaver.noProjectsTitle')"
+        :text="t('looper.sendScreensaver.noProjectsDescription')"
+      >
+        <template #icon><MonitorPlay :size="16" /></template>
+      </AppEmptyState>
       <label
         v-for="project in editableProjects"
         :key="project.id"

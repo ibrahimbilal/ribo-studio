@@ -736,7 +736,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border-t border-line bg-inset">
+  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated">
     <div class="shrink-0 border-b border-line px-4 py-2">
       <StoryflowPreviewControls />
     </div>
@@ -744,7 +744,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
     <div class="flex min-h-0 flex-1 overflow-hidden">
       <div
         ref="leftRailRef"
-        class="flex w-11 shrink-0 flex-col overflow-x-hidden overflow-y-auto !scrollbar-none border-e border-line/80 bg-inset"
+        class="flex w-11 shrink-0 flex-col overflow-x-hidden overflow-y-auto !scrollbar-none border-e border-line/80 bg-elevated"
         @scroll="onLeftRailScroll"
       >
         <div class="h-7 shrink-0 border-b border-line/40" aria-hidden="true" />

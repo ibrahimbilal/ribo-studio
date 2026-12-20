@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { MAX_DURATION_SECONDS, MIN_DURATION_SECONDS } from '@shared/screensaver'
 import { Button } from '@/components/shadcn/button'
-import { AudioLines, Download, FileOutput, FolderOutput, Info, RotateCcw, SixteenthNotes, Trash2 } from '@/lib/riboIcons'
+import { AudioLines, Download, FileOutput, FolderOutput, Info, MonitorPlay, RotateCcw, SixteenthNotes, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import { formatBytes, formatClock } from '../../../lib/format'
 import { formatDurationLabelI18n } from '../../../lib/formatDurationLabelI18n'
@@ -498,9 +499,14 @@ function contextDeselectAll() {
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
-      <p v-if="store.projects.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t(S('projects.empty')) }}
-      </p>
+      <AppEmptyState
+        v-if="store.projects.length === 0"
+        class="px-2 py-6"
+        :title="t(S('projects.emptyTitle'))"
+        :text="t(S('projects.emptyDescription'))"
+      >
+        <template #icon><MonitorPlay :size="16" /></template>
+      </AppEmptyState>
 
       <article
         v-for="project in store.projects"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { frameMetrics } from '@shared/frame'
-import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
+import { AlertCircle, FilePlus, Film, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
+import AppEmptyState from './studio/AppEmptyState.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { usePlayback } from '../composables/usePlayback'
 import { drawOverlay, ensureFonts } from '../lib/drawOverlay'
@@ -77,10 +78,24 @@ const objectFit = computed(() => (store.style.video.scaleMode === 'crop' ? 'cove
 const frameAspectStyle = computed(() => ({
   aspectRatio: `${metrics.value.width} / ${metrics.value.height}`,
 }))
-const placeholder = computed(() => {
-  if (!activeClip.value) return t('ranking.preview.addVideo')
-  if (!activeClip.value.objectUrl) return t('ranking.preview.needsUpload')
-  if (activeClip.value.previewBlocked) return t('ranking.preview.codecBlocked')
+const placeholderKind = computed(() => {
+  if (!activeClip.value) return 'addVideo' as const
+  if (!activeClip.value.objectUrl) return 'needsUpload' as const
+  if (activeClip.value.previewBlocked) return 'codecBlocked' as const
+  return null
+})
+const placeholderTitle = computed(() => {
+  const kind = placeholderKind.value
+  if (kind === 'addVideo') return t('ranking.preview.addVideoTitle')
+  if (kind === 'needsUpload') return t('ranking.preview.needsUploadTitle')
+  if (kind === 'codecBlocked') return t('ranking.preview.codecBlockedTitle')
+  return ''
+})
+const placeholderDescription = computed(() => {
+  const kind = placeholderKind.value
+  if (kind === 'addVideo') return t('ranking.preview.addVideoDescription')
+  if (kind === 'needsUpload') return t('ranking.preview.needsUploadDescription')
+  if (kind === 'codecBlocked') return t('ranking.preview.codecBlockedDescription')
   return ''
 })
 
@@ -206,9 +221,20 @@ watch(
       <div :style="scaleBoxStyle">
         <div class="preview-well relative cursor-pointer" :style="stageStyle" :title="t('ranking.preview.playOrPause')" @click="toggle">
           <div class="absolute left-0 z-0 w-full overflow-hidden" :style="videoBoxStyle">
-            <div v-if="placeholder" class="absolute inset-0 z-0 flex items-center justify-center px-16 text-center text-[42px] leading-snug text-zinc-400">
-              {{ placeholder }}
-            </div>
+            <AppEmptyState
+              v-if="placeholderKind"
+              fill
+              surface="dark"
+              class="absolute inset-0 z-0 px-4 sm:px-6"
+              :title="placeholderTitle"
+              :text="placeholderDescription"
+            >
+              <template #icon>
+                <Film v-if="placeholderKind === 'addVideo'" :size="16" />
+                <FilePlus v-else-if="placeholderKind === 'needsUpload'" :size="16" />
+                <AlertCircle v-else :size="16" />
+              </template>
+            </AppEmptyState>
             <video
               ref="back"
               class="absolute inset-0 h-full w-full origin-center scale-110 object-cover blur-2xl"

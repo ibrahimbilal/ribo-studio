@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/shadcn/button'
-import { Minus, Plus, Trash2 } from '@/lib/riboIcons'
+import { Minus, Music2, Plus, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../../components/studio/AppEmptyState.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AudioTrackCard from '../../../../components/audio/AudioTrackCard.vue'
 import FileDropZone from '../../../../components/FileDropZone.vue'
@@ -187,9 +188,14 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-3">
     <p v-if="loading" class="text-xs text-zinc-500">{{ t('common.loading') }}</p>
-    <p v-else-if="entries.length === 0" class="text-xs text-zinc-500">
-      {{ t(S('settings.soundEffects.libraryEmptyList')) }}
-    </p>
+    <AppEmptyState
+      v-else-if="entries.length === 0"
+      class="py-2"
+      :title="t(S('settings.soundEffects.libraryEmptyListTitle'))"
+      :text="t(S('settings.soundEffects.libraryEmptyListDescription'))"
+    >
+      <template #icon><Music2 :size="16" /></template>
+    </AppEmptyState>
     <div v-else class="max-h-94 space-y-4 overflow-y-auto pr-1">
       <section v-for="group in groupedEntries" :key="group.category" class="space-y-2">
         <h4 class="section-label text-zinc-400">{{ group.category }}</h4>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Maximize, Minimize } from '@/lib/riboIcons'
+import { Maximize, Minimize, ImagePlus } from '@/lib/riboIcons'
 import { Button } from '@/components/shadcn/button'
 import { useI18n } from '@/i18n'
 import { ref, useAttrs } from 'vue'
+import AppEmptyState from './AppEmptyState.vue'
 
 defineOptions({ inheritAttrs: false })
 
@@ -12,7 +13,8 @@ defineProps<{
   fullscreen: boolean
   immersiveFullscreen: boolean
   showEmpty?: boolean
-  emptyMessage?: string
+  emptyTitle?: string
+  emptyDescription?: string
 }>()
 
 defineEmits<{
@@ -49,9 +51,20 @@ const wellShellClass =
     >
       <div :class="wellGridClass" />
       <slot />
-      <p v-if="showEmpty && emptyMessage" class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-zinc-500">
-        {{ emptyMessage }}
-      </p>
+      <AppEmptyState
+        v-if="showEmpty && emptyTitle && emptyDescription"
+        fill
+        surface="dark"
+        class="pointer-events-none absolute inset-0 z-[1] px-4"
+        :title="emptyTitle"
+        :text="emptyDescription"
+      >
+        <template #icon>
+          <slot name="emptyIcon">
+            <ImagePlus :size="16" />
+          </slot>
+        </template>
+      </AppEmptyState>
       <Button
         type="button"
         variant="ghost"

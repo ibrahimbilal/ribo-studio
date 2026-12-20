@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Badge, type BadgeVariants } from '@/components/shadcn/badge'
 import { Button } from '@/components/shadcn/button'
-import { Download, Info, Trash2 } from '@/lib/riboIcons'
+import { Download, Image, Info, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
 import { formatBytes } from '../../../lib/format'
@@ -276,9 +277,14 @@ async function downloadAll() {
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
-      <p v-if="store.projects.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('thumbnail.projects.empty') }}
-      </p>
+      <AppEmptyState
+        v-if="store.projects.length === 0"
+        class="px-2 py-6"
+        :title="t('thumbnail.projects.emptyTitle')"
+        :text="t('thumbnail.projects.emptyDescription')"
+      >
+        <template #icon><Image :size="16" /></template>
+      </AppEmptyState>
 
       <article
         v-for="project in store.projects"

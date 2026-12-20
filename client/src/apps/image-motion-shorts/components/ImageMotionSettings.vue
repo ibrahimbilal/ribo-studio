@@ -11,6 +11,8 @@ import SliderField from '../../../components/SliderField.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import AppSettingsTabs from '../../../components/studio/AppSettingsTabs.vue'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
+import { ImagePlay } from '@/lib/riboIcons'
 import { useGlobalSettingsStore } from '../../../stores/globalSettings'
 import { useI18n } from '../../../i18n'
 import { useImageMotionStore } from '../stores/imageMotion'
@@ -89,9 +91,14 @@ function onOutputResolutionKey(key: string) {
     <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
       <Transition name="settings-pane" mode="out-in">
         <div :key="tab">
-          <div v-if="tab === 'motion' && !selectedSegment" class="px-4 py-8 text-center text-sm text-zinc-500">
-            {{ t('imageMotion.settings.selectImageHint') }}
-          </div>
+          <AppEmptyState
+            v-if="tab === 'motion' && !selectedSegment"
+            class="px-4 py-6"
+            :title="t('imageMotion.settings.selectImageTitle')"
+            :text="t('imageMotion.settings.selectImageDescription')"
+          >
+            <template #icon><ImagePlay :size="16" /></template>
+          </AppEmptyState>
           <template v-else-if="tab === 'motion' && motion">
             <SettingsAccordion :title="t('imageMotion.settings.motion')" open>
               <div class="space-y-3">

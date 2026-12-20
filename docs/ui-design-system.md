@@ -65,7 +65,7 @@ Motion tokens: `--ease-out-soft`, `--duration-fast` / `--duration-base` / `--dur
 | `AppSettingsTabs` | Inspector tabs: `variant="rail"` is a full-height chrome column **outside** the settings panel (parent view); `variant="bar"` is the compact text strip inside the panel header on smaller breakpoints. Items need `id`, `label`, and Lucide `icon`. Rail tooltips open to the left. Props: `rail-from` `lg` \| `xl`. | Parent view owns rail + persisted tab; settings body gets `v-model` and optional `variant="bar"` in the header |
 | `AppExportAction` | Primary export button, blocker text, optional hint, extra slot | Store handler, queue label, CPU fallback, status copy |
 | `AppExportStatusPanel` | Export progress card: percent, bar, stat rows; collapsed rail in-flow, open state floats over the studio | Which rows, progress, and tone to pass; when it is allowed to show |
-| `AppEmptyState` | Title and short guidance when nothing is loaded | When the empty state is allowed to show |
+| `AppEmptyState` | shadcn `Empty`: required `#icon`, `title`, and `text` (description). `surface="panel"` (default) = white icon tile on gray chrome; `surface="dark"` = white copy + white icon tile on black preview; `surface="light"` = muted icon tile on white canvas. `fill` sizes to preview wells. | When the empty state is allowed to show |
 | `AppPanel` | Titled elevated card | — |
 | `AppCheckbox` | Brand checkbox with optional indeterminate state | Selection lists / select-all |
 | `AppRadio` | Brand circular radio (`v-model` + `value`) | Exclusive option groups |

@@ -8,6 +8,8 @@ export const thumbnail = {
   replaceBody:
     'An image is already open. The transferred picture replaces it only if you choose Replace.',
   uploadHint: 'Upload a PNG, JPEG, or WebP image.',
+  emptyWellTitle: 'No image yet',
+  emptyWellDescription: 'Upload a PNG, JPEG, or WebP image.',
   duplicateExportBlocker: 'Change the project before exporting again.',
   media: {
     sectionImage: 'Image',
@@ -26,7 +28,8 @@ export const thumbnail = {
   projects: {
     section: 'Projects',
     selectAria: 'Select {name}',
-    empty: 'Drop an image to create a project.',
+    emptyTitle: 'No projects yet',
+    emptyDescription: 'Drop an image to create a project.',
     noImage: 'No image',
     downloadAll: 'Download all',
     renameTitle: 'Rename project',

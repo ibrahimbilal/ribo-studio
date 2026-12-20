@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/shadcn/button'
-import { Shuffle, Trash2 } from '@/lib/riboIcons'
+import { Shuffle, SixteenthNotes, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
@@ -70,9 +71,14 @@ function onFiles(files: File[]): void {
     </div>
 
     <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3">
-      <p v-if="!store.hasSource" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('looper.source.emptyTracks') }}
-      </p>
+      <AppEmptyState
+        v-if="!store.hasSource"
+        class="px-2 py-6"
+        :title="t('looper.source.emptyTracksTitle')"
+        :text="t('looper.source.emptyTracksDescription')"
+      >
+        <template #icon><SixteenthNotes :size="16" /></template>
+      </AppEmptyState>
       <template v-else>
         <LooperTrackList />
         <LooperCompatibilityPanel />

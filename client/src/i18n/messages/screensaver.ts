@@ -75,7 +75,8 @@ export const screensaver = {
       uploadDrop: 'Drop PNG frames',
       uploadBusy: 'Uploading…',
       uploadHint: 'PNG only, up to {mb} MB',
-      emptyHint:
+      emptyHintTitle: 'No uploaded frames',
+      emptyHintDescription:
         'Choose a frame above or upload your own PNG. Click a frame to select it. Hover the selected frame and use the remove control to clear or delete it.',
     },
     duration: {
@@ -166,7 +167,8 @@ export const screensaver = {
       librarySearch: 'Search sound effects',
       libraryUpload: 'Upload sound effects',
       libraryUploadPartial: 'Some files could not be uploaded:',
-      libraryEmptyList: 'No sound effects in the library yet.',
+      libraryEmptyListTitle: 'Library empty',
+      libraryEmptyListDescription: 'No sound effects in the library yet.',
       libraryReadyStatus: 'Uploaded and ready',
       streamCopyReady: 'Stream copy ready',
       libraryDetailFile: 'File',
@@ -233,7 +235,8 @@ export const screensaver = {
     exportAllTitle: 'Export all eligible projects',
     submitting: 'Submitting…',
     deleteAll: 'Delete all',
-    empty: 'Drop an image or video to create a project.',
+    emptyTitle: 'No projects yet',
+    emptyDescription: 'Drop an image or video to create a project.',
     noImage: 'No image',
     sourceMissing: 'Source file is no longer available.',
     frameMissing: 'Selected frame is no longer on the server.',
@@ -393,6 +396,8 @@ export const screensaver = {
     dash: '—',
   },
   preview: {
+    emptyTitle: 'No media yet',
+    emptyDescription: 'Upload media to preview',
     uploadMedia: 'Upload media to preview',
     play: 'Play',
     pause: 'Pause',
@@ -447,6 +452,8 @@ export const screensaver = {
     doneCropping: 'Done cropping',
     undo: 'Undo',
     redo: 'Redo',
+    emptyWellTitle: 'No media yet',
+    emptyWellDescription: 'Upload media to preview',
     uploadMedia: 'Upload media to preview',
     help:
       'View zoom does not change the export. The dashed outline is the export frame. Drag the image to place it. Corner handles scale it. The round handle rotates it.',

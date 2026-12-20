@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/shadcn/button'
+import { ListVideo } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
 import { useImageMotionStore } from '../stores/imageMotion'
@@ -33,7 +35,14 @@ const { t } = useI18n()
         </p>
         <p v-if="segment.transitionAfter.type === 'fade'" class="text-[10px] font-semibold text-brand">{{ t('imageMotion.timeline.fade') }}</p>
       </Button>
-      <p v-if="store.segments.length === 0" class="py-2 text-sm text-zinc-500">{{ t('imageMotion.timeline.empty') }}</p>
+      <AppEmptyState
+        v-if="store.segments.length === 0"
+        class="w-full py-2 m-auto"
+        :title="t('imageMotion.timeline.emptyTitle')"
+        :text="t('imageMotion.timeline.emptyDescription')"
+      >
+        <template #icon><ListVideo :size="16" /></template>
+      </AppEmptyState>
     </div>
     <p v-if="store.musicName" class="truncate text-xs text-zinc-500">{{ t('imageMotion.timeline.audioPrefix', { name: store.musicName }) }}</p>
   </div>

@@ -7,6 +7,7 @@ import SliderField from '../../../components/SliderField.vue'
 import StudioTextarea from '../../../components/studio/StudioTextarea.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
+import { PanelsTopLeft } from '@/lib/riboIcons'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -46,7 +47,9 @@ const shapeStroke = computed({
     <div class="space-y-4 p-4">
       <span class="section-label block">{{ t('storyflow.inspector.section') }}</span>
 
-      <AppEmptyState v-if="!el" :title="t('storyflow.inspector.section')" :text="t('storyflow.inspector.none')" />
+      <AppEmptyState v-if="!el" :title="t('storyflow.inspector.section')" :text="t('storyflow.inspector.none')">
+        <template #icon><PanelsTopLeft :size="16" /></template>
+      </AppEmptyState>
 
       <template v-else>
         <SliderField

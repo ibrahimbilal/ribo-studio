@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/shadcn/button'
-import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
+import { Clapperboard, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
@@ -101,12 +102,16 @@ watch(
         <div class="preview-well relative cursor-pointer" :style="stageStyle" :title="t('imageMotion.preview.playOrPause')" @click="playback.toggle()">
           <canvas ref="canvasRef" class="block" :style="{ width: `${store.video.width}px`, height: `${store.video.height}px` }" />
         </div>
-        <p
+        <AppEmptyState
           v-if="store.segments.length === 0"
-          class="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-zinc-400"
+          fill
+          surface="dark"
+          class="pointer-events-none absolute inset-0 z-[1] px-4 sm:px-6"
+          :title="t('imageMotion.preview.emptyTitle')"
+          :text="t('imageMotion.preview.emptyDescription')"
         >
-          {{ t('imageMotion.preview.empty') }}
-        </p>
+          <template #icon><Clapperboard :size="16" /></template>
+        </AppEmptyState>
       </div>
       </div>
       <div ref="controlsEl" class="absolute bottom-0 left-0 right-0 w-full shrink-0 px-3 pb-3 pt-2">

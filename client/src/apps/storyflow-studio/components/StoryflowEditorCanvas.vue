@@ -5,6 +5,7 @@ import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowPr
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Textarea } from '@/components/shadcn/textarea'
 import { Sparkles } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
@@ -453,22 +454,15 @@ watch([exportW, exportH], () => {
         alt=""
         class="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <div
+      <AppEmptyState
         v-if="showCanvasEmptyHint"
-        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center"
+        fill
+        class="pointer-events-none absolute inset-0 z-[1] px-6 sm:px-8"
+        :title="t('storyflow.canvas.emptyTitle')"
+        :text="t('storyflow.canvas.emptySubtitle')"
       >
-        <span class="mb-5 grid size-14 place-items-center rounded-2xl bg-[#e5e7eb] text-[#4b5563]">
-          <Sparkles :size="28" />
-        </span>
-        <p
-          class="text-base font-semibold leading-snug tracking-[-0.02em] text-[#4b5563] sm:text-lg"
-        >
-          {{ t('storyflow.canvas.emptyTitle') }}
-        </p>
-        <p class="mt-2.5 text-xs leading-relaxed text-[#6b7280]">
-          {{ t('storyflow.canvas.emptySubtitle') }}
-        </p>
-      </div>
+        <template #icon><Sparkles :size="16" /></template>
+      </AppEmptyState>
       <div
         v-for="el in elements"
         :key="el.id"

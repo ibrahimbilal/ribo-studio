@@ -5,7 +5,8 @@ export const ranking = {
   customColorSetName: 'Custom',
   restoringProject: 'Restoring saved project…',
   settingsTitle: 'Settings',
-  selectClipHint: 'Select a clip to trim it, recolor it, or play it last.',
+  selectClipTitle: 'No clip selected',
+  selectClipDescription: 'Select a clip to trim it, recolor it, or play it last.',
   tabs: {
     clips: 'Clips',
     preview: 'Preview',
@@ -52,7 +53,9 @@ export const ranking = {
     dropVideos: 'Drop videos here',
     clips: 'Clips',
     deleteAll: 'Delete all',
-    emptyClips: 'Drop MP4, MOV, or WebM files here. Export stays off until there is at least one clip.',
+    emptyClipsTitle: 'No clips yet',
+    emptyClipsDescription:
+      'Drop MP4, MOV, or WebM files here. Export stays off until there is at least one clip.',
     playsLast: 'Plays last',
     deleteAllTitle: 'Delete all clips',
     deleteAllBody: 'Remove every clip from this ranking project?',
@@ -77,9 +80,14 @@ export const ranking = {
     dropToReplace: 'Drop to replace',
   },
   preview: {
-    addVideo: 'Add at least one video.',
-    needsUpload: 'This slot needs a video file. Upload one you have permission to use.',
-    codecBlocked: 'This browser cannot play this codec. Export can still try to render it.',
+    addVideoTitle: 'No videos yet',
+    addVideoDescription: 'Add at least one video.',
+    needsUploadTitle: 'Video missing',
+    needsUploadDescription:
+      'This slot needs a video file. Upload one you have permission to use.',
+    codecBlockedTitle: 'Preview unavailable',
+    codecBlockedDescription:
+      'This browser cannot play this codec. Export can still try to render it.',
     playOrPause: 'Play or pause',
     playbackPosition: 'Playback position',
   },

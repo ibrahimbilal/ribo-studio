@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { formatBytes } from '@shared/imageUpscaler'
 import { Button } from '@/components/shadcn/button'
-import { Download, Info, Trash2 } from '@/lib/riboIcons'
+import { Download, ImageUpscale, Info, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
 import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
@@ -277,9 +278,14 @@ async function confirmDeleteAll() {
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
-      <p v-if="store.items.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('upscaler.batch.empty') }}
-      </p>
+      <AppEmptyState
+        v-if="store.items.length === 0"
+        class="px-2 py-6"
+        :title="t('upscaler.batch.emptyTitle')"
+        :text="t('upscaler.batch.emptyDescription')"
+      >
+        <template #icon><ImageUpscale :size="16" /></template>
+      </AppEmptyState>
 
       <article
         v-for="item in store.items"

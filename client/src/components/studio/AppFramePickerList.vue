@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { FRAME_FILE_LIMIT } from '@shared/screensaverFrames'
-import { Trash2, X } from '@/lib/riboIcons'
+import { Layers, Trash2, X } from '@/lib/riboIcons'
+import AppEmptyState from './AppEmptyState.vue'
 import FileDropZone from '../FileDropZone.vue'
 import { screensaverFrameUrl, type ScreensaverFrame } from '../../lib/api'
 import { DEFAULT_FRAMES } from '../../apps/frame-screensaver/lib/defaultFrames'
@@ -82,7 +83,14 @@ const nameOverlayClass =
     :hint="t(S('settings.frames.uploadHint'), { mb: limitMb })"
     @files="onUploadFiles"
   />
-  <p v-if="uploadedFrames.length === 0" class="mt-2 text-xs text-zinc-500">{{ t(S('settings.frames.emptyHint')) }}</p>
+  <AppEmptyState
+    v-if="uploadedFrames.length === 0"
+    class="mt-2"
+    :title="t(S('settings.frames.emptyHintTitle'))"
+    :text="t(S('settings.frames.emptyHintDescription'))"
+  >
+    <template #icon><Layers :size="16" /></template>
+  </AppEmptyState>
   <div v-else class="mt-3 grid grid-cols-2 gap-2">
     <div v-for="frame in uploadedFrames" :key="frame.id" class="group/frame relative min-w-0">
       <Button

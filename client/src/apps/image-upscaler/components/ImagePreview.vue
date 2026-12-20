@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ImageUpscale } from '@/lib/riboIcons'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useImageUpscalerStore } from '../stores/imageUpscaler'
@@ -19,9 +20,13 @@ const { t } = useI18n()
       />
       <AppEmptyState
         v-else
+        fill
+        surface="light"
         :title="t('upscaler.preview.emptyTitle')"
-          :text="t('upscaler.preview.emptyText')"
-        />
+        :text="t('upscaler.preview.emptyText')"
+      >
+        <template #icon><ImageUpscale :size="16" /></template>
+      </AppEmptyState>
     </div>
   </div>
 </template>

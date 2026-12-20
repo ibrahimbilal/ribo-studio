@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/shadcn/button'
-import { Trash2 } from '@/lib/riboIcons'
+import { ImagePlus, Trash2 } from '@/lib/riboIcons'
+import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { ref } from 'vue'
 import { useCardReorder } from '../../../composables/useCardReorder'
@@ -76,9 +77,14 @@ async function confirmDeleteAll() {
       class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3"
       :class="{ 'card-reorder-instant': instant }"
     >
-      <p v-if="store.segments.length === 0" class="px-2 py-8 text-center text-sm text-zinc-500">
-        {{ t('imageMotion.library.emptyImages') }}
-      </p>
+      <AppEmptyState
+        v-if="store.segments.length === 0"
+        class="px-2 py-6"
+        :title="t('imageMotion.library.emptyImagesTitle')"
+        :text="t('imageMotion.library.emptyImagesDescription')"
+      >
+        <template #icon><ImagePlus :size="16" /></template>
+      </AppEmptyState>
       <article
         v-for="(segment, index) in store.segments"
         :key="segment.id"

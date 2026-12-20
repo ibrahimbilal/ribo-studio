@@ -13,6 +13,7 @@ import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
+import AppEmptyState from '../../components/studio/AppEmptyState.vue'
 import ClipSidebar from '../../components/ClipSidebar.vue'
 import ExportActionButton from '../../components/ExportActionButton.vue'
 import PreviewStage from '../../components/PreviewStage.vue'
@@ -142,7 +143,14 @@ onBeforeUnmount(() => {
             <Transition name="settings-pane" mode="out-in">
               <div v-if="inspector === 'clip'" key="clip" class="w-full">
                 <SelectedClipPanel class="h-full w-full" />
-                <p v-if="!store.selectedClip" class="px-4 pb-4 mt-3 text-xs text-zinc-500">{{ t('ranking.selectClipHint') }}</p>
+                <AppEmptyState
+                  v-if="!store.selectedClip"
+                  class="px-4 pb-4 pt-2"
+                  :title="t('ranking.selectClipTitle')"
+                  :text="t('ranking.selectClipDescription')"
+                >
+                  <template #icon><ListVideo :size="16" /></template>
+                </AppEmptyState>
               </div>
               <StylePanel
                 v-else
