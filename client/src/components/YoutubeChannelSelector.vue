@@ -15,6 +15,7 @@ import StudioSelect from './studio/StudioSelect.vue'
 import { useI18n } from '../i18n'
 import { useGlobalSettingsStore } from '../stores/globalSettings'
 import { usePlatformStore } from '../stores/platform'
+import { Button } from '@/components/shadcn/button'
 
 const props = defineProps<{
   modelValue: string | null
@@ -142,15 +143,17 @@ async function refreshChannels(): Promise<void> {
         <p class="truncate text-sm font-medium text-zinc-100">{{ selected.channelName }}</p>
         <p v-if="selected.channelHandle" class="truncate text-xs text-zinc-500">@{{ selected.channelHandle }}</p>
       </div>
-      <button
+      <Button
         v-if="selected.channelUrl"
-        class="focus-ring grid h-8 w-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/5 hover:text-zinc-100 cursor-pointer"
+        variant="ghost"
+        size="icon"
+        class="focus-ring"
         type="button"
         :aria-label="t('settingsExtra.youtubeSelectorOpen')"
         @click="openChannel"
       >
         <ExternalLink :size="14" />
-      </button>
+      </Button>
     </div>
     <StudioSelect
       :model-value="modelValue ?? ''"
@@ -162,8 +165,9 @@ async function refreshChannels(): Promise<void> {
     />
 
     <div class="flex items-center gap-1">
-      <button
-        class="mt-1 cursor-pointer text-xs font-semibold text-brand underline-offset-2 hover:underline"
+      <Button
+        variant="link"
+        class="mt-1 h-auto p-0 text-xs font-semibold text-brand"
         type="button"
         :disabled="disabled"
         @click="openManage"
@@ -172,10 +176,11 @@ async function refreshChannels(): Promise<void> {
           <Settings2 :size="12" />
           {{ t('settingsExtra.youtubeSelectorManage') }}
         </span>
-      </button>
+      </Button>
 
-      <button
-        class="mt-1 ms-auto cursor-pointer text-xs font-semibold text-brand underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+      <Button
+        variant="link"
+        class="mt-1 ms-auto h-auto p-0 text-xs font-semibold text-brand"
         type="button"
         :title="t('settingsExtra.youtubeSelectorRefresh')"
         :aria-label="t('settingsExtra.youtubeSelectorRefresh')"
@@ -186,7 +191,7 @@ async function refreshChannels(): Promise<void> {
           <RefreshCcw :size="12" :class="refreshing ? 'animate-spin' : undefined" />
           <span class="sr-only">{{ refreshing ? t('settingsExtra.youtubeSelectorRefreshing') : t('settingsExtra.youtubeSelectorRefresh') }}</span>
         </span>
-      </button>
+      </Button>
     </div>
   </div>
 </template>

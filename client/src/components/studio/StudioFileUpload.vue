@@ -3,6 +3,7 @@ import { Upload01Icon as Upload01IconData } from '@hugeicons/core-free-icons'
 import { computed, ref } from 'vue'
 import { createHugeicon } from '@/lib/hugeiconsShim'
 import { useI18n } from '../../i18n'
+import { Button } from '@/components/shadcn/button'
 
 const Upload01Icon = createHugeicon(Upload01IconData)
 
@@ -101,8 +102,9 @@ function openPicker() {
 
 <template>
   <div>
-    <button
-      class="focus-ring flex w-full cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-3 text-sm font-semibold transition-shadow disabled:cursor-wait disabled:opacity-60"
+    <Button
+      variant="outline"
+      class="focus-ring h-auto w-full flex-col gap-1 rounded-lg border-dashed px-3 text-sm font-semibold whitespace-normal transition-shadow disabled:cursor-wait"
       :class="[
         active ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-muted/30 text-foreground',
         compact || prominent ? (prominent ? 'py-16 text-base' : 'py-4') : 'py-8',
@@ -119,7 +121,7 @@ function openPicker() {
       <span>{{ title }}</span>
       <span v-if="resolvedHint" class="text-xs font-normal text-muted-foreground">{{ resolvedHint }}</span>
       <span v-if="formats" class="mt-1 text-xs font-normal text-muted-foreground">{{ formats }}</span>
-    </button>
+    </Button>
     <input
       ref="fileInput"
       class="hidden"

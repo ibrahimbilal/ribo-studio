@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts" generic="T extends string">
 import type { Component } from 'vue'
+import { Button } from '@/components/shadcn/button'
 
 export interface MobileTabItem<Id extends string = string> {
   id: Id
@@ -24,11 +25,12 @@ const model = defineModel<T>({ required: true })
     :class="hideFrom === 'xl' ? 'xl:hidden' : 'lg:hidden'"
     role="tablist"
   >
-    <button
+    <Button
       v-for="item in items"
       :key="item.id"
-      class="settings-tab btn flex-1 cursor-pointer"
-      :class="model === item.id ? 'btn-primary settings-tab--active' : 'btn-ghost'"
+      class="settings-tab flex-1"
+      :class="model === item.id ? 'settings-tab--active' : undefined"
+      :variant="model === item.id ? 'default' : 'ghost'"
       type="button"
       role="tab"
       :aria-selected="model === item.id"
@@ -36,6 +38,6 @@ const model = defineModel<T>({ required: true })
     >
       <component :is="item.icon" :size="16" />
       {{ item.label }}
-    </button>
+    </Button>
   </div>
 </template>

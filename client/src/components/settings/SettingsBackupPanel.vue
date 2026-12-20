@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, ref } from 'vue'
 import {
   ALL_SETTINGS_BACKUP_CATEGORIES,
@@ -194,9 +195,9 @@ function confirmReset(): void {
       </label>
     </div>
     <div class="mt-3">
-      <button class="btn btn-primary cursor-pointer" type="button" :disabled="!canExport" @click="downloadBackup">
+      <Button  type="button" :disabled="!canExport" @click="downloadBackup">
         {{ t('settingsExtra.backupExportJson') }}
-      </button>
+      </Button>
     </div>
 
     <h3 class="section-label mt-8 mb-1">{{ t('backup.importSection') }}</h3>
@@ -209,9 +210,10 @@ function confirmReset(): void {
       @drop="onDrop"
     >
       <p class="text-sm text-zinc-300">{{ t('settingsExtra.backupDropFile') }}</p>
-      <button class="btn btn-ghost mt-3 cursor-pointer" type="button" @click="fileInput?.click()">
+      <Button variant="ghost"
+          class="mt-3" type="button" @click="fileInput?.click()">
         {{ t('settingsExtra.backupChooseFile') }}
-      </button>
+      </Button>
       <input ref="fileInput" class="hidden" type="file" accept="application/json,.json" @change="onFilePicked" />
     </div>
     <p v-if="importError" class="mt-2 text-xs text-amber-300">{{ importError }}</p>
@@ -259,9 +261,9 @@ function confirmReset(): void {
       <ul v-if="pendingPreview.machineSpecificNotes.length" class="list-disc ps-4 text-xs text-zinc-400">
         <li v-for="(note, i) in pendingPreview.machineSpecificNotes" :key="i">{{ note }}</li>
       </ul>
-      <button class="btn btn-primary cursor-pointer" type="button" :disabled="importCats.length === 0" @click="askImport">
+      <Button  type="button" :disabled="importCats.length === 0" @click="askImport">
         {{ t('settingsExtra.backupReviewImport') }}
-      </button>
+      </Button>
     </div>
 
     <h3 class="section-label mt-8">{{ t('backup.resetSection') }}</h3>
@@ -288,17 +290,17 @@ function confirmReset(): void {
       </label>
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
-      <button
-        class="btn btn-ghost cursor-pointer"
+      <Button
+        variant="ghost"
         type="button"
         :disabled="resetCats.length === 0"
         @click="askReset('selected')"
       >
         {{ t('backup.resetSelected') }}
-      </button>
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="askReset('all')">
+      </Button>
+      <Button variant="ghost" type="button" @click="askReset('all')">
         {{ t('backup.resetAll') }}
-      </button>
+      </Button>
     </div>
 
     <AppAlertDialog

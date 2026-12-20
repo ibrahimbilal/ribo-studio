@@ -3,6 +3,7 @@ import { appLanguageMeta } from '@shared/globalSettings'
 import { ConfigProvider } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
+import { Button } from '@/components/shadcn/button'
 import { X } from '@/lib/riboIcons'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppSidebar from './components/layout/AppSidebar.vue'
@@ -127,9 +128,9 @@ function onCloseNav() {
           >
             <div class="flex items-start gap-3">
               <p class="flex-1">{{ item.text }}</p>
-              <button class="cursor-pointer text-zinc-400" type="button" :aria-label="t('layout.dismiss')" @click="platform.dismissToast(item.id)">
+              <Button variant="ghost" size="icon-sm" class="text-zinc-400" type="button" :aria-label="t('layout.dismiss')" @click="platform.dismissToast(item.id)">
                 <X :size="16" />
-              </button>
+              </Button>
             </div>
           </div>
         </div>

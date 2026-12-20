@@ -18,6 +18,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from '@/lib/riboIcons'
+import { Button } from '@/components/shadcn/button'
 import { Slider } from '@/components/shadcn/slider'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { storeToRefs } from 'pinia'
@@ -943,9 +944,9 @@ function onImmersiveKey(event: KeyboardEvent) {
   <div class="flex min-h-0 w-full flex-1 flex-col">
     <div class="mb-3 flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
       <span class="text-xs text-zinc-500">{{ viewLabel }}</span>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomOut'))" :title="t(S('canvas.zoomOut'))" @click="zoom = clamp(zoom - 0.1, 0.25, 4); draw()">
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.zoomOut'))" :title="t(S('canvas.zoomOut'))" @click="zoom = clamp(zoom - 0.1, 0.25, 4); draw()">
         <ZoomOut :size="16" />
-      </button>
+      </Button>
       <Slider
         class="w-24 min-w-24 flex-1 sm:w-28 sm:flex-none"
         :model-value="[zoom]"
@@ -955,33 +956,33 @@ function onImmersiveKey(event: KeyboardEvent) {
         :aria-label="t(S('canvas.viewZoom'))"
         @update:model-value="onZoomSliderChange"
       />
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.zoomIn'))" :title="t(S('canvas.zoomIn'))" @click="zoom = clamp(zoom + 0.1, 0.25, 4); draw()">
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.zoomIn'))" :title="t(S('canvas.zoomIn'))" @click="zoom = clamp(zoom + 0.1, 0.25, 4); draw()">
         <ZoomIn :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fitView'))" :title="t(S('canvas.fitView'))" @click="resetView">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.fitView'))" :title="t(S('canvas.fitView'))" @click="resetView">
         <Scan :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.resetZoom'))" :title="t(S('canvas.resetZoom'))" @click="resetView">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.resetZoom'))" :title="t(S('canvas.resetZoom'))" @click="resetView">
         <RotateCcw :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fitImage'))" :title="t(S('canvas.fitImage'))" @click="store.fitContain(); selected = true">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.fitImage'))" :title="t(S('canvas.fitImage'))" @click="store.fitContain(); selected = true">
         <Shrink :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.fillCanvas'))" :title="t(S('canvas.fillCanvas'))" @click="store.fitCover(); selected = true">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.fillCanvas'))" :title="t(S('canvas.fillCanvas'))" @click="store.fitCover(); selected = true">
         <Expand :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.centerHorizontal'))" :title="t(S('canvas.centerHorizontal'))" @click="store.centerHorizontal()">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.centerHorizontal'))" :title="t(S('canvas.centerHorizontal'))" @click="store.centerHorizontal()">
         <AlignHorizontalJustifyCenter :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.centerVertical'))" :title="t(S('canvas.centerVertical'))" @click="store.centerVertical()">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.centerVertical'))" :title="t(S('canvas.centerVertical'))" @click="store.centerVertical()">
         <AlignVerticalJustifyCenter :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.reset'))" :title="t(S('canvas.reset'))" @click="store.resetTransform()">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.reset'))" :title="t(S('canvas.reset'))" @click="store.resetTransform()">
         <RefreshCw :size="16" />
-      </button>
-      <button
-        class="btn cursor-pointer px-2 py-1"
-        :class="store.cropEditing ? 'btn-primary' : 'btn-ghost'"
+      </Button>
+      <Button
+        class="px-2 py-1"
+        :variant="store.cropEditing ? 'default' : 'ghost'"
         type="button"
         :aria-label="store.cropEditing ? t(S('canvas.doneCropping')) : t(S('canvas.cropToggle'))"
         :title="store.cropEditing ? t(S('canvas.doneCropping')) : t(S('canvas.cropToggle'))"
@@ -989,10 +990,10 @@ function onImmersiveKey(event: KeyboardEvent) {
       >
         <Check v-if="store.cropEditing" :size="16" />
         <Crop v-else :size="16" />
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="store.mediaKind === 'video'"
-        class="btn btn-primary cursor-pointer px-2 py-1"
+        class="px-2 py-1"
         type="button"
         :aria-label="playing ? t('common.pause') : t('common.play')"
         :title="playing ? t('common.pause') : t('common.play')"
@@ -1000,28 +1001,28 @@ function onImmersiveKey(event: KeyboardEvent) {
       >
         <Pause v-if="playing" :size="16" />
         <Play v-else :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.undo'))" :title="t(S('canvas.undo'))" @click="store.undo()">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.undo'))" :title="t(S('canvas.undo'))" @click="store.undo()">
         <Undo2 :size="16" />
-      </button>
-      <button class="btn btn-ghost cursor-pointer px-2 py-1" type="button" :aria-label="t(S('canvas.redo'))" :title="t(S('canvas.redo'))" @click="store.redo()">
+      </Button>
+      <Button variant="ghost" class="px-2 py-1" type="button" :aria-label="t(S('canvas.redo'))" :title="t(S('canvas.redo'))" @click="store.redo()">
         <Redo2 :size="16" />
-      </button>
+      </Button>
     </div>
     <div
       v-if="store.cropEditing"
       class="mb-2 flex flex-wrap items-center gap-2"
     >
-      <button
+      <Button
         v-for="item in cropAspects"
         :key="item[0]"
-        class="btn cursor-pointer text-xs"
-        :class="store.composition.cropAspect === item[0] ? 'btn-primary' : 'btn-ghost'"
+        class="text-xs"
+        :variant="store.composition.cropAspect === item[0] ? 'default' : 'ghost'"
         type="button"
         @click="store.setCropAspect(item[0], mediaWidth, mediaHeight)"
       >
         {{ item[1] }}
-      </button>
+      </Button>
       <template v-if="store.composition.cropAspect === 'custom'">
         <StudioNumberField
           v-model="store.composition.customAspectW"
@@ -1040,7 +1041,7 @@ function onImmersiveKey(event: KeyboardEvent) {
           @update:model-value="store.setCropAspect('custom', mediaWidth, mediaHeight)"
         />
       </template>
-      <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="store.resetCrop()">{{ t(S('canvas.cropAspects.reset')) }}</button>
+      <Button variant="ghost" size="xs" type="button" @click="store.resetCrop()">{{ t(S('canvas.cropAspects.reset')) }}</Button>
     </div>
     <Teleport to="body" :disabled="!immersiveFullscreen">
       <div
@@ -1067,9 +1068,10 @@ function onImmersiveKey(event: KeyboardEvent) {
       />
       <canvas ref="overlayCanvas" class="absolute top-1/2 left-1/2 block max-h-full max-w-full -translate-x-1/2 -translate-y-1/2 touch-none" />
       <p v-if="!store.objectUrl" class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-zinc-500">{{ t(S('canvas.uploadMedia')) }}</p>
-      <button
-        class="absolute right-3 bottom-3 z-10 btn btn-ghost cursor-pointer border border-line bg-elevated/80 px-2 py-1 backdrop-blur-sm"
+      <Button
         type="button"
+        variant="ghost"
+        class="absolute right-3 bottom-3 z-10 h-auto min-h-0 border border-line bg-elevated/80 px-2 py-1 backdrop-blur-sm"
         :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
         :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
         @pointerdown.stop
@@ -1077,7 +1079,7 @@ function onImmersiveKey(event: KeyboardEvent) {
       >
         <Minimize v-if="fullscreen" :size="16" />
         <Maximize v-else :size="16" />
-      </button>
+      </Button>
       </div>
     </Teleport>
     <p class="mt-2 text-xs text-zinc-500">

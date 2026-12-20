@@ -7,6 +7,7 @@ import { NAV_DESC_KEYS, NAV_LABEL_KEYS } from '../lib/navLabels'
 import DashboardHero from './dashboard/DashboardHero.vue'
 import DashboardToolCard from './dashboard/DashboardToolCard.vue'
 import type { DashboardToolId } from './dashboard/DashboardToolArt.vue'
+import { Button } from '@/components/shadcn/button'
 
 const { t } = useI18n()
 const toolkitRef = ref<HTMLElement | null>(null)
@@ -133,13 +134,13 @@ function scrollToToolkit(): void {
             <h3 class="text-[11px] font-medium text-ink">{{ t('dashboard.startEmptyTitle') }}</h3>
             <p class="mt-[7px] text-[9px] text-subtle">{{ t('dashboard.startEmptyBody') }}</p>
           </div>
-          <button
+          <Button
             type="button"
-            class="ms-auto shrink-0 cursor-pointer rounded-[7px] bg-brand px-4 py-[11px] text-[11px] font-semibold text-brand-on hover:brightness-110 max-[760px]:ms-0"
+            class="ms-auto shrink-0 rounded-[7px] bg-brand px-4 py-[11px] text-[11px] font-semibold text-brand-on hover:bg-brand hover:brightness-110 max-[760px]:ms-0"
             @click="scrollToToolkit"
           >
             {{ t('dashboard.startCta') }}
-          </button>
+          </Button>
         </div>
       </section>
     </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ANIMATION_EASING_OPTIONS } from '@shared/storyflowAnimationPresets'
 import { computed } from 'vue'
+import { Button } from '@/components/shadcn/button'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
@@ -165,9 +166,9 @@ const easingOptions = computed(() =>
     </SettingsAccordion>
 
     <div class="px-4 pb-4 pt-1">
-      <button class="btn btn-ghost w-full cursor-pointer text-xs" type="button" @click="store.previewSelectedElement()">
+      <Button variant="ghost" class="w-full" type="button" @click="store.previewSelectedElement()">
         {{ t('storyflow.preview.previewElement') }}
-      </button>
+      </Button>
     </div>
   </div>
 </template>

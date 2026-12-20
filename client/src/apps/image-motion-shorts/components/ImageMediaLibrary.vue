@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Trash2 } from '@/lib/riboIcons'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import { ref } from 'vue'
@@ -57,15 +58,16 @@ async function confirmDeleteAll() {
 
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('imageMotion.library.images') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
         type="button"
         :disabled="store.segments.length === 0"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <div
@@ -122,9 +124,9 @@ async function confirmDeleteAll() {
           <span>{{ t('imageMotion.library.seconds') }}</span>
         </label>
         <div class="mt-2 flex justify-end">
-          <button class="icon-action icon-action--danger" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeSegment(segment.id)">
+          <Button variant="ghost" size="icon" class="icon-action icon-action--danger" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeSegment(segment.id)">
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>

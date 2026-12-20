@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { BADGE_STYLES, THUMBNAIL_OUTPUTS, type BadgeStyleId } from '@shared/thumbnailProject'
+import { Button } from '@/components/shadcn/button'
 import { Download } from '@/lib/riboIcons'
 import { computed, onMounted } from 'vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
@@ -110,10 +111,11 @@ function onExportSizeKey(key: string): void {
                   @update:model-value="store.setBadgeScale($event / 100)"
                 />
                 <div class="grid grid-cols-2 gap-2">
-                  <button
+                  <Button
                     v-for="style in BADGE_STYLES"
                     :key="style.id"
-                    class="flex cursor-pointer items-center justify-center rounded-md border border-line bg-inset p-2"
+                    variant="ghost"
+                    class="h-auto min-h-0 flex items-center justify-center rounded-md border border-line bg-inset p-2 font-normal hover:bg-inset"
                     :class="sharedStyle === style.id ? 'border-brand ring-1 ring-brand' : 'hover:border-zinc-600'"
                     type="button"
                     :aria-label="style.label"
@@ -121,7 +123,7 @@ function onExportSizeKey(key: string): void {
                     @click="store.setBadgeStyle(style.id)"
                   >
                     <img v-if="swatchUrl(style.id)" :src="swatchUrl(style.id)!" alt="" class="pointer-events-none h-10 w-auto max-w-full object-contain" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -139,22 +141,22 @@ function onExportSizeKey(key: string): void {
             />
           </label>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <button
-              class="btn cursor-pointer text-xs"
-              :class="store.doc.export.format === 'png' ? 'btn-primary' : 'btn-ghost'"
+            <Button
+              class="text-xs"
+              :variant="store.doc.export.format === 'png' ? 'default' : 'ghost'"
               type="button"
               @click="store.setExportFormat('png')"
             >
               PNG
-            </button>
-            <button
-              class="btn cursor-pointer text-xs"
-              :class="store.doc.export.format === 'jpeg' ? 'btn-primary' : 'btn-ghost'"
+            </Button>
+            <Button
+              class="text-xs"
+              :variant="store.doc.export.format === 'jpeg' ? 'default' : 'ghost'"
               type="button"
               @click="store.setExportFormat('jpeg')"
             >
               JPEG
-            </button>
+            </Button>
           </div>
           <SliderField
             v-if="store.doc.export.format === 'jpeg'"
@@ -170,15 +172,15 @@ function onExportSizeKey(key: string): void {
     </div>
 
     <div class="shrink-0 space-y-3 border-t border-line p-4">
-      <button
-        class="btn btn-primary w-full cursor-pointer py-3 text-sm"
+      <Button
+        class="w-full py-3 text-sm"
         type="button"
         :disabled="Boolean(store.exportDuplicateBlocker)"
         @click="store.download()"
       >
         <Download :size="16" />
         {{ t('thumbnail.settings.downloadThumbnail') }}
-      </button>
+      </Button>
       <p v-if="store.exportDuplicateBlocker" class="text-xs text-zinc-500">{{ store.exportDuplicateBlocker }}</p>
     </div>
   </aside>

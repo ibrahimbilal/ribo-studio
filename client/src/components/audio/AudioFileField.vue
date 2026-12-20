@@ -8,6 +8,7 @@ import { useAudioFileMeta } from '../../composables/useAudioFileMeta'
 import FileDropZone from '../FileDropZone.vue'
 import FileStatusBox from '../FileStatusBox.vue'
 import AudioFormatBadge from './AudioFormatBadge.vue'
+import { Button } from '@/components/shadcn/button'
 
 const props = withDefaults(
   defineProps<{
@@ -101,14 +102,16 @@ const metaParts = computed(() => {
         </span>
       </template>
     </FileStatusBox>
-    <button
+    <Button
       v-else-if="hideStatus && fileName"
-      class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      variant="ghost"
+      size="sm"
+      class="text-xs text-red-300"
       type="button"
       @click="emit('clear')"
     >
       <Trash class="size-4" />
       {{ resolvedRemoveAudioLabel }}
-    </button>
+    </Button>
   </div>
 </template>

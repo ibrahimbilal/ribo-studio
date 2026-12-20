@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { MonitorPlay } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
@@ -119,9 +120,10 @@ async function confirmSend() {
 </script>
 
 <template>
-  <button
+  <Button
     v-if="visible"
-    class="btn btn-ghost cursor-pointer px-2"
+    variant="ghost"
+    size="icon"
     type="button"
     :disabled="!canOpen"
     :aria-label="sending ? t('looper.sendScreensaver.ariaSending') : t('looper.sendScreensaver.ariaSend')"
@@ -129,7 +131,7 @@ async function confirmSend() {
     @click="openSendDialog"
   >
     <MonitorPlay :size="18" aria-hidden="true" />
-  </button>
+  </Button>
 
   <AppDialog :open="sendOpen" :title="t('looper.sendScreensaver.title')" @cancel="closeSendDialog">
     <p class="text-sm text-zinc-300">
@@ -225,17 +227,17 @@ async function confirmSend() {
     </p>
 
     <template #actions>
-      <button class="btn btn-ghost cursor-pointer" type="button" :disabled="sending" @click="closeSendDialog">
+      <Button variant="ghost" type="button" :disabled="sending" @click="closeSendDialog">
         {{ t('common.cancel') }}
-      </button>
-      <button
-        class="btn btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      </Button>
+      <Button
+        class="disabled:opacity-40"
         type="button"
         :disabled="!canSend"
         @click="confirmSend"
       >
         {{ primaryLabel }}
-      </button>
+      </Button>
     </template>
   </AppDialog>
 </template>

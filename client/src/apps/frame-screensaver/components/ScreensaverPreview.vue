@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Pause, Play } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import { useScreensaverStore } from '../stores/screensaver'
@@ -119,16 +120,16 @@ watch(
         </template>
         <p v-else class="absolute inset-0 flex items-center justify-center text-sm text-zinc-500">{{ t(S('preview.uploadMedia')) }}</p>
 
-        <button
+        <Button
           v-if="store.mediaKind === 'video'"
-          class="absolute bottom-3 left-3 z-10 btn btn-primary cursor-pointer"
+          class="absolute bottom-3 left-3 z-10"
           type="button"
           @click="togglePlay"
         >
           <Play v-if="!playing" :size="16" />
           <Pause v-else :size="16" />
           {{ playing ? t('common.pause') : t('common.play') }}
-        </button>
+        </Button>
       </div>
     </div>
     <audio ref="audioRef" class="hidden" />

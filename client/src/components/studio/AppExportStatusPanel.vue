@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '@/lib/riboIco
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '../../i18n'
+import { Button } from '@/components/shadcn/button'
 
 const { t } = useI18n()
 
@@ -85,9 +86,10 @@ const showOverlay = computed(() => props.open && overlayAlive.value)
     class="relative z-20 flex h-12 w-full shrink-0 flex-col lg:h-full lg:w-12"
     :aria-label="t('common.exportStatus.title')"
   >
-    <button
+    <Button
       v-if="!open"
-      class="studio-panel focus-ring flex h-full w-full cursor-pointer items-center justify-center gap-2 px-3 text-zinc-400 hover:bg-white/5 hover:text-zinc-100 lg:flex-col lg:px-1 lg:py-3"
+      variant="ghost"
+      class="studio-panel focus-ring h-full w-full flex-col gap-2 px-3 text-zinc-400 hover:bg-white/5 hover:text-zinc-100 lg:px-1 lg:py-3"
       type="button"
       aria-expanded="false"
       :aria-label="t('common.exportStatus.expand')"
@@ -102,16 +104,17 @@ const showOverlay = computed(() => props.open && overlayAlive.value)
       >
         {{ percentLabel }}
       </span>
-    </button>
+    </Button>
     <div v-else class="studio-panel h-full w-full" aria-hidden="true" />
   </aside>
 
   <Teleport v-if="showOverlay" to="#export-status-portal">
     <Transition name="export-status">
       <div key="export-status-overlay" class="pointer-events-auto absolute inset-0">
-        <button
+        <Button
+          variant="ghost"
           type="button"
-          class="export-status-scrim absolute inset-0 cursor-pointer border-0 bg-black/60 p-0"
+          class="export-status-scrim absolute inset-0 h-auto min-h-0 rounded-none border-0 bg-black/60 p-0 hover:bg-black/60"
           :aria-label="t('common.exportStatus.close')"
           @click="emit('toggle')"
         />
@@ -127,8 +130,10 @@ const showOverlay = computed(() => props.open && overlayAlive.value)
               <span v-if="percentLabel" class="text-xs font-semibold tabular-nums" :class="percentClass">
                 {{ percentLabel }}
               </span>
-              <button
-                class="focus-ring grid h-8 w-8 cursor-pointer place-items-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+              <Button
+                variant="ghost"
+                size="icon"
+                class="focus-ring"
                 type="button"
                 aria-expanded="true"
                 :aria-label="t('common.exportStatus.collapse')"
@@ -136,7 +141,7 @@ const showOverlay = computed(() => props.open && overlayAlive.value)
               >
                 <ChevronDown class="lg:hidden" :size="16" />
                 <ChevronRight class="hidden lg:block" :size="16" />
-              </button>
+              </Button>
             </div>
           </div>
 

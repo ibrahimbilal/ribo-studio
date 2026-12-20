@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatBytes } from '@shared/imageUpscaler'
+import { Button } from '@/components/shadcn/button'
 import { Download, Info, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
@@ -262,15 +263,16 @@ async function confirmDeleteAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('upscaler.batch.section') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
         type="button"
         :disabled="store.items.length === 0 || store.processing"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
@@ -319,7 +321,9 @@ async function confirmDeleteAll() {
         <p v-if="item.error" class="mt-2 text-xs text-red-300">{{ item.error }}</p>
 
         <div class="mt-2 flex items-center" @click.stop>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             class="icon-action"
             :class="sourceIconClass(sourceState(item))"
             type="button"
@@ -330,9 +334,11 @@ async function confirmDeleteAll() {
             @blur="hideSourceInfo"
           >
             <Info :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="item.status === 'completed'"
+            variant="ghost"
+            size="icon"
             class="icon-action"
             type="button"
             :aria-label="t('upscaler.batch.ariaDownload')"
@@ -340,8 +346,10 @@ async function confirmDeleteAll() {
             @click="store.downloadItem(item.localId)"
           >
             <Download :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             class="icon-action icon-action--danger ms-auto"
             type="button"
             :aria-label="t('upscaler.batch.ariaRemove')"
@@ -350,21 +358,22 @@ async function confirmDeleteAll() {
             @click="openRemoveDialog([item.localId])"
           >
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>
 
     <div class="shrink-0 border-t border-line p-3">
-      <button
-        class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        class="w-full disabled:opacity-40"
         type="button"
         :disabled="store.downloadableCount === 0"
         @click="store.downloadZip()"
       >
         <Download :size="16" />
         {{ t('upscaler.batch.downloadAll') }}
-      </button>
+      </Button>
     </div>
 
     <ImageBatchContextMenu
@@ -425,8 +434,8 @@ async function confirmDeleteAll() {
         {{ t('upscaler.batch.renameBulkHint', { example: bulkRenameNames(renameValue || 'Name', 2)[1] ?? 'Name (2)' }) }}
       </p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRename">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="confirmRename">{{ t('common.save') }}</button>
+        <Button variant="ghost" type="button" @click="closeRename">{{ t('common.cancel') }}</Button>
+        <Button type="button" @click="confirmRename">{{ t('common.save') }}</Button>
       </template>
     </AppDialog>
 

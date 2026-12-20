@@ -8,6 +8,7 @@ import { formatClock, overlayRanks } from '../lib/format'
 import { useI18n } from '../i18n'
 import PreviewSeekSlider from './studio/PreviewSeekSlider.vue'
 import { useProjectStore } from '../stores/project'
+import { Button } from '@/components/shadcn/button'
 
 const store = useProjectStore()
 const { t } = useI18n()
@@ -238,19 +239,19 @@ watch(
 
       <div ref="controlsEl" class="w-full shrink-0 px-3 pb-3 pt-2 absolute bottom-0 left-0 right-0">
         <div class="flex items-center gap-3 text-white">
-          <button class="cursor-pointer disabled:cursor-default disabled:opacity-40" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" :title="playing ? t('common.pause') : t('common.play')" :disabled="duration <= 0" @click="toggle">
+          <Button variant="ghost" size="icon" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" :title="playing ? t('common.pause') : t('common.play')" :disabled="duration <= 0" @click="toggle">
             <Pause v-if="playing" :size="18" />
             <Play v-else :size="18" />
-          </button>
-          <button class="cursor-pointer" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" :title="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
+          </Button>
+          <Button variant="ghost" size="icon" class="text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" :title="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
             <VolumeX v-if="muted" :size="18" />
             <Volume2 v-else :size="18" />
-          </button>
+          </Button>
           <span class="text-sm tabular-nums">{{ formatClock(playhead) }} / {{ formatClock(duration) }}</span>
-          <button class="ms-auto cursor-pointer" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
+          <Button variant="ghost" size="icon" class="ms-auto text-white hover:bg-white/10 hover:text-white" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" :title="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
             <Minimize v-if="fullscreen" :size="18" />
             <Maximize v-else :size="18" />
-          </button>
+          </Button>
         </div>
         <PreviewSeekSlider
           class="mt-2"

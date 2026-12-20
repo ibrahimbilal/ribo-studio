@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Minus, Plus, Trash2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AudioTrackCard from '../../../../components/audio/AudioTrackCard.vue'
@@ -212,19 +213,23 @@ onBeforeUnmount(() => {
             >
               <template #trailing>
                 <div class="flex items-center gap-0.5">
-                  <button
+                  <Button
                     v-if="isInProject(entry)"
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     class="icon-action"
                     :aria-label="t(S('settings.soundEffects.libraryRemoveFromProject'))"
                     :title="t(S('settings.soundEffects.libraryRemoveFromProject'))"
                     @click="removeFromProject(entry)"
                   >
                     <Minus :size="16" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     v-else
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     class="icon-action"
                     :aria-label="t(S('settings.soundEffects.libraryAddToProject'))"
                     :title="t(S('settings.soundEffects.libraryAddToProject'))"
@@ -232,17 +237,19 @@ onBeforeUnmount(() => {
                     @click="addToProject(entry)"
                   >
                     <Plus :size="16" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     v-if="!isBuiltinSoundEffectId(entry.id)"
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     class="icon-action icon-action--danger"
                     :aria-label="t(S('settings.soundEffects.remove'))"
                     :title="t(S('settings.soundEffects.remove'))"
                     @click="removeEntry(entry.id)"
                   >
                     <Trash2 :size="16" />
-                  </button>
+                  </Button>
                 </div>
               </template>
             </AudioTrackCard>

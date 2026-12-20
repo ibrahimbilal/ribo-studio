@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed } from 'vue'
 import { Eye, RotateCcw, SquareSplitHorizontal } from '@/lib/riboIcons'
 import { ADJUSTMENT_FIELDS } from '@shared/screensaverAdjust'
@@ -385,9 +386,9 @@ function onCustomMinutes() {
                   <p class="mt-1 text-xs text-zinc-500">{{ t(S('settings.subscribe.previewOnCanvasHint')) }}</p>
                   <p class="mt-3 text-xs text-zinc-500">
                     {{ t(S('settings.subscribe.cacheHintBefore')) }}
-                    <button class="cursor-pointer font-semibold text-brand underline-offset-2 hover:underline" type="button" @click="openGlobalCacheSettings">
+                    <Button variant="link" class="h-auto min-h-0 p-0 font-semibold text-brand underline-offset-2" type="button" @click="openGlobalCacheSettings">
                       {{ t(S('settings.subscribe.cacheHintLink')) }}
-                    </button>{{ t(S('settings.subscribe.cacheHintAfter')) }}
+                    </Button>{{ t(S('settings.subscribe.cacheHintAfter')) }}
                   </p>
                 </div>
               </div>
@@ -407,22 +408,22 @@ function onCustomMinutes() {
 
           <SettingsAccordion v-show="store.settingsInspector === 'output'" :title="t(S('settings.duration.accordion'))" :open="true">
             <div class="grid grid-cols-2 gap-2">
-              <button
+              <Button
                 v-for="preset in DURATION_PRESETS"
                 :key="preset.seconds"
-                class="btn cursor-pointer text-xs"
-                :class="store.durationPresetKey === String(preset.seconds) ? 'btn-primary' : 'btn-ghost'"
+                class="text-xs"
+                :variant="store.durationPresetKey === String(preset.seconds) ? 'default' : 'ghost'"
                 type="button"
                 @click="store.setDurationPreset(String(preset.seconds), preset.seconds)"
               >
                 {{ durationPresetLabel(preset.seconds, preset.label) }}
-              </button>
+              </Button>
             </div>
             <div class="mt-3 space-y-1">
               <label class="text-xs text-zinc-500">{{ t(S('settings.duration.customMinutes')) }}</label>
               <div class="flex gap-2">
                 <StudioNumberField v-model="customMinutes" class="min-w-0 flex-1" :min="5" :max="600" :step="1" :aria-label="t(S('settings.duration.customMinutes'))" />
-                <button class="btn btn-ghost cursor-pointer" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</button>
+                <Button variant="ghost" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</Button>
               </div>
               <p class="text-xs text-zinc-500">{{ t(S('settings.duration.output'), { label: store.durationLabel }) }}</p>
             </div>
@@ -463,9 +464,9 @@ function onCustomMinutes() {
 
             <p class="text-xs text-zinc-500">
               {{ t(S('settings.output.globalHintBefore')) }}
-              <button class="cursor-pointer font-semibold text-brand underline-offset-2 hover:underline" type="button" @click="openGlobalOutputSettings">
+              <Button variant="link" class="h-auto min-h-0 p-0 font-semibold text-brand underline-offset-2" type="button" @click="openGlobalOutputSettings">
                 {{ t(S('settings.output.globalHintLink')) }}
-              </button>{{ t(S('settings.output.globalHintAfter')) }}
+              </Button>{{ t(S('settings.output.globalHintAfter')) }}
             </p>
           </SettingsAccordion>
 
@@ -564,18 +565,19 @@ function onCustomMinutes() {
               @pointercancel="store.setPreviewInteracting(false)"
             >
             <div class="mb-2 flex gap-2">
-              <button
-                class="btn btn-ghost cursor-pointer px-2 py-1"
+              <Button
+                variant="ghost"
+                class="px-2 py-1"
                 type="button"
                 :aria-label="t(S('settings.adjustments.resetAllAria'))"
                 :title="t(S('settings.adjustments.resetAll'))"
                 @click="store.resetAdjustments()"
               >
                 <RotateCcw :size="16" />
-              </button>
-              <button
-                class="btn cursor-pointer px-2 py-1"
-                :class="store.compareAdjustments ? 'btn-primary' : 'btn-ghost'"
+              </Button>
+              <Button
+                class="px-2 py-1"
+                :variant="store.compareAdjustments ? 'default' : 'ghost'"
                 type="button"
                 :aria-label="store.compareAdjustments ? t(S('settings.adjustments.showingOriginalAria')) : t(S('settings.adjustments.beforeAfterAria'))"
                 :title="store.compareAdjustments ? t(S('settings.adjustments.showingOriginal')) : t(S('settings.adjustments.beforeAfter'))"
@@ -583,7 +585,7 @@ function onCustomMinutes() {
               >
                 <Eye v-if="store.compareAdjustments" :size="16" />
                 <SquareSplitHorizontal v-else :size="16" />
-              </button>
+              </Button>
             </div>
             <div v-for="field in ADJUSTMENT_FIELDS" :key="field.key" class="flex items-center gap-2">
               <SliderField
@@ -596,15 +598,16 @@ function onCustomMinutes() {
                 @update:model-value="(value) => (store.composition.adjustments[field.key] = value)"
                 @change="store.commitComposition()"
               />
-              <button
-                class="btn btn-ghost mt-4 shrink-0 cursor-pointer px-2 py-1"
+              <Button
+                variant="ghost"
+                class="mt-4 shrink-0 px-2 py-1"
                 type="button"
                 :aria-label="t(S('settings.adjustments.resetField'), { label: adjustmentLabel(field.key) })"
                 :title="t(S('settings.adjustments.resetField'), { label: adjustmentLabel(field.key) })"
                 @click="resetOne(field.key)"
               >
                 <RotateCcw :size="16" />
-              </button>
+              </Button>
             </div>
             </div>
           </SettingsAccordion>
@@ -700,8 +703,8 @@ function onCustomMinutes() {
               </label>
             </div>
             <div class="mt-2 grid grid-cols-2 gap-2">
-              <button class="btn cursor-pointer" :class="store.composition.flipH ? 'btn-primary' : 'btn-ghost'" type="button" @click="toggleFlip('flipH')">{{ t(S('settings.transform.flipH')) }}</button>
-              <button class="btn cursor-pointer" :class="store.composition.flipV ? 'btn-primary' : 'btn-ghost'" type="button" @click="toggleFlip('flipV')">{{ t(S('settings.transform.flipV')) }}</button>
+              <Button :variant="store.composition.flipH ? 'default' : 'ghost'" type="button" @click="toggleFlip('flipH')">{{ t(S('settings.transform.flipH')) }}</Button>
+              <Button :variant="store.composition.flipV ? 'default' : 'ghost'" type="button" @click="toggleFlip('flipV')">{{ t(S('settings.transform.flipV')) }}</Button>
             </div>
           </SettingsAccordion>
 

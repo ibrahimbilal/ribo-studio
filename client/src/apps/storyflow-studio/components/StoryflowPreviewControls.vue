@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from '@/lib
 import { computed, ref } from 'vue'
 import { formatClock } from '../../../lib/format'
 import { useI18n } from '../../../i18n'
+import { Button } from '@/components/shadcn/button'
 import PreviewSeekSlider from '../../../components/studio/PreviewSeekSlider.vue'
 import { useStoryflowStore } from '../stores/storyflow'
 
@@ -24,8 +25,9 @@ function onSeekCommit(): void {
 <template>
   <div>
     <div class="flex flex-wrap items-center gap-3 text-ink">
-      <button
-        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="playing ? t('storyflow.preview.pause') : t('storyflow.preview.play')"
         :title="playing ? t('storyflow.preview.pause') : t('storyflow.preview.play')"
@@ -34,9 +36,10 @@ function onSeekCommit(): void {
       >
         <Pause v-if="playing" :size="18" />
         <Play v-else :size="18" />
-      </button>
-      <button
-        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="t('storyflow.preview.restart')"
         :title="t('storyflow.preview.restart')"
@@ -44,9 +47,10 @@ function onSeekCommit(): void {
         @click="store.playback.restart()"
       >
         <RotateCcw :size="18" />
-      </button>
-      <button
-        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="t('storyflow.preview.previousScene')"
         :title="t('storyflow.preview.previousScene')"
@@ -54,9 +58,10 @@ function onSeekCommit(): void {
         @click="store.seekToPreviousScene()"
       >
         <ChevronLeft :size="18" />
-      </button>
-      <button
-        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="t('storyflow.preview.nextScene')"
         :title="t('storyflow.preview.nextScene')"
@@ -66,17 +71,18 @@ function onSeekCommit(): void {
         @click="store.seekToNextScene()"
       >
         <ChevronRight :size="18" />
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="inPreview"
-        class="cursor-pointer"
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="t('storyflow.preview.exit')"
         :title="t('storyflow.preview.exit')"
         @click="store.playback.exitPreview()"
       >
         <Square :size="18" />
-      </button>
+      </Button>
       <span class="text-sm tabular-nums text-zinc-400">
         {{ formatClock(timeSec) }} / {{ formatClock(duration) }}
       </span>

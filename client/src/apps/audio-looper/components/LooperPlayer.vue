@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BRAND } from '../../../lib/brand'
@@ -457,8 +458,10 @@ onBeforeUnmount(() => {
     </div>
     <div class="w-full px-3 pb-3 pt-2">
       <div class="flex items-center gap-3 text-ink">
-        <button
-          class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="icon"
+          class="disabled:opacity-40"
           type="button"
           :aria-label="playing ? t('common.pause') : t('common.play')"
           :title="playing ? t('common.pause') : t('common.play')"
@@ -467,9 +470,10 @@ onBeforeUnmount(() => {
         >
           <Pause v-if="playing" :size="18" />
           <Play v-else :size="18" />
-        </button>
-        <button
-          class="cursor-pointer"
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :aria-label="muted ? t('common.unmute') : t('common.mute')"
           :title="muted ? t('common.unmute') : t('common.mute')"
@@ -477,7 +481,7 @@ onBeforeUnmount(() => {
         >
           <VolumeX v-if="muted" :size="18" />
           <Volume2 v-else :size="18" />
-        </button>
+        </Button>
         <span class="text-sm tabular-nums">{{ formatClock(currentTime) }} / {{ formatClock(duration) }}</span>
       </div>
       <p v-if="error" class="mt-2 text-xs text-red-300">{{ error }}</p>

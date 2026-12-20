@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { FileOutput, Image as ImageIcon, ImagePlay, Layers, MonitorPlay, Paintbrush, SlidersHorizontal, Volume2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
@@ -110,8 +111,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :disabled="!canThumbnail"
             @create="createThumbnailFromScreensaver()"
           />
-          <button
-            class="btn btn-ghost cursor-pointer px-2"
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             :aria-label="t(S('sendToImageMotion.aria'))"
             :title="t(S('sendToImageMotion.title'))"
@@ -119,7 +121,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             @click="sendScreensaverImageToImageMotion()"
           >
             <ImagePlay :size="18" />
-          </button>
+          </Button>
         </template>
         <ScreensaverExportBar />
       </AppStudioExportBar>

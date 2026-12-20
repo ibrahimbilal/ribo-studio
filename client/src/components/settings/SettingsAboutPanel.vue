@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Copy, ExternalLink, FolderOpen } from '@/lib/riboIcons'
 import { useI18n } from '../../i18n'
@@ -131,26 +132,26 @@ async function openLogs(): Promise<void> {
 
     <h3 class="section-label mt-6 mb-3">{{ t('about.actions') }}</h3>
     <div class="flex flex-wrap gap-2">
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="copyInfo">
+      <Button variant="ghost" type="button" @click="copyInfo">
         <Copy :size="14" />
         {{ t('about.copyInfo') }}
-      </button>
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="openGithub">
+      </Button>
+      <Button variant="ghost" type="button" @click="openGithub">
         <ExternalLink :size="14" />
         {{ t('about.openGithub') }}
-      </button>
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="showChangelog = !showChangelog">
+      </Button>
+      <Button variant="ghost" type="button" @click="showChangelog = !showChangelog">
         {{ t('about.viewChangelog') }}
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="info?.capabilities.canOpenPaths"
-        class="btn btn-ghost cursor-pointer"
+        variant="ghost"
         type="button"
         @click="openLogs"
       >
         <FolderOpen :size="14" />
         {{ t('about.openLogs') }}
-      </button>
+      </Button>
     </div>
     <p v-if="showChangelog" class="mt-3 whitespace-pre-wrap rounded-lg bg-inset p-3 text-xs text-zinc-400">
       {{ changelogText }}

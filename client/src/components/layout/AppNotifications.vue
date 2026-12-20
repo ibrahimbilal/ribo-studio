@@ -175,24 +175,28 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
       <div class="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5">
         <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">{{ t('layout.notifications') }}</h2>
         <div class="flex items-center gap-1">
-          <button
+          <Button
             v-if="platform.renderNotifications.length > 0"
-            class="cursor-pointer rounded-sm px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
+            variant="ghost"
+            size="xs"
+            class="rounded-sm px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 hover:text-zinc-200"
             type="button"
             :title="t('layout.clearAllFinished')"
             @click="platform.clearAllNotifications()"
           >
             {{ t('common.clearAll') }}
-          </button>
-          <button
-            class="cursor-pointer text-zinc-500 hover:text-zinc-300"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            class="text-zinc-500 hover:text-zinc-300"
             type="button"
             :title="t('common.close')"
             :aria-label="t('common.close')"
             @click="open = false"
           >
             <X :size="16" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -253,15 +257,17 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                       <p class="truncate text-sm font-medium text-zinc-100">{{ row.job.projectName }}</p>
                       <p class="mt-0.5 text-xs text-zinc-400">{{ row.job.message }}</p>
                     </div>
-                    <button
-                      class="focus-ring grid h-8 w-8 shrink-0 cursor-pointer place-items-center self-start rounded-sm text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      class="focus-ring shrink-0 self-start text-zinc-500 hover:text-zinc-200"
                       type="button"
                       :title="openAppLabel(row.job.app)"
                       :aria-label="openAppLabel(row.job.app)"
                       @click="openApp(row.job.app, row.job.route, row.job.projectId)"
                     >
                       <ExternalLink :size="15" aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
                   <div class="mt-2.5 flex items-center gap-1.5">
                     <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-zinc-800">
@@ -270,8 +276,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                         :style="{ width: `${Math.round(Math.min(1, Math.max(0, row.job.progress)) * 100)}%` }"
                       />
                     </div>
-                    <button
-                      class="focus-ring grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-sm text-red-300/90 hover:bg-white/5 hover:text-red-200 disabled:cursor-default disabled:opacity-80"
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      class="focus-ring shrink-0 text-red-300/90 hover:text-red-200 disabled:cursor-default disabled:opacity-80"
                       type="button"
                       :disabled="cancellingIds.includes(row.job.id)"
                       :title="cancellingIds.includes(row.job.id) ? t('layout.cancellingExport') : t('layout.cancelExport')"
@@ -285,7 +293,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                         aria-hidden="true"
                       />
                       <CircleX v-else :size="14" aria-hidden="true" />
-                    </button>
+                    </Button>
                     <span class="shrink-0 text-[11px] font-semibold tabular-nums text-zinc-400">{{
                       formatPercent(row.job.progress)
                     }}</span>
@@ -304,33 +312,38 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
                       <p class="truncate text-sm font-medium text-zinc-100">{{ row.item.projectName }}</p>
                       <p class="mt-0.5 text-xs text-zinc-400">{{ readyDetail(row.item) }}</p>
                       <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                        <button
+                        <Button
                           v-if="row.item.outcome !== 'failed' && row.item.outcome !== 'cancelled'"
-                          class="btn btn-primary cursor-pointer py-1 text-xs"
+                          size="sm"
+                          class="py-1 text-xs"
                           type="button"
                           @click="download(row.item)"
                         >
                           <Download :size="14" />
                           {{ t('common.download') }}
-                        </button>
-                        <button
-                          class="focus-ring grid h-8 w-8 cursor-pointer place-items-center rounded-sm text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          class="focus-ring text-zinc-500 hover:text-zinc-300"
                           type="button"
                           :title="openAppLabel(row.item.app)"
                           :aria-label="openAppLabel(row.item.app)"
                           @click="openApp(row.item.app, row.item.route, row.item.projectId)"
                         >
                           <ExternalLink :size="15" aria-hidden="true" />
-                        </button>
-                        <button
-                          class="focus-ring grid h-8 w-8 cursor-pointer place-items-center rounded-sm text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          class="focus-ring text-zinc-500 hover:text-zinc-300"
                           type="button"
                           :title="t('layout.dismissNotification')"
                           :aria-label="t('layout.dismissNotification')"
                           @click="platform.dismissNotification(row.item.id)"
                         >
                           <Trash2 :size="15" aria-hidden="true" />
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>

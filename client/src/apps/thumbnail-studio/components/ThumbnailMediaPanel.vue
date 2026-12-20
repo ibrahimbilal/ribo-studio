@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import { useI18n } from '../../../i18n'
 import { useThumbnailStore } from '../stores/thumbnail'
@@ -34,13 +35,14 @@ async function updateFromScreensaver(): Promise<void> {
     <p v-if="store.hasComposition" class="text-xs leading-5 text-zinc-400">
       {{ t('thumbnail.media.screensaverCropNote') }}
     </p>
-    <button
+    <Button
       v-if="store.doc.source.app === 'frame-screensaver'"
-      class="btn btn-ghost w-full cursor-pointer"
+      variant="ghost"
+      class="w-full"
       type="button"
       @click="updateFromScreensaver"
     >
       {{ t('thumbnail.media.updateFromScreensaver') }}
-    </button>
+    </Button>
   </section>
 </template>

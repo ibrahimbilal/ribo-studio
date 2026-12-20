@@ -10,6 +10,7 @@ import AppAlertDialog from './studio/AppAlertDialog.vue'
 import StudioInput from './studio/StudioInput.vue'
 import FileDropZone from './FileDropZone.vue'
 import { ScrollArea } from '@/components/shadcn/scroll-area'
+import { Button } from '@/components/shadcn/button'
 
 const store = useProjectStore()
 const { t } = useI18n()
@@ -113,9 +114,9 @@ function kept(duration: number, start: number, end: number): string {
       </label>
       <form class="flex gap-2" @submit.prevent="submitUrl">
         <StudioInput v-model="urlInput" class="min-w-0 flex-1" :placeholder="t('ranking.sidebar.urlPlaceholder')" />
-        <button class="btn cursor-pointer btn-ghost shrink-0 px-2" type="submit" :aria-label="t('ranking.sidebar.addLink')" :title="t('ranking.sidebar.addLink')">
+        <Button variant="ghost" size="icon" class="shrink-0" type="submit" :aria-label="t('ranking.sidebar.addLink')" :title="t('ranking.sidebar.addLink')">
           <Plus :size="16" />
-        </button>
+        </Button>
       </form>
       <p v-if="store.urlNotice" class="text-xs leading-relaxed text-amber-200/90">{{ store.urlNotice }}</p>
       <FileDropZone
@@ -132,15 +133,17 @@ function kept(duration: number, start: number, end: number): string {
 
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('ranking.sidebar.clips') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        size="sm"
+        class="text-xs text-red-300"
         type="button"
         :disabled="store.clips.length === 0"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <ScrollArea class="min-h-0 flex-1">
@@ -192,15 +195,15 @@ function kept(duration: number, start: number, end: number): string {
         </div>
         <p v-if="clip.error" class="mt-2 text-xs text-red-300">{{ clip.error }}</p>
         <div class="mt-2 flex">
-          <button v-if="clip.uploadState === 'error'" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
+          <Button v-if="clip.uploadState === 'error'" variant="ghost" size="icon-sm" class="icon-action" type="button" :aria-label="t('common.retry')" :title="t('common.retry')" @click.stop="store.retryUpload(clip.id)">
             <RotateCcw :size="16" />
-          </button>
-          <button v-if="clip.uploadState === 'empty'" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
+          </Button>
+          <Button v-if="clip.uploadState === 'empty'" variant="ghost" size="icon-sm" class="icon-action" type="button" :aria-label="t('common.browse')" :title="t('common.browse')" @click.stop="pickReplace(clip.id)">
             <FilePlus :size="16" />
-          </button>
-          <button class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">
+          </Button>
+          <Button variant="ghost" size="icon-sm" class="icon-action icon-action--danger ms-auto" type="button" :aria-label="t('common.remove')" :title="t('common.remove')" @click.stop="store.removeClip(clip.id)">
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
       <input ref="replaceInput" class="hidden" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v" @change="onReplace" />

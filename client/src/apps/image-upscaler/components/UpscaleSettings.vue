@@ -6,6 +6,7 @@ import {
   resolveIntermediateDimensions,
   type ScaleFactor,
 } from '@shared/imageUpscaler'
+import { Button } from '@/components/shadcn/button'
 import { ArrowRight } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -76,16 +77,16 @@ const resultDimensions = computed(() => {
       <p class="text-xs font-medium text-zinc-400">{{ t('upscaler.settings.factor') }}</p>
       <p class="mt-1 text-xs text-zinc-500">{{ t('upscaler.settings.factorHint') }}</p>
       <div class="mt-3 grid grid-cols-5 gap-2">
-        <button
+        <Button
           v-for="scale in scaleChoices"
           :key="String(scale.id)"
-          class="btn cursor-pointer px-2 text-xs"
-          :class="store.settings.scaleFactor === scale.id ? 'btn-primary' : 'btn-ghost'"
+          class="px-2 text-xs"
+          :variant="store.settings.scaleFactor === scale.id ? 'default' : 'ghost'"
           type="button"
           @click="store.settings.scaleFactor = scale.id"
         >
           {{ scale.label }}
-        </button>
+        </Button>
       </div>
       <div
         v-if="resultDimensions"

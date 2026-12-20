@@ -8,6 +8,7 @@ import {
   sceneBackgroundColor,
 } from '@shared/storyflowProject'
 import { STORYFLOW_TRANSITION_KINDS } from '@shared/storyflowTransition'
+import { Button } from '@/components/shadcn/button'
 import ColorField from '../../../components/ColorField.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
@@ -57,8 +58,9 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
         <span class="block text-xs text-zinc-500">{{ t('storyflow.scenes.backgroundImage') }}</span>
         <ul v-if="store.projectBackgroundAssets.length" class="grid grid-cols-3 gap-2">
           <li v-for="asset in store.projectBackgroundAssets" :key="asset.id">
-            <button
-              class="flex w-full overflow-hidden rounded-md border transition-colors"
+            <Button
+              variant="ghost"
+              class="h-auto min-h-0 w-full overflow-hidden rounded-md border p-0 transition-colors"
               :class="
                 store.scene.backgroundAssetId === asset.id
                   ? 'border-brand ring-1 ring-brand/40'
@@ -74,7 +76,7 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
                 :alt="asset.name"
                 class="aspect-video w-full bg-zinc-950 object-cover"
               />
-            </button>
+            </Button>
           </li>
         </ul>
         <FileDropZone
@@ -87,15 +89,16 @@ async function onBackgroundFiles(files: File[]): Promise<void> {
           :busy-label="t('storyflow.assets.uploading')"
           @files="onBackgroundFiles"
         />
-        <button
+        <Button
           v-if="store.scene.backgroundAssetId"
           type="button"
-          class="btn btn-danger w-full cursor-pointer"
+          variant="destructive"
+          class="w-full"
           @click="store.clearActiveSceneBackground()"
         >
           <Trash2 :size="14" class="inline" aria-hidden="true" />
           {{ t('storyflow.scenes.backgroundClear') }}
-        </button>
+        </Button>
       </div>
     </section>
 

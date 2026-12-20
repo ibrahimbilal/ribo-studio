@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { useI18n } from '../../../i18n'
 import { formatClock } from '../../../lib/format'
 import { useImageMotionStore } from '../stores/imageMotion'
@@ -14,11 +15,12 @@ const { t } = useI18n()
       <span class="tabular-nums text-zinc-300">{{ formatClock(store.duration) }}</span>
     </div>
     <div class="flex gap-2 overflow-x-auto">
-      <button
+      <Button
         v-for="(segment, index) in store.segments"
         :key="segment.id"
+        variant="ghost"
         type="button"
-        class="flex flex-col cursor-pointer shrink-0 rounded-lg border bg-inset p-1 text-start"
+        class="flex h-auto min-h-0 flex-col shrink-0 rounded-lg border bg-inset p-1 text-start"
         :class="store.selectedSegmentId === segment.id ? 'border-brand' : 'border-line'"
         @click="store.selectSegment(segment.id)"
       >
@@ -30,7 +32,7 @@ const { t } = useI18n()
           <span class="tabular-nums">{{ formatClock(segment.motion.duration) }}</span>
         </p>
         <p v-if="segment.transitionAfter.type === 'fade'" class="text-[10px] font-semibold text-brand">{{ t('imageMotion.timeline.fade') }}</p>
-      </button>
+      </Button>
       <p v-if="store.segments.length === 0" class="py-2 text-sm text-zinc-500">{{ t('imageMotion.timeline.empty') }}</p>
     </div>
     <p v-if="store.musicName" class="truncate text-xs text-zinc-500">{{ t('imageMotion.timeline.audioPrefix', { name: store.musicName }) }}</p>

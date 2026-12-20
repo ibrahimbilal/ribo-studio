@@ -56,14 +56,15 @@ const bannerVars =
           class="max-w-[338px] text-[11px] leading-[1.7] text-(--banner-muted)"
           v-html="t('dashboard.bannerBody')"
         />
-        <button
+        <Button
+          variant="ghost"
           type="button"
-          class="mt-5 flex cursor-pointer items-center gap-[18px] text-[10px] font-semibold text-inherit transition-[gap] duration-200 hover:gap-6"
+          class="mt-5 h-auto gap-[18px] p-0 text-[10px] font-semibold text-inherit transition-[gap] duration-200 hover:bg-transparent hover:gap-6"
           @click="emit('scrollToToolkit')"
         >
           {{ t('dashboard.bannerCta') }}
           <ArrowRight :size="16" class="rtl:rotate-180" />
-        </button>
+        </Button>
       </div>
       <DashboardHeroArt />
     </section>

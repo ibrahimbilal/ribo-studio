@@ -2,6 +2,7 @@
 import type { Component } from 'vue'
 import { computed, ref } from 'vue'
 import { AUDIO_LOOPER_BITRATES, AUDIO_LOOPER_FORMATS, type AudioLooperFormat, type AudioLooperLoopMode } from '@shared/audioLooper'
+import { Button } from '@/components/shadcn/button'
 import SliderField from '../../../components/SliderField.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import AppSettingsTabs from '../../../components/studio/AppSettingsTabs.vue'
@@ -74,22 +75,22 @@ const mp3BitrateOptions = computed(() =>
       <Transition name="settings-pane" mode="out-in">
         <div v-if="inspector === 'duration'" key="duration" class="space-y-3">
           <div class="grid grid-cols-2 gap-2">
-            <button
+            <Button
               v-for="preset in store.presets"
               :key="preset.seconds"
-              class="btn cursor-pointer text-xs"
-              :class="store.durationPresetKey === String(preset.seconds) ? 'btn-primary' : 'btn-ghost'"
+              class="text-xs"
+              :variant="store.durationPresetKey === String(preset.seconds) ? 'default' : 'ghost'"
               type="button"
               @click="store.setDurationPreset(preset.seconds)"
             >
               {{ presetLabel(preset.seconds, preset.label) }}
-            </button>
+            </Button>
           </div>
           <div class="space-y-1">
             <label class="text-xs text-zinc-500">{{ t('looper.settings.customMinutes') }}</label>
             <div class="flex gap-2">
               <StudioNumberField v-model="customMinutes" class="min-w-0 flex-1" :min="5" :max="600" :step="1" :aria-label="t('looper.settings.customMinutes')" />
-              <button class="btn btn-ghost cursor-pointer" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</button>
+              <Button variant="ghost" type="button" @click="onCustomMinutes">{{ t('common.apply') }}</Button>
             </div>
             <p class="text-xs text-zinc-500">{{ t('looper.settings.outputDuration', { label: outputDurationLabel }) }}</p>
           </div>
@@ -129,8 +130,8 @@ const mp3BitrateOptions = computed(() =>
           </template>
           <template v-else>
             <div class="grid grid-cols-2 gap-2">
-              <button class="btn cursor-pointer text-xs" :class="store.loopMode === 'simple' ? 'btn-primary' : 'btn-ghost'" type="button" @click="setMode('simple')">{{ t('looper.settings.simple') }}</button>
-              <button class="btn cursor-pointer text-xs" :class="store.loopMode === 'seamless' ? 'btn-primary' : 'btn-ghost'" type="button" :disabled="!store.seamlessAvailable" @click="setMode('seamless')">{{ t('looper.settings.seamless') }}</button>
+              <Button class="text-xs" :variant="store.loopMode === 'simple' ? 'default' : 'ghost'" type="button" @click="setMode('simple')">{{ t('looper.settings.simple') }}</Button>
+              <Button class="text-xs" :variant="store.loopMode === 'seamless' ? 'default' : 'ghost'" type="button" :disabled="!store.seamlessAvailable" @click="setMode('seamless')">{{ t('looper.settings.seamless') }}</Button>
             </div>
             <p v-if="!store.seamlessAvailable" class="text-xs text-zinc-500">{{ t('looper.settings.seamlessUnavailable') }}</p>
             <p v-else class="text-xs text-zinc-500">{{ t('looper.settings.loopSimpleHint') }}</p>

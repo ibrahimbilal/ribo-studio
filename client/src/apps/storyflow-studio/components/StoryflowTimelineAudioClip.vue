@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { StoryflowTimelineAudioClip } from '@shared/storyflowAudioTimeline'
 import { Mic, Music2 } from '@/lib/riboIcons'
+import { Button } from '@/components/shadcn/button'
 import { computed } from 'vue'
 import type { TimelineClipGestureMode } from './StoryflowTimelineClip.vue'
 
@@ -56,24 +57,27 @@ function onGesture(mode: TimelineClipGestureMode, event: PointerEvent): void {
     :title="label"
     @contextmenu.prevent="emit('contextmenu', $event)"
   >
-    <button
+    <Button
       type="button"
-      class="z-10 w-2 shrink-0 cursor-ew-resize touch-none border-0 bg-white/10 hover:bg-white/25"
+      variant="ghost"
+      class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-white/10 hover:bg-white/25"
       :aria-label="`${label} trim start`"
       @pointerdown="onGesture('resize-start', $event)"
     />
-    <button
+    <Button
       type="button"
-      class="flex min-w-0 flex-1 cursor-grab items-center gap-1 truncate px-1 text-left active:cursor-grabbing"
+      variant="ghost"
+      class="h-auto min-h-0 min-w-0 flex-1 cursor-grab justify-start gap-1 truncate rounded-none border-0 px-1 text-left font-medium active:cursor-grabbing"
       @click.stop="emit('select')"
       @pointerdown="onGesture('move', $event)"
     >
       <component :is="kindIcon" class="size-3 shrink-0 opacity-80" aria-hidden="true" />
       <span class="truncate font-medium">{{ label }}</span>
-    </button>
-    <button
+    </Button>
+    <Button
       type="button"
-      class="z-10 w-2 shrink-0 cursor-ew-resize touch-none border-0 bg-white/10 hover:bg-white/25"
+      variant="ghost"
+      class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-white/10 hover:bg-white/25"
       :aria-label="`${label} trim end`"
       @pointerdown="onGesture('resize-end', $event)"
     />

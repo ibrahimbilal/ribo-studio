@@ -3,6 +3,7 @@ import { AlertCircle, Check, Loader2, Trash2 } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../i18n'
 import { FILE_STATUS_LABEL_KEYS, type FileStatusBoxStatus } from '../lib/fileStatusBox'
+import { Button } from '@/components/shadcn/button'
 
 export type { FileStatusBoxStatus }
 
@@ -81,15 +82,17 @@ const spinIcon = computed(() => props.status === 'uploading' || props.status ===
         <slot name="meta" />
       </div>
     </div>
-    <button
+    <Button
       v-if="removable"
-      class="btn btn-ghost shrink-0 cursor-pointer px-2 py-1"
+      variant="ghost"
+      size="icon"
+      class="shrink-0"
       type="button"
       :aria-label="removeActionLabel"
       :title="removeActionLabel"
       @click="emit('remove')"
     >
       <Trash2 :size="16" aria-hidden="true" />
-    </button>
+    </Button>
   </div>
 </template>

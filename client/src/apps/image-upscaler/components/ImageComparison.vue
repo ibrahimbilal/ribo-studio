@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Slider } from '@/components/shadcn/slider'
 import { RotateCcw } from '@/lib/riboIcons'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
@@ -210,9 +211,9 @@ onUnmounted(() => {
           @update:model-value="(v) => setZoom(v?.[0] ?? 1)"
         />
       </label>
-      <button class="cursor-pointer" type="button" :aria-label="t('upscaler.comparison.ariaResetView')" :title="t('upscaler.comparison.resetView')" @click="resetView">
+      <Button variant="ghost" size="icon" type="button" :aria-label="t('upscaler.comparison.ariaResetView')" :title="t('upscaler.comparison.resetView')" @click="resetView">
         <RotateCcw :size="16" />
-      </button>
+      </Button>
     </div>
     <p class="text-[11px] leading-relaxed text-zinc-500">
       {{ t('upscaler.comparison.help') }}

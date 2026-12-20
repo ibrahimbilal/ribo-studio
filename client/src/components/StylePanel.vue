@@ -19,6 +19,7 @@ import StudioInput from './studio/StudioInput.vue'
 import StudioTextarea from './studio/StudioTextarea.vue'
 import StudioSelect from './studio/StudioSelect.vue'
 import ToggleSwitch from './ToggleSwitch.vue'
+import { Button } from '@/components/shadcn/button'
 
 const store = useProjectStore()
 const { t } = useI18n()
@@ -144,60 +145,55 @@ function setTitleHideAfterEnabled(enabled: boolean) {
   <aside class="min-h-0 overflow-y-auto border-line">
     <SettingsAccordion v-show="showLook" :title="t('ranking.style.presets')" open>
         <div class="grid grid-cols-2 gap-2">
-          <button
+          <Button
             v-for="preset in presets"
             :key="preset.id"
-            class="btn cursor-pointer"
-            :class="store.activePreset === preset.id ? 'btn-primary' : 'btn-ghost'"
+            :variant="store.activePreset === preset.id ? 'default' : 'ghost'"
             type="button"
             @click="store.applyPreset(preset.id)"
           >
             <component :is="preset.icon" :size="16" />
             {{ preset.label }}
-          </button>
-          <button class="btn cursor-pointer" :class="store.activePreset === 'custom' ? 'btn-primary' : 'btn-ghost'" type="button">
+          </Button>
+          <Button :variant="store.activePreset === 'custom' ? 'default' : 'ghost'" type="button">
             <SlidersHorizontal :size="16" />
             {{ t('ranking.style.custom') }}
-          </button>
+          </Button>
         </div>
         <template v-if="store.style.ranking.visible">
           <div class="mt-3 grid grid-cols-2 gap-2">
-            <button
-              class="btn cursor-pointer"
-              :class="store.style.ranking.display !== 'page' ? 'btn-primary' : 'btn-ghost'"
+            <Button
+              :variant="store.style.ranking.display !== 'page' ? 'default' : 'ghost'"
               type="button"
               @click="store.style.ranking.display = 'stack'"
             >
               <ListOrdered :size="16" />
               {{ t('ranking.style.allNumbers') }}
-            </button>
-            <button
-              class="btn cursor-pointer"
-              :class="store.style.ranking.display === 'page' ? 'btn-primary' : 'btn-ghost'"
+            </Button>
+            <Button
+              :variant="store.style.ranking.display === 'page' ? 'default' : 'ghost'"
               type="button"
               @click="store.style.ranking.display = 'page'"
             >
               <Hash :size="16" />
               {{ t('ranking.style.currentNumber') }}
-            </button>
+            </Button>
           </div>
           <div v-if="store.style.ranking.display === 'page'" class="mt-2 grid grid-cols-2 gap-2">
-            <button
-              class="btn cursor-pointer"
-              :class="store.style.ranking.pageStyle !== 'number' ? 'btn-primary' : 'btn-ghost'"
+            <Button
+              :variant="store.style.ranking.pageStyle !== 'number' ? 'default' : 'ghost'"
               type="button"
               @click="store.style.ranking.pageStyle = 'fraction'"
             >
               {{ pageExample }}
-            </button>
-            <button
-              class="btn cursor-pointer"
-              :class="store.style.ranking.pageStyle === 'number' ? 'btn-primary' : 'btn-ghost'"
+            </Button>
+            <Button
+              :variant="store.style.ranking.pageStyle === 'number' ? 'default' : 'ghost'"
               type="button"
               @click="store.style.ranking.pageStyle = 'number'"
             >
               {{ numberExample }}
-            </button>
+            </Button>
           </div>
           <p class="mt-2 text-xs leading-relaxed text-zinc-500">
             <template v-if="store.style.ranking.display === 'page'">{{ t('ranking.style.paginationShows', { pageExample, numberExample }) }}</template>
@@ -209,19 +205,18 @@ function setTitleHideAfterEnabled(enabled: boolean) {
     <SettingsAccordion v-show="showLook" :title="t('ranking.style.colorSets')">
         <p class="text-xs leading-relaxed text-zinc-500">{{ t('ranking.style.colorSetsHint') }}</p>
         <div class="flex flex-wrap gap-2">
-          <button
+          <Button
             v-for="set in store.colorSets"
             :key="set.id"
-            class="btn cursor-pointer"
-            :class="store.activeColorSetId === set.id ? 'btn-primary' : 'btn-ghost'"
+            :variant="store.activeColorSetId === set.id ? 'default' : 'ghost'"
             type="button"
             @click="store.setActiveColorSet(set.id)"
           >
             {{ set.name || t('common.untitled') }}
-          </button>
-          <button class="btn cursor-pointer btn-ghost px-2" type="button" :aria-label="t('ranking.style.addColorSet')" :title="t('ranking.style.addColorSet')" @click="store.addColorSet">
+          </Button>
+          <Button variant="ghost" size="icon" type="button" :aria-label="t('ranking.style.addColorSet')" :title="t('ranking.style.addColorSet')" @click="store.addColorSet">
             <Plus :size="16" />
-          </button>
+          </Button>
         </div>
         <label class="block text-xs text-zinc-400">
           {{ t('ranking.style.setName') }}
@@ -239,27 +234,29 @@ function setTitleHideAfterEnabled(enabled: boolean) {
             class="inline-flex items-center gap-1 rounded-full border border-zinc-700 bg-inset py-1 ps-1 pe-2"
           >
             <span class="h-5 w-5 rounded-full border border-white/20" :style="{ background: color }"></span>
-            <button
-              class="cursor-pointer text-zinc-400 disabled:cursor-not-allowed"
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              class="text-zinc-400"
               type="button"
               :aria-label="t('ranking.style.removeColor', { color })"
               :disabled="store.activeColors.length <= 1"
               @click="store.removePaletteColor(color)"
             >
               <X :size="12" />
-            </button>
+            </Button>
           </span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <label class="btn cursor-pointer btn-ghost">
+          <Button as="label" variant="ghost">
             <input type="color" value="#ffffff" :aria-label="t('ranking.style.addColor')" @change="onAddPaletteColor" />
             {{ t('ranking.style.addColor') }}
-          </label>
-          <button v-if="store.colorSets.length > 1" class="btn cursor-pointer btn-danger" type="button" @click="store.removeColorSet(store.activeColorSetId)">
+          </Button>
+          <Button v-if="store.colorSets.length > 1" variant="destructive" type="button" @click="store.removeColorSet(store.activeColorSetId)">
             <Trash2 :size="16" />
             {{ t('ranking.style.deleteSet') }}
-          </button>
-          <button class="btn cursor-pointer btn-ghost" type="button" @click="store.resetColorSets">{{ t('ranking.style.resetDefaults') }}</button>
+          </Button>
+          <Button variant="ghost" type="button" @click="store.resetColorSets">{{ t('ranking.style.resetDefaults') }}</Button>
         </div>
     </SettingsAccordion>
 
@@ -316,18 +313,18 @@ function setTitleHideAfterEnabled(enabled: boolean) {
             />
           </label>
           <div class="flex gap-2">
-            <button
+            <Button
               v-for="align in aligns"
               :key="align.id"
-              class="btn cursor-pointer flex-1"
-              :class="store.style.banner.align === align.id ? 'btn-primary' : 'btn-ghost'"
+              class="flex-1"
+              :variant="store.style.banner.align === align.id ? 'default' : 'ghost'"
               type="button"
               :aria-label="align.label"
               :title="align.label"
               @click="store.style.banner.align = align.id"
             >
               <component :is="align.icon" :size="16" />
-            </button>
+            </Button>
           </div>
           <SliderField v-model="store.style.banner.fontSize" :label="t('ranking.style.fontSize')" :min="28" :max="140" suffix="px" />
           <SliderField :label="t('ranking.style.bannerHeight')" :model-value="metrics.bannerHeight" :min="80" :max="bannerLimit" :step="2" suffix="px" @update:model-value="onBannerHeight" />
@@ -383,10 +380,10 @@ function setTitleHideAfterEnabled(enabled: boolean) {
         </p>
         <template v-if="store.style.ranking.visible">
           <ColorField v-model="store.style.ranking.color" :label="t('ranking.style.numberColor')" />
-          <button class="btn cursor-pointer btn-ghost px-2 py-1" type="button" @click="store.cycleRankColors">
+          <Button variant="ghost" size="sm" type="button" @click="store.cycleRankColors">
             <Palette :size="16" />
             {{ t('ranking.style.cycleAcrossClips') }}
-          </button>
+          </Button>
           <label class="block text-xs text-zinc-400">
             {{ t('ranking.style.font') }}
             <StudioSelect

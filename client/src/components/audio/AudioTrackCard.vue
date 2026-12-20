@@ -3,6 +3,7 @@ import { CircleCheck, CircleX, LoaderCircle, Pause, Play, TriangleAlert, Zap } f
 import { computed } from 'vue'
 import type { AudioTrackCardStatus } from '../../lib/audioTrackCardStatus'
 import AudioFormatBadge from './AudioFormatBadge.vue'
+import { Button } from '@/components/shadcn/button'
 
 const props = withDefaults(
   defineProps<{
@@ -89,8 +90,10 @@ const cardClass = computed(() => ({
     <div class="flex items-stretch gap-2 p-2">
       <slot name="leading" />
 
-      <button
+      <Button
         v-if="showPlay"
+        variant="ghost"
+        size="icon"
         type="button"
         class="audio-track-card__play shrink-0"
         :class="{ 'audio-track-card__play--active': playing }"
@@ -101,7 +104,7 @@ const cardClass = computed(() => ({
       >
         <Pause v-if="playing" :size="18" class="shrink-0" aria-hidden="true" />
         <Play v-else :size="18" class="shrink-0" aria-hidden="true" />
-      </button>
+      </Button>
       <slot v-else name="play" />
 
       <div class="min-w-0 flex-1">

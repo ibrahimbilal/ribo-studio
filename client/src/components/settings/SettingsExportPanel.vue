@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, onMounted, ref, watch } from 'vue'
 import {
   DEFAULT_FILENAME_PATTERN,
@@ -171,9 +172,9 @@ watch(
       />
     </SettingsRow>
     <div class="mb-4 mt-2">
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resetScreensaver()">
+      <Button variant="ghost" type="button" @click="store.resetScreensaver()">
         {{ t('export.resetScreensaver') }}
-      </button>
+      </Button>
     </div>
 
     <h3 class="section-label">{{ t('export.encoding') }}</h3>
@@ -260,9 +261,9 @@ watch(
     </SettingsRow>
 
     <div class="mt-4">
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resetExport()">
+      <Button variant="ghost" type="button" @click="store.resetExport()">
         {{ t('export.reset') }}
-      </button>
+      </Button>
     </div>
   </div>
 </template>

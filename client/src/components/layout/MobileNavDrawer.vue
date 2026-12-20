@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Settings, X } from '@/lib/riboIcons'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
@@ -100,9 +101,9 @@ function onNavigate() {
             </RouterLink>
             <span class="truncate text-sm font-black tracking-[0.06em]">{{ t('shell.productName') }}</span>
           </div>
-          <button class="btn p-0 size-8 cursor-pointer" type="button" :aria-label="t('common.closeMenu')" @click="emit('close')">
+          <Button variant="ghost" size="icon" type="button" :aria-label="t('common.closeMenu')" @click="emit('close')">
             <X :size="20" />
-          </button>
+          </Button>
         </div>
         <nav class="flex flex-col gap-3 p-3" :aria-label="t('shell.mainNav')">
           <p class="px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
@@ -147,14 +148,15 @@ function onNavigate() {
           </RouterLink>
         </nav>
         <div class="mt-auto border-t border-line p-3">
-          <button
-            class="nav-link focus-ring flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-subtle hover:bg-white/5 hover:text-ink"
+          <Button
+            variant="ghost"
+            class="nav-link focus-ring flex h-auto w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-subtle hover:text-ink"
             type="button"
             @click="openSettings"
           >
             <Settings :size="18" />
             {{ t('shell.globalSettings') }}
-          </button>
+          </Button>
           <AppVersionLabel show-brand />
         </div>
       </div>

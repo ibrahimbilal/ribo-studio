@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Shuffle, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
@@ -42,8 +43,10 @@ function onFiles(files: File[]): void {
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('looper.source.tracks') }}</h3>
       <div class="flex items-center gap-1">
-        <button
-          class="btn btn-ghost cursor-pointer px-2 py-1 text-zinc-300 disabled:cursor-not-allowed disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="icon"
+          class="text-zinc-300 disabled:opacity-40"
           type="button"
           :disabled="store.trackCount < 2"
           :aria-label="shuffleLabel"
@@ -51,16 +54,17 @@ function onFiles(files: File[]): void {
           @click="store.shuffleTracks()"
         >
           <Shuffle :size="14" />
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+        </Button>
+        <Button
+          variant="ghost"
+          class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
           type="button"
           :disabled="!store.hasSource"
           @click="confirmClear = true"
         >
           <Trash2 :size="14" />
           {{ t('common.deleteAll') }}
-        </button>
+        </Button>
       </div>
     </div>
 

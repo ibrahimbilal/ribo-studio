@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Trash2 } from '@/lib/riboIcons'
 import SliderField from '../../../components/SliderField.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
@@ -59,9 +60,9 @@ const asset = computed(() => store.audioAssetForId(music.value.assetId))
         @update:model-value="store.updateBackgroundMusicSettings({ fadeOutSec: $event })"
       />
     </label>
-    <button type="button" class="btn btn-danger mt-2 w-full cursor-pointer" @click="store.clearBackgroundMusic()">
+    <Button type="button" variant="destructive" class="mt-2 w-full" @click="store.clearBackgroundMusic()">
       <Trash2 :size="14" aria-hidden="true" />
       {{ t('storyflow.music.remove') }}
-    </button>
+    </Button>
   </section>
 </template>

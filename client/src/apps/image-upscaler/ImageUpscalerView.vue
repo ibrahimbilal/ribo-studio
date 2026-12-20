@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Download, Image as ImageIcon, MonitorPlay, SlidersHorizontal, Sparkles } from '@/lib/riboIcons'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
@@ -64,22 +65,24 @@ watch(hasImages, (has) => {
       <ImagePreview v-else />
       <UpscaleProgress />
       <div v-if="store.selected?.status === 'completed'" class="flex flex-wrap gap-2">
-        <button class="btn btn-primary cursor-pointer" type="button" @click="store.downloadItem(store.selected.localId)">
+        <Button type="button" @click="store.downloadItem(store.selected.localId)">
           <Download :size="15" />
           {{ t('common.download') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="store.completedCount > 1"
-          class="btn btn-ghost cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          variant="ghost"
+          class="disabled:opacity-40"
           type="button"
           :disabled="store.downloadableCount === 0"
           @click="store.downloadZip()"
         >
           <Download :size="15" />
           {{ t('upscaler.downloadAllZip') }}
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer px-2"
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :disabled="!canSend"
           :aria-label="t('upscaler.sendToScreensaverAria')"
@@ -87,7 +90,7 @@ watch(hasImages, (has) => {
           @click="store.requestSend(store.selected.localId)"
         >
           <MonitorPlay :size="18" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </section>
 
@@ -103,11 +106,11 @@ watch(hasImages, (has) => {
         <UpscaleSettings />
       </div>
       <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-line p-4">
-        <button class="btn btn-primary cursor-pointer py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
+        <Button class="py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
           <Sparkles :size="16" />
           {{ t('upscaler.upscaleImages') }}
-        </button>
-        <button v-if="store.processing" class="btn btn-danger cursor-pointer" type="button" @click="store.cancel()">{{ t('common.cancel') }}</button>
+        </Button>
+        <Button v-if="store.processing" variant="destructive" type="button" @click="store.cancel()">{{ t('common.cancel') }}</Button>
       </div>
     </aside>
     </div>

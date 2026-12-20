@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed } from 'vue'
 import { RotateCcw } from '@/lib/riboIcons'
 import { formatHms } from '@shared/audioLooper'
@@ -52,22 +53,24 @@ function onTrimEnd(value: number): void {
         {{ t('looper.preview.loudnessNote') }}
       </p>
       <div v-if="store.normalizeLoudness" class="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          class="btn btn-ghost cursor-pointer text-xs"
+        <Button
+          variant="ghost"
+          class="text-xs"
           type="button"
           :disabled="store.mixPreviewState === 'running' || Boolean(store.settingsError)"
           @click="store.previewMix()"
         >
           {{ store.mixPreviewState === 'running' ? t('looper.preview.preparingMix') : t('looper.preview.previewMix') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="store.mixPreviewUrl"
-          class="btn btn-ghost cursor-pointer text-xs"
+          variant="ghost"
+          class="text-xs"
           type="button"
           @click="store.clearMixPreview()"
         >
           {{ t('looper.preview.closeMix') }}
-        </button>
+        </Button>
       </div>
       <p v-if="store.mixPreviewError" class="mt-2 text-xs text-red-300">{{ store.mixPreviewError }}</p>
     </AppPanel>
@@ -108,8 +111,10 @@ function onTrimEnd(value: number): void {
           :aria-label="t('looper.preview.end')"
           @update:model-value="onTrimEnd"
         />
-        <button
-          class="btn btn-ghost h-full min-h-0 self-stretch px-2"
+        <Button
+          variant="ghost"
+          size="icon"
+          class="h-full min-h-0 self-stretch"
           type="button"
           :aria-label="t('looper.preview.resetTrim')"
           :title="t('looper.preview.resetTrim')"
@@ -117,7 +122,7 @@ function onTrimEnd(value: number): void {
           @click="store.resetTrim(selected.id)"
         >
           <RotateCcw :size="16" />
-        </button>
+        </Button>
       </div>
       <p v-if="skippedWaveform" class="mt-3 text-xs text-zinc-500">
         {{ t('looper.preview.waveformSkipped') }}

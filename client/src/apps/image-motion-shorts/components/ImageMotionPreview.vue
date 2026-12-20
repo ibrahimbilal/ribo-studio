@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -109,19 +110,19 @@ watch(
       </div>
       <div ref="controlsEl" class="absolute bottom-0 left-0 right-0 w-full shrink-0 px-3 pb-3 pt-2">
         <div class="flex items-center gap-3 text-white">
-          <button class="cursor-pointer disabled:cursor-default disabled:opacity-40" type="button" :aria-label="playback.playing.value ? t('common.pause') : t('common.play')" :disabled="playback.duration.value <= 0" @click="playback.toggle()">
+          <Button variant="ghost" size="icon" class="disabled:opacity-40" type="button" :aria-label="playback.playing.value ? t('common.pause') : t('common.play')" :disabled="playback.duration.value <= 0" @click="playback.toggle()">
             <Pause v-if="playback.playing.value" :size="18" />
             <Play v-else :size="18" />
-          </button>
-          <button class="cursor-pointer" type="button" :aria-label="playback.muted.value ? t('common.unmute') : t('common.mute')" @click="playback.muted.value = !playback.muted.value">
+          </Button>
+          <Button variant="ghost" size="icon" type="button" :aria-label="playback.muted.value ? t('common.unmute') : t('common.mute')" @click="playback.muted.value = !playback.muted.value">
             <VolumeX v-if="playback.muted.value" :size="18" />
             <Volume2 v-else :size="18" />
-          </button>
+          </Button>
           <span class="text-sm tabular-nums">{{ formatClock(playback.playhead.value) }} / {{ formatClock(playback.duration.value) }}</span>
-          <button class="ms-auto cursor-pointer" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
+          <Button variant="ghost" size="icon" class="ms-auto" type="button" :aria-label="fullscreen ? t('common.exitFullscreen') : t('common.fullscreen')" @click="toggleFullscreen">
             <Minimize v-if="fullscreen" :size="18" />
             <Maximize v-else :size="18" />
-          </button>
+          </Button>
         </div>
         <PreviewSeekSlider
           class="mt-2"

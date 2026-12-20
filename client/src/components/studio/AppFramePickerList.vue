@@ -6,6 +6,7 @@ import { screensaverFrameUrl, type ScreensaverFrame } from '../../lib/api'
 import { DEFAULT_FRAMES } from '../../apps/frame-screensaver/lib/defaultFrames'
 import { S } from '../../apps/frame-screensaver/lib/screensaverI18n'
 import { useI18n } from '../../i18n'
+import { Button } from '@/components/shadcn/button'
 
 const props = defineProps<{
   selectedFrameId: string
@@ -37,8 +38,9 @@ const nameOverlayClass =
 <template>
   <div v-if="DEFAULT_FRAMES.length > 0" class="grid grid-cols-2 gap-2">
     <div v-for="frame in DEFAULT_FRAMES" :key="frame.id" class="group/frame relative">
-      <button
-        class="relative block w-full cursor-pointer overflow-hidden rounded-md border bg-inset"
+      <Button
+        variant="ghost"
+        class="relative block h-auto w-full overflow-hidden rounded-md border bg-inset p-0 hover:bg-inset"
         :class="selectedFrameId === frame.id ? 'border-brand ring-1 ring-brand' : 'border-zinc-700 hover:border-zinc-500'"
         type="button"
         :aria-pressed="selectedFrameId === frame.id"
@@ -54,17 +56,18 @@ const nameOverlayClass =
           class="aspect-video w-full object-contain"
         />
         <span :class="[nameOverlayClass, 'capitalize']" aria-hidden="true">{{ frame.name }}</span>
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="selectedFrameId === frame.id"
-        class="absolute inset-0 flex cursor-pointer items-center justify-center rounded-md bg-black/55 opacity-0 transition-opacity duration-150 group-hover/frame:opacity-100"
+        variant="ghost"
+        class="absolute inset-0 flex h-auto items-center justify-center rounded-md bg-black/55 p-0 opacity-0 transition-opacity duration-150 hover:bg-black/55 group-hover/frame:opacity-100"
         type="button"
         :aria-label="t(S('settings.frames.removeFromPreview'), { name: frame.name })"
         :title="t(S('settings.frames.remove'), { name: frame.name })"
         @click.stop="emit('clearSelection', frame.id)"
       >
         <X :size="22" class="text-white drop-shadow" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   </div>
   <FileDropZone
@@ -82,8 +85,9 @@ const nameOverlayClass =
   <p v-if="uploadedFrames.length === 0" class="mt-2 text-xs text-zinc-500">{{ t(S('settings.frames.emptyHint')) }}</p>
   <div v-else class="mt-3 grid grid-cols-2 gap-2">
     <div v-for="frame in uploadedFrames" :key="frame.id" class="group/frame relative min-w-0">
-      <button
-        class="relative block w-full cursor-pointer overflow-hidden rounded-md border bg-inset"
+      <Button
+        variant="ghost"
+        class="relative block h-auto w-full overflow-hidden rounded-md border bg-inset p-0 hover:bg-inset"
         :class="selectedFrameId === frame.id ? 'border-brand ring-1 ring-brand' : 'border-zinc-700 hover:border-zinc-500'"
         type="button"
         :aria-pressed="selectedFrameId === frame.id"
@@ -92,17 +96,18 @@ const nameOverlayClass =
       >
         <img :src="screensaverFrameUrl(frame.id)" :alt="frame.name" class="aspect-video w-full object-contain" />
         <span :class="nameOverlayClass" aria-hidden="true">{{ frame.name }}</span>
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="selectedFrameId === frame.id"
-        class="absolute inset-0 flex cursor-pointer items-center justify-center rounded-md bg-black/55 opacity-0 transition-opacity duration-150 group-hover/frame:opacity-100"
+        variant="ghost"
+        class="absolute inset-0 flex h-auto items-center justify-center rounded-md bg-black/55 p-0 opacity-0 transition-opacity duration-150 hover:bg-black/55 group-hover/frame:opacity-100"
         type="button"
         :aria-label="t(S('settings.frames.remove'), { name: frame.name })"
         :title="t(S('settings.frames.remove'), { name: frame.name })"
         @click.stop="emit('removeUploaded', frame.id)"
       >
         <Trash2 :size="20" class="text-white drop-shadow" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   </div>
 </template>

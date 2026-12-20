@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
+import { Button } from '@/components/shadcn/button'
 import { Clapperboard, Image as ImageIcon, Mic, Music2, ShapeCollection, Type, Video } from '@/lib/riboIcons'
 import type { Component } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -790,10 +791,11 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           class="relative"
           :style="{ width: `${timelineWidthPx}px`, minWidth: '100%' }"
         >
-          <button
+          <Button
             type="button"
+            variant="ghost"
             data-timeline-ruler
-            class="relative flex h-7 w-full cursor-pointer items-end border-b border-line/80 px-1"
+            class="relative h-7 min-h-0 w-full cursor-pointer items-end rounded-none border-0 border-b border-line/80 px-1"
             :class="pixelsPerSec !== DEFAULT_PIXELS_PER_SEC ? 'bg-zinc-900/40' : ''"
             :aria-label="t('storyflow.timeline.rulerSeek')"
             :title="t('storyflow.timeline.rulerZoom')"
@@ -816,7 +818,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
               <span class="mb-0.5 tabular-nums">{{ tick }}s</span>
               <span class="h-2 w-px bg-zinc-600" />
             </span>
-          </button>
+          </Button>
 
           <div class="relative">
             <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
@@ -831,19 +833,21 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 "
                 :style="sceneBlockStyle(sc.id)"
               >
-                <button
+                <Button
                   type="button"
-                  class="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-1 overflow-hidden px-1 text-left hover:opacity-90"
+                  variant="ghost"
+                  class="h-auto min-h-0 min-w-0 flex-1 justify-between gap-1 overflow-hidden rounded-none border-0 px-1 text-left font-normal hover:opacity-90"
                   :title="sc.name"
                   @click="onSceneClick(sc.id)"
                   @contextmenu="onSceneContextMenu(sc.id, $event)"
                 >
                   <span class="block truncate font-medium">{{ sc.name }}</span>
                   <span class="shrink-0 text-zinc-500 tabular-nums">{{ sc.durationSec }}s</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  class="z-10 w-2 shrink-0 cursor-ew-resize touch-none border-0 bg-white/10 hover:bg-white/25"
+                  variant="ghost"
+                  class="z-10 h-auto min-h-0 w-2 shrink-0 cursor-ew-resize rounded-none border-0 p-0 touch-none bg-white/10 hover:bg-white/25"
                   :aria-label="t('storyflow.timeline.sceneResizeDuration')"
                   :title="t('storyflow.timeline.sceneResizeDuration')"
                   @pointerdown="onSceneDurationResizeStart(sc.id, $event)"
@@ -918,9 +922,10 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
-            class="absolute bottom-0 top-0 z-20 w-3 -translate-x-1/2 cursor-ew-resize touch-none border-0 bg-transparent p-0"
+            variant="ghost"
+            class="absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 bg-transparent p-0 touch-none"
             :class="draggingPlayhead ? 'bg-amber-400/10' : ''"
             :style="{ left: `${playheadLeftPx}px` }"
             :aria-label="t('storyflow.timeline.rulerSeek')"
@@ -930,7 +935,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
             <span
               class="pointer-events-none absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200 bg-amber-400 shadow"
             />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

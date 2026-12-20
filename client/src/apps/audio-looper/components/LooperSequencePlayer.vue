@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Pause, Play, Volume2, VolumeX } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BRAND } from '../../../lib/brand'
@@ -440,14 +441,14 @@ onBeforeUnmount(() => {
     </div>
     <div class="w-full px-3 pb-3 pt-2">
       <div class="flex items-center gap-3 text-ink">
-        <button class="cursor-pointer" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" @click="toggle">
+        <Button variant="ghost" size="icon" type="button" :aria-label="playing ? t('common.pause') : t('common.play')" @click="toggle">
           <Pause v-if="playing" :size="18" />
           <Play v-else :size="18" />
-        </button>
-        <button class="cursor-pointer" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
+        </Button>
+        <Button variant="ghost" size="icon" type="button" :aria-label="muted ? t('common.unmute') : t('common.mute')" @click="toggleMute">
           <VolumeX v-if="muted" :size="18" />
           <Volume2 v-else :size="18" />
-        </button>
+        </Button>
         <span class="text-sm tabular-nums">{{ formatClock(clockNow) }} / {{ formatClock(clockTotal) }}</span>
         <span class="truncate text-xs text-faint">{{ mixMode ? t('looper.preview.serverMix') : audible ? store.displayName(audible) : '' }}</span>
       </div>

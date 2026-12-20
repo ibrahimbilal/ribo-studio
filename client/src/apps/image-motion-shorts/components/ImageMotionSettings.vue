@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import type { Component } from 'vue'
 import { computed } from 'vue'
 import { OUTPUTS, FRAME_RATES } from '@shared/frame'
@@ -129,7 +130,7 @@ function onOutputResolutionKey(key: string) {
                   <SliderField v-model="travel" :label="t('imageMotion.settings.travelDistance')" :min="5" :max="100" suffix="%" />
                   <SliderField v-model="start" :label="t('imageMotion.settings.startPosition')" :min="0" :max="100" suffix="%" />
                 </template>
-                <button type="button" class="btn btn-ghost w-full cursor-pointer" @click="store.resetMotionDefaults()">{{ t('imageMotion.settings.resetDefaults') }}</button>
+                <Button type="button" variant="ghost" class="w-full" @click="store.resetMotionDefaults()">{{ t('imageMotion.settings.resetDefaults') }}</Button>
               </div>
             </SettingsAccordion>
             <SettingsAccordion :title="t('imageMotion.settings.transitionNext')" open>

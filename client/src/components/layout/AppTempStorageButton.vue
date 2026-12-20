@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { BroomSparkles, Loader2 } from '@/lib/riboIcons'
 import { computed, onMounted, ref } from 'vue'
 import * as api from '../../lib/api'
@@ -41,8 +42,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <button
-    class="focus-ring hidden sm:inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-zinc-300 hover:text-zinc-100 disabled:cursor-wait disabled:opacity-60"
+  <Button
+    variant="ghost"
+    size="lg"
+    class="focus-ring hidden sm:inline-flex h-9 gap-1.5 rounded-sm px-2 font-semibold text-zinc-300 hover:text-zinc-100 disabled:cursor-wait disabled:opacity-60"
     type="button"
     :disabled="busy"
     :aria-label="t('layout.clearTemp', { size: label })"
@@ -52,5 +55,5 @@ onMounted(() => {
     <Loader2 v-if="busy" class="animate-spin" :size="18" />
     <BroomSparkles v-else :size="18" />
     <span class="tabular-nums">{{ label }}</span>
-  </button>
+  </Button>
 </template>

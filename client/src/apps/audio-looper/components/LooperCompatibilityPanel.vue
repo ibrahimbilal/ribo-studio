@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, Zap } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import AppAlertDialog from '../../../components/studio/AppAlertDialog.vue'
@@ -106,8 +107,10 @@ function onRemoveConfirm(): void {
       <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">{{ t('looper.compatibility.title') }}</h3>
-          <button
-            class="cursor-pointer px-1.5 py-0.5 text-zinc-400 hover:text-zinc-300"
+          <Button
+            variant="ghost"
+            size="icon"
+            class="h-auto min-h-0 w-auto px-1.5 py-0.5 text-zinc-400 hover:text-zinc-300"
             type="button"
             :aria-expanded="store.compatibilityDetailsOpen"
             :aria-label="t('looper.compatibility.detailsAria')"
@@ -115,7 +118,7 @@ function onRemoveConfirm(): void {
             @click="store.compatibilityDetailsOpen = !store.compatibilityDetailsOpen"
           >
             <Info :size="14" />
-          </button>
+          </Button>
         </div>
         <p class="mt-1 text-sm text-zinc-200">{{ report.summaryLine }}</p>
         <p v-if="selectedGroup" class="mt-0.5 text-xs text-zinc-500">
@@ -130,10 +133,11 @@ function onRemoveConfirm(): void {
     >
       <p class="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-zinc-500">{{ t('looper.compatibility.groups') }}</p>
       <div class="flex flex-wrap gap-1.5">
-        <button
+        <Button
           v-for="(group, index) in report.groups"
           :key="group.id"
-          class="cursor-pointer rounded-md border px-2 py-1 text-left text-xs transition-colors"
+          variant="ghost"
+          class="h-auto min-h-0 rounded-md border px-2 py-1 text-left text-xs transition-colors"
           type="button"
           :class="
             group.id === report.selectedGroupId
@@ -149,7 +153,7 @@ function onRemoveConfirm(): void {
             v-if="group.id === report.recommendedGroupId"
             class="ml-1 text-[0.65rem] uppercase tracking-wide text-brand"
           >{{ t('looper.compatibility.recommended') }}</span>
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -204,13 +208,14 @@ function onRemoveConfirm(): void {
       </div>
 
       <div>
-        <button
-          class="cursor-pointer text-xs text-zinc-400 hover:text-zinc-300"
+        <Button
+          variant="ghost"
+          class="h-auto min-h-0 px-0 py-0 text-xs text-zinc-400 hover:text-zinc-300"
           type="button"
           @click="showDestinations = !showDestinations"
         >
           {{ showDestinations ? t('looper.compatibility.hideDestinations') : t('looper.compatibility.showDestinations') }}
-        </button>
+        </Button>
         <ul v-if="showDestinations" class="mt-1 space-y-1">
           <li v-for="dest in report.destinations" :key="dest.destination">
             <span class="text-zinc-300">{{ dest.label }}:</span>
@@ -227,30 +232,33 @@ function onRemoveConfirm(): void {
     </div>
 
     <div class="mt-3 flex flex-wrap gap-1.5">
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        class="px-2 py-1 text-xs disabled:opacity-40"
         type="button"
         :disabled="report.mismatchingTrackIds.length === 0 && !store.filterIncompatibleOnly"
         @click="store.filterIncompatibleOnly = !store.filterIncompatibleOnly"
       >
         {{ store.filterIncompatibleOnly ? t('looper.compatibility.showAllTracks') : t('looper.compatibility.showIncompatible') }}
-      </button>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+      </Button>
+      <Button
+        variant="ghost"
+        class="px-2 py-1 text-xs disabled:opacity-40"
         type="button"
         :disabled="report.groups.length < 2 || keepPreview.remove === 0"
         @click="confirmKeep = true"
       >
         {{ t('looper.compatibility.keepLargest') }}
-      </button>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      </Button>
+      <Button
+        variant="ghost"
+        class="px-2 py-1 text-xs text-red-300 disabled:opacity-40"
         type="button"
         :disabled="report.mismatchingTrackIds.length === 0"
         @click="confirmRemove = true"
       >
         {{ t('looper.compatibility.removeIncompatible') }}
-      </button>
+      </Button>
     </div>
 
     <AppAlertDialog

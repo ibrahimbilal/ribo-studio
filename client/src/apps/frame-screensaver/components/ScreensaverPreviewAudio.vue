@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import {
   AudioLines,
   Pause,
@@ -656,8 +657,9 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="visible" class="mt-3 shrink-0 rounded-lg border border-line bg-elevated/90 px-3 py-2">
     <div class="flex min-w-0 items-center gap-3 text-zinc-200">
-      <button
-        class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         :aria-label="playing ? t(S('previewAudio.pauseAria')) : t(S('previewAudio.playAria'))"
         :title="playing ? t(S('previewAudio.pauseTitle')) : t(S('previewAudio.playTitle'))"
@@ -666,10 +668,11 @@ onBeforeUnmount(() => {
       >
         <Pause v-if="playing" :size="18" />
         <Play v-else :size="18" />
-      </button>
+      </Button>
       <div class="flex shrink-0 items-center gap-1.5">
-        <button
-          class="cursor-pointer"
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :aria-label="isMuted ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
           :title="isMuted ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
@@ -677,7 +680,7 @@ onBeforeUnmount(() => {
         >
           <VolumeX v-if="isMuted" :size="18" />
           <Volume2 v-else :size="18" />
-        </button>
+        </Button>
         <AudioPreviewVolumeSlider
           v-model="volumePercent"
           :ariaLabel="t(S('previewAudio.volume'))"
@@ -732,8 +735,9 @@ onBeforeUnmount(() => {
       class="shrink-0 rounded-lg border border-line bg-elevated/90 px-3 py-2"
     >
       <div class="flex min-w-0 items-center gap-3 text-zinc-200">
-        <button
-          class="cursor-pointer disabled:cursor-default disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           :aria-label="
             ensureSfxUi(itemId).playing ? t(S('previewAudio.pauseAria')) : t(S('previewAudio.playAria'))
@@ -746,10 +750,11 @@ onBeforeUnmount(() => {
         >
           <Pause v-if="ensureSfxUi(itemId).playing" :size="18" />
           <Play v-else :size="18" />
-        </button>
+        </Button>
         <div class="flex shrink-0 items-center gap-1.5">
-          <button
-            class="cursor-pointer"
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             :aria-label="sfxIsMuted(itemId) ? t(S('previewAudio.unmuteAria')) : t(S('previewAudio.muteAria'))"
             :title="sfxIsMuted(itemId) ? t(S('previewAudio.unmuteTitle')) : t(S('previewAudio.muteTitle'))"
@@ -757,7 +762,7 @@ onBeforeUnmount(() => {
           >
             <VolumeX v-if="sfxIsMuted(itemId)" :size="18" />
             <Volume2 v-else :size="18" />
-          </button>
+          </Button>
           <AudioPreviewVolumeSlider
             :model-value="sfxVolumePercent(itemId)"
             :ariaLabel="t(S('previewSoundEffect.volume'))"
@@ -765,8 +770,10 @@ onBeforeUnmount(() => {
             @update:model-value="setSfxVolumePercent(itemId, $event)"
           />
         </div>
-        <button
-          class="cursor-pointer rounded p-0.5 disabled:cursor-default disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="icon"
+          class="disabled:cursor-default"
           type="button"
           :class="ensureSfxUi(itemId).previewLoop ? 'text-brand' : 'text-zinc-400 hover:text-zinc-200'"
           :aria-label="
@@ -783,7 +790,7 @@ onBeforeUnmount(() => {
           @click="toggleSfxLoop(itemId)"
         >
           <Repeat :size="18" />
-        </button>
+        </Button>
         <AudioLines class="hidden size-4 shrink-0 text-zinc-500 sm:block" aria-hidden="true" />
         <span class="min-w-0 flex-1 truncate text-sm text-zinc-300" :title="sfxLabel(itemId)">{{
           sfxLabel(itemId)

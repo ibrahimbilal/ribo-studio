@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { FileOutput, Image as ImageIcon, Layers, MonitorPlay, Paintbrush, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
@@ -98,8 +99,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <AppDialog :open="store.promptOpen" :title="t('thumbnail.replaceTitle')" @cancel="store.acceptTransfer('keep')">
       <p class="text-sm text-zinc-400">{{ t('thumbnail.replaceBody') }}</p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="store.acceptTransfer('keep')">{{ t('common.keep') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="store.acceptTransfer('replace')">{{ t('common.replace') }}</button>
+        <Button variant="ghost" type="button" @click="store.acceptTransfer('keep')">{{ t('common.keep') }}</Button>
+        <Button type="button" @click="store.acceptTransfer('replace')">{{ t('common.replace') }}</Button>
       </template>
     </AppDialog>
   </div>

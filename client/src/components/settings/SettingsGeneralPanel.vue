@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { APP_LANGUAGES, type AppLanguage } from '@shared/globalSettings'
 import { isUsableMicrophoneDeviceId } from '@shared/storyflowMicrophoneDevice'
 import StudioSelect from '../studio/StudioSelect.vue'
@@ -93,18 +94,19 @@ async function onDesktopNotifications(value: boolean): Promise<void> {
           :aria-label="t('general.microphone')"
           @update:model-value="onMicrophoneChange"
         />
-        <button class="btn btn-ghost cursor-pointer text-xs" type="button" @click="onRefreshMicrophones">
+        <Button variant="ghost"
+          class="text-xs" type="button" @click="onRefreshMicrophones">
           {{ t('general.microphoneRefresh') }}
-        </button>
+        </Button>
       </div>
     </SettingsRow>
     <p v-if="micDevices.length === 0" class="-mt-2 text-xs text-zinc-500">{{ t('general.microphoneNone') }}</p>
     <p v-if="micPermission === 'denied'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphonePermissionDenied') }}</p>
     <p v-if="micPermission === 'unsupported'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphoneUnsupported') }}</p>
     <div class="mt-4">
-      <button class="btn btn-ghost cursor-pointer" type="button" @click="store.resetGeneral()">
+      <Button variant="ghost" type="button" @click="store.resetGeneral()">
         {{ t('general.reset') }}
-      </button>
+      </Button>
     </div>
   </div>
 </template>

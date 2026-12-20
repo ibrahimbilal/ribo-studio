@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { EllipsisVertical, RefreshCw, Star } from '@/lib/riboIcons'
 import {
@@ -196,9 +197,9 @@ const ffprobePath = computed(() => engines.value?.enginePaths?.ffprobe ?? null)
           :disabled="addBusy"
           @keydown.enter.prevent="addChannel"
         />
-        <button class="btn btn-primary cursor-pointer" type="button" :disabled="addBusy" @click="addChannel">
+        <Button type="button" :disabled="addBusy" @click="addChannel">
           {{ addBusy ? t('settingsExtra.integrationsLookingUp') : t('settingsExtra.integrationsAddChannel') }}
-        </button>
+        </Button>
       </div>
       <p v-if="addError" class="text-xs text-amber-300">{{ addError }}</p>
       <p v-else-if="addSuccess" class="text-xs text-emerald-300">{{ addSuccess }}</p>
@@ -241,54 +242,60 @@ const ffprobePath = computed(() => engines.value?.enginePaths?.ffprobe ?? null)
           <p class="text-[11px] text-zinc-600">{{ t('settingsExtra.integrationsUpdated', { when: formatUpdated(channel.updatedAt) }) }}</p>
         </div>
         <div class="relative shrink-0" @click.stop>
-          <button
-            class="focus-ring grid h-8 w-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/5 hover:text-zinc-100 cursor-pointer"
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            class="focus-ring text-zinc-400 hover:text-zinc-100"
             type="button"
             :aria-label="t('settingsExtra.integrationsChannelActions')"
             :aria-expanded="menuOpenId === channel.channelId"
             @click="menuOpenId = menuOpenId === channel.channelId ? null : channel.channelId"
           >
             <EllipsisVertical :size="16" />
-          </button>
+          </Button>
           <div
             v-if="menuOpenId === channel.channelId"
             class="absolute end-0 z-10 mt-1 min-w-[11rem] rounded-lg border border-white/10 bg-elevated py-1 shadow-overlay"
             role="menu"
           >
-            <button
-              class="block w-full px-3 py-1.5 text-start text-xs text-zinc-200 hover:bg-white/5 cursor-pointer"
+            <Button
+              variant="ghost"
+              class="h-auto w-full justify-start rounded-none px-3 py-1.5 text-start text-xs font-normal text-zinc-200 hover:bg-white/5"
               type="button"
               role="menuitem"
               :disabled="channel.channelId === defaultId"
               @click="onSetDefault(channel)"
             >
               {{ t('settingsExtra.integrationsSetDefault') }}
-            </button>
-            <button
-              class="block w-full px-3 py-1.5 text-start text-xs text-zinc-200 hover:bg-white/5 cursor-pointer"
+            </Button>
+            <Button
+              variant="ghost"
+              class="h-auto w-full justify-start rounded-none px-3 py-1.5 text-start text-xs font-normal text-zinc-200 hover:bg-white/5"
               type="button"
               role="menuitem"
               :disabled="refreshingId === channel.channelId"
               @click="onRefreshChannel(channel)"
             >
               {{ refreshingId === channel.channelId ? t('settingsExtra.integrationsRefreshing') : t('settingsExtra.integrationsRefreshChannel') }}
-            </button>
-            <button
-              class="block w-full px-3 py-1.5 text-start text-xs text-zinc-200 hover:bg-white/5 cursor-pointer"
+            </Button>
+            <Button
+              variant="ghost"
+              class="h-auto w-full justify-start rounded-none px-3 py-1.5 text-start text-xs font-normal text-zinc-200 hover:bg-white/5"
               type="button"
               role="menuitem"
               @click="openChannel(channel)"
             >
               {{ t('settingsExtra.integrationsOpenYoutube') }}
-            </button>
-            <button
-              class="block w-full px-3 py-1.5 text-start text-xs text-amber-300 hover:bg-white/5 cursor-pointer"
+            </Button>
+            <Button
+              variant="ghost"
+              class="h-auto w-full justify-start rounded-none px-3 py-1.5 text-start text-xs font-normal text-amber-300 hover:bg-white/5"
               type="button"
               role="menuitem"
               @click="askRemove(channel)"
             >
               {{ t('settingsExtra.integrationsRemoveChannel') }}
-            </button>
+            </Button>
           </div>
         </div>
       </li>
@@ -311,10 +318,10 @@ const ffprobePath = computed(() => engines.value?.enginePaths?.ffprobe ?? null)
 
     <h3 class="section-label mt-8">{{ t('integrations.enginesSection') }}</h3>
     <div class="mb-2 flex justify-end">
-      <button class="btn btn-ghost cursor-pointer" type="button" :disabled="enginesLoading" @click="refreshEngines">
+      <Button variant="ghost" type="button" :disabled="enginesLoading" @click="refreshEngines">
         <RefreshCw :size="14" :class="{ 'animate-spin': enginesLoading }" />
         {{ t('settingsExtra.integrationsDetectEngines') }}
-      </button>
+      </Button>
     </div>
     <div v-if="enginesLoading && !engines" class="space-y-3" aria-busy="true">
       <Skeleton class="h-12 w-full" />

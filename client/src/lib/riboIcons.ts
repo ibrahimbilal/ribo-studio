@@ -93,6 +93,16 @@ import {
   ShuffleIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
+  SquareArrowDown02Icon,
+  SquareArrowDownLeftIcon,
+  SquareArrowDownRightIcon,
+  SquareArrowLeft02Icon,
+  SquareArrowShrink02Icon,
+  SquareArrowRight02Icon,
+  SquareArrowUp02Icon,
+  SquareArrowUpLeftIcon,
+  SquareArrowUpRight02Icon,
+  SquareDotIcon,
   SquareIcon,
   SquareSplitHorizontalIcon,
   StarIcon,
@@ -224,6 +234,30 @@ export const SlidersHorizontal = createHugeicon(
 )
 export const Sparkles = createHugeicon(SparklesIcon, 'Sparkles')
 export const Square = createHugeicon(SquareIcon, 'Square')
+export const SquareArrowDown02 = createHugeicon(SquareArrowDown02Icon, 'SquareArrowDown02')
+export const SquareArrowDownLeft = createHugeicon(
+  SquareArrowDownLeftIcon,
+  'SquareArrowDownLeft',
+)
+export const SquareArrowDownRight = createHugeicon(
+  SquareArrowDownRightIcon,
+  'SquareArrowDownRight',
+)
+export const SquareArrowShrink02 = createHugeicon(
+  SquareArrowShrink02Icon,
+  'SquareArrowShrink02',
+)
+export const SquareArrowLeft02 = createHugeicon(SquareArrowLeft02Icon, 'SquareArrowLeft02')
+export const SquareArrowRight02 = createHugeicon(
+  SquareArrowRight02Icon,
+  'SquareArrowRight02',
+)
+export const SquareArrowUp02 = createHugeicon(SquareArrowUp02Icon, 'SquareArrowUp02')
+export const SquareArrowUpLeft = createHugeicon(SquareArrowUpLeftIcon, 'SquareArrowUpLeft')
+export const SquareArrowUpRight02 = createHugeicon(
+  SquareArrowUpRight02Icon,
+  'SquareArrowUpRight02',
+)
 export const SquareCheckBig = createHugeicon(
   CheckmarkSquare01Icon,
   'SquareCheckBig',
@@ -232,6 +266,7 @@ export const SquareSplitHorizontal = createHugeicon(
   SquareSplitHorizontalIcon,
   'SquareSplitHorizontal',
 )
+export const SquareDot = createHugeicon(SquareDotIcon, 'SquareDot')
 export const Star = createHugeicon(StarIcon, 'Star')
 export const Sun = createHugeicon(Sun01Icon, 'Sun')
 export const Target = createHugeicon(Target01Icon, 'Target')

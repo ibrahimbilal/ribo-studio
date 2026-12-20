@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/shadcn/button'
 import { Download, Info, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -255,15 +256,17 @@ async function downloadAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('thumbnail.projects.section') }}</h3>
-      <button
-        class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        size="xs"
+        class="px-2 py-1 text-red-300 disabled:cursor-not-allowed"
         type="button"
         :disabled="store.projects.length === 0"
         @click="deleteAllOpen = true"
       >
         <Trash2 :size="14" />
         {{ t('common.deleteAll') }}
-      </button>
+      </Button>
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
@@ -310,7 +313,9 @@ async function downloadAll() {
         </div>
 
         <div class="mt-2 flex items-center" @click.stop>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             :class="uploadIconClass(project.upload.state)"
             type="button"
@@ -321,8 +326,10 @@ async function downloadAll() {
             @blur="hideUploadInfo"
           >
             <Info :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDownload')"
@@ -330,8 +337,10 @@ async function downloadAll() {
             @click="store.downloadProject(project.id)"
           >
             <Download :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
             class="icon-action icon-action--danger ms-auto"
             type="button"
             :aria-label="t('thumbnail.projects.ariaDelete')"
@@ -339,21 +348,22 @@ async function downloadAll() {
             @click="openDeleteDialog([project.id])"
           >
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>
 
     <div class="shrink-0 border-t border-line p-3">
-      <button
-        class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        class="w-full disabled:cursor-not-allowed"
         type="button"
         :disabled="downloadableCount === 0 || downloadingAll || store.exporting"
         @click="downloadAll"
       >
         <Download :size="16" />
         {{ t('thumbnail.projects.downloadAll') }}
-      </button>
+      </Button>
     </div>
 
     <ThumbnailProjectContextMenu
@@ -407,8 +417,8 @@ async function downloadAll() {
         {{ t('thumbnail.projects.renameBulkHint', { example: bulkRenameNames(renameValue || 'Name', 2)[1] ?? 'Name (2)' }) }}
       </p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRename">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="confirmRename">{{ t('common.save') }}</button>
+        <Button variant="ghost" type="button" @click="closeRename">{{ t('common.cancel') }}</Button>
+        <Button type="button" @click="confirmRename">{{ t('common.save') }}</Button>
       </template>
     </AppDialog>
 

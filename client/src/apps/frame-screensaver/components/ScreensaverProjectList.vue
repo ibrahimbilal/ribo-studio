@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MAX_DURATION_SECONDS, MIN_DURATION_SECONDS } from '@shared/screensaver'
+import { Button } from '@/components/shadcn/button'
 import { AudioLines, Download, FileOutput, FolderOutput, Info, RotateCcw, SixteenthNotes, Trash2 } from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { formatBytes, formatClock } from '../../../lib/format'
@@ -470,8 +471,10 @@ function contextDeselectAll() {
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t(S('projects.title')) }}</h3>
       <div class="flex items-center gap-1">
-        <button
-          class="btn btn-ghost cursor-pointer px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+        <Button
+          variant="ghost"
+          size="xs"
+          class="px-2 py-1 disabled:cursor-not-allowed"
           type="button"
           :disabled="approxExportableCount === 0 || exportingAll"
           :title="exportingAll ? t(S('projects.submitting')) : t(S('projects.exportAllTitle'))"
@@ -479,16 +482,18 @@ function contextDeselectAll() {
         >
           <FolderOutput  :size="14" />
           {{ t(S('projects.exportAll')) }}
-        </button>
-        <button
-          class="btn btn-ghost cursor-pointer px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+        </Button>
+        <Button
+          variant="ghost"
+          size="xs"
+          class="px-2 py-1 text-red-300 disabled:cursor-not-allowed"
           type="button"
           :disabled="store.projects.length === 0"
           @click="deleteAllOpen = true"
         >
           <Trash2 :size="14" />
           {{ t('common.deleteAll') }}
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -550,7 +555,9 @@ function contextDeselectAll() {
         <p v-if="project.render.status === 'failed' && project.render.error" class="mt-1 text-xs text-red-300">{{ project.render.error }}</p>
 
         <div class="mt-2 flex items-center" @click.stop>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             :class="uploadIconClass(project.upload.state)"
             type="button"
@@ -561,9 +568,11 @@ function contextDeselectAll() {
             @blur="hideInfoTip"
           >
             <Info :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="project.audio.present"
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             :class="audioIconClass(project.audio.state)"
             type="button"
@@ -576,9 +585,11 @@ function contextDeselectAll() {
             @click="openSoundSettingsFor(project.id)"
           >
             <SixteenthNotes :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="project.soundEffect.present"
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             :class="soundEffectIconClass(project)"
             type="button"
@@ -591,9 +602,11 @@ function contextDeselectAll() {
             @click="openSoundSettingsFor(project.id)"
           >
             <AudioLines :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="project.render.outputUrl && !project.outputMissing"
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             type="button"
             :aria-label="t(S('projects.downloadAria'))"
@@ -601,9 +614,11 @@ function contextDeselectAll() {
             @click="store.downloadProjectOutput(project.id)"
           >
             <Download :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="project.render.status === 'failed'"
+            variant="ghost"
+            size="icon-sm"
             class="icon-action"
             type="button"
             :aria-label="t(S('projects.retryAria'))"
@@ -611,8 +626,10 @@ function contextDeselectAll() {
             @click="store.retryProject(project.id)"
           >
             <RotateCcw :size="16" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
             class="icon-action icon-action--danger ms-auto"
             type="button"
             :aria-label="t(S('projects.deleteAria'))"
@@ -621,21 +638,22 @@ function contextDeselectAll() {
             @click="openDeleteDialog([project.id])"
           >
             <Trash2 :size="16" />
-          </button>
+          </Button>
         </div>
       </article>
     </div>
 
     <div class="shrink-0 border-t border-line p-3">
-      <button
-        class="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
+        variant="ghost"
+        class="w-full disabled:cursor-not-allowed"
         type="button"
         :disabled="downloadableCount === 0 || downloadingAll"
         @click="downloadAll"
       >
         <Download :size="16" />
         {{ t(S('projects.downloadAll')) }}
-      </button>
+      </Button>
     </div>
 
     <ScreensaverProjectContextMenu
@@ -705,8 +723,8 @@ function contextDeselectAll() {
         {{ t(S('dialogs.rename.bulkHint'), { example: bulkRenameNames(renameValue || 'Name', 2)[1] ?? 'Name (2)' }) }}
       </p>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" @click="closeRename">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary cursor-pointer" type="button" @click="confirmRename">{{ t('common.save') }}</button>
+        <Button variant="ghost" type="button" @click="closeRename">{{ t('common.cancel') }}</Button>
+        <Button type="button" @click="confirmRename">{{ t('common.save') }}</Button>
       </template>
     </AppDialog>
 
@@ -807,11 +825,11 @@ function contextDeselectAll() {
         </li>
       </ul>
       <template #actions>
-        <button class="btn btn-ghost cursor-pointer" type="button" :disabled="exportingAll" @click="closeExportAll">
+        <Button variant="ghost" type="button" :disabled="exportingAll" @click="closeExportAll">
           {{ t('common.cancel') }}
-        </button>
-        <button
-          class="btn btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+        </Button>
+        <Button
+          class="disabled:cursor-not-allowed"
           type="button"
           :disabled="exportingAll || exportAllSelectedCount === 0"
           @click="confirmExportAll"
@@ -824,7 +842,7 @@ function contextDeselectAll() {
                 ? t(S('dialogs.exportAll.exportOne'))
                 : t(S('dialogs.exportAll.exportMany'), { n: exportAllSelectedCount })
           }}
-        </button>
+        </Button>
       </template>
     </AppDialog>
   </section>

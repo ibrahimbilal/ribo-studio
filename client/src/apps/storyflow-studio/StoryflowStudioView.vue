@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from 'vue'
+import { Button } from '@/components/shadcn/button'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
@@ -107,12 +108,12 @@ onBeforeUnmount(() => {
             <div>
               <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
               <div class="grid grid-cols-3 gap-1.5">
-                <button
+                <Button
                   v-for="option in aspectRatioOptions"
                   :key="option.id"
                   type="button"
-                  class="btn flex cursor-pointer flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
-                  :class="exportAspectRatio === option.id ? 'btn-primary' : 'btn-ghost'"
+                  class="h-auto min-h-0 flex flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
+                  :variant="exportAspectRatio === option.id ? 'default' : 'ghost'"
                   :aria-pressed="exportAspectRatio === option.id"
                   :aria-label="option.id"
                   :title="option.id"
@@ -120,7 +121,7 @@ onBeforeUnmount(() => {
                 >
                   <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
                   <span>{{ option.id }}</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
