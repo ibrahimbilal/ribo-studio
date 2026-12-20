@@ -150,7 +150,7 @@ function onExportSizeKey(key: string): void {
             </Button>
             <Button
               class="text-xs"
-              :variant="store.doc.export.format === 'jpeg' ? 'default' : 'ghost'"
+              :variant="store.doc.export.format === 'jpeg' ? 'default' : 'outline'"
               type="button"
               @click="store.setExportFormat('jpeg')"
             >

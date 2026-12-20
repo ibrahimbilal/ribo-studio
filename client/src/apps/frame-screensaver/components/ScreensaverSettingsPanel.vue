@@ -715,8 +715,8 @@ function onCustomMinutes() {
               </label>
             </div>
             <div class="mt-2 grid grid-cols-2 gap-2">
-              <Button :variant="store.composition.flipH ? 'default' : 'ghost'" type="button" @click="toggleFlip('flipH')">{{ t(S('settings.transform.flipH')) }}</Button>
-              <Button :variant="store.composition.flipV ? 'default' : 'ghost'" type="button" @click="toggleFlip('flipV')">{{ t(S('settings.transform.flipV')) }}</Button>
+              <Button :variant="store.composition.flipH ? 'default' : 'outline'" type="button" @click="toggleFlip('flipH')">{{ t(S('settings.transform.flipH')) }}</Button>
+              <Button :variant="store.composition.flipV ? 'default' : 'outline'" type="button" @click="toggleFlip('flipV')">{{ t(S('settings.transform.flipV')) }}</Button>
             </div>
           </SettingsAccordion>
 

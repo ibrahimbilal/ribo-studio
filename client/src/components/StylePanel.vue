@@ -316,7 +316,7 @@ function setTitleHideAfterEnabled(enabled: boolean) {
           <Button
             v-for="set in store.colorSets"
             :key="set.id"
-            :variant="store.activeColorSetId === set.id ? 'default' : 'ghost'"
+            :variant="store.activeColorSetId === set.id ? 'default' : 'outline'"
             type="button"
             @click="store.setActiveColorSet(set.id)"
           >
@@ -360,11 +360,11 @@ function setTitleHideAfterEnabled(enabled: boolean) {
             <input type="color" value="#ffffff" :aria-label="t('ranking.style.addColor')" @change="onAddPaletteColor" />
             {{ t('ranking.style.addColor') }}
           </Button>
-          <Button v-if="store.colorSets.length > 1" variant="destructive" class="px-2 !bg-transparent" type="button" @click="store.removeColorSet(store.activeColorSetId)">
+          <Button v-if="store.colorSets.length > 1" variant="destructive" type="button" @click="store.removeColorSet(store.activeColorSetId)">
             <Trash2 :size="16" />
             {{ t('ranking.style.deleteSet') }}
           </Button>
-          <Button variant="ghost" type="button" @click="store.resetColorSets">{{ t('ranking.style.resetDefaults') }}</Button>
+          <Button variant="outline" type="button" @click="store.resetColorSets">{{ t('ranking.style.resetDefaults') }}</Button>
         </div>
     </SettingsAccordion>
 
@@ -425,7 +425,7 @@ function setTitleHideAfterEnabled(enabled: boolean) {
               v-for="align in aligns"
               :key="align.id"
               class="flex-1"
-              :variant="store.style.banner.align === align.id ? 'default' : 'ghost'"
+              :variant="store.style.banner.align === align.id ? 'default' : 'outline'"
               type="button"
               :aria-label="align.label"
               :title="align.label"
@@ -488,7 +488,7 @@ function setTitleHideAfterEnabled(enabled: boolean) {
         </p>
         <template v-if="store.style.ranking.visible">
           <ColorField v-model="store.style.ranking.color" :label="t('ranking.style.numberColor')" />
-          <Button variant="ghost" size="sm" type="button" @click="store.cycleRankColors">
+          <Button variant="outline" size="lg" type="button" @click="store.cycleRankColors">
             <Palette :size="16" />
             {{ t('ranking.style.cycleAcrossClips') }}
           </Button>
