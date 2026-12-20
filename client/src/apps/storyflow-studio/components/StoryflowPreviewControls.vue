@@ -23,8 +23,8 @@ function onSeekCommit(): void {
 </script>
 
 <template>
-  <div>
-    <div class="flex flex-wrap items-center gap-1 text-ink">
+  <div class="flex items-center gap-2 text-ink">
+    <div class="flex shrink-0 items-center gap-1">
       <Button
         variant="ghost"
         size="icon-lg"
@@ -36,6 +36,17 @@ function onSeekCommit(): void {
       >
         <Pause v-if="playing" :size="18" />
         <Play v-else :size="18" />
+      </Button>
+      <Button
+        v-if="inPreview"
+        variant="ghost"
+        size="icon-lg"
+        type="button"
+        :aria-label="t('storyflow.preview.exit')"
+        :title="t('storyflow.preview.exit')"
+        @click="store.playback.exitPreview()"
+      >
+        <Square :size="18" />
       </Button>
       <Button
         variant="ghost"
@@ -72,23 +83,9 @@ function onSeekCommit(): void {
       >
         <ChevronRight :size="18" />
       </Button>
-      <Button
-        v-if="inPreview"
-        variant="ghost"
-        size="icon-lg"
-        type="button"
-        :aria-label="t('storyflow.preview.exit')"
-        :title="t('storyflow.preview.exit')"
-        @click="store.playback.exitPreview()"
-      >
-        <Square :size="18" />
-      </Button>
-      <span class="text-sm tabular-nums text-zinc-400">
-        {{ formatClock(timeSec) }} / {{ formatClock(duration) }}
-      </span>
     </div>
     <PreviewSeekSlider
-      class="mt-2 w-full"
+      class="min-w-0 flex-1"
       :model-value="Math.min(timeSec, duration || timeSec)"
       :max="Math.max(duration, 0.01)"
       :disabled="duration <= 0"
@@ -97,5 +94,8 @@ function onSeekCommit(): void {
       @update:model-value="store.playback.seek"
       @seek-end="onSeekCommit"
     />
+    <span class="shrink-0 text-sm tabular-nums text-zinc-400">
+      {{ formatClock(timeSec) }} / {{ formatClock(duration) }}
+    </span>
   </div>
 </template>

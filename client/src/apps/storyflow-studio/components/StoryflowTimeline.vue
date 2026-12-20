@@ -925,7 +925,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
           <Button
             type="button"
             variant="ghost"
-            class="absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 bg-transparent p-0 touch-none"
+            class="absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 !bg-transparent p-0 touch-none !transition-none"
             :class="draggingPlayhead ? 'bg-amber-400/10' : ''"
             :style="{ left: `${playheadLeftPx}px` }"
             :aria-label="t('storyflow.timeline.rulerSeek')"
