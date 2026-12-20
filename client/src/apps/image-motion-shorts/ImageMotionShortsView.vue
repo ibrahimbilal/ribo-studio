@@ -6,7 +6,6 @@ import type { Component } from 'vue'
 import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import ImageMediaLibrary from './components/ImageMediaLibrary.vue'
 import ImageMotionExportAction from './components/ImageMotionExportAction.vue'
-import ImageMotionExportDetails from './components/ImageMotionExportDetails.vue'
 import ImageMotionPreview from './components/ImageMotionPreview.vue'
 import ImageMotionSettings from './components/ImageMotionSettings.vue'
 import ImageMotionTimeline from './components/ImageMotionTimeline.vue'
@@ -90,9 +89,6 @@ onBeforeUnmount(() => {
         <div class="studio-panel flex min-h-0 flex-col overflow-hidden xl:flex" :class="tab === 'settings' ? 'flex' : 'hidden'">
           <ImageMotionSettings v-model="inspector" :inspector-tabs="inspectorTabs" class="min-h-0 flex-1" />
         </div>
-      </div>
-      <div class="hidden xl:contents">
-        <ImageMotionExportDetails />
       </div>
     </div>
 

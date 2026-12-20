@@ -19,7 +19,6 @@ import ExportActionButton from '../../components/ExportActionButton.vue'
 import PreviewStage from '../../components/PreviewStage.vue'
 import SelectedClipPanel from '../../components/SelectedClipPanel.vue'
 import StylePanel from '../../components/StylePanel.vue'
-import RankingExportDetails from '../../components/RankingExportDetails.vue'
 import { useI18n } from '../../i18n'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
 import { usePlayback } from '../../composables/usePlayback'
@@ -160,9 +159,6 @@ onBeforeUnmount(() => {
             </Transition>
           </div>
         </div>
-      </div>
-      <div class="hidden xl:contents">
-        <RankingExportDetails />
       </div>
     </div>
     </div>

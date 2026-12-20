@@ -15,6 +15,7 @@ import { toast } from 'vue-sonner'
 import { studioConfirm } from '../../lib/studioAlert'
 import { RouterLink, useRoute } from 'vue-router'
 import { navItems } from '../../app/navigation'
+import AppExportStatus from './AppExportStatus.vue'
 import AppNotifications from './AppNotifications.vue'
 import AppThemeToggle from './AppThemeToggle.vue'
 import { useScreensaverStore } from '../../apps/frame-screensaver/stores/screensaver'
@@ -214,6 +215,7 @@ watch(
       <span class="hidden sm:inline">{{ t('common.newProject') }}</span>
     </Button>
     <div class="ms-auto flex items-center gap-1">
+      <AppExportStatus />
       <AppNotifications />
       <AppThemeToggle />
     </div>

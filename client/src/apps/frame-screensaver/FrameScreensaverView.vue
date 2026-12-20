@@ -10,7 +10,6 @@ import CreateThumbnailAction from '../../components/CreateThumbnailAction.vue'
 import { createThumbnailFromScreensaver } from './lib/createThumbnail'
 import { sendScreensaverImageToImageMotion } from './lib/sendToImageMotion'
 import ScreensaverExportBar from './components/ScreensaverExportBar.vue'
-import ScreensaverExportDetails from './components/ScreensaverExportDetails.vue'
 import EditorCanvas from './components/EditorCanvas.vue'
 import ScreensaverMediaPanel from './components/ScreensaverMediaPanel.vue'
 import ScreensaverPreviewAudio from './components/ScreensaverPreviewAudio.vue'
@@ -125,9 +124,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </template>
         <ScreensaverExportBar />
       </AppStudioExportBar>
-      <div class="contents lg:hidden">
-        <ScreensaverExportDetails />
-      </div>
     </div>
 
     <aside
@@ -141,9 +137,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       />
     </aside>
 
-    <div class="hidden lg:contents">
-      <ScreensaverExportDetails />
-    </div>
     </div>
     <AppSettingsTabs v-model="settingsInspector" :items="inspectorTabs" variant="rail" />
 

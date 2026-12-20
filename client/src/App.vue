@@ -111,8 +111,6 @@ function onCloseNav() {
                 </Transition>
               </RouterView>
             </div>
-            <!-- Export status overlay target — must not share `main` with RouterView (Teleport + transition caused insertBefore errors). -->
-            <div id="export-status-portal" class="pointer-events-none absolute inset-0 z-30" />
           </div>
         </SidebarInset>
         <MobileNavDrawer :open="platform.mobileNavOpen" :trigger="navTrigger" @close="onCloseNav" />

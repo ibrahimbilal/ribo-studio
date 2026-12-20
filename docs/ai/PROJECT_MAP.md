@@ -29,7 +29,7 @@ Router: `client/src/app/router.ts`. Nav: `client/src/app/navigation.ts`.
 | --- | --- |
 | Shell, toasts, page transition | `client/src/App.vue` |
 | Design tokens / shared classes | `client/src/style.css`, `docs/ui-design-system.md` |
-| Sidebar / header / mobile drawer / app version | `client/src/components/layout/` (`AppSidebar.vue` labeled + collapse, `AppHeader.vue`, `AppVersionLabel.vue`, `AppTempStorageButton.vue`, `AppThemeToggle.vue`) |
+| Sidebar / header / mobile drawer / app version | `client/src/components/layout/` (`AppSidebar.vue` labeled + collapse, `AppHeader.vue`, `AppExportStatus.vue`, `AppNotifications.vue`, `AppVersionLabel.vue`, `AppTempStorageButton.vue`, `AppThemeToggle.vue`) |
 | Global Settings modal + panels | `client/src/components/settings/` (Appearance / Integrations / Backup), store `client/src/stores/globalSettings.ts`, schema `shared/globalSettings.ts`, backup `shared/settingsBackup.ts`, appearance `client/src/lib/appearance.ts`, language `client/src/lib/locale.ts`, i18n `client/src/i18n/` (`messages/*` + `locales/*`) |
 | shadcn-vue primitives | `client/src/components/shadcn/` (`client/components.json`) |
 | Shared UI composites | `client/src/components/studio/` |

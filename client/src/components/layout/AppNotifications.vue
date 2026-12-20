@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 import { formatClock } from '../../lib/format'
 import { renderAppIcon, renderAppLabel, type RenderAppId } from '../../lib/renderNotifications'
 import { requestOpenScreensaverProject } from '../../apps/frame-screensaver/lib/screensaverProjectEvents'
-import { BRAND } from '../../lib/brand'
 import { triggerDownload } from '../../lib/triggerDownload'
 import { usePlatformStore, type ActiveRenderJob, type RenderReadyNotification } from '../../stores/platform'
 import { useI18n } from '../../i18n'
@@ -53,16 +52,12 @@ function onItemLeaveEnd(): void {
   leavingCount.value = Math.max(0, leavingCount.value - 1)
 }
 
-const operationCount = computed(() => platform.notificationOperationCount)
-const ringProgress = computed(() => platform.notificationRingProgress)
-const hasOperations = computed(() => operationCount.value > 0)
+const hasUnread = computed(() => platform.unreadNotificationCount > 0)
 
-const RING_RADIUS = 14
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
-const ringDashOffset = computed(() => RING_CIRCUMFERENCE * (1 - ringProgress.value))
-const countLabel = computed(() => {
-  const count = operationCount.value
-  return count > 9 ? '9+' : String(count)
+const bellLabel = computed(() => {
+  const unread = platform.unreadNotificationCount
+  if (unread <= 0) return t('layout.notifications')
+  return t('layout.notificationsUnread', { n: unread })
 })
 
 function togglePanel(): void {
@@ -141,29 +136,16 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
       size="icon-lg"
       type="button"
       class="relative"
-      :aria-label="t('layout.notifications')"
+      :aria-label="bellLabel"
       :aria-expanded="open"
       @click="togglePanel"
     >
-      <Bell v-if="!hasOperations" :size="18" />
-      <template v-else>
-        <svg class="absolute inset-0 h-9 w-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-          <circle cx="18" cy="18" :r="RING_RADIUS" fill="none" stroke="var(--color-field)" stroke-width="3" />
-          <circle
-            cx="18"
-            cy="18"
-            :r="RING_RADIUS"
-            fill="none"
-            :stroke="BRAND"
-            stroke-width="3"
-            stroke-linecap="round"
-            :stroke-dasharray="`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`"
-            :stroke-dashoffset="ringDashOffset"
-            class="transition-[stroke-dashoffset] duration-300 ease-out"
-          />
-        </svg>
-        <span class="relative text-[11px] font-bold tabular-nums text-zinc-100">{{ countLabel }}</span>
-      </template>
+      <Bell :size="18" aria-hidden="true" />
+      <span
+        v-if="hasUnread && !open"
+        class="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-brand ring-2 ring-elevated"
+        aria-hidden="true"
+      />
     </Button>
 
     <div

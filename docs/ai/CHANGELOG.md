@@ -7,6 +7,7 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+- 2026-12-20 — **Export status in header:** `AppExportStatus.vue` (icon + dropdown like notifications, visible only during export) replaces per-editor sidebar rails; composables `use*ExportStatus`, removed `#export-status-portal` (`AppExportStatusPanel.vue`, `AppHeader.vue`, Shorts/Screensaver views).
 - 2026-12-20 — **Shorts preview canvas:** Ranking and Image Motion fit the preview canvas without CSS `transform: scale` (`useFittedPreviewFrame.ts`). Ranking paints video + overlay onto the canvas (`PreviewStage.vue`, `drawPreviewVideo.ts`); Image Motion keeps canvas pan paint (`ImageMotionPreview.vue`).
 - 2026-12-19 — **`AppAlertDialog` confirm:** confirm action sets a flag on `pointerdown` so `update:open(false)` no longer emits `cancel` and clears delete targets before `@confirm` handlers run.
 - 2026-12-19 — **Dialog / alert-dialog clicks:** shadcn `dialog`, `alert-dialog`, and `sheet` roots and content wrappers use `useForwardProps` + `$attrs` (not `useForwardPropsEmits`) so `@update:open` and close/action handlers reach Reka; dialog content `z-[51]` above overlay; `AlertDialogAction`/`Cancel` forward `as-child` + listeners.

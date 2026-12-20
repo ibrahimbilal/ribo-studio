@@ -15,6 +15,7 @@ export const layout = {
   tempCleared: 'Temp files cleared (animation cache kept).',
   tempClearFailed: 'Could not clear temp files.',
   notifications: 'Notifications',
+  notificationsUnread: 'Notifications, {n} unread',
   clearAllFinished: 'Clear all finished notifications',
   noNotifications: 'No notifications yet. Renders in progress and finished exports appear here.',
   rendering: 'Rendering',
