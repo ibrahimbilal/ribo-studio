@@ -14,6 +14,8 @@ import StudioSelect from '../studio/StudioSelect.vue'
 import { useI18n, type MessageKey } from '../../i18n'
 import { useGlobalSettingsStore } from '../../stores/globalSettings'
 import { usePlatformStore } from '../../stores/platform'
+import { FileCodeCorner } from '@/lib/riboIcons'
+import FileDropZone from '../FileDropZone.vue'
 import SettingsRow from './SettingsRow.vue'
 
 const store = useGlobalSettingsStore()
@@ -41,7 +43,6 @@ function categoryLabel(cat: SettingsBackupCategory): string {
 const exportCats = ref<SettingsBackupCategory[]>([...ALL_SETTINGS_BACKUP_CATEGORIES])
 const importCats = ref<SettingsBackupCategory[]>([...ALL_SETTINGS_BACKUP_CATEGORIES])
 const importMode = ref<SettingsImportMode>('merge')
-const dragOver = ref(false)
 const importError = ref<string | null>(null)
 const pendingEnvelope = ref<SettingsBackupEnvelope | null>(null)
 const pendingPreview = ref<SettingsImportPreview | null>(null)
@@ -51,8 +52,6 @@ const confirmOpen = ref(false)
 const resetOpen = ref(false)
 const resetScope = ref<'selected' | 'all'>('selected')
 const resetCats = ref<SettingsBackupCategory[]>(['general', 'appearance', 'performance', 'export', 'storage'])
-
-const fileInput = ref<HTMLInputElement | null>(null)
 
 const canExport = computed(() => exportCats.value.length > 0)
 
@@ -112,17 +111,8 @@ async function readFile(file: File): Promise<void> {
   }
 }
 
-function onFilePicked(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (file) void readFile(file)
-}
-
-function onDrop(event: DragEvent): void {
-  event.preventDefault()
-  dragOver.value = false
-  const file = event.dataTransfer?.files?.[0]
+function onBackupFiles(files: File[]): void {
+  const file = files[0]
   if (file) void readFile(file)
 }
 
@@ -195,27 +185,23 @@ function confirmReset(): void {
       </label>
     </div>
     <div class="mt-3">
-      <Button  type="button" :disabled="!canExport" @click="downloadBackup">
+      <Button  type="button" size="lg" :disabled="!canExport" @click="downloadBackup">
         {{ t('settingsExtra.backupExportJson') }}
       </Button>
     </div>
 
     <h3 class="section-label mt-8 mb-1">{{ t('backup.importSection') }}</h3>
-    <div
-      class="rounded-lg border border-dashed px-4 py-6 text-center transition-colors"
-      :class="dragOver ? 'border-brand bg-brand/10' : 'border-white/15 bg-inset/40'"
-      @dragenter.prevent="dragOver = true"
-      @dragover.prevent="dragOver = true"
-      @dragleave.prevent="dragOver = false"
-      @drop="onDrop"
-    >
-      <p class="text-sm text-zinc-300">{{ t('settingsExtra.backupDropFile') }}</p>
-      <Button variant="ghost"
-          class="mt-3" type="button" @click="fileInput?.click()">
-        {{ t('settingsExtra.backupChooseFile') }}
-      </Button>
-      <input ref="fileInput" class="hidden" type="file" accept="application/json,.json" @change="onFilePicked" />
-    </div>
+    <FileDropZone
+      accept="application/json,.json"
+      prominent
+      :icon="FileCodeCorner"
+      :icon-stroke-width="1.25"
+      :label="t('settingsExtra.backupDropFile')"
+      :drop-label="t('settingsExtra.backupDropFile')"
+      :hint="t('settingsExtra.backupChooseFile')"
+      formats="JSON"
+      @files="onBackupFiles"
+    />
     <p v-if="importError" class="mt-2 text-xs text-amber-300">{{ importError }}</p>
 
     <div v-if="pendingPreview && pendingEnvelope" class="mt-4 space-y-3 rounded-lg border border-white/5 bg-inset/50 p-3">
@@ -261,7 +247,7 @@ function confirmReset(): void {
       <ul v-if="pendingPreview.machineSpecificNotes.length" class="list-disc ps-4 text-xs text-zinc-400">
         <li v-for="(note, i) in pendingPreview.machineSpecificNotes" :key="i">{{ note }}</li>
       </ul>
-      <Button  type="button" :disabled="importCats.length === 0" @click="askImport">
+      <Button  type="button" size="lg" :disabled="importCats.length === 0" @click="askImport">
         {{ t('settingsExtra.backupReviewImport') }}
       </Button>
     </div>
@@ -291,14 +277,15 @@ function confirmReset(): void {
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
       <Button
-        variant="ghost"
+        variant="secondary"
+        size="lg"
         type="button"
         :disabled="resetCats.length === 0"
         @click="askReset('selected')"
       >
         {{ t('backup.resetSelected') }}
       </Button>
-      <Button variant="ghost" type="button" @click="askReset('all')">
+      <Button variant="secondary" size="lg" type="button" @click="askReset('all')">
         {{ t('backup.resetAll') }}
       </Button>
     </div>

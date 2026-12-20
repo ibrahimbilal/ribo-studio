@@ -242,7 +242,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
       <div class="mb-2 flex items-center justify-between gap-2">
         <h3 class="section-label mb-0">{{ t('storage.overview') }}</h3>
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           :disabled="loading"
           @click="refresh(true)"
@@ -278,13 +278,13 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         </div>
       </div>
       <SettingsRow :label="t('settingsExtra.storageCacheDirectory')" :hint="overview?.cacheDirectory || '—'">
-        <Button variant="ghost" type="button" @click="openPath('cache')">
+        <Button variant="outline" type="button" @click="openPath('cache')">
           <FolderOpen :size="14" />
           {{ t('common.open') }}
         </Button>
       </SettingsRow>
       <SettingsRow :label="t('settingsExtra.storageTempDirectory')" :hint="overview?.temporaryDirectory || '—'">
-        <Button variant="ghost" type="button" @click="openPath('temp')">
+        <Button variant="outline" type="button" @click="openPath('temp')">
           <FolderOpen :size="14" />
           {{ t('common.open') }}
         </Button>
@@ -316,7 +316,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
       </SettingsRow>
       <div class="mt-2 flex flex-wrap gap-1">
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           :disabled="!canManageCache || Boolean(busyLabel)"
           @click="runAction(t('settingsExtra.storagePreRenderStatic'), () => prepareDefaultStaticAnimations(DEFAULT_CACHE_WIDTH))"
@@ -324,7 +324,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           {{ t('settingsExtra.storagePreRenderEligible') }}
         </Button>
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           :disabled="!canManageCache || Boolean(busyLabel)"
           @click="rebuildStaticCache"
@@ -332,7 +332,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           {{ t('settingsExtra.storageRebuildCache') }}
         </Button>
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           :disabled="Boolean(busyLabel)"
           @click="clearStaticCache"
@@ -340,7 +340,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           {{ t('settingsExtra.storageClearStatic') }}
         </Button>
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           :disabled="Boolean(busyLabel)"
           @click="clearDynamicCache"
@@ -376,10 +376,10 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
               </p>
             </div>
             <div class="flex flex-wrap gap-1">
-              <Button variant="ghost" type="button" :disabled="!canManageCache" @click="generateStatic(item.templateId as SubscribeAnimationStyle)">
+              <Button variant="outline" type="button" :disabled="!canManageCache" @click="generateStatic(item.templateId as SubscribeAnimationStyle)">
                 {{ t('settingsExtra.storageGenerate') }}
               </Button>
-              <Button variant="ghost" type="button" :disabled="!canManageCache || !item.cacheKey" @click="rebuildStatic(item.templateId as SubscribeAnimationStyle)">
+              <Button variant="outline" type="button" :disabled="!canManageCache || !item.cacheKey" @click="rebuildStatic(item.templateId as SubscribeAnimationStyle)">
                 {{ t('settingsExtra.storageRebuild') }}
               </Button>
               <Button variant="destructive" type="button" :disabled="!item.cacheKey || item.busy" @click="deleteEntry(item.cacheKey)">
@@ -405,7 +405,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           @keydown.enter.prevent="void fetchChannelFromUrl()"
         />
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
           class="shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
@@ -429,7 +429,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
           class="rounded-lg border border-white/5 bg-inset"
         >
           <Button
-            variant="ghost"
+            variant="outline"
             class="flex h-auto w-full items-center justify-start gap-3 px-3 py-2 text-start whitespace-normal"
             type="button"
             @click="expandedChannels[channel.channelId] = !expandedChannels[channel.channelId]"
@@ -494,7 +494,7 @@ const canManageCache = computed(() => store.storage.persistentAnimationCacheEnab
         :hint="t('settingsExtra.storageCleanUnusedHint')"
       >
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           :disabled="Boolean(busyLabel)"
           @click="cleanTemp"

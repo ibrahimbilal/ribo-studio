@@ -41,6 +41,7 @@ import {
   ExternalLinkIcon,
   EyeIcon,
   FileAddIcon,
+  FileCodeCornerIcon,
   FileCodeIcon,
   FileExportIcon,
   Files01Icon,
@@ -176,6 +177,7 @@ export const EllipsisVertical = createHugeicon(MoreVerticalIcon, 'EllipsisVertic
 export const Expand = createHugeicon(ArrowExpandIcon, 'Expand')
 export const ExternalLink = createHugeicon(ExternalLinkIcon, 'ExternalLink')
 export const Eye = createHugeicon(EyeIcon, 'Eye')
+export const FileCodeCorner = createHugeicon(FileCodeCornerIcon, 'FileCodeCorner')
 export const FileJson = createHugeicon(FileCodeIcon, 'FileJson')
 export const FileOutput = createHugeicon(FileExportIcon, 'FileOutput')
 export const FilePlus = createHugeicon(FileAddIcon, 'FilePlus')

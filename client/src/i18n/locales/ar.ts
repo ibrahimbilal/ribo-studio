@@ -1262,7 +1262,7 @@ export const ar = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'الفئات المراد استعادتها',
-    backupChooseFile: 'اختر ملف',
+    backupChooseFile: 'أو انقر لاختيار ملف .json',
     backupCreated: 'تم إنشاؤها',
     backupDropFile: 'أسقط ملف الإعدادات JSON هنا',
     backupExportIntro: 'يقوم بتنزيل نسخة احتياطية من التفضيلات JSON. لا يتم تضمين مفاتيح API والمشروعات والوسائط وذاكرة التخزين المؤقت مطلقًا.',

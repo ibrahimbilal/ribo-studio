@@ -132,20 +132,20 @@ async function openLogs(): Promise<void> {
 
     <h3 class="section-label mt-6 mb-3">{{ t('about.actions') }}</h3>
     <div class="flex flex-wrap gap-2">
-      <Button variant="ghost" type="button" @click="copyInfo">
+      <Button variant="outline" type="button" @click="copyInfo">
         <Copy :size="14" />
         {{ t('about.copyInfo') }}
       </Button>
-      <Button variant="ghost" type="button" @click="openGithub">
+      <Button variant="outline" type="button" @click="openGithub">
         <ExternalLink :size="14" />
         {{ t('about.openGithub') }}
       </Button>
-      <Button variant="ghost" type="button" @click="showChangelog = !showChangelog">
+      <Button variant="outline" type="button" @click="showChangelog = !showChangelog">
         {{ t('about.viewChangelog') }}
       </Button>
       <Button
         v-if="info?.capabilities.canOpenPaths"
-        variant="ghost"
+        variant="outline"
         type="button"
         @click="openLogs"
       >

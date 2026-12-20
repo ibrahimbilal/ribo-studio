@@ -1262,7 +1262,7 @@ export const hi = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'पुनर्स्थापित करने के लिए श्रेणियाँ',
-    backupChooseFile: 'फ़ाइल चुनें',
+    backupChooseFile: 'या .json फ़ाइल चुनने के लिए क्लिक करें',
     backupCreated: 'बनाया गया',
     backupDropFile: 'एक सेटिंग JSON फ़ाइल यहां छोड़ें',
     backupExportIntro: 'प्राथमिकताओं का संस्करणयुक्त JSON बैकअप डाउनलोड करता है। API कुंजी, प्रोजेक्ट, मीडिया और कैश कभी भी शामिल नहीं होते हैं।',

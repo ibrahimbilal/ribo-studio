@@ -261,7 +261,7 @@ watch(
     </SettingsRow>
 
     <div class="mt-4">
-      <Button variant="ghost" type="button" @click="store.resetExport()">
+      <Button variant="outline" type="button" @click="store.resetExport()">
         {{ t('export.reset') }}
       </Button>
     </div>

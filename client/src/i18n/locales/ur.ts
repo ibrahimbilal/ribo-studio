@@ -1262,7 +1262,7 @@ export const ur = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'بحال کرنے کے لیے زمرہ جات',
-    backupChooseFile: 'فائل کا انتخاب کریں۔',
+    backupChooseFile: 'یا .json فائل منتخب کرنے کے لیے کلک کریں',
     backupCreated: 'بنایا',
     backupDropFile: 'ایک سیٹنگز JSON فائل کو یہاں ڈراپ کریں۔',
     backupExportIntro: 'ترجیحات کا ایک ورژن شدہ JSON بیک اپ ڈاؤن لوڈ کرتا ہے۔ API کیز، پروجیکٹس، میڈیا، اور کیچز کبھی شامل نہیں ہوتے ہیں۔',

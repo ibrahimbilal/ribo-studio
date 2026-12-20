@@ -94,7 +94,7 @@ async function onDesktopNotifications(value: boolean): Promise<void> {
           :aria-label="t('general.microphone')"
           @update:model-value="onMicrophoneChange"
         />
-        <Button variant="ghost"
+        <Button variant="outline"
           class="text-xs" type="button" @click="onRefreshMicrophones">
           {{ t('general.microphoneRefresh') }}
         </Button>
@@ -104,7 +104,7 @@ async function onDesktopNotifications(value: boolean): Promise<void> {
     <p v-if="micPermission === 'denied'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphonePermissionDenied') }}</p>
     <p v-if="micPermission === 'unsupported'" class="-mt-2 text-xs text-rose-400">{{ t('general.microphoneUnsupported') }}</p>
     <div class="mt-4">
-      <Button variant="ghost" type="button" @click="store.resetGeneral()">
+      <Button variant="outline" type="button" @click="store.resetGeneral()">
         {{ t('general.reset') }}
       </Button>
     </div>

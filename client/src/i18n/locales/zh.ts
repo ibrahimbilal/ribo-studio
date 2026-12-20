@@ -1262,7 +1262,7 @@ export const zh = {
   },
   settingsExtra: {
     backupCategoriesRestore: '要恢复的类别',
-    backupChooseFile: '选择文件',
+    backupChooseFile: '或点击选择 .json 文件',
     backupCreated: '已创建',
     backupDropFile: '将设置 JSON 文件拖放到此处',
     backupExportIntro: '下载首选项的版本化 JSON 备份。 API 密钥、项目、媒体和缓存永远不包括在内。',

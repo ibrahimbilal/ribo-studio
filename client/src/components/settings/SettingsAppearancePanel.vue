@@ -104,12 +104,12 @@ function setDensity(density: InterfaceDensity): void {
     </SettingsRow>
 
     <SettingsRow :label="t('appearance.density')" :hint="t('appearance.densityHint')">
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-1">
         <Button
           v-for="item in densities"
           :key="item.id"
           type="button"
-          :variant="store.appearance.density === item.id ? 'default' : 'ghost'"
+          :variant="store.appearance.density === item.id ? 'default' : 'outline'"
           @click="setDensity(item.id)"
         >
           {{ item.label }}
@@ -130,7 +130,7 @@ function setDensity(density: InterfaceDensity): void {
     </SettingsRow>
 
     <div class="mt-4">
-      <Button variant="secondary" size="lg" type="button" @click="store.resetAppearance()">
+      <Button variant="outline" size="lg" type="button" @click="store.resetAppearance()">
         {{ t('appearance.reset') }}
       </Button>
     </div>

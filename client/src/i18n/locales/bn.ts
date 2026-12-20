@@ -1262,7 +1262,7 @@ export const bn = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'পুনরুদ্ধার করার জন্য বিভাগ',
-    backupChooseFile: 'ফাইল নির্বাচন করুন',
+    backupChooseFile: 'অথবা একটি .json ফাইল বেছে নিতে ক্লিক করুন',
     backupCreated: 'তৈরি হয়েছে',
     backupDropFile: 'একটি সেটিংস JSON ফাইল এখানে ড্রপ করুন',
     backupExportIntro: 'পছন্দের একটি সংস্করণযুক্ত JSON ব্যাকআপ ডাউনলোড করে। API কী, প্রকল্প, মিডিয়া, এবং ক্যাশে কখনই অন্তর্ভুক্ত করা হয় না৷',

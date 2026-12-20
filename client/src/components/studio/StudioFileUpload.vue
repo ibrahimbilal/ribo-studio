@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Upload01Icon as Upload01IconData } from '@hugeicons/core-free-icons'
-import { computed, ref } from 'vue'
+import { computed, ref, type Component } from 'vue'
 import { createHugeicon } from '@/lib/hugeiconsShim'
 import { useI18n } from '../../i18n'
 import { Button } from '@/components/shadcn/button'
@@ -21,6 +21,8 @@ const props = withDefaults(
     formats?: string
     ignoreTypes?: string[]
     highlighted?: boolean
+    icon?: Component
+    iconStrokeWidth?: number
   }>(),
   {
     multiple: false,
@@ -54,7 +56,12 @@ const title = computed(() => {
   if (active.value) return resolvedDropLabel.value
   return props.label
 })
-const iconSize = computed(() => (props.prominent ? 28 : props.compact ? 16 : 18))
+const iconSize = computed(() => (props.prominent ? 40 : props.compact ? 16 : 18))
+/** Button base styles force `[&_svg]:size-3.5` unless the svg has a `size-*` class. */
+const iconClass = computed(() =>
+  props.prominent ? 'size-10 text-muted-foreground' : props.compact ? 'size-4 text-muted-foreground' : 'size-[18px] text-muted-foreground',
+)
+const zoneIcon = computed(() => props.icon ?? Upload01Icon)
 
 function isFileDrag(event: DragEvent): boolean {
   const types = event.dataTransfer?.types
@@ -104,10 +111,10 @@ function openPicker() {
   <div>
     <Button
       variant="outline"
-      class="focus-ring h-auto w-full flex-col gap-1 rounded-lg border-dashed px-3 text-sm font-semibold whitespace-normal transition-shadow disabled:cursor-wait"
+      class="focus-ring h-auto w-full flex-col rounded-lg border-dashed px-3 text-sm font-semibold whitespace-normal transition-shadow disabled:cursor-wait"
       :class="[
         active ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-muted/30 text-foreground',
-        compact || prominent ? (prominent ? 'py-16 text-base' : 'py-4') : 'py-8',
+        prominent ? 'gap-2 py-16 text-base [&_svg]:!size-10' : compact ? 'gap-1 py-4' : 'gap-1 py-8',
       ]"
       type="button"
       :disabled="disabled"
@@ -117,7 +124,13 @@ function openPicker() {
       @dragleave.prevent="onFileDragLeave"
       @drop.prevent="onDrop"
     >
-      <Upload01Icon :size="iconSize" class="text-muted-foreground" aria-hidden="true" />
+      <component
+        :is="zoneIcon"
+        :size="iconSize"
+        :stroke-width="iconStrokeWidth"
+        :class="iconClass"
+        aria-hidden="true"
+      />
       <span>{{ title }}</span>
       <span v-if="resolvedHint" class="text-xs font-normal text-muted-foreground">{{ resolvedHint }}</span>
       <span v-if="formats" class="mt-1 text-xs font-normal text-muted-foreground">{{ formats }}</span>

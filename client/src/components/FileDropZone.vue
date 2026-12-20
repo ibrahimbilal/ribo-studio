@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import StudioFileUpload from './studio/StudioFileUpload.vue'
 
 defineProps<{
@@ -14,6 +15,8 @@ defineProps<{
   formats?: string
   ignoreTypes?: string[]
   highlighted?: boolean
+  icon?: Component
+  iconStrokeWidth?: number
 }>()
 
 defineEmits<{

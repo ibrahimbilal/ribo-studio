@@ -1262,7 +1262,7 @@ export const ja = {
   },
   settingsExtra: {
     backupCategoriesRestore: '復元するカテゴリ',
-    backupChooseFile: 'ファイルを選択',
+    backupChooseFile: 'またはクリックして .json ファイルを選択',
     backupCreated: '作成されました',
     backupDropFile: '設定 JSON ファイルをここにドロップします',
     backupExportIntro: 'バージョン管理された環境設定の JSON バックアップをダウンロードします。 API キー、プロジェクト、メディア、キャッシュは含まれません。',

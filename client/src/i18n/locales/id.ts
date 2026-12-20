@@ -1262,7 +1262,7 @@ export const id = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'Kategori yang akan dipulihkan',
-    backupChooseFile: 'Pilih File',
+    backupChooseFile: 'atau klik untuk memilih file .json',
     backupCreated: 'Dibuat',
     backupDropFile: 'Letakkan file JSON pengaturan di sini',
     backupExportIntro: 'Mengunduh cadangan preferensi JSON berversi. Kunci API, proyek, media, dan cache tidak pernah disertakan.',

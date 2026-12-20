@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import {
   attachDeviceChangeListener,
   listMicrophoneDevices,
@@ -8,8 +8,8 @@ import {
 } from '../apps/storyflow-studio/lib/microphoneManager'
 
 export function useMicrophoneDevices(): {
-  micDevices: ReturnType<typeof ref<MicrophoneDevice[]>>
-  micPermission: ReturnType<typeof ref<MicrophonePermissionState>>
+  micDevices: Ref<MicrophoneDevice[]>
+  micPermission: Ref<MicrophonePermissionState>
   refreshMicrophones: () => Promise<void>
 } {
   const micDevices = ref<MicrophoneDevice[]>([])

@@ -1262,7 +1262,7 @@ export const ru = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'Категории для восстановления',
-    backupChooseFile: 'Выберите файл',
+    backupChooseFile: 'или нажмите, чтобы выбрать файл .json',
     backupCreated: 'Создано',
     backupDropFile: 'Перетащите сюда файл настроек JSON.',
     backupExportIntro: 'Загружает версионную резервную копию настроек в JSON. Ключи API, проекты, медиафайлы и кэши никогда не включаются.',

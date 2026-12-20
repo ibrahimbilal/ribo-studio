@@ -1262,7 +1262,7 @@ export const fr = {
   },
   settingsExtra: {
     backupCategoriesRestore: 'Catégories à restaurer',
-    backupChooseFile: 'Choisir un fichier',
+    backupChooseFile: 'ou cliquez pour choisir un fichier .json',
     backupCreated: 'Créé',
     backupDropFile: 'Déposez un fichier de paramètres JSON ici',
     backupExportIntro: 'Télécharge une sauvegarde versionnée JSON des préférences. Les clés API, les projets, les médias et les caches ne sont jamais inclus.',
