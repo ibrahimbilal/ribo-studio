@@ -29,6 +29,8 @@ const LANE_HEIGHT_PX = 32
 
 type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape'
 
+const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = ['text', 'image', 'video', 'shape']
+
 interface ElementKindGroup {
   id: ElementKindGroupId
   icon: Component
@@ -184,12 +186,18 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     const clips = byKind(kind)
     return { id, icon, labelKey, emptyKey, clips, lanes: packClipsIntoLanes(clips) }
   }
-  return [
+  const groups = [
     group('text', Type, 'storyflow.timeline.track.text', 'storyflow.timeline.noText', 'text'),
     group('image', ImageIcon, 'storyflow.timeline.track.images', 'storyflow.timeline.noImages', 'image'),
     group('video', Video, 'storyflow.timeline.track.videos', 'storyflow.timeline.noVideos', 'video'),
     group('shape', ShapeCollection, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
   ]
+  return [...groups].sort((a, b) => {
+    const aEmpty = a.clips.length === 0
+    const bEmpty = b.clips.length === 0
+    if (aEmpty !== bEmpty) return aEmpty ? 1 : -1
+    return ELEMENT_KIND_GROUP_ORDER.indexOf(a.id) - ELEMENT_KIND_GROUP_ORDER.indexOf(b.id)
+  })
 })
 
 function barStylePx(globalStart: number, globalEnd: number): Record<string, string> {
