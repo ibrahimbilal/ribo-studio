@@ -287,7 +287,7 @@ export const fr = {
       output: 'Sortie',
       outputAspect: '{label} · 9:16',
       paddingColor: 'Couleur du rembourrage',
-      paginationShows: 'La pagination affiche {pageExample}. Le clip actuel montre {numberExample}.',
+      paginationShows: 'La pagination affiche {pageExample}.<br/>Le clip actuel montre {numberExample}.',
       perClipTitleColor: 'Chaque clip a sa propre couleur de titre dans la colonne du clip sélectionné.',
       presetClassic: 'Classement classique',
       presetMinimal: 'Minime',

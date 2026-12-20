@@ -287,7 +287,7 @@ export const ja = {
       output: '出力',
       outputAspect: '{label} · 9:16',
       paddingColor: 'パディングカラー',
-      paginationShows: 'ページネーションには {pageExample} が表示されます。現在のクリップには {numberExample} が表示されます。',
+      paginationShows: 'ページネーションには {pageExample} が表示されます。<br/>現在のクリップには {numberExample} が表示されます。',
       perClipTitleColor: '各クリップには、選択したクリップ列に独自のタイトル色があります。',
       presetClassic: 'クラシックランキング',
       presetMinimal: '最小限',

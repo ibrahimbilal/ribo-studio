@@ -287,7 +287,7 @@ export const ur = {
       output: 'آؤٹ پٹ',
       outputAspect: '{label} · 9:16',
       paddingColor: 'بھرتی رنگ',
-      paginationShows: 'صفحہ بندی {pageExample} دکھاتا ہے۔ موجودہ کلپ {numberExample} دکھاتا ہے۔',
+      paginationShows: 'صفحہ بندی {pageExample} دکھاتا ہے۔<br/>موجودہ کلپ {numberExample} دکھاتا ہے۔',
       perClipTitleColor: 'منتخب کردہ کلپ کالم میں ہر کلپ کا اپنا عنوان کا رنگ ہوتا ہے۔',
       presetClassic: 'کلاسیکی درجہ بندی',
       presetMinimal: 'کم سے کم',

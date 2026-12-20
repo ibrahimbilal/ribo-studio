@@ -287,7 +287,7 @@ export const bn = {
       output: 'আউটপুট',
       outputAspect: '{label} · 9:16',
       paddingColor: 'প্যাডিং রঙ',
-      paginationShows: 'পৃষ্ঠা সংখ্যা {pageExample} দেখায়। বর্তমান ক্লিপ {numberExample} দেখায়।',
+      paginationShows: 'পৃষ্ঠা সংখ্যা {pageExample} দেখায়।<br/>বর্তমান ক্লিপ {numberExample} দেখায়।',
       perClipTitleColor: 'নির্বাচিত ক্লিপ কলামে প্রতিটি ক্লিপের নিজস্ব শিরোনামের রঙ রয়েছে।',
       presetClassic: 'ক্লাসিক র‌্যাঙ্কিং',
       presetMinimal: 'ন্যূনতম',

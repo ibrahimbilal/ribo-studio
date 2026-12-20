@@ -287,7 +287,7 @@ export const pt = {
       output: 'Saída',
       outputAspect: '{label} · 9:16',
       paddingColor: 'Cor do preenchimento',
-      paginationShows: 'A paginação mostra {pageExample}. O clipe atual mostra {numberExample}.',
+      paginationShows: 'A paginação mostra {pageExample}.<br/>O clipe atual mostra {numberExample}.',
       perClipTitleColor: 'Cada clipe tem sua própria cor de título na coluna do clipe selecionado.',
       presetClassic: 'Classificação Clássica',
       presetMinimal: 'Mínimo',

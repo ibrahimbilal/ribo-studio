@@ -287,7 +287,7 @@ export const es = {
       output: 'Salida',
       outputAspect: '{label} · 9:16',
       paddingColor: 'Color del relleno',
-      paginationShows: 'La paginación muestra {pageExample}. El clip actual muestra {numberExample}.',
+      paginationShows: 'La paginación muestra {pageExample}.<br/>El clip actual muestra {numberExample}.',
       perClipTitleColor: 'Cada clip tiene su propio color de título en la columna del clip seleccionado.',
       presetClassic: 'Clasificación clásica',
       presetMinimal: 'mínimo',

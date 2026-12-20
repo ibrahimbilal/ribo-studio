@@ -287,7 +287,7 @@ export const de = {
       output: 'Ausgabe',
       outputAspect: '{label} · 9:16',
       paddingColor: 'Polsterfarbe',
-      paginationShows: 'Die Paginierung zeigt {pageExample}. Der aktuelle Clip zeigt {numberExample}.',
+      paginationShows: 'Die Paginierung zeigt {pageExample}.<br/>Der aktuelle Clip zeigt {numberExample}.',
       perClipTitleColor: 'Jeder Clip hat in der ausgewählten Clip-Spalte eine eigene Titelfarbe.',
       presetClassic: 'Klassisches Ranking',
       presetMinimal: 'Minimal',

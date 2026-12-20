@@ -287,7 +287,7 @@ export const id = {
       output: 'Keluaran',
       outputAspect: '{label} · 9:16',
       paddingColor: 'Warna bantalan',
-      paginationShows: 'Penomoran halaman menunjukkan {pageExample}. Klip saat ini menunjukkan {numberExample}.',
+      paginationShows: 'Penomoran halaman menunjukkan {pageExample}.<br/>Klip saat ini menunjukkan {numberExample}.',
       perClipTitleColor: 'Setiap klip memiliki warna judul tersendiri pada kolom klip yang dipilih.',
       presetClassic: 'Peringkat Klasik',
       presetMinimal: 'Minimal',

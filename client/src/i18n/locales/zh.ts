@@ -287,7 +287,7 @@ export const zh = {
       output: '输出',
       outputAspect: '{label} · 9:16',
       paddingColor: '填充颜色',
-      paginationShows: '分页显示{pageExample}。当前剪辑显示{numberExample}。',
+      paginationShows: '分页显示{pageExample}。<br/>当前剪辑显示{numberExample}。',
       perClipTitleColor: '每个剪辑在所选剪辑列中都有自己的标题颜色。',
       presetClassic: '经典排行榜',
       presetMinimal: '最小',

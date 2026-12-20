@@ -287,7 +287,7 @@ export const ru = {
       output: 'Выход',
       outputAspect: '{label} · 9:16',
       paddingColor: 'Цвет заполнения',
-      paginationShows: 'На страницах отображается {pageExample}. Текущий клип показывает {numberExample}.',
+      paginationShows: 'На страницах отображается {pageExample}.<br/>Текущий клип показывает {numberExample}.',
       perClipTitleColor: 'Каждый клип имеет свой цвет заголовка в выбранном столбце клипа.',
       presetClassic: 'Классический рейтинг',
       presetMinimal: 'Минимальный',

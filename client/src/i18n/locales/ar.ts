@@ -287,7 +287,7 @@ export const ar = {
       output: 'الإخراج',
       outputAspect: '{label} · 9:16',
       paddingColor: 'لون الحشو',
-      paginationShows: 'يظهر ترقيم الصفحات {pageExample}. يظهر المقطع الحالي {numberExample}.',
+      paginationShows: 'يظهر ترقيم الصفحات {pageExample}.<br/>يظهر المقطع الحالي {numberExample}.',
       perClipTitleColor: 'كل مقطع له لون عنوان خاص به في عمود المقطع المحدد.',
       presetClassic: 'التصنيف الكلاسيكي',
       presetMinimal: 'الحد الأدنى',

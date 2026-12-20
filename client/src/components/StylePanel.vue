@@ -1,6 +1,17 @@
 <script setup lang="ts">
 import { OUTPUTS, FRAME_RATES, frameMetrics } from '@shared/frame'
-import { Hash, ListOrdered, Palette, Plus, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash2, X } from '@/lib/riboIcons'
+import {
+  Hash,
+  Info,
+  ListOrdered,
+  Palette,
+  Plus,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignStart,
+  Trash2,
+  X,
+} from '@/lib/riboIcons'
 import { computed, ref } from 'vue'
 import { useI18n } from '../i18n'
 import { usePlayback } from '../composables/usePlayback'
@@ -59,6 +70,16 @@ const pageExample = computed(
 const numberExample = computed(
   () => `${formatRank(exampleIndex.value, store.style.ranking.format)} ${t('ranking.style.exampleTitleSuffix')}`,
 )
+const stackPreviewRows = computed(() =>
+  [0, 1, 2].map(
+    (index) => `${formatRank(index, store.style.ranking.format)} ${t('ranking.style.exampleTitleSuffix')}`,
+  ),
+)
+const stackPreviewActive = computed(() => Math.min(exampleIndex.value, 2))
+const pagePreviewLabel = computed(() =>
+  store.style.ranking.pageStyle === 'number' ? numberExample.value : pageExample.value,
+)
+const rankingDisplayIsPage = computed(() => store.style.ranking.display === 'page')
 const wordIndex = ref(0)
 const activeWord = computed(() => store.spans[Math.min(wordIndex.value, Math.max(0, store.spans.length - 1))] ?? null)
 const bannerLimit = computed(() => Math.round(store.style.video.height * 0.42))
@@ -162,44 +183,130 @@ function setTitleHideAfterEnabled(enabled: boolean) {
           />
         </label>
         <template v-if="store.style.ranking.visible">
-          <div class="mt-3 grid grid-cols-2 gap-2">
-            <Button
-              :variant="store.style.ranking.display !== 'page' ? 'default' : 'ghost'"
-              type="button"
-              @click="store.style.ranking.display = 'stack'"
+          <div class="space-y-2">
+            <div>
+              <p class="!mb-1 block text-xs text-zinc-500">{{ t('ranking.style.numberDisplay') }}</p>
+              <p class="text-xs leading-relaxed text-zinc-500">{{ t('ranking.style.numberDisplayHint') }}</p>
+            </div>
+
+            <div
+              class="flex gap-1 rounded-[var(--radius-control)] bg-inset p-1"
+              role="tablist"
+              :aria-label="t('ranking.style.numberDisplay')"
             >
-              <ListOrdered :size="16" />
-              {{ t('ranking.style.allNumbers') }}
-            </Button>
-            <Button
-              :variant="store.style.ranking.display === 'page' ? 'default' : 'ghost'"
-              type="button"
-              @click="store.style.ranking.display = 'page'"
-            >
-              <Hash :size="16" />
-              {{ t('ranking.style.currentNumber') }}
-            </Button>
+              <button
+                type="button"
+                role="tab"
+                class="flex flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2 py-2 text-xs font-medium transition-colors cursor-pointer"
+                :class="
+                  !rankingDisplayIsPage
+                    ? 'bg-elevated text-ink shadow-sm'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                "
+                :aria-selected="!rankingDisplayIsPage"
+                @click="store.style.ranking.display = 'stack'"
+              >
+                <ListOrdered :size="15" class="shrink-0" aria-hidden="true" />
+                {{ t('ranking.style.allNumbers') }}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="flex flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2 py-2 text-xs font-medium transition-colors cursor-pointer"
+                :class="
+                  rankingDisplayIsPage
+                    ? 'bg-elevated text-ink shadow-sm'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                "
+                :aria-selected="rankingDisplayIsPage"
+                @click="store.style.ranking.display = 'page'"
+              >
+                <Hash :size="15" class="shrink-0" aria-hidden="true" />
+                {{ t('ranking.style.currentNumber') }}
+              </button>
+            </div>
+
+            <div class="space-y-2 rounded-lg border border-line py-2 px-3">
+              <div
+                v-if="rankingDisplayIsPage"
+                class="flex items-center justify-between gap-2"
+              >
+                <span class="text-xs font-medium text-zinc-300">{{ t('ranking.style.labelPreview') }}</span>
+                <div
+                  class="flex shrink-0 gap-0.5 rounded-sm bg-inset p-0.5"
+                  role="tablist"
+                  :aria-label="t('ranking.style.labelPreview')"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    class="rounded-sm px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer"
+                    :class="
+                      store.style.ranking.pageStyle !== 'number'
+                        ? 'bg-brand text-brand-on'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    "
+                    :aria-selected="store.style.ranking.pageStyle !== 'number'"
+                    @click="store.style.ranking.pageStyle = 'fraction'"
+                  >
+                    {{ t('ranking.style.paginationMode') }}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    class="rounded-sm px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer"
+                    :class="
+                      store.style.ranking.pageStyle === 'number'
+                        ? 'bg-brand text-brand-on'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    "
+                    :aria-selected="store.style.ranking.pageStyle === 'number'"
+                    @click="store.style.ranking.pageStyle = 'number'"
+                  >
+                    {{ t('ranking.style.currentClipMode') }}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                v-if="!rankingDisplayIsPage"
+                class="rounded-lg border border-line bg-elevated px-3 py-3"
+                role="tabpanel"
+              >
+                <ul class="space-y-1" aria-hidden="true">
+                  <li
+                    v-for="(label, index) in stackPreviewRows"
+                    :key="index"
+                    class="flex items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2 py-1.5 text-xs font-medium transition-colors"
+                    :class="
+                      index === stackPreviewActive
+                        ? 'bg-brand/15 text-brand'
+                        : 'text-zinc-500'
+                    "
+                  >
+                    <span class="truncate">{{ label }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                v-else
+                class="flex min-h-[4.5rem] items-center justify-center rounded-lg border border-line bg-elevated px-4 py-6 text-center text-sm font-semibold text-zinc-200"
+                role="tabpanel"
+              >
+                {{ pagePreviewLabel }}
+              </div>
+
+              <p class="flex gap-1.5 text-xs leading-relaxed text-zinc-500">
+                <Info :size="14" class="mt-0.5 shrink-0 text-zinc-500" aria-hidden="true" />
+                <span>
+                  <template v-if="rankingDisplayIsPage">
+                    <span v-html="t('ranking.style.paginationShows', { pageExample, numberExample })" />
+                  </template>
+                  <template v-else>{{ t('ranking.style.allNumbersHint') }}</template>
+                </span>
+              </p>
+            </div>
           </div>
-          <div v-if="store.style.ranking.display === 'page'" class="mt-2 grid grid-cols-2 gap-2">
-            <Button
-              :variant="store.style.ranking.pageStyle !== 'number' ? 'default' : 'ghost'"
-              type="button"
-              @click="store.style.ranking.pageStyle = 'fraction'"
-            >
-              {{ pageExample }}
-            </Button>
-            <Button
-              :variant="store.style.ranking.pageStyle === 'number' ? 'default' : 'ghost'"
-              type="button"
-              @click="store.style.ranking.pageStyle = 'number'"
-            >
-              {{ numberExample }}
-            </Button>
-          </div>
-          <p class="mt-2 text-xs leading-relaxed text-zinc-500">
-            <template v-if="store.style.ranking.display === 'page'">{{ t('ranking.style.paginationShows', { pageExample, numberExample }) }}</template>
-            <template v-else>{{ t('ranking.style.allNumbersHint') }}</template>
-          </p>
         </template>
     </SettingsAccordion>
 

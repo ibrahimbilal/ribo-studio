@@ -287,7 +287,7 @@ export const hi = {
       output: 'आउटपुट',
       outputAspect: '{label} · 9:16',
       paddingColor: 'पैडिंग रंग',
-      paginationShows: 'पेजिनेशन {pageExample} दिखाता है। वर्तमान क्लिप {numberExample} दिखाता है।',
+      paginationShows: 'पेजिनेशन {pageExample} दिखाता है।<br/>वर्तमान क्लिप {numberExample} दिखाता है।',
       perClipTitleColor: 'चयनित क्लिप कॉलम में प्रत्येक क्लिप का अपना शीर्षक रंग होता है।',
       presetClassic: 'क्लासिक रैंकिंग',
       presetMinimal: 'न्यूनतम',
