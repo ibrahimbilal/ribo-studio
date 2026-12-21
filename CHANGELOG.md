@@ -10,6 +10,12 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.20.1] — 2026-12-21
+
+### Changed
+
+- Ranking banner/clip colors and Screensaver canvas background color use shared hex controls (swatch plus validated hex field) instead of bare native color inputs.
+
 ## [1.20.0] — 2026-12-21
 
 ### Fixed

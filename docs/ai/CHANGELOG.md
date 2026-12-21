@@ -1,7 +1,7 @@
 # Changelog (agent notes)
 
 Detailed dated development notes for Ribo Studio agents.
-Version source of truth: root `package.json` (currently **1.20.0**).
+Version source of truth: root `package.json` (currently **1.20.1**).
 User-facing Keep a Changelog: root [`CHANGELOG.md`](../../CHANGELOG.md).
 Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
@@ -9,12 +9,12 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 Changes since the current `package.json` version. User-facing bullets also belong under **Unreleased** in root `CHANGELOG.md`. On release, the release-manager skill / `npm run release:*` promotes the root changelog; then summarize or clear this section as appropriate.
 
-- 2026-12-21 — Root `README.md` synced: shell/export UI, Screensaver sound effects, Looper 512 MB + playlist, StoryFlow video/aspect/timeline; shadcn note in architecture tree.
-
 ## History
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
 
+- Release **v1.20.1** (2026-12-21) — Shared `ColorHexControl` / `ColorInput` + `normalizeHexColor` (`shared/color.ts`); StylePanel, SelectedClipPanel, Screensaver background `ColorField`.
+- 2026-12-21 — Root `README.md` synced: shell/export UI, Screensaver sound effects, Looper 512 MB + playlist, StoryFlow video/aspect/timeline; shadcn note in architecture tree.
 - Release **v1.20.0** (2026-12-21) — UI redesign + shadcn-vue studio shell; header export status; fitted Shorts preview; context-menu/dialog/confirm fixes; `riboIcons` replaces Lucide.
 - 2026-12-20 — **Export status in header:** `AppExportStatus.vue` (icon + dropdown like notifications, visible only during export) replaces per-editor sidebar rails; composables `use*ExportStatus`, removed `#export-status-portal` (`AppExportStatusPanel.vue`, `AppHeader.vue`, Shorts/Screensaver views).
 - 2026-12-20 — **Shorts preview canvas:** Ranking and Image Motion fit the preview canvas without CSS `transform: scale` (`useFittedPreviewFrame.ts`). Ranking paints video + overlay onto the canvas (`PreviewStage.vue`, `drawPreviewVideo.ts`); Image Motion keeps canvas pan paint (`ImageMotionPreview.vue`).
