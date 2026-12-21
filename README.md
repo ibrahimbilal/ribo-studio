@@ -7,11 +7,11 @@ A local web platform for video production. It hosts independent editor apps in o
 - **Shorts** (`/shorts`) — two 9:16 editors in one route:
   - **Ranking** — clip compilations: upload or link titles, order and trim, style banner and ranks, export MP4 (the original Ribo editor).
   - **Image Motion** — stills with pan motion, crossfade transitions, and optional music; export MP4.
-- **Screensaver** (`/screensaver`) — long-form 16:9 ambient videos from a single image or looping video clip, frames, adjustments, and optional audio.
+- **Screensaver** (`/screensaver`) — long-form 16:9 ambient videos from a single image or looping video clip, frames, adjustments, optional playlist audio, multi-layer sound effects, and optional subscribe animation.
 - **Thumbnail Studio** (`/thumbnails`) — browser-only YouTube thumbnails: upload an image or pull one from Screensaver, place resolution and duration badges, download PNG or JPEG (no FFmpeg).
 - **Image Upscaler** (`/upscale`) — PNG, JPEG, and WebP to exact Full HD, 2K, 4K, or 8K pixels. Standard is Lanczos3 on the local server. Optional **AI Lite** uses a local Real-ESRGAN NCNN Vulkan build plus the `upscayl-lite-4x` model under `tools/realesrgan/` (no separate Upscayl app). Run `npm run setup:ai-lite` to fetch artifacts. Details: `docs/image-upscaler.md`.
 - **Audio Looper** (`/looper`) — repeat one or more short audio files to an exact duration (1 minute to 12 hours) as MP3, WAV, or FLAC. Simple mode uses FFmpeg stream looping; Seamless mode equal-power crossfades between repeats (playlist-aware).
-- **StoryFlow** (`/storyflow`) — scene-based 16:9 stories on a white canvas: images, text, shapes, Animate.css entrance and exit effects, narration, background music, scene transitions, and MP4 export (client frame capture plus server FFmpeg).
+- **StoryFlow** (`/storyflow`) — multi-scene stories on a canvas (several aspect ratios): images, video layers, text, shapes, Animate.css effects, project-timeline narration, background music, scene transitions, and MP4 export (client frame capture plus server FFmpeg).
 
 There are no accounts and no cloud project storage. The Vue client talks to an Express renderer with bundled FFmpeg. Thumbnail Studio runs entirely in the browser.
 
@@ -58,7 +58,8 @@ More scripts (benchmarks, visual tests) are listed in `.cursor/skills/ribo-proje
 
 ```
 client/src/
-  App.vue                 Platform shell (sidebar, header, notifications, toasts)
+  App.vue                 Platform shell (collapsible labeled sidebar, header breadcrumb, export status, notifications, toasts)
+  components/shadcn/      shadcn-vue primitives; `components/studio/` Ribo composites; `style.css` design tokens
   app/router.ts           Routes: /, /shorts, /screensaver, /thumbnails, /upscale, /looper, /storyflow
   apps/ranking-videos/    Ranking Shorts editor
   apps/image-motion-shorts/ Image Motion Shorts editor (mode on /shorts)
@@ -112,7 +113,7 @@ Direct URLs and refresh work in production; Express serves `client/dist` with SP
 
 ### Rendering
 
-One FFmpeg job runs at a time globally. Ranking Shorts, Image Motion Shorts, Screensaver, Audio Looper, and StoryFlow share `GET/POST /api/jobs/:id` for progress, cancel, and download. Each of those apps can queue up to 12 exports; finished jobs also appear in the header notification panel. Duration checks allow ±max(0.25s, 1% of target) capped at 1.5s. Image Upscaler uses a separate job path under `/api/image-upscaler/*` (not the FFmpeg queue).
+One FFmpeg job runs at a time globally. Ranking Shorts, Image Motion Shorts, Screensaver, Audio Looper, and StoryFlow share `GET/POST /api/jobs/:id` for progress, cancel, and download. Each of those apps can queue up to 12 exports. Active Shorts and Screensaver exports show progress in the header export-status control; completed jobs also appear in the header notification panel. Duration checks allow ±max(0.25s, 1% of target) capped at 1.5s. Image Upscaler uses a separate job path under `/api/image-upscaler/*` (not the FFmpeg queue).
 
 Screensaver limits (also enforced on the server):
 
@@ -122,7 +123,7 @@ Screensaver limits (also enforced on the server):
 
 ## Shorts
 
-Use the mode bar on `/shorts` to switch between **Ranking** and **Image Motion**. Both export 9:16 MP4 through the shared FFmpeg queue.
+Use the mode bar on `/shorts` to switch between **Ranking** and **Image Motion**. Both export 9:16 MP4 through the shared FFmpeg queue; previews use a fitted canvas without CSS scale transforms.
 
 ### Ranking
 
@@ -144,8 +145,8 @@ Total timeline length is the sum of image durations (crossfades do not shorten t
 3. Pick a frame from the bundled PNG set or upload your own. Bundled frames ship in `client/src/assets/frames/`; the picker uses smaller thumbs, preview and export use the full PNG. Uploaded frames are stored on the server (40 MB max). Click a thumbnail to lay it over the picture; transparent areas stay open. Click it again to clear it.
 4. Adjust brightness, contrast, saturation, exposure, temperature, tint, highlights, shadows, sharpness, blur, grayscale, and sepia. Each slider resets on its own, or reset them all. Before/after compares with the adjustments off.
 5. Choose duration, resolution, a profile, and an encoding method. New static images use Static Art at 1 fps. Auto uses a hardware encoder only after a short timed test beats libx264. If a hardware encoder you picked cannot start, the job stops and offers CPU.
-6. Optionally add audio (source track or upload) with volume and fades.
-7. Export MP4. The panel shows stage, encoder, speed, and remaining time from FFmpeg’s progress output. Download starts after the file is checked.
+6. Optionally add playlist audio and up to eight looping sound-effect layers (built-in ambience library plus uploads).
+7. Export MP4. Progress appears in the header while encoding; download starts after the file is checked.
 
 Static images are drawn once at the output size and then looped. A matching H.264 video with no crop, frame, or color change is copied instead of re-encoded. Undo is Ctrl+Z or Cmd+Z. Redo is Ctrl+Shift+Z or Cmd+Shift+Z. Arrow keys nudge the image when the canvas is focused.
 
@@ -161,11 +162,11 @@ Transfers from Screensaver can pre-fill badge text from output resolution and du
 
 ## Audio Looper
 
-1. Drop or choose one MP3, WAV, FLAC, M4A, AAC, or OGG file (max 100 MB). The editor shows duration, size, and a waveform when the file is small enough to decode safely in the browser.
+1. Drop or choose one or more MP3, WAV, FLAC, M4A, AAC, or OGG files (max 512 MB each, up to 30 tracks in playlist mode). The editor shows duration, size, and a waveform when the file is small enough to decode safely in the browser.
 2. Pick a target length: 30 minutes through 12 hours, or enter custom minutes (same duration range as Screensaver; 60 seconds minimum).
 3. Choose **Simple** (repeat and trim to the exact length) or **Seamless** (equal-power crossfade between repeats). Crossfade is 0.01–5s and must stay under half the source length.
 4. Optional fade in/out (0–30s) and volume (0–200%). Export MP3 (128–320 kbps), 16-bit WAV, or FLAC.
-5. Export queues on the shared FFmpeg renderer. Progress, cancel, and download live in the header notification panel.
+5. Export queues on the shared FFmpeg renderer. Progress, cancel, and download live in the header (notifications when finished).
 
 If the source is already longer than the target, the file is trimmed rather than looped. Seamless joins are meant for ambient beds; they will not hide cuts in speech or strongly rhythmic music.
 
@@ -175,8 +176,8 @@ Playlist mode can crossfade between multiple tracks. **Send to Screensaver** tra
 
 ## StoryFlow
 
-1. Create scenes on a 16:9 canvas: images (PNG/SVG), text, and basic shapes.
-2. Animate elements with entrance and exit presets (Animate.css-backed timeline).
+1. Create scenes on the canvas (aspect ratio and 1080p/4K export size in project settings): images, uploaded video layers, text, and shapes; per-scene background color or cover-fit wallpaper.
+2. Edit the multi-scene timeline (duration, clips, zoom/seek). Animate elements with entrance and exit presets (Animate.css-backed timeline).
 3. Add narration clips on the project timeline (record in the browser or import audio) and optional background music.
 4. Preview with play, pause, and seek; adjust scene transitions between scenes.
 5. Export MP4: the client captures frames, then the server muxes video and audio via `POST /api/storyflow/export`.

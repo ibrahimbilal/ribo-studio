@@ -9,6 +9,8 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 Changes since the current `package.json` version. User-facing bullets also belong under **Unreleased** in root `CHANGELOG.md`. On release, the release-manager skill / `npm run release:*` promotes the root changelog; then summarize or clear this section as appropriate.
 
+- 2026-12-21 — Root `README.md` synced: shell/export UI, Screensaver sound effects, Looper 512 MB + playlist, StoryFlow video/aspect/timeline; shadcn note in architecture tree.
+
 ## History
 
 Dated notes for work included in current and earlier builds. Explicit package bumps use a `Release **vX.Y.Z**` line.
