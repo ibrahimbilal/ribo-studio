@@ -10,7 +10,8 @@ Verified product surfaces and where they live. Deep detail: `.cursor/skills/ribo
 - Last-visited **settings inspector tabs** are remembered per app (Ranking, Image Motion, Screensaver, Thumbnails, Looper) and Global Settings via `client/src/lib/settingsTabMemory.ts` / `usePersistedSettingsTab` (`localStorage` keys `ribo-settings-tab:*`). Desktop uses icon rails (`AppSettingsTabs` `variant="rail"`) outside the settings panel; smaller breakpoints keep the in-panel bar.
 - Header temp-storage control — shows `server/tmp/` size (MB/GB, 2 decimals) and clears disposable temp on click; keeps subscribe-animation-cache — `AppTempStorageButton.vue`, `GET/POST /api/storage/temp*`.
 - Dashboard hero, brand-tinted banner, and tool cards from `navItems` — `client/src/app/navigation.ts`, `views/DashboardView.vue`.
-- Shared export notifications / cancel / download / clear all — `AppNotifications.vue`, `renderNotifications.ts`, `managedExportJobs.ts`, `platform.clearAllNotifications` (honors Global Settings notification prefs).
+- FFmpeg export progress for Shorts and Screensaver in the header (`AppExportStatus.vue`); render-finished toasts / cancel / download / clear all — `AppNotifications.vue`, `renderNotifications.ts`, `managedExportJobs.ts`, `platform.clearAllNotifications` (honors Global Settings notification prefs).
+- Studio UI built on shadcn-vue primitives (`client/src/components/shadcn/`) with Ribo composites (`client/src/components/studio/`), shared icons (`riboIcons.ts`), and alert-dialog confirms (`StudioAlertHost`, `studioConfirm`) instead of `window.confirm` for destructive actions.
 - Reload recovery for active FFmpeg jobs — `persistedRenderJobs.ts`, `resumePersistedRenderJobs.ts`, `GET /api/jobs/active`.
 
 ## Shorts — Ranking
