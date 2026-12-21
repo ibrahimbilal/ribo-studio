@@ -207,16 +207,6 @@ input[type='range'] {
   accent-color: var(--color-brand);
 }
 
-input[type='color'] {
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 0.4rem;
-  background: transparent;
-  cursor: pointer;
-}
-
 @layer components {
   .field {
     width: 100%;

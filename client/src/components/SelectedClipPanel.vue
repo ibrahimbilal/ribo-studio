@@ -3,6 +3,7 @@ import { Undo2, X } from '@/lib/riboIcons'
 import { computed } from 'vue'
 import { useI18n } from '../i18n'
 import { useProjectStore } from '../stores/project'
+import ColorHexControl from './ColorHexControl.vue'
 import ColorSwatches from './ColorSwatches.vue'
 import FileDropZone from './FileDropZone.vue'
 import SliderField from './SliderField.vue'
@@ -37,18 +38,16 @@ function onReplaceFiles(files: File[]) {
   void store.attachFile(id, file)
 }
 
-function onCustomColor(event: Event) {
-  const target = event.target
+function onCustomColor(color: string) {
   const id = store.selectedClipId
-  if (!(target instanceof HTMLInputElement) || !id) return
-  store.setRankColor(id, target.value)
+  if (!id) return
+  store.setRankColor(id, color)
 }
 
-function onTitleColor(event: Event) {
-  const target = event.target
+function onTitleColor(color: string) {
   const id = store.selectedClipId
-  if (!(target instanceof HTMLInputElement) || !id) return
-  store.setTitleColor(id, target.value)
+  if (!id) return
+  store.setTitleColor(id, color)
 }
 </script>
 
@@ -98,15 +97,12 @@ function onTitleColor(event: Event) {
         <p class="text-xs text-zinc-400">{{ t('ranking.selectedClip.numberColor') }}</p>
         <ColorSwatches :model-value="store.selectedClip.rankColor" @pick="store.setRankColor(store.selectedClip.id, $event)" />
         <div class="flex flex-wrap items-center gap-2">
-          <Button as="label" variant="ghost" size="sm">
-            {{ t('ranking.selectedClip.custom') }}
-            <input
-              type="color"
-              :value="store.selectedClip.rankColor || store.style.ranking.color"
-              :aria-label="t('ranking.selectedClip.customNumberColor')"
-              @input="onCustomColor"
-            />
-          </Button>
+          <ColorHexControl
+            :model-value="store.selectedClip.rankColor || store.style.ranking.color"
+            :picker-aria-label="t('ranking.selectedClip.customNumberColor')"
+            :hex-aria-label="t('ranking.selectedClip.customNumberColor')"
+            @input="onCustomColor"
+          />
           <Button variant="ghost" size="icon" type="button" :aria-label="t('ranking.selectedClip.useDefaultNumberColor')" :title="t('ranking.selectedClip.useDefaultNumberColor')" @click="store.setRankColor(store.selectedClip.id, null)">
             <Undo2 :size="16" />
           </Button>
@@ -116,15 +112,12 @@ function onTitleColor(event: Event) {
         <p class="text-xs text-zinc-400">{{ t('ranking.selectedClip.titleColor') }}</p>
         <ColorSwatches :model-value="store.selectedClip.titleColor" @pick="store.setTitleColor(store.selectedClip.id, $event)" />
         <div class="flex flex-wrap items-center gap-2">
-          <Button as="label" variant="ghost" size="sm">
-            {{ t('ranking.selectedClip.custom') }}
-            <input
-              type="color"
-              :value="store.selectedClip.titleColor || store.style.caption.color"
-              :aria-label="t('ranking.selectedClip.customTitleColor')"
-              @input="onTitleColor"
-            />
-          </Button>
+          <ColorHexControl
+            :model-value="store.selectedClip.titleColor || store.style.caption.color"
+            :picker-aria-label="t('ranking.selectedClip.customTitleColor')"
+            :hex-aria-label="t('ranking.selectedClip.customTitleColor')"
+            @input="onTitleColor"
+          />
           <Button variant="ghost" size="icon" type="button" :aria-label="t('ranking.selectedClip.useDefaultTitleColor')" :title="t('ranking.selectedClip.useDefaultTitleColor')" @click="store.setTitleColor(store.selectedClip.id, null)">
             <Undo2 :size="16" />
           </Button>

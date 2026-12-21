@@ -22,6 +22,7 @@ import {
   type SubscribeAnimationStyle,
   type SubscribeRepeatUnit,
 } from '@shared/screensaverSubscribeAnimation'
+import ColorField from '../../../components/ColorField.vue'
 import AdvancedAudioControls from '../../../components/audio/AdvancedAudioControls.vue'
 import ScreensaverSoundEffectsFields from './ScreensaverSoundEffectsFields.vue'
 import AudioFileField from '../../../components/audio/AudioFileField.vue'
@@ -632,10 +633,20 @@ function onCustomMinutes() {
               :aria-label="t(S('settings.background.accordion'))"
               @update:model-value="onBackgroundModeChange"
             />
-            <label v-if="store.composition.background.mode === 'color' || store.composition.background.mode === 'transparent'" class="mt-2 block text-xs text-zinc-500">
-              {{ t(S('settings.background.colorLabel')) }}
-              <input v-model="store.composition.background.color" class="mt-1" type="color" @change="store.backgroundColor = store.composition.background.color; store.commitComposition()" />
-            </label>
+            <ColorField
+              v-if="store.composition.background.mode === 'color' || store.composition.background.mode === 'transparent'"
+              class="mt-2"
+              :model-value="store.composition.background.color"
+              :label="t(S('settings.background.colorLabel'))"
+              :show-swatches="false"
+              @update:model-value="
+                (value) => {
+                  store.composition.background.color = value
+                  store.backgroundColor = value
+                  store.commitComposition()
+                }
+              "
+            />
             <SliderField
               v-if="store.composition.background.mode === 'blur'"
               class="mt-2"

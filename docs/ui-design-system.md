@@ -73,7 +73,7 @@ Motion tokens: `--ease-out-soft`, `--duration-fast` / `--duration-base` / `--dur
 
 `SettingsAccordion` expands and collapses with a height + fade animation (chevron rotates). Do not reintroduce native `<details>` for settings sections.
 
-Also reuse `FileDropZone`, `FileStatusBox`, `SliderField`, `ToggleSwitch`, `SettingsAccordion`, `ColorField`, and `components/audio/` before adding a new control.
+Also reuse `FileDropZone`, `FileStatusBox`, `SliderField`, `ToggleSwitch`, `SettingsAccordion`, `ColorField` (swatch + hex text via `ColorHexControl`), `ColorInput` / `ColorHexControl` (Tailwind-styled native picker; hex field hidden when `concealed`; ghost `Button as="label"` with `relative cursor-pointer` for palette add), and `components/audio/` before adding a new control.
 
 ## What stays app-specific
 

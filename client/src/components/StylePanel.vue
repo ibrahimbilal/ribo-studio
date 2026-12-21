@@ -20,6 +20,8 @@ import { FONT_OPTIONS } from '../lib/presets'
 import { useGlobalSettingsStore } from '../stores/globalSettings'
 import { useProjectStore } from '../stores/project'
 import ColorField from './ColorField.vue'
+import ColorHexControl from './ColorHexControl.vue'
+import ColorInput from './ColorInput.vue'
 import ColorSwatches from './ColorSwatches.vue'
 import AdvancedAudioControls from './audio/AdvancedAudioControls.vue'
 import AudioFileField from './audio/AudioFileField.vue'
@@ -108,10 +110,8 @@ function onWordColor(color: string) {
   if (index >= 0) store.setSpanColor(index, color)
 }
 
-function onAddPaletteColor(event: Event) {
-  const target = event.target
-  if (!(target instanceof HTMLInputElement)) return
-  store.addPaletteColor(target.value)
+function onAddPaletteColor(color: string) {
+  store.addPaletteColor(color)
 }
 
 const fontOptions = computed(() => FONT_OPTIONS.map((font) => ({ value: font, label: font })))
@@ -356,8 +356,14 @@ function setTitleHideAfterEnabled(enabled: boolean) {
           </span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <Button as="label" variant="ghost">
-            <input type="color" value="#ffffff" :aria-label="t('ranking.style.addColor')" @change="onAddPaletteColor" />
+          <Button as="label" variant="ghost" class="relative cursor-pointer gap-2">
+            <ColorHexControl
+              model-value="#ffffff"
+              concealed
+              additive
+              :picker-aria-label="t('ranking.style.addColor')"
+              @change="onAddPaletteColor"
+            />
             {{ t('ranking.style.addColor') }}
           </Button>
           <Button v-if="store.colorSets.length > 1" variant="destructive" type="button" @click="store.removeColorSet(store.activeColorSetId)">
@@ -387,17 +393,22 @@ function setTitleHideAfterEnabled(enabled: boolean) {
               <span v-if="span.breakBefore" class="basis-full"></span>
               <div class="chip cursor-pointer" :class="activeWord?.id === span.id ? 'ring-2 ring-brand' : ''" @click="wordIndex = index">
                 <span>{{ span.text }}</span>
-                <input
-                  type="color"
-                  :value="span.color"
+                <ColorInput
+                  :model-value="span.color"
+                  embedded
                   :aria-label="t('ranking.style.customColorForWord', { word: span.text })"
-                  @input="store.setSpanColor(index, ($event.target as HTMLInputElement).value)"
+                  @update:model-value="store.setSpanColor(index, $event)"
                 />
               </div>
             </template>
           </div>
           <div v-if="activeWord" class="space-y-2">
             <p class="text-xs text-zinc-500">{{ t('ranking.style.colorSetForWord', { word: activeWord.text }) }}</p>
+            <ColorHexControl
+              :model-value="activeWord.color"
+              :picker-aria-label="t('ranking.style.customColorForWord', { word: activeWord.text })"
+              @update:model-value="onWordColor"
+            />
             <ColorSwatches :model-value="activeWord.color" @pick="onWordColor" />
           </div>
           <ColorField v-model="store.style.banner.background" :label="t('ranking.style.bannerBackground')" />
