@@ -13,7 +13,12 @@ import {
   STORYFLOW_BUILTIN_ICONS,
   type StoryflowIconCategoryId,
 } from '../lib/storyflowBuiltinIcons'
-import { fetchStoryflowCatalog, storyflowSoundFxCatalogFileUrl, type StoryflowSoundFxCatalogItem } from '../lib/storyflowCatalogApi'
+import {
+  fetchStoryflowSoundFxCatalog,
+  storyflowCatalogSfxInsertVolume,
+  storyflowSoundFxPlaybackUrl,
+  type StoryflowSoundFxCatalogItem,
+} from '../lib/storyflowCatalogApi'
 import { STORYFLOW_SHAPE_KIND_ICONS } from '../lib/storyflowShapeKindIcons'
 import { useStoryflowStore } from '../stores/storyflow'
 
@@ -43,6 +48,7 @@ const filteredIcons = computed(() => {
 
 const sfxCategories = ref<StoryflowSoundFxKitCategory[]>([])
 const sfxItems = ref<StoryflowSoundFxCatalogItem[]>([])
+const sfxKitDefaultVolume = ref<number | undefined>(undefined)
 const sfxCatalogLoaded = ref(false)
 const sfxCategory = ref('all')
 const sfxSearch = ref('')
@@ -85,16 +91,10 @@ watch(open, (isOpen) => {
 })
 
 async function loadSfxCatalog(): Promise<void> {
-  const payload = await fetchStoryflowCatalog('soundFx')
-  sfxCategories.value = payload.categories as StoryflowSoundFxKitCategory[]
-  sfxItems.value = payload.items.map((row) => ({
-    id: String(row.id ?? ''),
-    name: String(row.name ?? 'Sound'),
-    description: typeof row.description === 'string' ? row.description : undefined,
-    category: String(row.category ?? 'general'),
-    tags: Array.isArray(row.tags) ? row.tags.map(String) : undefined,
-    durationSec: typeof row.durationSec === 'number' ? row.durationSec : undefined,
-  }))
+  const payload = await fetchStoryflowSoundFxCatalog()
+  sfxCategories.value = payload.categories
+  sfxKitDefaultVolume.value = payload.defaultVolume
+  sfxItems.value = payload.items
   sfxCatalogLoaded.value = true
 }
 
@@ -173,7 +173,8 @@ function toggleSfxPreview(item: StoryflowSoundFxCatalogItem): void {
   }
   stopSfxPreview()
   sfxPreviewId.value = item.id
-  const url = storyflowSoundFxCatalogFileUrl(item.id)
+  const url = storyflowSoundFxPlaybackUrl(item)
+  if (!url) return
   sfxPreviewAudio = new Audio(url)
   void sfxPreviewAudio.play().catch(() => {})
   sfxPreviewAudio.onended = () => {
@@ -184,8 +185,9 @@ function toggleSfxPreview(item: StoryflowSoundFxCatalogItem): void {
 
 function addCatalogSfx(item: StoryflowSoundFxCatalogItem): void {
   const duration = item.durationSec ?? 1
-  store.registerCatalogSfxMeta(item.id, duration)
-  store.addSoundFxFromCatalog(item.id, item.name, duration)
+  const fileUrl = storyflowSoundFxPlaybackUrl(item)
+  const volume = storyflowCatalogSfxInsertVolume(item, sfxKitDefaultVolume.value)
+  store.addSoundFxFromCatalog(item.id, item.name, duration, fileUrl, volume)
   close()
 }
 

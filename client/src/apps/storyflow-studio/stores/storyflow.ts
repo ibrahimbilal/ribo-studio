@@ -70,6 +70,7 @@ import {
 } from '@shared/storyflowVoiceover'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
+import { storyflowCatalogSoundFxFilePath } from '@shared/storyflowCatalog'
 import {
   defaultStoryflowSoundFxClip,
   sanitizeStoryflowSoundFxClip,
@@ -78,7 +79,6 @@ import {
   type StoryflowSoundFxClip,
 } from '@shared/storyflowSoundFx'
 import { starterChartData } from '../lib/storyflowChartStarters'
-import { storyflowSoundFxCatalogFileUrl } from '../lib/storyflowCatalogApi'
 import type { StoredImageAsset, StoredStoryflowAudioAsset } from '../../../lib/idb'
 import * as projectLibrary from '../lib/storyflowProjectLibrary'
 import * as assetStore from '../lib/assetStore'
@@ -134,6 +134,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   const focusedSceneVoiceoverId = ref<string | null>(null)
   const selectedSoundFxClipId = ref<string | null>(null)
   const catalogSfxDurationById = ref<Record<string, number>>({})
+  const catalogSfxUrlById = ref<Record<string, string>>({})
   let savedAssetIds: string[] = []
   let savedAudioAssetIds: string[] = []
   let saveTimer = 0
@@ -165,6 +166,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     computed(() => playback.playing.value),
     computed(() => doc.value.soundFxClips ?? []),
     catalogSfxDurationById,
+    catalogSfxUrlById,
   )
 
   const transitionState = computed(() =>
@@ -718,9 +720,15 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     return draft.soundFxClips
   }
 
-  function registerCatalogSfxMeta(catalogId: string, durationSec: number): void {
+  function registerCatalogSfxMeta(catalogId: string, durationSec: number, fileUrl: string): void {
     if (!catalogId.trim()) return
-    catalogSfxDurationById.value = { ...catalogSfxDurationById.value, [catalogId]: Math.max(0, durationSec) }
+    catalogSfxDurationById.value = {
+      ...catalogSfxDurationById.value,
+      [catalogId]: Math.max(0, durationSec),
+    }
+    if (fileUrl.trim()) {
+      catalogSfxUrlById.value = { ...catalogSfxUrlById.value, [catalogId]: fileUrl.trim() }
+    }
   }
 
   function appendSoundFxClip(clip: StoryflowSoundFxClip): void {
@@ -734,10 +742,17 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     selectedElementId.value = null
   }
 
-  function addSoundFxFromCatalog(catalogId: string, label: string, durationSec: number): void {
-    registerCatalogSfxMeta(catalogId, durationSec)
+  function addSoundFxFromCatalog(
+    catalogId: string,
+    label: string,
+    durationSec: number,
+    fileUrl: string,
+    volume: number,
+  ): void {
+    registerCatalogSfxMeta(catalogId, durationSec, fileUrl)
     const clip = defaultStoryflowSoundFxClip(catalogId, 'catalog')
     clip.label = label.slice(0, 80) || clip.label
+    clip.volume = volume
     appendSoundFxClip(clip)
   }
 
@@ -800,7 +815,9 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   }
 
   function soundFxClipPreviewUrl(clip: StoryflowSoundFxClip): string | null {
-    if (clip.source === 'catalog' && clip.catalogId) return storyflowSoundFxCatalogFileUrl(clip.catalogId)
+    if (clip.source === 'catalog' && clip.catalogId) {
+      return catalogSfxUrlById.value[clip.catalogId] ?? storyflowCatalogSoundFxFilePath(clip.catalogId)
+    }
     if (clip.source === 'upload' && clip.assetId) return audioUrls.value[clip.assetId] ?? null
     return null
   }
@@ -1342,5 +1359,6 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     soundFxClipPreviewUrl,
     registerCatalogSfxMeta,
     catalogSfxDurationById,
+    catalogSfxUrlById,
   }
 })

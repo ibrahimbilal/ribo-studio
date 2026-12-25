@@ -6,11 +6,11 @@ import {
   type StoryflowVoiceoverBinding,
 } from '@shared/storyflowVoiceover'
 import type { StoryflowDocument } from '@shared/storyflowProject'
+import { storyflowCatalogSoundFxFilePath } from '@shared/storyflowCatalog'
 import type { StoryflowSoundFxClip } from '@shared/storyflowSoundFx'
 import { soundFxClipMixDurationSec } from '@shared/storyflowSoundFx'
 import type { StoredStoryflowAudioAsset } from '../../../lib/idb'
 import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from 'vue'
-import { storyflowSoundFxCatalogFileUrl } from './storyflowCatalogApi'
 
 function clampTime(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -30,6 +30,7 @@ export function useStoryflowProjectAudio(
   playing: Ref<boolean>,
   soundFxClips: Ref<StoryflowSoundFxClip[]>,
   catalogSfxDurationById: Ref<Record<string, number>>,
+  catalogSfxUrlById: Ref<Record<string, string>>,
 ) {
   const pool = shallowRef<HTMLAudioElement[]>([])
 
@@ -60,7 +61,9 @@ export function useStoryflowProjectAudio(
   }
 
   function soundFxUrl(clip: StoryflowSoundFxClip): string | null {
-    if (clip.source === 'catalog' && clip.catalogId) return storyflowSoundFxCatalogFileUrl(clip.catalogId)
+    if (clip.source === 'catalog' && clip.catalogId) {
+      return catalogSfxUrlById.value[clip.catalogId] ?? storyflowCatalogSoundFxFilePath(clip.catalogId)
+    }
     if (clip.source === 'upload' && clip.assetId) return findUrl(clip.assetId)
     return null
   }
@@ -189,9 +192,13 @@ export function useStoryflowProjectAudio(
     }
   }
 
-  watch([globalTimeSec, playing, clips, soundFxClips, audioUrls, catalogSfxDurationById], () => syncToClock(), {
-    immediate: true,
-  })
+  watch(
+    [globalTimeSec, playing, clips, soundFxClips, audioUrls, catalogSfxDurationById, catalogSfxUrlById],
+    () => syncToClock(),
+    {
+      immediate: true,
+    },
+  )
 
   watch(playing, (value) => {
     if (!value) {
