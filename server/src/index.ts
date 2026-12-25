@@ -71,6 +71,7 @@ import { createScreensaverAudioRouter } from './screensaverAudioRoutes'
 import { createSoundEffectLibraryRouter } from './soundEffectLibraryRoutes'
 import { createSubscribeAnimationCacheRouter } from './subscribeAnimationCacheRoutes'
 import { createGlobalSettingsRouter } from './globalSettingsRoutes'
+import { registerStoryflowCatalogRoutes } from './storyflowCatalogRoutes'
 import { registerStoryflowExportRoutes } from './storyflowExportRoutes'
 import { loadServerGlobalSettings, getServerGlobalSettings } from './globalSettings'
 import { getStorageOverview, invalidateStorageOverviewCache } from './storageOverview'
@@ -894,6 +895,7 @@ app.get('/api/jobs/:id/download', (req, res) => {
   res.download(output.path, output.name)
 })
 
+registerStoryflowCatalogRoutes(app)
 registerStoryflowExportRoutes(app)
 
 app.use('/api/image-upscaler', imageUpscalerRouter)

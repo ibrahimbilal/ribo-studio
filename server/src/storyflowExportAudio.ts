@@ -12,8 +12,12 @@ export function storyflowAudioSegmentFilter(segment: StoryflowAudioMixSegment, i
     segment.fadeOutSec > 0
       ? `,afade=t=out:st=${Math.max(0, segment.durationSec - segment.fadeOutSec)}:d=${segment.fadeOutSec}`
       : ''
+  const tempo =
+    Number.isFinite(segment.playbackRate) && Math.abs(segment.playbackRate - 1) > 0.001
+      ? `,atempo=${n(segment.playbackRate)}`
+      : ''
   return [
-    `[${inputIndex}:a]atrim=start=${n(segment.trimStartSec)}:end=${n(trimEndSec)},asetpts=PTS-STARTPTS,volume=${segment.volume}${fadeIn}${fadeOut}[${label}]`,
+    `[${inputIndex}:a]atrim=start=${n(segment.trimStartSec)}:end=${n(trimEndSec)},asetpts=PTS-STARTPTS${tempo},volume=${segment.volume}${fadeIn}${fadeOut}[${label}]`,
     `[${label}]adelay=${Math.round(segment.startSec * 1000)}|${Math.round(segment.startSec * 1000)}[${label}d]`,
   ]
 }
