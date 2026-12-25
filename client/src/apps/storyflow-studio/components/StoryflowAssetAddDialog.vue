@@ -36,11 +36,12 @@ const shapeKinds = STORYFLOW_SHAPE_KINDS
 const chartKinds = STORYFLOW_CHART_KINDS
 
 const iconSearch = ref('')
-const iconCategory = ref<StoryflowIconCategoryId>('tech')
+const iconCategory = ref<StoryflowIconCategoryId | 'all'>('tech')
 const filteredIcons = computed(() => {
   const q = iconSearch.value.trim().toLowerCase()
+  const categoryScope = q ? 'all' : iconCategory.value
   return STORYFLOW_BUILTIN_ICONS.filter((item) => {
-    if (item.category !== iconCategory.value) return false
+    if (categoryScope !== 'all' && item.category !== categoryScope) return false
     if (!q) return true
     return item.id.includes(q) || t(item.labelKey).toLowerCase().includes(q)
   })
@@ -247,6 +248,14 @@ onMounted(() => {
     <template v-else-if="mode === 'icons'">
       <Input v-model="iconSearch" class="mb-3" :placeholder="t('storyflow.icons.search')" />
       <div class="mb-3 flex flex-wrap gap-1">
+        <Button
+          type="button"
+          size="sm"
+          :variant="iconCategory === 'all' ? 'default' : 'ghost'"
+          @click="iconCategory = 'all'"
+        >
+          {{ t('storyflow.icons.categoryAll') }}
+        </Button>
         <Button
           v-for="cat in STORYFLOW_ICON_CATEGORY_IDS"
           :key="cat"

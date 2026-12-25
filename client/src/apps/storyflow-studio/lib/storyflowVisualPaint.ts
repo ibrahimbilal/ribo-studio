@@ -14,12 +14,37 @@ export function contentRevealProgress(state: ElementVisualState, enabled: boolea
   return 1
 }
 
+function shadowPaintColor(shadow: StoryflowElementShadow): string {
+  const raw = shadow.color.trim()
+  const clampedOpacity = Math.min(1, Math.max(0, shadow.opacity))
+  if (raw.startsWith('#')) {
+    const hex = raw.slice(1)
+    if (hex.length === 8) {
+      const rgb = hex.slice(0, 6)
+      const a = Math.round((parseInt(hex.slice(6, 8), 16) / 255) * clampedOpacity * 255)
+      return `#${rgb}${a.toString(16).padStart(2, '0')}`
+    }
+    if (hex.length === 6) {
+      const a = Math.round(clampedOpacity * 255)
+      return `#${hex}${a.toString(16).padStart(2, '0')}`
+    }
+  }
+  return raw
+}
+
 function applyShadow(ctx: CanvasRenderingContext2D, shadow: StoryflowElementShadow, scale: number): void {
   if (!shadow.enabled) return
-  ctx.shadowColor = shadow.color
+  ctx.shadowColor = shadowPaintColor(shadow)
   ctx.shadowBlur = shadow.blur * scale
   ctx.shadowOffsetX = shadow.offsetX * scale
   ctx.shadowOffsetY = shadow.offsetY * scale
+}
+
+function clearShadow(ctx: CanvasRenderingContext2D): void {
+  ctx.shadowColor = 'transparent'
+  ctx.shadowBlur = 0
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = 0
 }
 
 function drawBadge(
@@ -88,23 +113,20 @@ export function paintStoryflowIcon(
   const strokeWidth = Math.max(0.5, element.strokeWidth * layoutScale)
 
   ctx.save()
-  if (element.shadow.enabled) {
-    applyShadow(ctx, element.shadow, layoutScale)
-    ctx.globalAlpha *= element.shadow.opacity
-  }
 
   drawBadge(ctx, boxW, boxH, element.badgeShape, element.badgeFill, element.badgePadding * layoutScale)
-
-  ctx.shadowColor = 'transparent'
-  ctx.shadowBlur = 0
-  ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = 0
 
   const pad = Math.min(boxW, boxH) * 0.12
   const size = Math.min(boxW, boxH) - pad * 2
   const scale = size / ICON_VIEW
   ctx.translate(pad, pad)
   ctx.scale(scale, scale)
+
+  if (element.shadow.enabled) {
+    applyShadow(ctx, element.shadow, layoutScale)
+    strokePaths(ctx, def.paths, reveal, element.strokeWidth, element.color)
+    clearShadow(ctx)
+  }
 
   strokePaths(ctx, def.paths, reveal, element.strokeWidth, element.color)
   ctx.restore()

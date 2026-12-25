@@ -14,7 +14,7 @@ import {
   Video,
 } from '@/lib/riboIcons'
 import type { Component } from 'vue'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
 import { useI18n } from '../../../i18n'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
@@ -40,6 +40,7 @@ const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 
 const LANE_HEIGHT_CLASS = 'h-8'
 const LANE_HEIGHT_PX = 32
+const TIMELINE_TRACKS_BOTTOM_PAD_PX = 12
 
 type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart'
 
@@ -88,6 +89,7 @@ function packClipsIntoLanes(clips: TimelineElementClip[]): TimelineElementClip[]
 
 const timelineScrollRef = ref<HTMLElement | null>(null)
 const leftRailRef = ref<HTMLElement | null>(null)
+const soundFxLaneRef = ref<HTMLElement | null>(null)
 const draggingPlayhead = ref(false)
 let syncingVerticalScroll = false
 
@@ -707,6 +709,28 @@ function onLeftRailScroll(): void {
   syncingVerticalScroll = false
 }
 
+function scrollSoundFxLaneIntoView(): void {
+  const lane = soundFxLaneRef.value
+  const scrollEl = timelineScrollRef.value
+  if (!lane || !scrollEl) return
+  const laneBottom = lane.offsetTop + lane.offsetHeight
+  const visibleBottom = scrollEl.scrollTop + scrollEl.clientHeight
+  if (laneBottom > visibleBottom - 4) {
+    syncingVerticalScroll = true
+    const nextTop = Math.max(0, laneBottom - scrollEl.clientHeight + TIMELINE_TRACKS_BOTTOM_PAD_PX)
+    scrollEl.scrollTop = nextTop
+    if (leftRailRef.value) leftRailRef.value.scrollTop = nextTop
+    syncingVerticalScroll = false
+  }
+}
+
+watch(
+  () => soundFxClips.value.length,
+  (next, prev) => {
+    if (next > prev) void nextTick(() => scrollSoundFxLaneIntoView())
+  },
+)
+
 const elementContextMenu = ref({
   open: false,
   x: 0,
@@ -900,6 +924,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
         >
           <AudioWaveform class="size-4" aria-hidden="true" />
         </div>
+        <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_PAD_PX}px` }" aria-hidden="true" />
       </div>
 
       <div
@@ -1042,7 +1067,11 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 {{ t('storyflow.timeline.noMusic') }}
               </div>
             </div>
-            <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
+            <div
+              ref="soundFxLaneRef"
+              class="relative border-b border-line/40 bg-zinc-900/20"
+              :class="LANE_HEIGHT_CLASS"
+            >
               <template v-if="soundFxClips.length">
                 <StoryflowTimelineSoundFxClip
                   v-for="row in soundFxClips"
@@ -1062,6 +1091,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 {{ t('storyflow.timeline.noSoundFx') }}
               </div>
             </div>
+            <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_PAD_PX}px` }" aria-hidden="true" />
           </div>
 
           <Button
