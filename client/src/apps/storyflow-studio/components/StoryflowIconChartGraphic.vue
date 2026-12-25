@@ -2,6 +2,9 @@
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import type { StoryflowChartElement, StoryflowIconElement } from '@shared/storyflowProject'
 import { onMounted, ref, watch } from 'vue'
+import { storyflowIconNeedsRasterPaint } from '@shared/storyflowIconSvg'
+import { storyflowBuiltinIconSvg } from '../lib/storyflowBuiltinIcons'
+import { ensureStoryflowIconRaster } from '../lib/storyflowIconRasterCache'
 import { paintStoryflowChart, paintStoryflowIcon } from '../lib/storyflowVisualPaint'
 
 const props = defineProps<{
@@ -48,10 +51,22 @@ function paint(): void {
   }
 }
 
-onMounted(() => paint())
+async function warmIconRaster(): Promise<void> {
+  if (!props.icon) return
+  const raw = storyflowBuiltinIconSvg(props.icon.iconId)
+  if (!raw || !storyflowIconNeedsRasterPaint(raw)) return
+  await ensureStoryflowIconRaster(props.icon.iconId, props.icon.color, props.icon.strokeWidth)
+  paint()
+}
+
+onMounted(() => {
+  void warmIconRaster().then(() => paint())
+})
 watch(
   () => [props.icon, props.chart, props.sceneLocalTimeSec, props.previewActive, props.hoverState, props.layoutScale],
-  () => paint(),
+  () => {
+    void warmIconRaster().then(() => paint())
+  },
   { deep: true },
 )
 </script>

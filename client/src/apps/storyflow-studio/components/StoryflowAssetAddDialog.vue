@@ -20,6 +20,7 @@ import {
   type StoryflowSoundFxCatalogItem,
 } from '../lib/storyflowCatalogApi'
 import { STORYFLOW_SHAPE_KIND_ICONS } from '../lib/storyflowShapeKindIcons'
+import StoryflowBuiltinIconThumb from './StoryflowBuiltinIconThumb.vue'
 import { useStoryflowStore } from '../stores/storyflow'
 
 export type { StoryflowAssetAddMode } from '../lib/storyflowAssetTypes'
@@ -277,9 +278,7 @@ onMounted(() => {
             class="h-auto min-h-0 flex flex-col items-center gap-1 py-2 text-center text-xs"
             @click="onPickIcon(icon.id)"
           >
-            <svg viewBox="0 0 24 24" class="size-8 stroke-current fill-none" stroke-width="2" aria-hidden="true">
-              <path v-for="(d, index) in icon.paths" :key="index" :d="d" />
-            </svg>
+            <StoryflowBuiltinIconThumb :icon-id="icon.id" class="size-8" />
             <span class="truncate leading-tight">{{ t(icon.labelKey) }}</span>
           </Button>
         </div>
