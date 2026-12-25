@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
         <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
           <StoryflowEditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
         </div>
-        <StoryflowTimeline />
+        <StoryflowTimeline class="min-h-0 shrink-0" />
       </div>
 
       <aside

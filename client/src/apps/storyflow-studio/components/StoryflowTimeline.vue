@@ -40,7 +40,8 @@ const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 
 const LANE_HEIGHT_CLASS = 'h-8'
 const LANE_HEIGHT_PX = 32
-const TIMELINE_TRACKS_BOTTOM_PAD_PX = 12
+/** Space below the last lane; includes reserve for the horizontal scrollbar on the tracks pane. */
+const TIMELINE_TRACKS_BOTTOM_SPACER_PX = 28
 
 type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart'
 
@@ -87,7 +88,8 @@ function packClipsIntoLanes(clips: TimelineElementClip[]): TimelineElementClip[]
   return lanes
 }
 
-const timelineScrollRef = ref<HTMLElement | null>(null)
+const timelineVerticalScrollRef = ref<HTMLElement | null>(null)
+const timelineHorizontalScrollRef = ref<HTMLElement | null>(null)
 const leftRailRef = ref<HTMLElement | null>(null)
 const soundFxLaneRef = ref<HTMLElement | null>(null)
 const draggingPlayhead = ref(false)
@@ -235,7 +237,7 @@ function sceneBlockStyle(sceneId: string): Record<string, string> {
 }
 
 function timelineContentXFromClient(clientX: number): number | null {
-  const scrollEl = timelineScrollRef.value
+  const scrollEl = timelineHorizontalScrollRef.value
   if (!scrollEl) return null
   const rect = scrollEl.getBoundingClientRect()
   return clientX - rect.left + scrollEl.scrollLeft
@@ -263,7 +265,7 @@ function wheelScrollDelta(event: WheelEvent): number {
 
 function onTimelineWheel(event: WheelEvent): void {
   if (event.target instanceof Element && event.target.closest('[data-timeline-ruler]')) return
-  const scrollEl = timelineScrollRef.value
+  const scrollEl = timelineHorizontalScrollRef.value
   if (!scrollEl) return
   const delta = wheelScrollDelta(event)
   if (delta === 0) return
@@ -275,7 +277,7 @@ function onTimelineWheel(event: WheelEvent): void {
 
 function onRulerWheel(event: WheelEvent): void {
   event.stopPropagation()
-  const scrollEl = timelineScrollRef.value
+  const scrollEl = timelineHorizontalScrollRef.value
   if (!scrollEl || durationSec.value <= 0) return
   const content = scrollEl.querySelector('[data-timeline-content]') as HTMLElement | null
   if (!content) return
@@ -696,38 +698,64 @@ function onWindowPointerUp(): void {
 }
 
 function onTimelineScroll(): void {
-  if (syncingVerticalScroll || !leftRailRef.value || !timelineScrollRef.value) return
+  if (syncingVerticalScroll || !leftRailRef.value || !timelineVerticalScrollRef.value) return
   syncingVerticalScroll = true
-  leftRailRef.value.scrollTop = timelineScrollRef.value.scrollTop
+  leftRailRef.value.scrollTop = timelineVerticalScrollRef.value.scrollTop
   syncingVerticalScroll = false
 }
 
 function onLeftRailScroll(): void {
-  if (syncingVerticalScroll || !leftRailRef.value || !timelineScrollRef.value) return
+  if (syncingVerticalScroll || !leftRailRef.value || !timelineVerticalScrollRef.value) return
   syncingVerticalScroll = true
-  timelineScrollRef.value.scrollTop = leftRailRef.value.scrollTop
+  timelineVerticalScrollRef.value.scrollTop = leftRailRef.value.scrollTop
+  syncingVerticalScroll = false
+}
+
+function laneBottomInVerticalContent(lane: HTMLElement, content: HTMLElement): number {
+  const contentTop = content.getBoundingClientRect().top
+  return lane.getBoundingClientRect().bottom - contentTop
+}
+
+function setTimelineVerticalScrollTop(nextTop: number): void {
+  const scrollEl = timelineVerticalScrollRef.value
+  if (!scrollEl) return
+  const maxTop = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight)
+  const clamped = Math.min(maxTop, Math.max(0, nextTop))
+  syncingVerticalScroll = true
+  scrollEl.scrollTop = clamped
+  if (leftRailRef.value) leftRailRef.value.scrollTop = clamped
   syncingVerticalScroll = false
 }
 
 function scrollSoundFxLaneIntoView(): void {
   const lane = soundFxLaneRef.value
-  const scrollEl = timelineScrollRef.value
-  if (!lane || !scrollEl) return
-  const laneBottom = lane.offsetTop + lane.offsetHeight
-  const visibleBottom = scrollEl.scrollTop + scrollEl.clientHeight
-  if (laneBottom > visibleBottom - 4) {
-    syncingVerticalScroll = true
-    const nextTop = Math.max(0, laneBottom - scrollEl.clientHeight + TIMELINE_TRACKS_BOTTOM_PAD_PX)
-    scrollEl.scrollTop = nextTop
-    if (leftRailRef.value) leftRailRef.value.scrollTop = nextTop
-    syncingVerticalScroll = false
+  const vScroll = timelineVerticalScrollRef.value
+  const content = timelineHorizontalScrollRef.value?.querySelector(
+    '[data-timeline-content]',
+  ) as HTMLElement | null
+  if (!lane || !vScroll || !content) return
+  const laneBottom = laneBottomInVerticalContent(lane, content)
+  const visibleBottom = vScroll.scrollTop + vScroll.clientHeight
+  if (laneBottom > visibleBottom - TIMELINE_TRACKS_BOTTOM_SPACER_PX) {
+    setTimelineVerticalScrollTop(laneBottom - vScroll.clientHeight + TIMELINE_TRACKS_BOTTOM_SPACER_PX)
   }
+}
+
+function scrollTimelineTracksToBottom(): void {
+  const vScroll = timelineVerticalScrollRef.value
+  if (!vScroll) return
+  setTimelineVerticalScrollTop(vScroll.scrollHeight - vScroll.clientHeight)
 }
 
 watch(
   () => soundFxClips.value.length,
   (next, prev) => {
-    if (next > prev) void nextTick(() => scrollSoundFxLaneIntoView())
+    if (next > prev) {
+      void nextTick(() => {
+        scrollSoundFxLaneIntoView()
+        scrollTimelineTracksToBottom()
+      })
+    }
   },
 )
 
@@ -875,7 +903,9 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated">
+  <div
+    class="flex h-[clamp(200px,26vh,260px)] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated"
+  >
     <div class="shrink-0 border-b border-line px-4 py-2">
       <StoryflowPreviewControls />
     </div>
@@ -924,20 +954,20 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
         >
           <AudioWaveform class="size-4" aria-hidden="true" />
         </div>
-        <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_PAD_PX}px` }" aria-hidden="true" />
+        <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_SPACER_PX}px` }" aria-hidden="true" />
       </div>
 
       <div
-        ref="timelineScrollRef"
-        class="relative min-w-0 flex-1 overflow-auto"
-        @wheel="onTimelineWheel"
+        ref="timelineVerticalScrollRef"
+        class="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
         @scroll="onTimelineScroll"
       >
-        <div
-          data-timeline-content
-          class="relative flex flex-col"
-          :style="{ width: `${timelineWidthPx}px`, minWidth: '100%' }"
-        >
+        <div ref="timelineHorizontalScrollRef" class="min-h-0 overflow-x-auto overflow-y-visible" @wheel="onTimelineWheel">
+          <div
+            data-timeline-content
+            class="relative flex flex-col"
+            :style="{ width: `${timelineWidthPx}px`, minWidth: '100%' }"
+          >
           <Button
             type="button"
             variant="ghost"
@@ -1071,6 +1101,7 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
               ref="soundFxLaneRef"
               class="relative border-b border-line/40 bg-zinc-900/20"
               :class="LANE_HEIGHT_CLASS"
+              :style="{ scrollMarginBottom: `${TIMELINE_TRACKS_BOTTOM_SPACER_PX}px` }"
             >
               <template v-if="soundFxClips.length">
                 <StoryflowTimelineSoundFxClip
@@ -1091,24 +1122,25 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 {{ t('storyflow.timeline.noSoundFx') }}
               </div>
             </div>
-            <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_PAD_PX}px` }" aria-hidden="true" />
+            <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_SPACER_PX}px` }" aria-hidden="true" />
           </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            class="absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 !bg-transparent p-0 touch-none !transition-none"
-            :class="draggingPlayhead ? 'bg-amber-400/10' : ''"
-            :style="{ left: `${playheadLeftPx}px` }"
-            :aria-label="t('storyflow.timeline.rulerSeek')"
-            @pointerdown="onPlayheadPointerDown"
-          >
-            <span class="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-amber-400" />
-            <span
-              class="pointer-events-none absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200 bg-amber-400 shadow"
-            />
-          </Button>
+          </div>
         </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          class="pointer-events-auto absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 !bg-transparent p-0 touch-none !transition-none"
+          :class="draggingPlayhead ? 'bg-amber-400/10' : ''"
+          :style="{ left: `${playheadLeftPx}px` }"
+          :aria-label="t('storyflow.timeline.rulerSeek')"
+          @pointerdown="onPlayheadPointerDown"
+        >
+          <span class="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-amber-400" />
+          <span
+            class="pointer-events-none absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200 bg-amber-400 shadow"
+          />
+        </Button>
       </div>
     </div>
 
