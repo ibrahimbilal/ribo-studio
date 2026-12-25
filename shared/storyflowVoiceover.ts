@@ -279,6 +279,7 @@ export function audioAssetIdsInDocument(doc: {
   scenes: { voiceovers?: StoryflowSceneVoiceover[] }[]
   continuousVoiceover?: StoryflowContinuousVoiceover | null
   backgroundMusic?: StoryflowBackgroundMusic | null
+  soundFxClips?: { source?: string; assetId?: string }[]
 }): string[] {
   const ids: string[] = []
   for (const vo of doc.narrationClips ?? []) {
@@ -293,6 +294,9 @@ export function audioAssetIdsInDocument(doc: {
   if (continuousId) ids.push(continuousId)
   const musicId = doc.backgroundMusic?.assetId
   if (musicId) ids.push(musicId)
+  for (const clip of doc.soundFxClips ?? []) {
+    if (clip.source !== 'catalog' && clip.assetId) ids.push(clip.assetId)
+  }
   return [...new Set(ids)]
 }
 

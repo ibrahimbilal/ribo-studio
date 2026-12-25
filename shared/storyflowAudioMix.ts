@@ -1,5 +1,10 @@
-import { storyflowTimelineAudioClips, type StoryflowTimelineAudioClip } from './storyflowAudioTimeline'
+import {
+  resolveStoryflowSoundFxGlobalStartSec,
+  storyflowTimelineAudioClips,
+  type StoryflowTimelineAudioClip,
+} from './storyflowAudioTimeline'
 import type { StoryflowDocument } from './storyflowProject'
+import { soundFxClipAudioKey, soundFxClipMixDurationSec } from './storyflowSoundFx'
 import { effectiveTrimDurationSec, type StoryflowBackgroundMusic } from './storyflowVoiceover'
 
 export interface StoryflowAudioMixInput {
@@ -16,6 +21,7 @@ export interface StoryflowAudioMixSegment {
   volume: number
   fadeInSec: number
   fadeOutSec: number
+  playbackRate: number
   label: string
 }
 
@@ -43,10 +49,31 @@ export function storyflowAudioMixSegments(
       volume: binding.volume,
       fadeInSec: fadeIn,
       fadeOutSec: fadeOut,
+      playbackRate: 1,
       label: clip.label,
     })
   }
-  return segments
+  for (const sfx of doc.soundFxClips ?? []) {
+    const assetKey = soundFxClipAudioKey(sfx)
+    if (!assetKey) continue
+    const filePath = input.assetPathById[assetKey]
+    if (!filePath) continue
+    const assetDur = input.assetDurationById[assetKey] ?? 0
+    const durationSec = soundFxClipMixDurationSec(sfx, assetDur)
+    if (durationSec <= 0) continue
+    segments.push({
+      path: filePath,
+      startSec: resolveStoryflowSoundFxGlobalStartSec(doc, sfx),
+      trimStartSec: sfx.trim.startSec,
+      durationSec,
+      volume: sfx.volume,
+      fadeInSec: sfx.fadeInSec,
+      fadeOutSec: sfx.fadeOutSec,
+      playbackRate: sfx.playbackRate,
+      label: sfx.label,
+    })
+  }
+  return segments.sort((a, b) => a.startSec - b.startSec)
 }
 
 export function clipStartsInside(clip: StoryflowTimelineAudioClip, t: number): boolean {

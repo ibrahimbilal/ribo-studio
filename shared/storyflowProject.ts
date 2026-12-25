@@ -25,6 +25,71 @@ import {
   parseSceneTransition,
   type StoryflowSceneTransition,
 } from './storyflowTransition'
+import {
+  catalogMediaAssetIdsFromElement,
+  parseExtendedStoryflowElement,
+  type StoryflowExtendedElement,
+} from './storyflowElements'
+import {
+  parseStoryflowSoundFxClips,
+  type StoryflowSoundFxClip,
+} from './storyflowSoundFx'
+
+export type {
+  StoryflowChartDatum,
+  StoryflowChartElement,
+  StoryflowChartKind,
+  StoryflowCharacterElement,
+  StoryflowCharacterPose,
+  StoryflowEffectElement,
+  StoryflowEffectKind,
+  StoryflowIconBadgeShape,
+  StoryflowIconElement,
+  StoryflowObjectElement,
+} from './storyflowElements'
+export {
+  createStoryflowCharacterElement,
+  createStoryflowChartElement,
+  createStoryflowEffectElement,
+  createStoryflowIconElement,
+  createStoryflowObjectElement,
+  defaultCharacterElementSettings,
+  defaultChartElementSettings,
+  defaultEffectElementSettings,
+  defaultIconElementSettings,
+  defaultObjectElementSettings,
+  STORYFLOW_CHART_KINDS,
+  STORYFLOW_CHARACTER_POSES,
+  STORYFLOW_EFFECT_KINDS,
+  STORYFLOW_ICON_BADGE_SHAPES,
+} from './storyflowElements'
+export type { StoryflowSoundFxClip, StoryflowSoundFxLinkedTrigger, StoryflowSoundFxSource } from './storyflowSoundFx'
+export {
+  defaultStoryflowSoundFxClip,
+  parseStoryflowSoundFxClip,
+  soundFxAssetIdsInDocument,
+  soundFxClipAudioKey,
+  soundFxClipMixDurationSec,
+  STORYFLOW_MAX_SOUND_FX_CLIPS,
+} from './storyflowSoundFx'
+export type {
+  StoryflowCatalogKind,
+  StoryflowPhotyCharacterCatalogItem,
+  StoryflowPhotyCharacterDefinition,
+  StoryflowPhotyCharactersManifest,
+  StoryflowPhotyObjectCatalogItem,
+  StoryflowPhotyObjectsManifest,
+  StoryflowSoundFxKitManifest,
+  StoryflowSoundFxKitItem,
+} from './storyflowCatalog'
+export { storyflowCatalogItemFilePath, storyflowSoundFxCatalogAssetKey } from './storyflowCatalog'
+export { resolveStoryflowSoundFxGlobalStartSec } from './storyflowAudioTimeline'
+export {
+  parseStoryflowCharactersManifest,
+  parseStoryflowObjectsManifest,
+  parseStoryflowSoundFxKitManifest,
+  parseStoryflowVisualPackManifest,
+} from './storyflowCatalogParse'
 
 export type {
   StoryflowBackgroundMusic,
@@ -199,7 +264,16 @@ export type StoryflowShapeKind = (typeof STORYFLOW_SHAPE_KINDS)[number]
 export function isStoryflowShapeKind(value: unknown): value is StoryflowShapeKind {
   return typeof value === 'string' && (STORYFLOW_SHAPE_KINDS as readonly string[]).includes(value)
 }
-export type StoryflowElementKind = 'image' | 'video' | 'text' | 'shape'
+export type StoryflowElementKind =
+  | 'image'
+  | 'video'
+  | 'text'
+  | 'shape'
+  | 'icon'
+  | 'chart'
+  | 'effect'
+  | 'character'
+  | 'object'
 
 export interface StoryflowElementBase {
   id: string
@@ -249,7 +323,12 @@ export interface StoryflowShapeElement extends StoryflowElementBase {
   strokeWidth: number
 }
 
-export type StoryflowElement = StoryflowImageElement | StoryflowVideoElement | StoryflowTextElement | StoryflowShapeElement
+export type StoryflowElement =
+  | StoryflowImageElement
+  | StoryflowVideoElement
+  | StoryflowTextElement
+  | StoryflowShapeElement
+  | StoryflowExtendedElement
 
 export interface StoryflowScene {
   id: string
@@ -285,6 +364,8 @@ export interface StoryflowDocument {
   backgroundAssetIds?: string[]
   /** Narration clips placed on the project timeline (not tied to a single scene). */
   narrationClips?: StoryflowNarrationClip[]
+  /** Timeline sound-effect clips (catalog or uploaded audio). */
+  soundFxClips?: StoryflowSoundFxClip[]
 }
 
 function newId(): string {
@@ -406,6 +487,15 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       strokeWidth: Math.min(48, Math.max(0, Math.round(numberOr(data.strokeWidth, 2)))),
     }
   }
+  if (
+    kind === 'icon' ||
+    kind === 'chart' ||
+    kind === 'effect' ||
+    kind === 'character' ||
+    kind === 'object'
+  ) {
+    return parseExtendedStoryflowElement(kind, data, base)
+  }
   return null
 }
 
@@ -472,6 +562,7 @@ export function createStoryflowDocument(name = DEFAULT_STORYFLOW_PROJECT_NAME): 
     },
     updatedAt: now,
     narrationClips: [],
+    soundFxClips: [],
   }
 }
 
@@ -534,6 +625,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     scenes,
     parseNarrationClipsList(data.narrationClips),
   )
+  const soundFxClips = parseStoryflowSoundFxClips(data.soundFxClips)
   const document: StoryflowDocument = {
     version: STORYFLOW_DOCUMENT_VERSION,
     id: data.id.trim(),
@@ -552,6 +644,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     ...(backgroundMusic ? { backgroundMusic } : {}),
     ...(backgroundAssetIds.length > 0 ? { backgroundAssetIds } : {}),
     narrationClips,
+    ...(soundFxClips.length > 0 ? { soundFxClips } : {}),
   }
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
@@ -573,6 +666,8 @@ function parseIdList(raw: unknown): string[] {
 export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
   if (!document.narrationClips) document.narrationClips = []
   document.narrationClips = narrationClipsSorted(document.narrationClips)
+  if (!document.soundFxClips) document.soundFxClips = []
+  document.soundFxClips = parseStoryflowSoundFxClips(document.soundFxClips)
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
     if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
@@ -597,6 +692,9 @@ export function assetIdsInDocument(doc: StoryflowDocument): string[] {
     if (scene.backgroundAssetId) ids.push(scene.backgroundAssetId)
     for (const el of scene.elements) {
       if ((el.kind === 'image' || el.kind === 'video') && el.assetId) ids.push(el.assetId)
+      if (el.kind === 'character' || el.kind === 'object') {
+        ids.push(...catalogMediaAssetIdsFromElement(el))
+      }
     }
   }
   return [...new Set(ids)]
