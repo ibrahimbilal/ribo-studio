@@ -6,9 +6,11 @@ import { storyflowTotalDurationSec } from '../../shared/storyflowTimeline'
 import type { StoryflowDocument } from '../../shared/storyflowProject'
 import { parseStoryflowDocument } from '../../shared/storyflowProject'
 import { selectEncoder, type EncoderId } from './encoders'
-import { ffmpegGlobalThreads, x264Params, x264Threads } from './ffmpegThreading'
+import { ffmpegGlobalThreads } from './ffmpegThreading'
 import { RenderCancelled, n, spawnFfmpeg, verifyVideoOutput, type FfmpegStats } from './ffmpegUtil'
 import { jobsDir, outputsDir } from './storage'
+import { storyflowAudioMixGraph } from './storyflowExportAudio'
+import { storyflowEncodeTier, storyflowVideoEncodeArgs, type StoryflowChosenEncoder } from './storyflowExportVideo'
 
 export interface StoryflowRenderRequest {
   document: StoryflowDocument
@@ -36,6 +38,36 @@ export function parseStoryflowRenderDocument(raw: unknown): StoryflowDocument | 
   return parseStoryflowDocument(raw)
 }
 
+async function encodeSilentVideo(
+  job: StoryflowRenderRequest & { id: string },
+  encoder: StoryflowChosenEncoder,
+  silentVideo: string,
+  duration: number,
+  hooks: StoryflowRenderHooks,
+): Promise<void> {
+  const encode = resolveStoryflowEncodeSettings(job.quality)
+  const videoPattern = path.join(job.framesDir, 'frame_%06d.jpg')
+  const globalThreads = ffmpegGlobalThreads()
+  const videoArgs = [
+    '-threads',
+    String(globalThreads),
+    '-y',
+    '-framerate',
+    n(job.fps),
+    '-i',
+    videoPattern,
+    '-frames:v',
+    n(job.frameCount),
+    ...storyflowVideoEncodeArgs(encoder, encode),
+    '-pix_fmt',
+    encode.pixelFormat,
+    '-movflags',
+    '+faststart',
+    silentVideo,
+  ]
+  await spawnFfmpeg(videoArgs, duration, hooks)
+}
+
 export async function renderStoryflow(
   job: StoryflowRenderRequest & { id: string; downloadName: string },
   hooks: StoryflowRenderHooks,
@@ -49,10 +81,13 @@ export async function renderStoryflow(
   const workDir = path.join(jobsDir, job.id, 'storyflow-work')
   await mkdir(workDir, { recursive: true })
 
-  const encoder = await selectEncoder({
+  let encoder = await selectEncoder({
     choice: 'auto',
     width: job.width,
     height: job.height,
+    still: false,
+    workload: 'motion_30fps',
+    tier: storyflowEncodeTier(job.quality),
   })
   hooks.onEncode?.({ encoder: encoder.label, hardware: encoder.hardware, encoderId: encoder.id })
 
@@ -61,74 +96,41 @@ export async function renderStoryflow(
     assetDurationById: job.audioDurations,
   })
 
-  const videoPattern = path.join(job.framesDir, 'frame_%06d.jpg')
   const silentVideo = path.join(workDir, 'silent.mp4')
-  const threads = x264Threads()
-
   const globalThreads = ffmpegGlobalThreads()
-  const videoArgs = [
-    '-threads',
-    String(globalThreads),
-    '-y',
-    '-framerate',
-    n(job.fps),
-    '-i',
-    videoPattern,
-    '-frames:v',
-    n(job.frameCount),
-    '-c:v',
-    'libx264',
-    '-preset',
-    encode.preset,
-    '-crf',
-    String(encode.crf),
-    '-profile:v',
-    encode.profile,
-    '-threads',
-    String(threads),
-    '-x264-params',
-    x264Params(threads),
-    '-pix_fmt',
-    encode.pixelFormat,
-    '-movflags',
-    '+faststart',
-    silentVideo,
-  ]
 
   hooks.onStatus('rendering', 'Encoding video frames.')
   hooks.onProgress(0.1, 'Encoding video')
 
-  await spawnFfmpeg(videoArgs, duration, hooks)
+  let warning: string | null = null
+  try {
+    await encodeSilentVideo(job, encoder, silentVideo, duration, hooks)
+  } catch (error) {
+    if (encoder.id === 'libx264' || hooks.cancelled() || error instanceof RenderCancelled) throw error
+    const detail = error instanceof Error ? error.message : 'The hardware encoder failed.'
+    const failedLabel = encoder.label
+    encoder = await selectEncoder({
+      choice: 'cpu',
+      width: job.width,
+      height: job.height,
+      still: false,
+      workload: 'motion_30fps',
+      tier: storyflowEncodeTier(job.quality),
+    })
+    hooks.onEncode?.({ encoder: encoder.label, hardware: false, encoderId: encoder.id })
+    warning = `${failedLabel} failed (${detail}). Used CPU encoding instead.`
+    await encodeSilentVideo(job, encoder, silentVideo, duration, hooks)
+  }
 
   if (hooks.cancelled()) throw new RenderCancelled()
 
   if (audioSegments.length > 0) {
     hooks.onProgress(0.7, 'Mixing audio')
-    const filterParts: string[] = []
+    const filter = storyflowAudioMixGraph(audioSegments)
     const inputs = ['-i', silentVideo]
-    const mixLabels: string[] = []
-    let inputIndex = 1
-    for (const segment of audioSegments) {
+    audioSegments.forEach((segment) => {
       inputs.push('-i', segment.path)
-      const label = `a${inputIndex}`
-      const fadeIn = segment.fadeInSec > 0 ? `,afade=t=in:st=0:d=${segment.fadeInSec}` : ''
-      const fadeOut =
-        segment.fadeOutSec > 0
-          ? `,afade=t=out:st=${Math.max(0, segment.durationSec - segment.fadeOutSec)}:d=${segment.fadeOutSec}`
-          : ''
-      filterParts.push(
-        `[${inputIndex}:a]atrim=0:${segment.durationSec},asetpts=PTS-STARTPTS,volume=${segment.volume}${fadeIn}${fadeOut}[${label}]`,
-      )
-      filterParts.push(
-        `[${label}]adelay=${Math.round(segment.startSec * 1000)}|${Math.round(segment.startSec * 1000)}[${label}d]`,
-      )
-      mixLabels.push(`[${label}d]`)
-      inputIndex += 1
-    }
-    const filter =
-      mixLabels.length === 1
-        ? `${filterParts.join(';')};${mixLabels[0]}apad[aout]`
-        : `${filterParts.join(';')};${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=longest:dropout_transition=0[aout]`
+    })
 
     await spawnFfmpeg(
       [
@@ -178,6 +180,6 @@ export async function renderStoryflow(
     outputPath: verified.outputPath,
     bytes: verified.bytes,
     duration: verified.duration,
-    warning: null,
+    warning,
   }
 }

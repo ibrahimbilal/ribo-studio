@@ -39,4 +39,13 @@ describe('storyflow scene transitions', () => {
     assert.equal(atEnd!.primarySceneId, scenes[0]!.id)
     assert.equal(atEnd!.blendMix, 1)
   })
+
+  it('plays the incoming scene at 1x during crossfade', () => {
+    const scenes = [sceneWithTransition('A', 5), sceneWithTransition('B', 20, 'cut')]
+    const segments = storyflowSceneSegments(scenes)
+    const midFade = sceneTransitionAt(4.75, segments, scenes)
+    assert.ok(midFade)
+    assert.equal(midFade!.blendMix, 0.5)
+    assert.equal(midFade!.blendLocalTimeSec, 0.25)
+  })
 })

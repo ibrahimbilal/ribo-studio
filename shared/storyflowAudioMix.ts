@@ -10,6 +10,8 @@ export interface StoryflowAudioMixInput {
 export interface StoryflowAudioMixSegment {
   path: string
   startSec: number
+  /** Seconds to skip at the start of the source file (trim start). */
+  trimStartSec: number
   durationSec: number
   volume: number
   fadeInSec: number
@@ -36,6 +38,7 @@ export function storyflowAudioMixSegments(
     segments.push({
       path,
       startSec: clip.globalStartSec,
+      trimStartSec: binding.trim.startSec,
       durationSec: Math.min(trimDur, clip.globalEndSec - clip.globalStartSec),
       volume: binding.volume,
       fadeInSec: fadeIn,
