@@ -1,4 +1,4 @@
-import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
+import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
 import { drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
 import {
@@ -12,6 +12,21 @@ import {
 } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
+import type {
+  StoryflowCharacterElement,
+  StoryflowEffectElement,
+  StoryflowObjectElement,
+} from '@shared/storyflowElements'
+import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
+import {
+  loadCatalogVisualImage,
+  paintStoryflowCharacterObject,
+  resolveCharacterCatalogItem,
+  resolveObjectCatalogItem,
+} from './storyflowCatalogVisual'
+import { fetchStoryflowCatalog } from './storyflowCatalogApi'
+import { paintStoryflowEffect } from './storyflowEffectPaint'
+import { paintStoryflowChart, paintStoryflowIcon } from './storyflowVisualPaint'
 
 let sceneScratchCanvas: HTMLCanvasElement | null = null
 
@@ -46,6 +61,8 @@ function paintSceneLayer(
 export interface StoryflowExportMedia {
   images: Map<string, HTMLImageElement>
   videos: Map<string, HTMLVideoElement>
+  /** Resolved paint sources for character/object elements (keyed by element id). */
+  catalogElementImages: Map<string, HTMLImageElement>
 }
 
 export interface StoryflowExportAssetMeta {
@@ -95,7 +112,54 @@ export async function preloadStoryflowExportMedia(
       }
     }),
   )
-  return { images, videos }
+  return { images, videos, catalogElementImages: new Map() }
+}
+
+async function catalogItemsForKind(
+  kind: 'characters' | 'objects',
+  cache: Map<'characters' | 'objects', StoryflowCatalogVisualListItem[]>,
+): Promise<StoryflowCatalogVisualListItem[]> {
+  if (cache.has(kind)) return cache.get(kind)!
+  const payload = await fetchStoryflowCatalog(kind)
+  const items = payload.kind === kind ? payload.items : []
+  cache.set(kind, items)
+  return items
+}
+
+export async function preloadStoryflowCatalogElementMedia(
+  doc: StoryflowDocument,
+  media: StoryflowExportMedia,
+): Promise<void> {
+  const catalogCache = new Map<'characters' | 'objects', StoryflowCatalogVisualListItem[]>()
+  const tasks: Promise<void>[] = []
+  for (const scene of doc.scenes) {
+    for (const element of scene.elements) {
+      if (element.kind !== 'character' && element.kind !== 'object') continue
+      if (element.assetId) {
+        const image = media.images.get(element.assetId)
+        if (image) media.catalogElementImages.set(element.id, image)
+        continue
+      }
+      tasks.push(
+        (async () => {
+          const kind = element.kind === 'character' ? 'characters' : 'objects'
+          const items = await catalogItemsForKind(kind, catalogCache)
+          const item =
+            element.kind === 'character'
+              ? resolveCharacterCatalogItem(items, element)
+              : resolveObjectCatalogItem(items, element.catalogId)
+          if (!item) return
+          const visual = await loadCatalogVisualImage(
+            element.kind,
+            element as StoryflowCharacterElement | StoryflowObjectElement,
+            item,
+          )
+          if (visual) media.catalogElementImages.set(element.id, visual)
+        })(),
+      )
+    }
+  }
+  await Promise.all(tasks)
 }
 
 function videoPlaybackSec(localTimeSec: number, element: StoryflowVideoElement): number {
@@ -240,7 +304,7 @@ function drawScene(
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
     const paint = exportElementPaint(state, element.opacity)
     if (paint.opacity <= 0.0001) continue
-    drawElement(ctx, element, paint, layoutScale, media)
+    drawElement(ctx, element, paint, layoutScale, media, state, localTimeSec)
   }
 }
 
@@ -250,6 +314,8 @@ function drawElement(
   paint: { opacity: number; translateX: number; translateY: number; scale: number },
   layoutScale: number,
   media: StoryflowExportMedia,
+  visualState: ElementVisualState,
+  localTimeSec: number,
 ): void {
   const width = element.width * layoutScale
   const height = element.height * layoutScale
@@ -274,8 +340,27 @@ function drawElement(
     if (video) drawImageContained(ctx, video, 0, 0, width, height)
   } else if (element.kind === 'text') {
     drawTextElement(ctx, element, width, height, layoutScale)
-  } else {
+  } else if (element.kind === 'shape') {
     drawShapeElement(ctx, element, width, height, layoutScale)
+  } else if (element.kind === 'icon') {
+    paintStoryflowIcon(ctx, element, width, height, layoutScale, visualState)
+  } else if (element.kind === 'chart') {
+    paintStoryflowChart(ctx, element, width, height, layoutScale, visualState)
+  } else if (element.kind === 'effect') {
+    paintStoryflowEffect(ctx, element as StoryflowEffectElement, width, height, localTimeSec)
+  } else if (element.kind === 'character' || element.kind === 'object') {
+    const image = media.catalogElementImages.get(element.id)
+    if (image) {
+      paintStoryflowCharacterObject(
+        ctx,
+        element.kind,
+        element as StoryflowCharacterElement | StoryflowObjectElement,
+        image,
+        width,
+        height,
+        layoutScale,
+      )
+    }
   }
 
   ctx.restore()

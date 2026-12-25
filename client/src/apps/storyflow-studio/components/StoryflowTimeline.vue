@@ -1,12 +1,27 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
 import { Button } from '@/components/shadcn/button'
-import { Clapperboard, Image as ImageIcon, Mic, Music2, ShapeCollection, Type, Video } from '@/lib/riboIcons'
+import {
+  AudioWaveform,
+  ChartAnalysis,
+  Clapperboard,
+  Crown03,
+  Image as ImageIcon,
+  Mic,
+  Music2,
+  ShapeCollection,
+  Sparkles,
+  Stone,
+  Type,
+  Users,
+  Video,
+} from '@/lib/riboIcons'
 import type { Component } from 'vue'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
 import { useI18n } from '../../../i18n'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
+import { storyflowEffectPaintKind } from '../lib/storyflowEffectKinds'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowPreviewControls from './StoryflowPreviewControls.vue'
@@ -20,6 +35,8 @@ import StoryflowTimelineClip, {
 } from './StoryflowTimelineClip.vue'
 import StoryflowTimelineAudioClip from './StoryflowTimelineAudioClip.vue'
 import StoryflowTimelineAudioContextMenu from './StoryflowTimelineAudioContextMenu.vue'
+import StoryflowTimelineSoundFxClip from './StoryflowTimelineSoundFxClip.vue'
+import StoryflowTimelineSoundFxContextMenu from './StoryflowTimelineSoundFxContextMenu.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -27,10 +44,22 @@ const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 
 const LANE_HEIGHT_CLASS = 'h-8'
 const LANE_HEIGHT_PX = 32
+/** Space below the last lane; includes reserve for the horizontal scrollbar on the tracks pane. */
+const TIMELINE_TRACKS_BOTTOM_SPACER_PX = 28
 
-type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape'
+type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart' | 'effect' | 'character' | 'object'
 
-const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = ['text', 'image', 'video', 'shape']
+const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = [
+  'text',
+  'image',
+  'video',
+  'shape',
+  'icon',
+  'chart',
+  'effect',
+  'character',
+  'object',
+]
 
 interface ElementKindGroup {
   id: ElementKindGroupId
@@ -73,8 +102,10 @@ function packClipsIntoLanes(clips: TimelineElementClip[]): TimelineElementClip[]
   return lanes
 }
 
-const timelineScrollRef = ref<HTMLElement | null>(null)
+const timelineVerticalScrollRef = ref<HTMLElement | null>(null)
+const timelineHorizontalScrollRef = ref<HTMLElement | null>(null)
 const leftRailRef = ref<HTMLElement | null>(null)
+const soundFxLaneRef = ref<HTMLElement | null>(null)
 const draggingPlayhead = ref(false)
 let syncingVerticalScroll = false
 
@@ -151,6 +182,8 @@ const voiceoverClips = computed(() =>
 
 const musicClips = computed(() => store.timelineAudioClips.filter((clip) => clip.kind === 'background'))
 
+const soundFxClips = computed(() => store.soundFxTimelineClips)
+
 const SNAP_THRESHOLD_SEC = 0.12
 
 function snapTime(sec: number, ignoreSceneId?: string): number {
@@ -192,6 +225,11 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     group('image', ImageIcon, 'storyflow.timeline.track.images', 'storyflow.timeline.noImages', 'image'),
     group('video', Video, 'storyflow.timeline.track.videos', 'storyflow.timeline.noVideos', 'video'),
     group('shape', ShapeCollection, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
+    group('icon', Crown03, 'storyflow.timeline.track.icons', 'storyflow.timeline.noIcons', 'icon'),
+    group('chart', ChartAnalysis, 'storyflow.timeline.track.charts', 'storyflow.timeline.noCharts', 'chart'),
+    group('effect', Sparkles, 'storyflow.timeline.track.effects', 'storyflow.timeline.noEffects', 'effect'),
+    group('character', Users, 'storyflow.timeline.track.characters', 'storyflow.timeline.noCharacters', 'character'),
+    group('object', Stone, 'storyflow.timeline.track.objects', 'storyflow.timeline.noObjects', 'object'),
   ]
   return [...groups].sort((a, b) => {
     const aEmpty = a.clips.length === 0
@@ -216,7 +254,7 @@ function sceneBlockStyle(sceneId: string): Record<string, string> {
 }
 
 function timelineContentXFromClient(clientX: number): number | null {
-  const scrollEl = timelineScrollRef.value
+  const scrollEl = timelineHorizontalScrollRef.value
   if (!scrollEl) return null
   const rect = scrollEl.getBoundingClientRect()
   return clientX - rect.left + scrollEl.scrollLeft
@@ -244,7 +282,7 @@ function wheelScrollDelta(event: WheelEvent): number {
 
 function onTimelineWheel(event: WheelEvent): void {
   if (event.target instanceof Element && event.target.closest('[data-timeline-ruler]')) return
-  const scrollEl = timelineScrollRef.value
+  const scrollEl = timelineHorizontalScrollRef.value
   if (!scrollEl) return
   const delta = wheelScrollDelta(event)
   if (delta === 0) return
@@ -256,7 +294,7 @@ function onTimelineWheel(event: WheelEvent): void {
 
 function onRulerWheel(event: WheelEvent): void {
   event.stopPropagation()
-  const scrollEl = timelineScrollRef.value
+  const scrollEl = timelineHorizontalScrollRef.value
   if (!scrollEl || durationSec.value <= 0) return
   const content = scrollEl.querySelector('[data-timeline-content]') as HTMLElement | null
   if (!content) return
@@ -405,6 +443,87 @@ interface AudioGesture {
 }
 
 let audioGesture: AudioGesture | null = null
+
+interface SoundFxGesture {
+  mode: TimelineClipGestureMode
+  clipId: string
+  pointerStartX: number
+  originStartOffset: number
+  originTrimStart: number
+  originTrimEnd: number | null
+  assetDurationSec: number
+}
+
+let soundFxGesture: SoundFxGesture | null = null
+
+function soundFxAssetDurationSec(clip: (typeof soundFxClips.value)[number]['clip']): number {
+  if (clip.source === 'upload' && clip.assetId) {
+    return store.projectAudioAssets.find((item) => item.id === clip.assetId)?.durationSec ?? 0
+  }
+  if (clip.source === 'catalog' && clip.catalogId) {
+    return store.catalogSfxDurationById[clip.catalogId] ?? 0
+  }
+  return 0
+}
+
+function onSoundFxGestureStart(
+  row: (typeof soundFxClips.value)[number],
+  mode: TimelineClipGestureMode,
+  event: PointerEvent,
+): void {
+  const assetDur = soundFxAssetDurationSec(row.clip)
+  if (assetDur <= 0) return
+  store.selectSoundFxClip(row.clip.id)
+  soundFxGesture = {
+    mode,
+    clipId: row.clip.id,
+    pointerStartX: event.clientX,
+    originStartOffset: row.clip.startOffsetSec,
+    originTrimStart: row.clip.trim.startSec,
+    originTrimEnd: row.clip.trim.endSec,
+    assetDurationSec: assetDur,
+  }
+  const target = event.currentTarget
+  if (target instanceof HTMLElement) target.setPointerCapture(event.pointerId)
+}
+
+function applySoundFxGesture(event: PointerEvent): void {
+  if (!soundFxGesture) return
+  const deltaSec = (event.clientX - soundFxGesture.pointerStartX) / pixelsPerSec.value
+  const minDur = MIN_AUDIO_CLIP_DURATION_SEC
+  const { mode, originStartOffset, originTrimStart, originTrimEnd, assetDurationSec: assetDur } = soundFxGesture
+  const trimEndResolved = resolvedTrimEnd(originTrimEnd, assetDur)
+  let startOffset = originStartOffset
+  let trimStart = originTrimStart
+  let trimEnd: number | null = originTrimEnd
+
+  if (mode === 'move') {
+    startOffset = Math.max(0, originStartOffset + deltaSec)
+    const row = soundFxClips.value.find((item) => item.clip.id === soundFxGesture!.clipId)
+    if (row) {
+      const globalStart = row.globalStartSec + (startOffset - originStartOffset)
+      const snappedGlobal = snapTime(globalStart)
+      startOffset = Math.max(0, originStartOffset + (snappedGlobal - row.globalStartSec))
+    }
+  } else if (mode === 'resize-start') {
+    const applied = Math.min(deltaSec, trimEndResolved - originTrimStart - minDur)
+    trimStart = Math.max(0, originTrimStart + applied)
+    startOffset = Math.max(0, originStartOffset + applied)
+  } else {
+    trimStart = originTrimStart
+    let endSec = trimEndResolved + deltaSec
+    endSec = Math.max(trimStart + minDur, Math.min(endSec, assetDur))
+    trimEnd = endSec >= assetDur - 0.001 ? null : endSec
+  }
+
+  store.updateSoundFxClipSettings(soundFxGesture.clipId, {
+    startOffsetSec: roundTimelineSec(startOffset),
+    trim: {
+      startSec: roundTimelineSec(trimStart),
+      endSec: trimEnd === null ? null : roundTimelineSec(trimEnd),
+    },
+  })
+}
 
 function onAudioGestureStart(clip: AudioTimelineClip, mode: TimelineClipGestureMode, event: PointerEvent): void {
   const assetDur = audioAssetDurationSec(clip)
@@ -579,6 +698,7 @@ function applyAudioGesture(event: PointerEvent): void {
 function onWindowPointerUpWithAudio(): void {
   onWindowPointerUp()
   audioGesture = null
+  soundFxGesture = null
   sceneDurationGesture = null
 }
 
@@ -595,18 +715,66 @@ function onWindowPointerUp(): void {
 }
 
 function onTimelineScroll(): void {
-  if (syncingVerticalScroll || !leftRailRef.value || !timelineScrollRef.value) return
+  if (syncingVerticalScroll || !leftRailRef.value || !timelineVerticalScrollRef.value) return
   syncingVerticalScroll = true
-  leftRailRef.value.scrollTop = timelineScrollRef.value.scrollTop
+  leftRailRef.value.scrollTop = timelineVerticalScrollRef.value.scrollTop
   syncingVerticalScroll = false
 }
 
 function onLeftRailScroll(): void {
-  if (syncingVerticalScroll || !leftRailRef.value || !timelineScrollRef.value) return
+  if (syncingVerticalScroll || !leftRailRef.value || !timelineVerticalScrollRef.value) return
   syncingVerticalScroll = true
-  timelineScrollRef.value.scrollTop = leftRailRef.value.scrollTop
+  timelineVerticalScrollRef.value.scrollTop = leftRailRef.value.scrollTop
   syncingVerticalScroll = false
 }
+
+function laneBottomInVerticalContent(lane: HTMLElement, content: HTMLElement): number {
+  const contentTop = content.getBoundingClientRect().top
+  return lane.getBoundingClientRect().bottom - contentTop
+}
+
+function setTimelineVerticalScrollTop(nextTop: number): void {
+  const scrollEl = timelineVerticalScrollRef.value
+  if (!scrollEl) return
+  const maxTop = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight)
+  const clamped = Math.min(maxTop, Math.max(0, nextTop))
+  syncingVerticalScroll = true
+  scrollEl.scrollTop = clamped
+  if (leftRailRef.value) leftRailRef.value.scrollTop = clamped
+  syncingVerticalScroll = false
+}
+
+function scrollSoundFxLaneIntoView(): void {
+  const lane = soundFxLaneRef.value
+  const vScroll = timelineVerticalScrollRef.value
+  const content = timelineHorizontalScrollRef.value?.querySelector(
+    '[data-timeline-content]',
+  ) as HTMLElement | null
+  if (!lane || !vScroll || !content) return
+  const laneBottom = laneBottomInVerticalContent(lane, content)
+  const visibleBottom = vScroll.scrollTop + vScroll.clientHeight
+  if (laneBottom > visibleBottom - TIMELINE_TRACKS_BOTTOM_SPACER_PX) {
+    setTimelineVerticalScrollTop(laneBottom - vScroll.clientHeight + TIMELINE_TRACKS_BOTTOM_SPACER_PX)
+  }
+}
+
+function scrollTimelineTracksToBottom(): void {
+  const vScroll = timelineVerticalScrollRef.value
+  if (!vScroll) return
+  setTimelineVerticalScrollTop(vScroll.scrollHeight - vScroll.clientHeight)
+}
+
+watch(
+  () => soundFxClips.value.length,
+  (next, prev) => {
+    if (next > prev) {
+      void nextTick(() => {
+        scrollSoundFxLaneIntoView()
+        scrollTimelineTracksToBottom()
+      })
+    }
+  },
+)
 
 const elementContextMenu = ref({
   open: false,
@@ -620,21 +788,24 @@ const elementContextMenu = ref({
 let keepTimelineElementContextMenu = false
 const sceneContextMenu = ref({ open: false, x: 0, y: 0, sceneId: null as string | null })
 const audioContextMenu = ref({ open: false, x: 0, y: 0, clipId: null as string | null })
+const soundFxContextMenu = ref({ open: false, x: 0, y: 0, clipId: null as string | null })
 
 const audioContextClip = computed(() =>
   store.timelineAudioClips.find((clip) => clip.id === audioContextMenu.value.clipId) ?? null,
 )
 
-function closeOtherContextMenus(except: 'element' | 'scene' | 'audio' | 'none'): void {
+function closeOtherContextMenus(except: 'element' | 'scene' | 'audio' | 'soundFx' | 'none'): void {
   if (except !== 'element') elementContextMenu.value.open = false
   if (except !== 'scene') sceneContextMenu.value.open = false
   if (except !== 'audio') audioContextMenu.value.open = false
+  if (except !== 'soundFx') soundFxContextMenu.value.open = false
 }
 
 function closeAllContextMenus(): void {
   elementContextMenu.value.open = false
   sceneContextMenu.value.open = false
   audioContextMenu.value.open = false
+  soundFxContextMenu.value.open = false
 }
 
 storyflowContextMenus.onGlobalDismiss(closeAllContextMenus)
@@ -650,6 +821,7 @@ watch(
 function onWindowPointerMoveWrapped(event: PointerEvent): void {
   onWindowPointerMove(event)
   if (audioGesture) applyAudioGesture(event)
+  if (soundFxGesture) applySoundFxGesture(event)
 }
 
 onMounted(() => {
@@ -669,7 +841,22 @@ function elementLabel(el: StoryflowElement): string {
   if (el.kind === 'image') return t('storyflow.timeline.imageClip')
   if (el.kind === 'video') return t('storyflow.timeline.videoClip')
   if (el.kind === 'shape') return t(`storyflow.assets.shape.${el.shapeKind}`)
+  if (el.kind === 'icon') return t('storyflow.timeline.iconClip')
+  if (el.kind === 'chart') return t('storyflow.timeline.chartClip')
+  if (el.kind === 'effect') return t(`storyflow.effects.kind.${storyflowEffectPaintKind(el.effectKind)}`)
+  if (el.kind === 'character') return t('storyflow.timeline.characterClip')
+  if (el.kind === 'object') return t('storyflow.timeline.objectClip')
   return t('storyflow.timeline.imageClip')
+}
+
+function onSoundFxClipContextMenu(row: (typeof soundFxClips.value)[number], event: MouseEvent): void {
+  event.preventDefault()
+  event.stopPropagation()
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
+  closeOtherContextMenus('soundFx')
+  store.selectSoundFxClip(row.clip.id)
+  soundFxContextMenu.value = { open: true, x: event.clientX, y: event.clientY, clipId: row.clip.id }
 }
 
 function elementClipTitle(clip: TimelineElementClip): string {
@@ -736,7 +923,9 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 </script>
 
 <template>
-  <div class="flex h-[200px] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated">
+  <div
+    class="flex h-[clamp(200px,26vh,260px)] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated"
+  >
     <div class="shrink-0 border-b border-line px-4 py-2">
       <StoryflowPreviewControls />
     </div>
@@ -774,23 +963,31 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
         <div
           class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
-          :title="t('storyflow.timeline.track.sfx')"
+          :title="t('storyflow.timeline.track.music')"
         >
           <Music2 class="size-4" aria-hidden="true" />
         </div>
+        <div
+          class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
+          :class="LANE_HEIGHT_CLASS"
+          :title="t('storyflow.timeline.track.soundFx')"
+        >
+          <AudioWaveform class="size-4" aria-hidden="true" />
+        </div>
+        <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_SPACER_PX}px` }" aria-hidden="true" />
       </div>
 
       <div
-        ref="timelineScrollRef"
-        class="relative min-w-0 flex-1 overflow-auto"
-        @wheel="onTimelineWheel"
+        ref="timelineVerticalScrollRef"
+        class="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
         @scroll="onTimelineScroll"
       >
-        <div
-          data-timeline-content
-          class="relative flex flex-col"
-          :style="{ width: `${timelineWidthPx}px`, minWidth: '100%' }"
-        >
+        <div ref="timelineHorizontalScrollRef" class="min-h-0 overflow-x-auto overflow-y-visible" @wheel="onTimelineWheel">
+          <div
+            data-timeline-content
+            class="relative flex flex-col"
+            :style="{ width: `${timelineWidthPx}px`, minWidth: '100%' }"
+          >
           <Button
             type="button"
             variant="ghost"
@@ -920,23 +1117,50 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 {{ t('storyflow.timeline.noMusic') }}
               </div>
             </div>
+            <div
+              ref="soundFxLaneRef"
+              class="relative border-b border-line/40 bg-zinc-900/20"
+              :class="LANE_HEIGHT_CLASS"
+              :style="{ scrollMarginBottom: `${TIMELINE_TRACKS_BOTTOM_SPACER_PX}px` }"
+            >
+              <template v-if="soundFxClips.length">
+                <StoryflowTimelineSoundFxClip
+                  v-for="row in soundFxClips"
+                  :key="row.id"
+                  :clip="row.clip"
+                  :global-start-sec="row.globalStartSec"
+                  :global-end-sec="row.globalEndSec"
+                  :linked="row.linked"
+                  :pixels-per-sec="pixelsPerSec"
+                  :selected="row.clip.id === store.selectedSoundFxClipId"
+                  @select="store.selectSoundFxClip(row.clip.id)"
+                  @gesture-start="(mode, event) => onSoundFxGestureStart(row, mode, event)"
+                  @contextmenu="onSoundFxClipContextMenu(row, $event)"
+                />
+              </template>
+              <div v-else class="flex h-full items-center px-2 text-[10px] text-zinc-600">
+                {{ t('storyflow.timeline.noSoundFx') }}
+              </div>
+            </div>
+            <div class="shrink-0" :style="{ height: `${TIMELINE_TRACKS_BOTTOM_SPACER_PX}px` }" aria-hidden="true" />
           </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            class="absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 !bg-transparent p-0 touch-none !transition-none"
-            :class="draggingPlayhead ? 'bg-amber-400/10' : ''"
-            :style="{ left: `${playheadLeftPx}px` }"
-            :aria-label="t('storyflow.timeline.rulerSeek')"
-            @pointerdown="onPlayheadPointerDown"
-          >
-            <span class="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-amber-400" />
-            <span
-              class="pointer-events-none absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200 bg-amber-400 shadow"
-            />
-          </Button>
+          </div>
         </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          class="pointer-events-auto absolute bottom-0 top-0 z-20 h-auto min-h-0 w-3 -translate-x-1/2 cursor-ew-resize rounded-none border-0 !bg-transparent p-0 touch-none !transition-none"
+          :class="draggingPlayhead ? 'bg-amber-400/10' : ''"
+          :style="{ left: `${playheadLeftPx}px` }"
+          :aria-label="t('storyflow.timeline.rulerSeek')"
+          @pointerdown="onPlayheadPointerDown"
+        >
+          <span class="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-amber-400" />
+          <span
+            class="pointer-events-none absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200 bg-amber-400 shadow"
+          />
+        </Button>
       </div>
     </div>
 
@@ -961,6 +1185,13 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
       :y="sceneContextMenu.y"
       :scene-id="sceneContextMenu.sceneId"
       @close="sceneContextMenu.open = false"
+    />
+    <StoryflowTimelineSoundFxContextMenu
+      :open="soundFxContextMenu.open"
+      :x="soundFxContextMenu.x"
+      :y="soundFxContextMenu.y"
+      :clip-id="soundFxContextMenu.clipId"
+      @close="soundFxContextMenu.open = false"
     />
   </div>
 </template>

@@ -11,10 +11,15 @@ import * as audioAssetStore from './audioAssetStore'
 import type { StoredImageAsset } from '../../../lib/idb'
 import {
   canvasToJpegBlob,
+  preloadStoryflowCatalogElementMedia,
   preloadStoryflowExportMedia,
   renderStoryflowExportFrame,
   syncStoryflowExportVideosAtTime,
 } from './renderStoryflowExportFrame'
+import {
+  listStoryflowIconRasterLoadsFromDocument,
+  preloadStoryflowIconRasters,
+} from './storyflowIconRasterCache'
 
 export type StoryflowExportUpdate = JobPollUpdate & { phase?: 'frames' | 'upload' | 'encode' }
 
@@ -90,6 +95,8 @@ export async function submitStoryflowExport(input: StoryflowExportInput): Promis
     })),
     input.assetUrls,
   )
+  await preloadStoryflowIconRasters(listStoryflowIconRasterLoadsFromDocument(doc))
+  await preloadStoryflowCatalogElementMedia(doc, media)
   if (document.fonts?.ready) await document.fonts.ready
 
   const frames: Blob[] = []
