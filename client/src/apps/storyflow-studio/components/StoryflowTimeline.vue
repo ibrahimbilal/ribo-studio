@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import type { StoryflowElement } from '@shared/storyflowProject'
 import { Button } from '@/components/shadcn/button'
-import { Clapperboard, Image as ImageIcon, Mic, Music2, ShapeCollection, Type, Video } from '@/lib/riboIcons'
+import {
+  AudioWaveform,
+  ChartAnalysis,
+  Clapperboard,
+  Crown03,
+  Image as ImageIcon,
+  Mic,
+  Music2,
+  ShapeCollection,
+  Type,
+  Video,
+} from '@/lib/riboIcons'
 import type { Component } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
@@ -20,6 +31,8 @@ import StoryflowTimelineClip, {
 } from './StoryflowTimelineClip.vue'
 import StoryflowTimelineAudioClip from './StoryflowTimelineAudioClip.vue'
 import StoryflowTimelineAudioContextMenu from './StoryflowTimelineAudioContextMenu.vue'
+import StoryflowTimelineSoundFxClip from './StoryflowTimelineSoundFxClip.vue'
+import StoryflowTimelineSoundFxContextMenu from './StoryflowTimelineSoundFxContextMenu.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -28,9 +41,9 @@ const storyflowContextMenus = useStoryflowContextMenuCoordinator()
 const LANE_HEIGHT_CLASS = 'h-8'
 const LANE_HEIGHT_PX = 32
 
-type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape'
+type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart'
 
-const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = ['text', 'image', 'video', 'shape']
+const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = ['text', 'image', 'video', 'shape', 'icon', 'chart']
 
 interface ElementKindGroup {
   id: ElementKindGroupId
@@ -151,6 +164,8 @@ const voiceoverClips = computed(() =>
 
 const musicClips = computed(() => store.timelineAudioClips.filter((clip) => clip.kind === 'background'))
 
+const soundFxClips = computed(() => store.soundFxTimelineClips)
+
 const SNAP_THRESHOLD_SEC = 0.12
 
 function snapTime(sec: number, ignoreSceneId?: string): number {
@@ -192,6 +207,8 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     group('image', ImageIcon, 'storyflow.timeline.track.images', 'storyflow.timeline.noImages', 'image'),
     group('video', Video, 'storyflow.timeline.track.videos', 'storyflow.timeline.noVideos', 'video'),
     group('shape', ShapeCollection, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
+    group('icon', Crown03, 'storyflow.timeline.track.icons', 'storyflow.timeline.noIcons', 'icon'),
+    group('chart', ChartAnalysis, 'storyflow.timeline.track.charts', 'storyflow.timeline.noCharts', 'chart'),
   ]
   return [...groups].sort((a, b) => {
     const aEmpty = a.clips.length === 0
@@ -406,6 +423,87 @@ interface AudioGesture {
 
 let audioGesture: AudioGesture | null = null
 
+interface SoundFxGesture {
+  mode: TimelineClipGestureMode
+  clipId: string
+  pointerStartX: number
+  originStartOffset: number
+  originTrimStart: number
+  originTrimEnd: number | null
+  assetDurationSec: number
+}
+
+let soundFxGesture: SoundFxGesture | null = null
+
+function soundFxAssetDurationSec(clip: (typeof soundFxClips.value)[number]['clip']): number {
+  if (clip.source === 'upload' && clip.assetId) {
+    return store.projectAudioAssets.find((item) => item.id === clip.assetId)?.durationSec ?? 0
+  }
+  if (clip.source === 'catalog' && clip.catalogId) {
+    return store.catalogSfxDurationById[clip.catalogId] ?? 0
+  }
+  return 0
+}
+
+function onSoundFxGestureStart(
+  row: (typeof soundFxClips.value)[number],
+  mode: TimelineClipGestureMode,
+  event: PointerEvent,
+): void {
+  const assetDur = soundFxAssetDurationSec(row.clip)
+  if (assetDur <= 0) return
+  store.selectSoundFxClip(row.clip.id)
+  soundFxGesture = {
+    mode,
+    clipId: row.clip.id,
+    pointerStartX: event.clientX,
+    originStartOffset: row.clip.startOffsetSec,
+    originTrimStart: row.clip.trim.startSec,
+    originTrimEnd: row.clip.trim.endSec,
+    assetDurationSec: assetDur,
+  }
+  const target = event.currentTarget
+  if (target instanceof HTMLElement) target.setPointerCapture(event.pointerId)
+}
+
+function applySoundFxGesture(event: PointerEvent): void {
+  if (!soundFxGesture) return
+  const deltaSec = (event.clientX - soundFxGesture.pointerStartX) / pixelsPerSec.value
+  const minDur = MIN_AUDIO_CLIP_DURATION_SEC
+  const { mode, originStartOffset, originTrimStart, originTrimEnd, assetDurationSec: assetDur } = soundFxGesture
+  const trimEndResolved = resolvedTrimEnd(originTrimEnd, assetDur)
+  let startOffset = originStartOffset
+  let trimStart = originTrimStart
+  let trimEnd: number | null = originTrimEnd
+
+  if (mode === 'move') {
+    startOffset = Math.max(0, originStartOffset + deltaSec)
+    const row = soundFxClips.value.find((item) => item.clip.id === soundFxGesture!.clipId)
+    if (row) {
+      const globalStart = row.globalStartSec + (startOffset - originStartOffset)
+      const snappedGlobal = snapTime(globalStart)
+      startOffset = Math.max(0, originStartOffset + (snappedGlobal - row.globalStartSec))
+    }
+  } else if (mode === 'resize-start') {
+    const applied = Math.min(deltaSec, trimEndResolved - originTrimStart - minDur)
+    trimStart = Math.max(0, originTrimStart + applied)
+    startOffset = Math.max(0, originStartOffset + applied)
+  } else {
+    trimStart = originTrimStart
+    let endSec = trimEndResolved + deltaSec
+    endSec = Math.max(trimStart + minDur, Math.min(endSec, assetDur))
+    trimEnd = endSec >= assetDur - 0.001 ? null : endSec
+  }
+
+  store.updateSoundFxClipSettings(soundFxGesture.clipId, {
+    startOffsetSec: roundTimelineSec(startOffset),
+    trim: {
+      startSec: roundTimelineSec(trimStart),
+      endSec: trimEnd === null ? null : roundTimelineSec(trimEnd),
+    },
+  })
+}
+
 function onAudioGestureStart(clip: AudioTimelineClip, mode: TimelineClipGestureMode, event: PointerEvent): void {
   const assetDur = audioAssetDurationSec(clip)
   if (assetDur <= 0) return
@@ -579,6 +677,7 @@ function applyAudioGesture(event: PointerEvent): void {
 function onWindowPointerUpWithAudio(): void {
   onWindowPointerUp()
   audioGesture = null
+  soundFxGesture = null
   sceneDurationGesture = null
 }
 
@@ -620,21 +719,24 @@ const elementContextMenu = ref({
 let keepTimelineElementContextMenu = false
 const sceneContextMenu = ref({ open: false, x: 0, y: 0, sceneId: null as string | null })
 const audioContextMenu = ref({ open: false, x: 0, y: 0, clipId: null as string | null })
+const soundFxContextMenu = ref({ open: false, x: 0, y: 0, clipId: null as string | null })
 
 const audioContextClip = computed(() =>
   store.timelineAudioClips.find((clip) => clip.id === audioContextMenu.value.clipId) ?? null,
 )
 
-function closeOtherContextMenus(except: 'element' | 'scene' | 'audio' | 'none'): void {
+function closeOtherContextMenus(except: 'element' | 'scene' | 'audio' | 'soundFx' | 'none'): void {
   if (except !== 'element') elementContextMenu.value.open = false
   if (except !== 'scene') sceneContextMenu.value.open = false
   if (except !== 'audio') audioContextMenu.value.open = false
+  if (except !== 'soundFx') soundFxContextMenu.value.open = false
 }
 
 function closeAllContextMenus(): void {
   elementContextMenu.value.open = false
   sceneContextMenu.value.open = false
   audioContextMenu.value.open = false
+  soundFxContextMenu.value.open = false
 }
 
 storyflowContextMenus.onGlobalDismiss(closeAllContextMenus)
@@ -650,6 +752,7 @@ watch(
 function onWindowPointerMoveWrapped(event: PointerEvent): void {
   onWindowPointerMove(event)
   if (audioGesture) applyAudioGesture(event)
+  if (soundFxGesture) applySoundFxGesture(event)
 }
 
 onMounted(() => {
@@ -669,7 +772,19 @@ function elementLabel(el: StoryflowElement): string {
   if (el.kind === 'image') return t('storyflow.timeline.imageClip')
   if (el.kind === 'video') return t('storyflow.timeline.videoClip')
   if (el.kind === 'shape') return t(`storyflow.assets.shape.${el.shapeKind}`)
+  if (el.kind === 'icon') return t('storyflow.timeline.iconClip')
+  if (el.kind === 'chart') return t('storyflow.timeline.chartClip')
   return t('storyflow.timeline.imageClip')
+}
+
+function onSoundFxClipContextMenu(row: (typeof soundFxClips.value)[number], event: MouseEvent): void {
+  event.preventDefault()
+  event.stopPropagation()
+  storyflowContextMenus.markOpening()
+  storyflowContextMenus.dismissAll()
+  closeOtherContextMenus('soundFx')
+  store.selectSoundFxClip(row.clip.id)
+  soundFxContextMenu.value = { open: true, x: event.clientX, y: event.clientY, clipId: row.clip.id }
 }
 
 function elementClipTitle(clip: TimelineElementClip): string {
@@ -774,9 +889,16 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
         <div
           class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
           :class="LANE_HEIGHT_CLASS"
-          :title="t('storyflow.timeline.track.sfx')"
+          :title="t('storyflow.timeline.track.music')"
         >
           <Music2 class="size-4" aria-hidden="true" />
+        </div>
+        <div
+          class="flex shrink-0 items-center justify-center border-b border-line/40 text-zinc-500"
+          :class="LANE_HEIGHT_CLASS"
+          :title="t('storyflow.timeline.track.soundFx')"
+        >
+          <AudioWaveform class="size-4" aria-hidden="true" />
         </div>
       </div>
 
@@ -920,6 +1042,26 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
                 {{ t('storyflow.timeline.noMusic') }}
               </div>
             </div>
+            <div class="relative border-b border-line/40 bg-zinc-900/20" :class="LANE_HEIGHT_CLASS">
+              <template v-if="soundFxClips.length">
+                <StoryflowTimelineSoundFxClip
+                  v-for="row in soundFxClips"
+                  :key="row.id"
+                  :clip="row.clip"
+                  :global-start-sec="row.globalStartSec"
+                  :global-end-sec="row.globalEndSec"
+                  :linked="row.linked"
+                  :pixels-per-sec="pixelsPerSec"
+                  :selected="row.clip.id === store.selectedSoundFxClipId"
+                  @select="store.selectSoundFxClip(row.clip.id)"
+                  @gesture-start="(mode, event) => onSoundFxGestureStart(row, mode, event)"
+                  @contextmenu="onSoundFxClipContextMenu(row, $event)"
+                />
+              </template>
+              <div v-else class="flex h-full items-center px-2 text-[10px] text-zinc-600">
+                {{ t('storyflow.timeline.noSoundFx') }}
+              </div>
+            </div>
           </div>
 
           <Button
@@ -961,6 +1103,13 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
       :y="sceneContextMenu.y"
       :scene-id="sceneContextMenu.sceneId"
       @close="sceneContextMenu.open = false"
+    />
+    <StoryflowTimelineSoundFxContextMenu
+      :open="soundFxContextMenu.open"
+      :x="soundFxContextMenu.x"
+      :y="soundFxContextMenu.y"
+      :clip-id="soundFxContextMenu.clipId"
+      @close="soundFxContextMenu.open = false"
     />
   </div>
 </template>

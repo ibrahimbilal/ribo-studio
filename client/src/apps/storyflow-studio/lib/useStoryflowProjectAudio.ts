@@ -1,12 +1,16 @@
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
+import { resolveStoryflowSoundFxGlobalStartSec } from '@shared/storyflowProject'
 import {
   effectiveTrimDurationSec,
   type StoryflowBackgroundMusic,
   type StoryflowVoiceoverBinding,
 } from '@shared/storyflowVoiceover'
 import type { StoryflowDocument } from '@shared/storyflowProject'
+import type { StoryflowSoundFxClip } from '@shared/storyflowSoundFx'
+import { soundFxClipMixDurationSec } from '@shared/storyflowSoundFx'
 import type { StoredStoryflowAudioAsset } from '../../../lib/idb'
 import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from 'vue'
+import { storyflowSoundFxCatalogFileUrl } from './storyflowCatalogApi'
 
 function clampTime(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -24,6 +28,8 @@ export function useStoryflowProjectAudio(
   audioUrls: Ref<Record<string, string>>,
   globalTimeSec: Ref<number>,
   playing: Ref<boolean>,
+  soundFxClips: Ref<StoryflowSoundFxClip[]>,
+  catalogSfxDurationById: Ref<Record<string, number>>,
 ) {
   const pool = shallowRef<HTMLAudioElement[]>([])
 
@@ -43,9 +49,25 @@ export function useStoryflowProjectAudio(
     return audioUrls.value[assetId] ?? null
   }
 
+  function soundFxDurationSec(clip: StoryflowSoundFxClip): number {
+    if (clip.source === 'upload' && clip.assetId) {
+      return audioAssets.value.find((item) => item.id === clip.assetId)?.durationSec ?? 0
+    }
+    if (clip.source === 'catalog' && clip.catalogId) {
+      return catalogSfxDurationById.value[clip.catalogId] ?? 0
+    }
+    return 0
+  }
+
+  function soundFxUrl(clip: StoryflowSoundFxClip): string | null {
+    if (clip.source === 'catalog' && clip.catalogId) return storyflowSoundFxCatalogFileUrl(clip.catalogId)
+    if (clip.source === 'upload' && clip.assetId) return findUrl(clip.assetId)
+    return null
+  }
+
   function ensureElement(clipId: string, url: string): HTMLAudioElement {
     const existing = pool.value.find((item) => item.dataset.clipId === clipId)
-    if (existing && existing.src === url) return existing
+    if (existing && existing.src.endsWith(url)) return existing
     const el = new Audio(url)
     el.preload = 'auto'
     el.dataset.clipId = clipId
@@ -65,6 +87,16 @@ export function useStoryflowProjectAudio(
     return gain
   }
 
+  function sfxGainAt(clip: StoryflowSoundFxClip, localSec: number, playable: number): number {
+    let gain = clip.volume
+    if (clip.fadeInSec > 0 && localSec < clip.fadeInSec) gain *= localSec / clip.fadeInSec
+    const fadeOutStart = Math.max(0, playable - clip.fadeOutSec)
+    if (clip.fadeOutSec > 0 && localSec > fadeOutStart) {
+      gain *= Math.max(0, (playable - localSec) / clip.fadeOutSec)
+    }
+    return Math.min(1, gain)
+  }
+
   function syncElement(
     el: HTMLAudioElement,
     binding: StoryflowVoiceoverBinding,
@@ -76,9 +108,7 @@ export function useStoryflowProjectAudio(
     clipDuration?: number,
   ): void {
     const trimStart = binding.trim.startSec
-    const trimEnd = binding.trim.endSec ?? assetDurationSec
     const playable = effectiveTrimDurationSec(binding.trim, assetDurationSec)
-    // globalStart is clip.globalStartSec (scene segment + startOffset already applied).
     const localGlobal = t - globalStart
     if (localGlobal < 0 || localGlobal > playable + 0.02) {
       if (!el.paused) el.pause()
@@ -95,11 +125,35 @@ export function useStoryflowProjectAudio(
       gain = musicGainAt(music, localGlobal, clipDuration)
     }
     el.volume = clampTime(gain, 0, 1)
+    el.playbackRate = 1
     if (shouldPlay && el.paused) {
       void el.play().catch(() => {})
     } else if (!shouldPlay && !el.paused) {
       el.pause()
     }
+  }
+
+  function syncSoundFx(el: HTMLAudioElement, clip: StoryflowSoundFxClip, t: number, shouldPlay: boolean): void {
+    const assetDur = soundFxDurationSec(clip)
+    const playable = soundFxClipMixDurationSec(clip, assetDur)
+    if (playable <= 0) return
+    const globalStart = resolveStoryflowSoundFxGlobalStartSec(doc.value, clip)
+    const localGlobal = t - globalStart
+    if (localGlobal < 0 || localGlobal > playable + 0.02) {
+      if (!el.paused) el.pause()
+      return
+    }
+    const trimStart = clip.trim.startSec
+    const target = trimStart + localGlobal
+    if (Math.abs(el.currentTime - target) > 0.12 && !shouldPlay) {
+      el.currentTime = target
+    } else if (shouldPlay && Math.abs(el.currentTime - target) > 0.35) {
+      el.currentTime = target
+    }
+    el.volume = clampTime(sfxGainAt(clip, localGlobal, playable), 0, 1)
+    el.playbackRate = clip.playbackRate
+    if (shouldPlay && el.paused) void el.play().catch(() => {})
+    else if (!shouldPlay && !el.paused) el.pause()
   }
 
   function syncToClock(): void {
@@ -127,9 +181,17 @@ export function useStoryflowProjectAudio(
       }
       syncElement(el, clip.binding as StoryflowVoiceoverBinding, duration, clip.globalStartSec, t, shouldPlay)
     }
+    for (const clip of soundFxClips.value) {
+      const url = soundFxUrl(clip)
+      if (!url) continue
+      const el = ensureElement(`sfx-${clip.id}`, url)
+      syncSoundFx(el, clip, t, shouldPlay)
+    }
   }
 
-  watch([globalTimeSec, playing, clips, audioUrls], () => syncToClock(), { immediate: true })
+  watch([globalTimeSec, playing, clips, soundFxClips, audioUrls, catalogSfxDurationById], () => syncToClock(), {
+    immediate: true,
+  })
 
   watch(playing, (value) => {
     if (!value) {
