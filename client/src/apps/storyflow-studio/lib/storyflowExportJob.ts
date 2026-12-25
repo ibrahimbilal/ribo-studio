@@ -11,6 +11,7 @@ import * as audioAssetStore from './audioAssetStore'
 import type { StoredImageAsset } from '../../../lib/idb'
 import {
   canvasToJpegBlob,
+  preloadStoryflowCatalogElementMedia,
   preloadStoryflowExportMedia,
   renderStoryflowExportFrame,
   syncStoryflowExportVideosAtTime,
@@ -95,6 +96,7 @@ export async function submitStoryflowExport(input: StoryflowExportInput): Promis
     input.assetUrls,
   )
   await preloadStoryflowIconRasters(listStoryflowIconRasterLoadsFromDocument(doc))
+  await preloadStoryflowCatalogElementMedia(doc, media)
   if (document.fonts?.ready) await document.fonts.ready
 
   const frames: Blob[] = []

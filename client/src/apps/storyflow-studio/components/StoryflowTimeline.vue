@@ -10,7 +10,10 @@ import {
   Mic,
   Music2,
   ShapeCollection,
+  Sparkles,
+  Stone,
   Type,
+  Users,
   Video,
 } from '@/lib/riboIcons'
 import type { Component } from 'vue'
@@ -18,6 +21,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
 import { useI18n } from '../../../i18n'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
+import { storyflowEffectPaintKind } from '../lib/storyflowEffectKinds'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowPreviewControls from './StoryflowPreviewControls.vue'
@@ -43,9 +47,19 @@ const LANE_HEIGHT_PX = 32
 /** Space below the last lane; includes reserve for the horizontal scrollbar on the tracks pane. */
 const TIMELINE_TRACKS_BOTTOM_SPACER_PX = 28
 
-type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart'
+type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart' | 'effect' | 'character' | 'object'
 
-const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = ['text', 'image', 'video', 'shape', 'icon', 'chart']
+const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = [
+  'text',
+  'image',
+  'video',
+  'shape',
+  'icon',
+  'chart',
+  'effect',
+  'character',
+  'object',
+]
 
 interface ElementKindGroup {
   id: ElementKindGroupId
@@ -213,6 +227,9 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     group('shape', ShapeCollection, 'storyflow.timeline.track.shapes', 'storyflow.timeline.noShapes', 'shape'),
     group('icon', Crown03, 'storyflow.timeline.track.icons', 'storyflow.timeline.noIcons', 'icon'),
     group('chart', ChartAnalysis, 'storyflow.timeline.track.charts', 'storyflow.timeline.noCharts', 'chart'),
+    group('effect', Sparkles, 'storyflow.timeline.track.effects', 'storyflow.timeline.noEffects', 'effect'),
+    group('character', Users, 'storyflow.timeline.track.characters', 'storyflow.timeline.noCharacters', 'character'),
+    group('object', Stone, 'storyflow.timeline.track.objects', 'storyflow.timeline.noObjects', 'object'),
   ]
   return [...groups].sort((a, b) => {
     const aEmpty = a.clips.length === 0
@@ -826,6 +843,9 @@ function elementLabel(el: StoryflowElement): string {
   if (el.kind === 'shape') return t(`storyflow.assets.shape.${el.shapeKind}`)
   if (el.kind === 'icon') return t('storyflow.timeline.iconClip')
   if (el.kind === 'chart') return t('storyflow.timeline.chartClip')
+  if (el.kind === 'effect') return t(`storyflow.effects.kind.${storyflowEffectPaintKind(el.effectKind)}`)
+  if (el.kind === 'character') return t('storyflow.timeline.characterClip')
+  if (el.kind === 'object') return t('storyflow.timeline.objectClip')
   return t('storyflow.timeline.imageClip')
 }
 
