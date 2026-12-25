@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>laptop</title>
+<g data-fit="1" transform="translate(10.43 39.21) scale(0.9593)">
+<rect x="96" y="84" width="320" height="226" rx="18" fill="#334155" stroke="#18181b" stroke-width="6" stroke-linejoin="round"/>
+<rect x="112" y="100" width="288" height="194" rx="8" fill="#e0f2fe"/>
+<rect x="112" y="100" width="70" height="194" rx="8" fill="#3b82f6"/>
+<rect x="124" y="116" width="46" height="10" rx="5" fill="#dbeafe"/>
+<rect x="124" y="138" width="36" height="8" rx="4" fill="#93c5fd"/>
+<rect x="124" y="156" width="40" height="8" rx="4" fill="#93c5fd"/>
+<rect x="196" y="116" width="92" height="76" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+<rect x="208" y="130" width="40" height="8" rx="4" fill="#f97316"/>
+<rect x="208" y="148" width="66" height="7" rx="3" fill="#cbd5e1"/>
+<rect x="208" y="162" width="52" height="7" rx="3" fill="#cbd5e1"/>
+<rect x="300" y="116" width="86" height="76" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+<rect x="312" y="160" width="12" height="20" rx="3" fill="#facc15"/>
+<rect x="330" y="146" width="12" height="34" rx="3" fill="#22c55e"/>
+<rect x="348" y="134" width="12" height="46" rx="3" fill="#3b82f6"/>
+<rect x="196" y="204" width="190" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+<path d="M210,258 L240,236 L266,246 L296,222 L326,232 L372,214" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330,100 L370,100 L300,294 L262,294 Z" fill="#ffffff" opacity="0.35"/>
+<path d="M70,322 L442,322 L466,360 Q468,368 458,368 L54,368 Q44,368 46,360 Z" fill="#cbd5e1" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M226,322 L286,322 L292,334 L220,334 Z" fill="#94a3b8"/>
+<path d="M56,352 L456,352" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g><!--fit-->
+</svg>

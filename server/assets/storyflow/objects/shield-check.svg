@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>shield-check</title>
+<g data-fit="1" transform="translate(3.03 2.78) scale(0.9882)">
+<path d="M256,52 L420,110 C420,250 370,372 256,460 C142,372 92,250 92,110 Z" fill="#3b82f6" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,52 L420,110 C420,250 370,372 256,460 Z" fill="#2563eb"/>
+<path d="M256,92 L384,136 C384,246 344,346 256,418 C168,346 128,246 128,136 Z" fill="#60a5fa"/>
+<path d="M256,92 L384,136 C384,246 344,346 256,418 Z" fill="#3b82f6"/>
+<path d="M186,252 L236,302 L330,196" fill="none" stroke="#18181b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M186,252 L236,302 L330,196" fill="none" stroke="#22c55e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M190,248 L236,294 L326,192" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g><!--fit-->
+</svg>

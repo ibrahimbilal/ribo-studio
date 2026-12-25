@@ -1,0 +1,373 @@
+{
+  "pack": "storyflow-characters-starter",
+  "name": "StoryFlow Characters Starter Pack",
+  "category": "characters",
+  "version": "1.0.0",
+  "license": "CC0",
+  "style": "2D flat cutout explainer, #18181b outline ~6px on 512x512 viewBox",
+  "characters": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "defaultAccent": "#3b82f6",
+      "poses": [
+        "neutral",
+        "pointing",
+        "thinking",
+        "happy",
+        "working"
+      ]
+    },
+    {
+      "id": "maya",
+      "name": "Maya",
+      "defaultAccent": "#f97316",
+      "poses": [
+        "neutral",
+        "pointing",
+        "thinking",
+        "happy",
+        "working"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "alex-neutral",
+      "name": "Alex – Neutral",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "alex",
+        "short dark hair",
+        "sweater",
+        "casual",
+        "presenter",
+        "standing",
+        "friendly",
+        "smile",
+        "relaxed"
+      ],
+      "svg": "alex-neutral.svg",
+      "png": "alex-neutral.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "alex",
+      "characterName": "Alex",
+      "pose": "neutral",
+      "settings": {
+        "accentColor": "#3b82f6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "alex-pointing",
+      "name": "Alex – Pointing",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "alex",
+        "short dark hair",
+        "sweater",
+        "casual",
+        "presenter",
+        "pointing",
+        "presenting",
+        "right",
+        "explaining"
+      ],
+      "svg": "alex-pointing.svg",
+      "png": "alex-pointing.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "alex",
+      "characterName": "Alex",
+      "pose": "pointing",
+      "settings": {
+        "accentColor": "#3b82f6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "alex-thinking",
+      "name": "Alex – Thinking",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "alex",
+        "short dark hair",
+        "sweater",
+        "casual",
+        "presenter",
+        "thinking",
+        "curious",
+        "chin",
+        "idea"
+      ],
+      "svg": "alex-thinking.svg",
+      "png": "alex-thinking.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "alex",
+      "characterName": "Alex",
+      "pose": "thinking",
+      "settings": {
+        "accentColor": "#3b82f6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "alex-happy",
+      "name": "Alex – Happy",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "alex",
+        "short dark hair",
+        "sweater",
+        "casual",
+        "presenter",
+        "happy",
+        "thumbs up",
+        "celebrating",
+        "joy"
+      ],
+      "svg": "alex-happy.svg",
+      "png": "alex-happy.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "alex",
+      "characterName": "Alex",
+      "pose": "happy",
+      "settings": {
+        "accentColor": "#3b82f6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "alex-working",
+      "name": "Alex – Working",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "alex",
+        "short dark hair",
+        "sweater",
+        "casual",
+        "presenter",
+        "working",
+        "laptop",
+        "desk",
+        "typing",
+        "focused"
+      ],
+      "svg": "alex-working.svg",
+      "png": "alex-working.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "alex",
+      "characterName": "Alex",
+      "pose": "working",
+      "settings": {
+        "accentColor": "#3b82f6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "maya-neutral",
+      "name": "Maya – Neutral",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "maya",
+        "wavy hair",
+        "shoulder-length hair",
+        "jacket",
+        "casual",
+        "presenter",
+        "standing",
+        "friendly",
+        "smile",
+        "relaxed"
+      ],
+      "svg": "maya-neutral.svg",
+      "png": "maya-neutral.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f97316",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "maya",
+      "characterName": "Maya",
+      "pose": "neutral",
+      "settings": {
+        "accentColor": "#f97316",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "maya-pointing",
+      "name": "Maya – Pointing",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "maya",
+        "wavy hair",
+        "shoulder-length hair",
+        "jacket",
+        "casual",
+        "presenter",
+        "pointing",
+        "presenting",
+        "right",
+        "explaining"
+      ],
+      "svg": "maya-pointing.svg",
+      "png": "maya-pointing.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f97316",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "maya",
+      "characterName": "Maya",
+      "pose": "pointing",
+      "settings": {
+        "accentColor": "#f97316",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "maya-thinking",
+      "name": "Maya – Thinking",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "maya",
+        "wavy hair",
+        "shoulder-length hair",
+        "jacket",
+        "casual",
+        "presenter",
+        "thinking",
+        "curious",
+        "chin",
+        "idea"
+      ],
+      "svg": "maya-thinking.svg",
+      "png": "maya-thinking.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f97316",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "maya",
+      "characterName": "Maya",
+      "pose": "thinking",
+      "settings": {
+        "accentColor": "#f97316",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "maya-happy",
+      "name": "Maya – Happy",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "maya",
+        "wavy hair",
+        "shoulder-length hair",
+        "jacket",
+        "casual",
+        "presenter",
+        "happy",
+        "thumbs up",
+        "celebrating",
+        "joy"
+      ],
+      "svg": "maya-happy.svg",
+      "png": "maya-happy.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f97316",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "maya",
+      "characterName": "Maya",
+      "pose": "happy",
+      "settings": {
+        "accentColor": "#f97316",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "maya-working",
+      "name": "Maya – Working",
+      "category": "characters",
+      "tags": [
+        "character",
+        "explainer",
+        "presenter",
+        "maya",
+        "wavy hair",
+        "shoulder-length hair",
+        "jacket",
+        "casual",
+        "presenter",
+        "working",
+        "laptop",
+        "desk",
+        "typing",
+        "focused"
+      ],
+      "svg": "maya-working.svg",
+      "png": "maya-working.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f97316",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "characterId": "maya",
+      "characterName": "Maya",
+      "pose": "working",
+      "settings": {
+        "accentColor": "#f97316",
+        "flipHorizontal": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>bell</title>
+<g data-fit="1" transform="translate(-57.22 -24.70) scale(1.2047)">
+<path d="M236,92 Q236,66 256,66 Q276,66 276,92 Z" fill="#f59e0b" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,88 C196,88 164,134 164,196 L164,262 C164,292 146,310 128,326 Q118,336 128,346 L384,346 Q394,336 384,326 C366,310 348,292 348,262 L348,196 C348,134 316,88 256,88 Z" fill="#facc15" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300,94 C334,110 348,150 348,196 L348,262 C348,292 366,310 384,326 Q394,336 384,346 L330,346 C336,330 322,300 318,262 L318,196 C318,150 314,112 300,94 Z" fill="#f59e0b"/>
+<path d="M196,140 C204,118 222,106 240,104" fill="none" stroke="#fef9c3" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,88 C196,88 164,134 164,196 L164,262 C164,292 146,310 128,326 Q118,336 128,346 L384,346 Q394,336 384,326 C366,310 348,292 348,262 L348,196 C348,134 316,88 256,88 Z" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="112" y="340" width="288" height="30" rx="15" fill="#f59e0b" stroke="#18181b" stroke-width="6" stroke-linejoin="round"/>
+<path d="M226,370 A30,30 0 0 0 286,370 Z" fill="#d97706" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="372" cy="112" r="36" fill="#ef4444" stroke="#18181b" stroke-width="6"/>
+<circle cx="372" cy="112" r="12" fill="#fee2e2"/>
+</g><!--fit-->
+</svg>

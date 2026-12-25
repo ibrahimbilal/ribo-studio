@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>clock</title>
+<g data-fit="1" transform="translate(14.39 23.83) scale(0.9438)">
+<circle cx="256" cy="262" r="190" fill="#facc15" stroke="#18181b" stroke-width="6"/>
+<circle cx="256" cy="262" r="166" fill="#3b82f6" stroke="#18181b" stroke-width="6"/>
+<circle cx="256" cy="262" r="146" fill="#ffffff" stroke="#18181b" stroke-width="6"/>
+<path d="M256,130 L256,142" fill="none" stroke="#334155" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324,144.2 L316,158.1" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M373.8,194 L359.9,202" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M388,262 L376,262" fill="none" stroke="#334155" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M373.8,330 L359.9,322" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324,379.8 L316,365.9" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,394 L256,382" fill="none" stroke="#334155" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M188,379.8 L196,365.9" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M138.2,330 L152.1,322" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M124,262 L136,262" fill="none" stroke="#334155" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M138.2,194 L152.1,202" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M188,144.2 L196,158.1" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M124,300 A146,146 0 0 0 388,300 A146,146 0 0 1 124,300 Z" fill="#f1f5f9"/>
+<path d="M256,262 L196,206" fill="none" stroke="#18181b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,262 L330,196" fill="none" stroke="#18181b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,262 L292,330" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="256" cy="262" r="13" fill="#f97316" stroke="#18181b" stroke-width="6"/>
+<path d="M118,118 Q96,70 150,62 Q196,60 206,92 Z" fill="#facc15" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M394,118 Q416,70 362,62 Q316,60 306,92 Z" fill="#facc15" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,72 L256,50" fill="none" stroke="#18181b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="256" cy="44" r="12" fill="#f97316" stroke="#18181b" stroke-width="6"/>
+<path d="M150,420 L124,456" fill="none" stroke="#18181b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M362,420 L388,456" fill="none" stroke="#18181b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</g><!--fit-->
+</svg>
