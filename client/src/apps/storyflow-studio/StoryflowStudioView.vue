@@ -16,6 +16,7 @@ import StoryflowTimeline from './components/StoryflowTimeline.vue'
 import StoryflowExportAction from './components/StoryflowExportAction.vue'
 import StoryflowExportDialog from './components/StoryflowExportDialog.vue'
 import StoryflowMusicPanel from './components/StoryflowMusicPanel.vue'
+import StoryflowSoundFxInspector from './components/StoryflowSoundFxInspector.vue'
 import StoryflowSceneSettingsPanel from './components/StoryflowSceneSettingsPanel.vue'
 import StoryflowAspectRatioIcon from './components/StoryflowAspectRatioIcon.vue'
 import {
@@ -62,6 +63,16 @@ watch(
     if (!ids.includes(inspector.value)) inspector.value = 'element'
   },
   { immediate: true },
+)
+
+watch(
+  () => store.selectedSoundFxClipId,
+  (clipId) => {
+    if (clipId) {
+      inspector.value = 'element'
+      tab.value = 'settings'
+    }
+  },
 )
 const tabs = computed(() => [
   { id: 'source' as const, label: t('storyflow.tabSource'), icon: Clapperboard },
@@ -148,7 +159,14 @@ onBeforeUnmount(() => {
         :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
       >
         <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
-        <StoryflowElementInspector v-show="inspector === 'element'" class="min-h-0 flex-1 overflow-y-auto" />
+        <StoryflowSoundFxInspector
+          v-if="store.selectedSoundFxClip && inspector === 'element'"
+          class="min-h-0 flex-1 overflow-y-auto"
+        />
+        <StoryflowElementInspector
+          v-show="inspector === 'element' && !store.selectedSoundFxClip"
+          class="min-h-0 flex-1 overflow-y-auto"
+        />
         <StoryflowVoiceoverPanel v-show="inspector === 'voiceover'" class="min-h-0 flex-1" />
         <StoryflowMusicPanel
           v-if="hasBackgroundMusic"

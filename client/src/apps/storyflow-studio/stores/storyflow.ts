@@ -31,8 +31,15 @@ import {
   videoElementClipEndTime,
   storyflowIsValidExportSize,
   type StoryflowAspectRatioId,
+  createStoryflowChartElement,
+  createStoryflowIconElement,
+  nextZIndex,
+  resolveStoryflowSoundFxGlobalStartSec,
+  type StoryflowChartElement,
+  type StoryflowChartKind,
+  type StoryflowIconElement,
 } from '@shared/storyflowProject'
-import { sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
+import { defaultElementAnimation, sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { alignElementCenterHorizontal, alignElementCenterVertical } from '@shared/storyflowLayout'
 import {
@@ -63,6 +70,15 @@ import {
 } from '@shared/storyflowVoiceover'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
+import {
+  defaultStoryflowSoundFxClip,
+  sanitizeStoryflowSoundFxClip,
+  soundFxClipMixDurationSec,
+  STORYFLOW_MAX_SOUND_FX_CLIPS,
+  type StoryflowSoundFxClip,
+} from '@shared/storyflowSoundFx'
+import { starterChartData } from '../lib/storyflowChartStarters'
+import { storyflowSoundFxCatalogFileUrl } from '../lib/storyflowCatalogApi'
 import type { StoredImageAsset, StoredStoryflowAudioAsset } from '../../../lib/idb'
 import * as projectLibrary from '../lib/storyflowProjectLibrary'
 import * as assetStore from '../lib/assetStore'
@@ -116,6 +132,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   const audioUrls = ref<Record<string, string>>({})
   const voiceoverSessionActive = ref(false)
   const focusedSceneVoiceoverId = ref<string | null>(null)
+  const selectedSoundFxClipId = ref<string | null>(null)
+  const catalogSfxDurationById = ref<Record<string, number>>({})
   let savedAssetIds: string[] = []
   let savedAudioAssetIds: string[] = []
   let saveTimer = 0
@@ -145,6 +163,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     audioUrls,
     computed(() => playback.timeSec.value),
     computed(() => playback.playing.value),
+    computed(() => doc.value.soundFxClips ?? []),
+    catalogSfxDurationById,
   )
 
   const transitionState = computed(() =>
@@ -162,6 +182,44 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       doc.value,
       projectAudioAssets.value.map((item) => ({ id: item.id, durationSec: item.durationSec })),
     ),
+  )
+
+  function soundFxAssetDurationSec(clip: StoryflowSoundFxClip): number {
+    if (clip.source === 'upload' && clip.assetId) {
+      return projectAudioAssets.value.find((item) => item.id === clip.assetId)?.durationSec ?? 0
+    }
+    if (clip.source === 'catalog' && clip.catalogId) {
+      return catalogSfxDurationById.value[clip.catalogId] ?? 0
+    }
+    return 0
+  }
+
+  const soundFxTimelineClips = computed(() => {
+    const rows: Array<{
+      id: string
+      clip: StoryflowSoundFxClip
+      globalStartSec: number
+      globalEndSec: number
+      linked: boolean
+    }> = []
+    for (const clip of doc.value.soundFxClips ?? []) {
+      const assetDur = soundFxAssetDurationSec(clip)
+      const trimmed = soundFxClipMixDurationSec(clip, assetDur)
+      if (trimmed <= 0) continue
+      const globalStart = resolveStoryflowSoundFxGlobalStartSec(doc.value, clip)
+      rows.push({
+        id: clip.id,
+        clip,
+        globalStartSec: globalStart,
+        globalEndSec: globalStart + trimmed,
+        linked: Boolean(clip.linkedElementId),
+      })
+    }
+    return rows.sort((a, b) => a.globalStartSec - b.globalStartSec || a.id.localeCompare(b.id))
+  })
+
+  const selectedSoundFxClip = computed(
+    () => doc.value.soundFxClips?.find((item) => item.id === selectedSoundFxClipId.value) ?? null,
   )
 
   const backgroundAssetIdSet = computed(() => new Set(doc.value.backgroundAssetIds ?? []))
@@ -577,7 +635,174 @@ export const useStoryflowStore = defineStore('storyflow', () => {
         }
       })
     }
+    if (elementId) selectedSoundFxClipId.value = null
     selectedElementId.value = elementId
+  }
+
+  function selectSoundFxClip(clipId: string | null): void {
+    selectedSoundFxClipId.value = clipId
+    if (clipId) selectedElementId.value = null
+  }
+
+  function placedGraphicElementBase(scene: StoryflowScene, canvasW: number, canvasH: number, size: number) {
+    return {
+      id: crypto.randomUUID(),
+      x: Math.round((canvasW - size) / 2),
+      y: Math.round((canvasH - size) / 2),
+      width: size,
+      height: size,
+      rotation: 0,
+      opacity: 1,
+      zIndex: nextZIndex(scene),
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation: defaultElementAnimation(),
+    }
+  }
+
+  function addIcon(iconId: string): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = createStoryflowIconElement(placedGraphicElementBase(s, draft.export.width, draft.export.height, 160))
+      el.iconId = iconId
+      if (!addElement(s, el)) return
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function addChart(chartKind: StoryflowChartKind): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const width = chartKind === 'progress' ? 520 : 480
+      const height = chartKind === 'progress' ? 120 : 320
+      const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, width)
+      base.height = height
+      base.y = Math.round((draft.export.height - height) / 2)
+      const el = createStoryflowChartElement(base)
+      el.chartKind = chartKind
+      el.data = starterChartData(chartKind)
+      el.title = chartKind === 'progress' ? 'Progress' : ''
+      if (!addElement(s, el)) return
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function patchIconSelected(patch: Partial<StoryflowIconElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'icon') return
+      Object.assign(el, patch)
+    })
+  }
+
+  function patchChartSelected(patch: Partial<StoryflowChartElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'chart') return
+      Object.assign(el, patch)
+    })
+  }
+
+  function ensureSoundFxList(draft: StoryflowDocument): StoryflowSoundFxClip[] {
+    if (!draft.soundFxClips) draft.soundFxClips = []
+    return draft.soundFxClips
+  }
+
+  function registerCatalogSfxMeta(catalogId: string, durationSec: number): void {
+    if (!catalogId.trim()) return
+    catalogSfxDurationById.value = { ...catalogSfxDurationById.value, [catalogId]: Math.max(0, durationSec) }
+  }
+
+  function appendSoundFxClip(clip: StoryflowSoundFxClip): void {
+    edit((draft) => {
+      const list = ensureSoundFxList(draft)
+      if (list.length >= STORYFLOW_MAX_SOUND_FX_CLIPS) return
+      list.push(clip)
+      list.sort((a, b) => a.startOffsetSec - b.startOffsetSec || a.id.localeCompare(b.id))
+    })
+    selectedSoundFxClipId.value = clip.id
+    selectedElementId.value = null
+  }
+
+  function addSoundFxFromCatalog(catalogId: string, label: string, durationSec: number): void {
+    registerCatalogSfxMeta(catalogId, durationSec)
+    const clip = defaultStoryflowSoundFxClip(catalogId, 'catalog')
+    clip.label = label.slice(0, 80) || clip.label
+    appendSoundFxClip(clip)
+  }
+
+  async function addSoundFxFromUpload(file: File): Promise<void> {
+    try {
+      const record = await audioAssetStore.storeAudioBlob(file, file.name, doc.value.id, 'imported')
+      if (!projectAudioAssets.value.some((item) => item.id === record.id)) {
+        projectAudioAssets.value = [...projectAudioAssets.value, record]
+      }
+      const previewUrl = await audioAssetStore.getAudioAssetObjectUrl(record.id)
+      if (previewUrl) audioUrls.value = { ...audioUrls.value, [record.id]: previewUrl }
+      const clip = defaultStoryflowSoundFxClip(undefined, 'upload')
+      clip.assetId = record.id
+      clip.label = record.name.slice(0, 80)
+      appendSoundFxClip(clip)
+      await saveNow()
+      platform.toast(msg('storyflow.soundFx.saved'), 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : msg('storyflow.assets.uploadFailed'), 'error')
+    }
+  }
+
+  function updateSoundFxClipSettings(clipId: string, patch: Partial<StoryflowSoundFxClip>): void {
+    edit((draft) => {
+      const list = ensureSoundFxList(draft)
+      const clip = list.find((item) => item.id === clipId)
+      if (!clip) return
+      const assetDur = soundFxAssetDurationSec({ ...clip, ...patch })
+      const next = sanitizeStoryflowSoundFxClip({ ...clip, ...patch }, assetDur)
+      const index = list.findIndex((item) => item.id === clipId)
+      list[index] = next
+      list.sort((a, b) => a.startOffsetSec - b.startOffsetSec || a.id.localeCompare(b.id))
+    })
+  }
+
+  function duplicateSoundFxClip(clipId: string): void {
+    edit((draft) => {
+      const list = ensureSoundFxList(draft)
+      if (list.length >= STORYFLOW_MAX_SOUND_FX_CLIPS) return
+      const source = list.find((item) => item.id === clipId)
+      if (!source) return
+      const copy: StoryflowSoundFxClip = {
+        ...JSON.parse(JSON.stringify(source)),
+        id: crypto.randomUUID(),
+        startOffsetSec: source.startOffsetSec + 0.25,
+      }
+      list.push(copy)
+      list.sort((a, b) => a.startOffsetSec - b.startOffsetSec || a.id.localeCompare(b.id))
+      selectedSoundFxClipId.value = copy.id
+    })
+  }
+
+  async function deleteSoundFxClip(clipId: string): Promise<void> {
+    if (!(await confirmMessage('storyflow.soundFx.deleteConfirm', true))) return
+    edit((draft) => {
+      if (!draft.soundFxClips) return
+      draft.soundFxClips = draft.soundFxClips.filter((item) => item.id !== clipId)
+    })
+    if (selectedSoundFxClipId.value === clipId) selectedSoundFxClipId.value = null
+  }
+
+  function soundFxClipPreviewUrl(clip: StoryflowSoundFxClip): string | null {
+    if (clip.source === 'catalog' && clip.catalogId) return storyflowSoundFxCatalogFileUrl(clip.catalogId)
+    if (clip.source === 'upload' && clip.assetId) return audioUrls.value[clip.assetId] ?? null
+    return null
   }
 
   function addText(): void {
@@ -1101,5 +1326,21 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     updateNarrationClipOffset,
     seekToPreviousScene,
     seekToNextScene,
+    addIcon,
+    addChart,
+    patchIconSelected,
+    patchChartSelected,
+    selectedSoundFxClipId,
+    selectedSoundFxClip,
+    soundFxTimelineClips,
+    selectSoundFxClip,
+    addSoundFxFromCatalog,
+    addSoundFxFromUpload,
+    updateSoundFxClipSettings,
+    duplicateSoundFxClip,
+    deleteSoundFxClip,
+    soundFxClipPreviewUrl,
+    registerCatalogSfxMeta,
+    catalogSfxDurationById,
   }
 })

@@ -1,4 +1,4 @@
-import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
+import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
 import { drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
 import {
@@ -12,6 +12,7 @@ import {
 } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
+import { paintStoryflowChart, paintStoryflowIcon } from './storyflowVisualPaint'
 
 let sceneScratchCanvas: HTMLCanvasElement | null = null
 
@@ -240,7 +241,7 @@ function drawScene(
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
     const paint = exportElementPaint(state, element.opacity)
     if (paint.opacity <= 0.0001) continue
-    drawElement(ctx, element, paint, layoutScale, media)
+    drawElement(ctx, element, paint, layoutScale, media, state)
   }
 }
 
@@ -250,6 +251,7 @@ function drawElement(
   paint: { opacity: number; translateX: number; translateY: number; scale: number },
   layoutScale: number,
   media: StoryflowExportMedia,
+  visualState: ElementVisualState,
 ): void {
   const width = element.width * layoutScale
   const height = element.height * layoutScale
@@ -274,8 +276,12 @@ function drawElement(
     if (video) drawImageContained(ctx, video, 0, 0, width, height)
   } else if (element.kind === 'text') {
     drawTextElement(ctx, element, width, height, layoutScale)
-  } else {
+  } else if (element.kind === 'shape') {
     drawShapeElement(ctx, element, width, height, layoutScale)
+  } else if (element.kind === 'icon') {
+    paintStoryflowIcon(ctx, element, width, height, layoutScale, visualState)
+  } else if (element.kind === 'chart') {
+    paintStoryflowChart(ctx, element, width, height, layoutScale, visualState)
   }
 
   ctx.restore()
