@@ -32,12 +32,19 @@ import {
   storyflowIsValidExportSize,
   type StoryflowAspectRatioId,
   createStoryflowChartElement,
+  createStoryflowCharacterElement,
+  createStoryflowEffectElement,
   createStoryflowIconElement,
+  createStoryflowObjectElement,
   nextZIndex,
   resolveStoryflowSoundFxGlobalStartSec,
   type StoryflowChartElement,
   type StoryflowChartKind,
+  type StoryflowCharacterElement,
+  type StoryflowEffectElement,
+  type StoryflowEffectKind,
   type StoryflowIconElement,
+  type StoryflowObjectElement,
 } from '@shared/storyflowProject'
 import { defaultElementAnimation, sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
@@ -715,6 +722,133 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
+  function addEffect(effectKind: StoryflowEffectKind): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const el = createStoryflowEffectElement(placedGraphicElementBase(s, draft.export.width, draft.export.height, 420))
+      el.height = Math.round(draft.export.height * 0.55)
+      el.y = Math.round((draft.export.height - el.height) / 2)
+      el.effectKind = effectKind
+      if (!addElement(s, el)) return
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function addCharacter(catalogId: string, accentColor?: string): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, 280)
+      base.height = 360
+      base.y = Math.round((draft.export.height - base.height) / 2)
+      const el = createStoryflowCharacterElement(base, catalogId)
+      if (!el) return
+      if (accentColor) el.accentColor = accentColor
+      if (!addElement(s, el)) return
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  function addObject(catalogId: string): void {
+    let newId: string | null = null
+    edit((draft) => {
+      const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+      if (!s) return
+      const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, 240)
+      const el = createStoryflowObjectElement(base, catalogId)
+      if (!el) return
+      el.outlineColor = '#000000'
+      if (!addElement(s, el)) return
+      newId = el.id
+    })
+    if (newId) selectedElementId.value = newId
+  }
+
+  async function addCharacterFromUpload(file: File): Promise<void> {
+    try {
+      const record = await assetStore.storeImageBlob(file, file.name, doc.value.id)
+      await refreshProjectAssets()
+      let newId: string | null = null
+      edit((draft) => {
+        const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+        if (!s) return
+        const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, 280)
+        base.height = Math.max(32, Math.round((record.height / record.width) * base.width))
+        base.y = Math.round((draft.export.height - base.height) / 2)
+        const el = createStoryflowCharacterElement(base, undefined, record.id)
+        if (!el) return
+        if (!addElement(s, el)) return
+        newId = el.id
+      })
+      if (newId) selectedElementId.value = newId
+      platform.toast(msg('storyflow.characters.saved'), 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : msg('storyflow.assets.uploadFailed'), 'error')
+    }
+  }
+
+  async function addObjectFromUpload(file: File): Promise<void> {
+    try {
+      const record = await assetStore.storeImageBlob(file, file.name, doc.value.id)
+      await refreshProjectAssets()
+      let newId: string | null = null
+      edit((draft) => {
+        const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
+        if (!s) return
+        const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, 240)
+        base.height = Math.max(32, Math.round((record.height / record.width) * base.width))
+        base.y = Math.round((draft.export.height - base.height) / 2)
+        const el = createStoryflowObjectElement(base, undefined, record.id)
+        if (!el) return
+        if (!addElement(s, el)) return
+        newId = el.id
+      })
+      if (newId) selectedElementId.value = newId
+      platform.toast(msg('storyflow.objects.saved'), 'success')
+    } catch (error) {
+      platform.toast(error instanceof Error ? error.message : msg('storyflow.assets.uploadFailed'), 'error')
+    }
+  }
+
+  function patchEffectSelected(patch: Partial<StoryflowEffectElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'effect') return
+      Object.assign(el, patch)
+    })
+  }
+
+  function patchCharacterSelected(patch: Partial<StoryflowCharacterElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'character') return
+      if (patch.catalogId?.trim()) delete el.assetId
+      if (patch.assetId?.trim()) delete el.catalogId
+      Object.assign(el, patch)
+    })
+  }
+
+  function patchObjectSelected(patch: Partial<StoryflowObjectElement>): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'object') return
+      if (patch.catalogId?.trim()) delete el.assetId
+      if (patch.assetId?.trim()) delete el.catalogId
+      Object.assign(el, patch)
+    })
+  }
+
   function ensureSoundFxList(draft: StoryflowDocument): StoryflowSoundFxClip[] {
     if (!draft.soundFxClips) draft.soundFxClips = []
     return draft.soundFxClips
@@ -1345,8 +1479,16 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     seekToNextScene,
     addIcon,
     addChart,
+    addEffect,
+    addCharacter,
+    addObject,
+    addCharacterFromUpload,
+    addObjectFromUpload,
     patchIconSelected,
     patchChartSelected,
+    patchEffectSelected,
+    patchCharacterSelected,
+    patchObjectSelected,
     selectedSoundFxClipId,
     selectedSoundFxClip,
     soundFxTimelineClips,

@@ -14,6 +14,7 @@ import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
 import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
 import StoryflowIconChartGraphic from './StoryflowIconChartGraphic.vue'
+import StoryflowExtendedGraphic from './StoryflowExtendedGraphic.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -540,6 +541,36 @@ watch([exportW, exportH], () => {
             :preview-active="previewActive"
             :hover-state="previewActive ? null : hoverVisualState(el)"
           />
+          <StoryflowExtendedGraphic
+            v-else-if="el.kind === 'effect'"
+            kind="effect"
+            :effect="el"
+            :layout-scale="scale"
+            :scene-duration-sec="store.scene.durationSec"
+            :scene-local-time-sec="store.sceneLocalTimeSec"
+            :preview-active="previewActive"
+            :hover-state="previewActive ? null : hoverVisualState(el)"
+          />
+          <StoryflowExtendedGraphic
+            v-else-if="el.kind === 'character'"
+            kind="character"
+            :character="el"
+            :layout-scale="scale"
+            :scene-duration-sec="store.scene.durationSec"
+            :scene-local-time-sec="store.sceneLocalTimeSec"
+            :preview-active="previewActive"
+            :hover-state="previewActive ? null : hoverVisualState(el)"
+          />
+          <StoryflowExtendedGraphic
+            v-else-if="el.kind === 'object'"
+            kind="object"
+            :object="el"
+            :layout-scale="scale"
+            :scene-duration-sec="store.scene.durationSec"
+            :scene-local-time-sec="store.sceneLocalTimeSec"
+            :preview-active="previewActive"
+            :hover-state="previewActive ? null : hoverVisualState(el)"
+          />
         </div>
         <template v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id">
           <span
@@ -626,6 +657,36 @@ watch([exportW, exportH], () => {
               v-else-if="el.kind === 'chart'"
               kind="chart"
               :chart="el"
+              :layout-scale="scale"
+              :scene-duration-sec="blendScene?.durationSec ?? 0"
+              :scene-local-time-sec="store.blendSceneLocalTimeSec"
+              :preview-active="true"
+              :hover-state="null"
+            />
+            <StoryflowExtendedGraphic
+              v-else-if="el.kind === 'effect'"
+              kind="effect"
+              :effect="el"
+              :layout-scale="scale"
+              :scene-duration-sec="blendScene?.durationSec ?? 0"
+              :scene-local-time-sec="store.blendSceneLocalTimeSec"
+              :preview-active="true"
+              :hover-state="null"
+            />
+            <StoryflowExtendedGraphic
+              v-else-if="el.kind === 'character'"
+              kind="character"
+              :character="el"
+              :layout-scale="scale"
+              :scene-duration-sec="blendScene?.durationSec ?? 0"
+              :scene-local-time-sec="store.blendSceneLocalTimeSec"
+              :preview-active="true"
+              :hover-state="null"
+            />
+            <StoryflowExtendedGraphic
+              v-else-if="el.kind === 'object'"
+              kind="object"
+              :object="el"
               :layout-scale="scale"
               :scene-duration-sec="blendScene?.durationSec ?? 0"
               :scene-local-time-sec="store.blendSceneLocalTimeSec"

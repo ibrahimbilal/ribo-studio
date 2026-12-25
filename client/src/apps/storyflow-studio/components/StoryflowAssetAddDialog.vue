@@ -1,6 +1,16 @@
 <script setup lang="ts">
-import { STORYFLOW_CHART_KINDS, STORYFLOW_SHAPE_KINDS, type StoryflowChartKind, type StoryflowShapeKind } from '@shared/storyflowProject'
-import type { StoryflowSoundFxKitCategory } from '@shared/storyflowCatalog'
+import {
+  STORYFLOW_CHARACTER_POSES,
+  STORYFLOW_CHART_KINDS,
+  STORYFLOW_SHAPE_KINDS,
+  type StoryflowChartKind,
+  type StoryflowShapeKind,
+} from '@shared/storyflowProject'
+import type {
+  StoryflowCatalogVisualListItem,
+  StoryflowPhotyCharacterDefinition,
+  StoryflowSoundFxKitCategory,
+} from '@shared/storyflowCatalog'
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/shadcn/button'
 import { Input } from '@/components/shadcn/input'
@@ -14,11 +24,14 @@ import {
   type StoryflowIconCategoryId,
 } from '../lib/storyflowBuiltinIcons'
 import {
+  fetchStoryflowCatalog,
   fetchStoryflowSoundFxCatalog,
   storyflowCatalogSfxInsertVolume,
   storyflowSoundFxPlaybackUrl,
   type StoryflowSoundFxCatalogItem,
 } from '../lib/storyflowCatalogApi'
+import { STORYFLOW_EFFECT_ADD_KINDS, type StoryflowEffectAddKind } from '../lib/storyflowEffectKinds'
+import { paintStoryflowEffectPreview } from '../lib/storyflowEffectPaint'
 import { STORYFLOW_SHAPE_KIND_ICONS } from '../lib/storyflowShapeKindIcons'
 import StoryflowBuiltinIconThumb from './StoryflowBuiltinIconThumb.vue'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -71,6 +84,49 @@ const videoAccept = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v'
 const musicAccept = 'audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm'
 const sfxAccept = musicAccept
 
+const characterItems = ref<StoryflowCatalogVisualListItem[]>([])
+const characterDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
+const charactersCatalogLoaded = ref(false)
+const characterSearch = ref('')
+
+const objectItems = ref<StoryflowCatalogVisualListItem[]>([])
+const objectCatalogLoaded = ref(false)
+const objectSearch = ref('')
+const objectCategory = ref('all')
+
+const groupedCharacters = computed(() => {
+  const q = characterSearch.value.trim().toLowerCase()
+  const byCharacter = new Map<string, { def?: StoryflowPhotyCharacterDefinition; rows: StoryflowCatalogVisualListItem[] }>()
+  for (const row of characterItems.value) {
+    const key = row.characterId ?? row.id
+    const bucket = byCharacter.get(key) ?? { rows: [] }
+    const def = characterDefs.value.find((item) => item.id === key)
+    bucket.def = def
+    bucket.rows.push(row)
+    byCharacter.set(key, bucket)
+  }
+  return [...byCharacter.values()].filter((group) => {
+    const name = group.def?.name ?? group.rows[0]?.characterName ?? group.rows[0]?.name ?? ''
+    if (!q) return true
+    return name.toLowerCase().includes(q) || group.rows.some((row) => row.name.toLowerCase().includes(q))
+  })
+})
+
+const objectCategories = computed(() => {
+  const ids = new Set<string>()
+  for (const item of objectItems.value) ids.add(item.category)
+  return [...ids].sort()
+})
+
+const filteredObjects = computed(() => {
+  const q = objectSearch.value.trim().toLowerCase()
+  return objectItems.value.filter((item) => {
+    if (objectCategory.value !== 'all' && item.category !== objectCategory.value) return false
+    if (!q) return true
+    return item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)
+  })
+})
+
 const dialogTitle = () => {
   const value = mode.value
   if (!value) return ''
@@ -80,6 +136,9 @@ const dialogTitle = () => {
   if (value === 'icons') return t('storyflow.assets.addIconsTitle')
   if (value === 'charts') return t('storyflow.assets.addChartsTitle')
   if (value === 'soundFx') return t('storyflow.assets.addSoundFxTitle')
+  if (value === 'effects') return t('storyflow.assets.addEffectsTitle')
+  if (value === 'characters') return t('storyflow.assets.addCharactersTitle')
+  if (value === 'objects') return t('storyflow.assets.addObjectsTitle')
   if (isComingSoonAssetMode(value)) return t('storyflow.assets.comingSoonTitle')
   return t('storyflow.assets.addImageTitle')
 }
@@ -90,7 +149,24 @@ watch(open, (isOpen) => {
     stopSfxPreview()
   }
   if (isOpen && mode.value === 'soundFx' && !sfxCatalogLoaded.value) void loadSfxCatalog()
+  if (isOpen && mode.value === 'characters' && !charactersCatalogLoaded.value) void loadCharactersCatalog()
+  if (isOpen && mode.value === 'objects' && !objectCatalogLoaded.value) void loadObjectsCatalog()
 })
+
+async function loadCharactersCatalog(): Promise<void> {
+  const payload = await fetchStoryflowCatalog('characters')
+  if (payload.kind === 'characters') {
+    characterItems.value = payload.items
+    characterDefs.value = payload.characters ?? []
+  }
+  charactersCatalogLoaded.value = true
+}
+
+async function loadObjectsCatalog(): Promise<void> {
+  const payload = await fetchStoryflowCatalog('objects')
+  if (payload.kind === 'objects') objectItems.value = payload.items
+  objectCatalogLoaded.value = true
+}
 
 async function loadSfxCatalog(): Promise<void> {
   const payload = await fetchStoryflowSoundFxCatalog()
@@ -130,6 +206,65 @@ function onPickIcon(iconId: string): void {
 function onPickChart(chartKind: StoryflowChartKind): void {
   store.addChart(chartKind)
   close()
+}
+
+function onPickEffect(effectKind: StoryflowEffectAddKind): void {
+  store.addEffect(effectKind)
+  close()
+}
+
+function characterPreviewUrl(row: StoryflowCatalogVisualListItem): string {
+  return row.pngUrl ?? row.svgUrl ?? ''
+}
+
+function pickCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
+  const accent = row.defaultAccent ?? '#3b82f6'
+  store.addCharacter(row.id, accent)
+  close()
+}
+
+function pickObjectCatalog(row: StoryflowCatalogVisualListItem): void {
+  store.addObject(row.id)
+  close()
+}
+
+async function onCharacterUpload(files: File[]): Promise<void> {
+  const file = files[0]
+  if (!file || uploading.value) return
+  uploading.value = true
+  try {
+    await store.addCharacterFromUpload(file)
+    close()
+  } finally {
+    uploading.value = false
+  }
+}
+
+async function onObjectUpload(files: File[]): Promise<void> {
+  const file = files[0]
+  if (!file || uploading.value) return
+  uploading.value = true
+  try {
+    await store.addObjectFromUpload(file)
+    close()
+  } finally {
+    uploading.value = false
+  }
+}
+
+function effectPreviewCanvas(el: HTMLCanvasElement, kind: StoryflowEffectAddKind): void {
+  const w = el.width
+  const h = el.height
+  const ctx = el.getContext('2d')
+  if (!ctx) return
+  paintStoryflowEffectPreview(ctx, kind, w, h, '#fbbf24', 0.75, 0.6)
+}
+
+function mountEffectPreview(canvas: HTMLCanvasElement | null, kind: StoryflowEffectAddKind): void {
+  if (!canvas) return
+  canvas.width = 96
+  canvas.height = 64
+  effectPreviewCanvas(canvas, kind)
 }
 
 async function onMusicFiles(files: File[]): Promise<void> {
@@ -195,6 +330,8 @@ function addCatalogSfx(item: StoryflowSoundFxCatalogItem): void {
 
 onMounted(() => {
   if (open.value && mode.value === 'soundFx') void loadSfxCatalog()
+  if (open.value && mode.value === 'characters') void loadCharactersCatalog()
+  if (open.value && mode.value === 'objects') void loadObjectsCatalog()
 })
 </script>
 
@@ -352,6 +489,132 @@ onMounted(() => {
             {{ sfxPreviewId === item.id ? t('storyflow.soundFx.stop') : t('storyflow.soundFx.preview') }}
           </Button>
         </div>
+      </div>
+    </template>
+    <template v-else-if="mode === 'effects'">
+      <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.effects.pickHint') }}</p>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Button
+          v-for="kind in STORYFLOW_EFFECT_ADD_KINDS"
+          :key="kind"
+          type="button"
+          variant="ghost"
+          class="h-auto min-h-0 items-start justify-start gap-3 py-3 text-left"
+          @click="onPickEffect(kind)"
+        >
+          <canvas
+            :ref="(node) => mountEffectPreview(node as HTMLCanvasElement | null, kind)"
+            class="size-24 shrink-0 rounded border border-line bg-zinc-900"
+            aria-hidden="true"
+          />
+          <span>
+            <span class="block text-sm font-semibold">{{ t(`storyflow.effects.kind.${kind}`) }}</span>
+            <span class="mt-0.5 block text-xs text-zinc-400">{{ t(`storyflow.effects.kindDesc.${kind}`) }}</span>
+          </span>
+        </Button>
+      </div>
+    </template>
+    <template v-else-if="mode === 'characters'">
+      <FileDropZone
+        class="mb-4"
+        :accept="imageAccept"
+        :disabled="uploading"
+        :label="t('storyflow.characters.dropUpload')"
+        :hint="t('storyflow.assets.imageFormats')"
+        @files="onCharacterUpload"
+      />
+      <Input v-model="characterSearch" class="mb-3" :placeholder="t('storyflow.characters.search')" />
+      <div class="max-h-64 space-y-2 overflow-y-auto rounded border border-line p-2">
+        <p v-if="charactersCatalogLoaded && !groupedCharacters.length" class="py-4 text-center text-sm text-zinc-500">
+          {{ t('storyflow.characters.catalogEmpty') }}
+        </p>
+        <Button
+          v-for="group in groupedCharacters"
+          :key="group.rows[0]?.id ?? group.def?.id"
+          type="button"
+          variant="ghost"
+          class="h-auto min-h-0 w-full justify-start gap-3 py-2"
+          @click="pickCharacterCatalog(group.rows.find((r) => r.pose === 'neutral' || !r.pose) ?? group.rows[0]!)"
+        >
+          <img
+            v-if="characterPreviewUrl(group.rows[0]!)"
+            :src="characterPreviewUrl(group.rows[0]!)"
+            alt=""
+            class="size-14 shrink-0 rounded bg-zinc-900 object-contain"
+          />
+          <span
+            v-else
+            class="flex size-14 shrink-0 items-center justify-center rounded bg-zinc-800 text-xs text-zinc-500"
+          >
+            —
+          </span>
+          <span class="min-w-0 text-left">
+            <span class="block truncate font-medium">{{ group.def?.name ?? group.rows[0]?.name }}</span>
+            <span class="block text-xs text-zinc-400">
+              {{ t('storyflow.characters.posesAvailable', { count: group.def?.poses?.length ?? STORYFLOW_CHARACTER_POSES.length }) }}
+            </span>
+            <span
+              v-if="group.def?.defaultAccent || group.rows[0]?.defaultAccent"
+              class="mt-1 inline-block size-3 rounded-full border border-line"
+              :style="{ backgroundColor: group.def?.defaultAccent ?? group.rows[0]?.defaultAccent }"
+            />
+          </span>
+        </Button>
+      </div>
+    </template>
+    <template v-else-if="mode === 'objects'">
+      <FileDropZone
+        class="mb-4"
+        :accept="imageAccept"
+        :disabled="uploading"
+        :label="t('storyflow.objects.dropUpload')"
+        :hint="t('storyflow.assets.imageFormats')"
+        @files="onObjectUpload"
+      />
+      <Input v-model="objectSearch" class="mb-2" :placeholder="t('storyflow.objects.search')" />
+      <div class="mb-2 flex flex-wrap gap-1">
+        <Button
+          type="button"
+          size="sm"
+          :variant="objectCategory === 'all' ? 'default' : 'ghost'"
+          @click="objectCategory = 'all'"
+        >
+          {{ t('storyflow.objects.categoryAll') }}
+        </Button>
+        <Button
+          v-for="cat in objectCategories"
+          :key="cat"
+          type="button"
+          size="sm"
+          :variant="objectCategory === cat ? 'default' : 'ghost'"
+          @click="objectCategory = cat"
+        >
+          {{ cat }}
+        </Button>
+      </div>
+      <div class="max-h-64 grid grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+        <p
+          v-if="objectCatalogLoaded && !filteredObjects.length"
+          class="col-span-full py-4 text-center text-sm text-zinc-500"
+        >
+          {{ t('storyflow.objects.catalogEmpty') }}
+        </p>
+        <Button
+          v-for="item in filteredObjects"
+          :key="item.id"
+          type="button"
+          variant="ghost"
+          class="h-auto min-h-0 flex flex-col gap-1 py-2 text-xs"
+          @click="pickObjectCatalog(item)"
+        >
+          <img
+            v-if="item.pngUrl || item.svgUrl"
+            :src="item.pngUrl ?? item.svgUrl"
+            alt=""
+            class="aspect-square w-full rounded bg-zinc-900 object-contain"
+          />
+          <span class="truncate">{{ item.name }}</span>
+        </Button>
       </div>
     </template>
     <template v-else-if="mode && isComingSoonAssetMode(mode)">

@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import {
+  STORYFLOW_CHARACTER_POSES,
   STORYFLOW_CHART_KINDS,
   STORYFLOW_FONT_FAMILIES,
   STORYFLOW_ICON_BADGE_SHAPES,
   type StoryflowChartDatum,
   type StoryflowChartKind,
+  type StoryflowCharacterPose,
+  type StoryflowEffectKind,
 } from '@shared/storyflowProject'
-import { computed, ref } from 'vue'
+import type { StoryflowCatalogVisualListItem, StoryflowPhotyCharacterDefinition } from '@shared/storyflowCatalog'
+import { computed, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { Button } from '@/components/shadcn/button'
@@ -27,6 +31,9 @@ import StoryflowBuiltinIconThumb from './StoryflowBuiltinIconThumb.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
+import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
+import { STORYFLOW_EFFECT_ADD_KINDS } from '../lib/storyflowEffectKinds'
+import { objectOutlineActive, resolveCharacterCatalogItem } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
 
 const store = useStoryflowStore()
@@ -95,6 +102,88 @@ function removeChartRow(index: number): void {
 
 function applyPalette(palette: string[]): void {
   store.patchChartSelected({ palette: [...palette] })
+}
+
+const effectKindOptions = computed(() =>
+  STORYFLOW_EFFECT_ADD_KINDS.map((kind) => ({ value: kind, label: t(`storyflow.effects.kind.${kind}`) })),
+)
+
+const effectColor = computed({
+  get: () => (el.value?.kind === 'effect' ? el.value.color : '#fbbf24'),
+  set: (value: string) => store.patchEffectSelected({ color: value }),
+})
+
+const characterCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
+const characterCatalogDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
+const objectCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
+
+watch(
+  () => el.value?.kind,
+  (kind) => {
+    if (kind === 'character' && !characterCatalogItems.value.length) {
+      void fetchStoryflowCatalog('characters').then((payload) => {
+        if (payload.kind === 'characters') {
+          characterCatalogItems.value = payload.items
+          characterCatalogDefs.value = payload.characters ?? []
+        }
+      })
+    }
+    if (kind === 'object' && !objectCatalogItems.value.length) {
+      void fetchStoryflowCatalog('objects').then((payload) => {
+        if (payload.kind === 'objects') objectCatalogItems.value = payload.items
+      })
+    }
+  },
+  { immediate: true },
+)
+
+const characterPoseOptions = computed(() => {
+  if (el.value?.kind !== 'character' || !el.value.catalogId) {
+    return STORYFLOW_CHARACTER_POSES.map((pose) => ({ value: pose, label: t(`storyflow.characters.pose.${pose}`) }))
+  }
+  const item = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
+  const characterId = item?.characterId ?? item?.id
+  const def = characterCatalogDefs.value.find((row) => row.id === characterId)
+  const poses = def?.poses?.length ? def.poses : [...STORYFLOW_CHARACTER_POSES]
+  return poses.map((pose) => ({
+    value: pose as StoryflowCharacterPose,
+    label: t(`storyflow.characters.pose.${pose as StoryflowCharacterPose}`),
+  }))
+})
+
+const characterAccent = computed({
+  get: () => (el.value?.kind === 'character' ? el.value.accentColor : '#3b82f6'),
+  set: (value: string) => store.patchCharacterSelected({ accentColor: value }),
+})
+
+const objectOutlineEnabled = computed({
+  get: () => (el.value?.kind === 'object' ? objectOutlineActive(el.value.outlineColor) : false),
+  set: (enabled: boolean) => {
+    if (el.value?.kind !== 'object') return
+    store.patchObjectSelected({ outlineColor: enabled ? '#f97316' : '#000000' })
+  },
+})
+
+const objectOutlineColor = computed({
+  get: () => (el.value?.kind === 'object' ? el.value.outlineColor : '#f97316'),
+  set: (value: string) => store.patchObjectSelected({ outlineColor: value }),
+})
+
+const fitOptions = computed(() => [
+  { value: 'contain', label: t('storyflow.objects.fit.contain') },
+  { value: 'cover', label: t('storyflow.objects.fit.cover') },
+])
+
+function switchCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
+  store.patchCharacterSelected({
+    catalogId: row.id,
+    assetId: undefined,
+    accentColor: row.defaultAccent ?? '#3b82f6',
+  })
+}
+
+function switchObjectCatalog(catalogId: string): void {
+  store.patchObjectSelected({ catalogId, assetId: undefined })
 }
 </script>
 
@@ -354,6 +443,136 @@ function applyPalette(palette: string[]): void {
             @update:model-value="store.patchChartSelected({ animateReveal: $event })"
           />
         </label>
+      </SettingsAccordion>
+
+      <SettingsAccordion v-else-if="el.kind === 'effect'" :title="t('storyflow.inspector.effectSection')" :open="true">
+        <label class="block">
+          <span class="section-label mb-1 block">{{ t('storyflow.effects.effectType') }}</span>
+          <StudioSelect
+            :model-value="el.effectKind"
+            :options="effectKindOptions"
+            trigger-class="field w-full"
+            @update:model-value="store.patchEffectSelected({ effectKind: $event as StoryflowEffectKind })"
+          />
+        </label>
+        <ColorField v-model="effectColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
+        <SliderField
+          :model-value="Math.round(el.intensity * 100)"
+          :label="t('storyflow.effects.intensity')"
+          :min="0"
+          :max="100"
+          :step="1"
+          suffix="%"
+          @update:model-value="store.patchEffectSelected({ intensity: $event / 100 })"
+        />
+        <SliderField
+          :model-value="el.speed"
+          :label="t('storyflow.effects.speed')"
+          :min="0.1"
+          :max="4"
+          :step="0.1"
+          @update:model-value="store.patchEffectSelected({ speed: $event })"
+        />
+      </SettingsAccordion>
+
+      <SettingsAccordion
+        v-else-if="el.kind === 'character'"
+        :title="t('storyflow.inspector.characterSection')"
+        :open="true"
+      >
+        <div v-if="el.catalogId && characterCatalogItems.length" class="mb-2 max-h-36 space-y-1 overflow-y-auto">
+          <Button
+            v-for="row in characterCatalogItems"
+            :key="row.id"
+            type="button"
+            size="sm"
+            :variant="el.catalogId === row.id ? 'default' : 'ghost'"
+            class="w-full justify-start truncate"
+            @click="switchCharacterCatalog(row)"
+          >
+            {{ row.characterName ?? row.name }}
+          </Button>
+        </div>
+        <label class="block">
+          <span class="section-label mb-1 block">{{ t('storyflow.characters.poseLabel') }}</span>
+          <StudioSelect
+            :model-value="el.pose"
+            :options="characterPoseOptions"
+            trigger-class="field w-full"
+            @update:model-value="store.patchCharacterSelected({ pose: $event as StoryflowCharacterPose })"
+          />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>{{ t('storyflow.characters.flipX') }}</span>
+          <ToggleSwitch :model-value="el.flipX" @update:model-value="store.patchCharacterSelected({ flipX: $event })" />
+        </label>
+        <ColorField v-model="characterAccent" :label="t('storyflow.characters.accentColor')" :show-swatches="false" />
+        <label class="flex items-center justify-between gap-3">
+          <span>{{ t('storyflow.characters.shadow') }}</span>
+          <ToggleSwitch
+            :model-value="el.shadow.enabled"
+            @update:model-value="store.patchCharacterSelected({ shadow: { ...el.shadow, enabled: $event } })"
+          />
+        </label>
+      </SettingsAccordion>
+
+      <SettingsAccordion v-else-if="el.kind === 'object'" :title="t('storyflow.inspector.objectSection')" :open="true">
+        <div v-if="el.catalogId && objectCatalogItems.length" class="mb-2 max-h-36 space-y-1 overflow-y-auto">
+          <Button
+            v-for="row in objectCatalogItems"
+            :key="row.id"
+            type="button"
+            size="sm"
+            :variant="el.catalogId === row.id ? 'default' : 'ghost'"
+            class="w-full justify-start truncate"
+            @click="switchObjectCatalog(row.id)"
+          >
+            {{ row.name }}
+          </Button>
+        </div>
+        <label class="block">
+          <span class="section-label mb-1 block">{{ t('storyflow.objects.fitLabel') }}</span>
+          <StudioSelect
+            :model-value="el.fit"
+            :options="fitOptions"
+            trigger-class="field w-full"
+            @update:model-value="store.patchObjectSelected({ fit: $event as 'contain' | 'cover' })"
+          />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>{{ t('storyflow.objects.flipX') }}</span>
+          <ToggleSwitch :model-value="el.flipX" @update:model-value="store.patchObjectSelected({ flipX: $event })" />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>{{ t('storyflow.objects.flipY') }}</span>
+          <ToggleSwitch :model-value="el.flipY" @update:model-value="store.patchObjectSelected({ flipY: $event })" />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>{{ t('storyflow.objects.shadow') }}</span>
+          <ToggleSwitch
+            :model-value="el.shadow.enabled"
+            @update:model-value="store.patchObjectSelected({ shadow: { ...el.shadow, enabled: $event } })"
+          />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>{{ t('storyflow.objects.outline') }}</span>
+          <ToggleSwitch v-model="objectOutlineEnabled" />
+        </label>
+        <ColorField
+          v-if="objectOutlineEnabled"
+          v-model="objectOutlineColor"
+          :label="t('storyflow.objects.outlineColor')"
+          :show-swatches="false"
+        />
+        <Button
+          v-if="objectOutlineEnabled"
+          type="button"
+          variant="ghost"
+          size="sm"
+          @click="store.patchObjectSelected({ outlineColor: '#000000' })"
+        >
+          {{ t('storyflow.objects.outlineClear') }}
+        </Button>
       </SettingsAccordion>
 
       <StoryflowAnimationFields />
