@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>lightbulb</title>
+<g data-fit="1" transform="translate(11.01 34.93) scale(0.9570)">
+<path d="M106,214 L66,214" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M141.1,117.6 L110.5,91.9" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,64 L256,24" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M370.9,117.6 L401.5,91.9" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M406,214 L446,214" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="256" cy="214" r="136" fill="#fef9c3" opacity="0.9"/>
+<path d="M256,84 C186,84 140,136 140,200 C140,246 166,272 186,300 C198,318 202,330 202,346 L310,346 C310,330 314,318 326,300 C346,272 372,246 372,200 C372,136 326,84 256,84 Z" fill="#fde047" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300,96 C346,116 372,156 372,200 C372,246 346,272 326,300 C314,318 310,330 310,346 L282,346 C282,330 286,316 296,298 C314,270 336,244 336,200 C336,156 326,120 300,96 Z" fill="#facc15"/>
+<path d="M186,130 C200,112 220,102 240,100" fill="none" stroke="#fffbeb" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256,84 C186,84 140,136 140,200 C140,246 166,272 186,300 C198,318 202,330 202,346 L310,346 C310,330 314,318 326,300 C346,272 372,246 372,200 C372,136 326,84 256,84 Z" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M226,346 L226,262 L240,236 L256,262 L272,236 L286,262 L286,346" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="344" width="112" height="70" rx="10" fill="#cbd5e1" stroke="#18181b" stroke-width="6" stroke-linejoin="round"/>
+<path d="M204,366 L308,366" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M204,390 L308,390" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M222,414 L290,414 L278,436 Q276,442 268,442 L244,442 Q236,442 234,436 Z" fill="#94a3b8" stroke="#18181b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g><!--fit-->
+</svg>

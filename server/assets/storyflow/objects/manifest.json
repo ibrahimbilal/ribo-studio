@@ -1,0 +1,316 @@
+{
+  "pack": "storyflow-objects-starter",
+  "name": "StoryFlow Objects Starter Pack",
+  "category": "objects",
+  "version": "1.0.0",
+  "license": "CC0",
+  "style": "2D flat cutout explainer props, #18181b outline ~6px on 512x512 viewBox",
+  "items": [
+    {
+      "id": "smartphone",
+      "name": "Smartphone",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "phone",
+        "mobile",
+        "notification",
+        "device",
+        "app"
+      ],
+      "svg": "smartphone.svg",
+      "png": "smartphone.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "computer",
+        "work",
+        "dashboard",
+        "device"
+      ],
+      "svg": "laptop.svg",
+      "png": "laptop.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "time",
+        "alarm",
+        "deadline",
+        "schedule"
+      ],
+      "svg": "clock.svg",
+      "png": "clock.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#facc15",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "coins",
+      "name": "Coins",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "money",
+        "gold",
+        "finance",
+        "savings",
+        "stack"
+      ],
+      "svg": "coins.svg",
+      "png": "coins.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f59e0b",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "cloud",
+        "sky",
+        "storage",
+        "weather"
+      ],
+      "svg": "cloud.svg",
+      "png": "cloud.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#7dd3fc",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "screen",
+      "name": "Screen",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "monitor",
+        "tv",
+        "display",
+        "presentation"
+      ],
+      "svg": "screen.svg",
+      "png": "screen.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#38bdf8",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "lightbulb",
+      "name": "Lightbulb",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "idea",
+        "light",
+        "innovation",
+        "tip"
+      ],
+      "svg": "lightbulb.svg",
+      "png": "lightbulb.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#facc15",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "bell",
+      "name": "Bell",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "notification",
+        "alert",
+        "reminder",
+        "alarm"
+      ],
+      "svg": "bell.svg",
+      "png": "bell.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#facc15",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "rocket",
+      "name": "Rocket",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "growth",
+        "launch",
+        "startup",
+        "speed",
+        "success"
+      ],
+      "svg": "rocket.svg",
+      "png": "rocket.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#f97316",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "magnifying-glass",
+      "name": "Magnifying Glass",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "search",
+        "find",
+        "research",
+        "zoom",
+        "inspect"
+      ],
+      "svg": "magnifying-glass.svg",
+      "png": "magnifying-glass.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "speech-bubble",
+      "name": "Speech Bubble",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "chat",
+        "message",
+        "comment",
+        "talk",
+        "dialog"
+      ],
+      "svg": "speech-bubble.svg",
+      "png": "speech-bubble.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3b82f6",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    },
+    {
+      "id": "shield-check",
+      "name": "Shield Check",
+      "category": "objects",
+      "tags": [
+        "object",
+        "prop",
+        "explainer",
+        "security",
+        "trust",
+        "protection",
+        "verified",
+        "safe"
+      ],
+      "svg": "shield-check.svg",
+      "png": "shield-check.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#22c55e",
+      "license": "CC0",
+      "settings": {
+        "flipHorizontal": false,
+        "flipVertical": false,
+        "dropShadow": false
+      }
+    }
+  ]
+}

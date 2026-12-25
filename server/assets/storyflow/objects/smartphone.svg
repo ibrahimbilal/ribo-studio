@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>smartphone</title>
+<g data-fit="1" transform="translate(-14.56 0.00) scale(1.0039)">
+<rect x="166" y="56" width="180" height="400" rx="34" fill="#1f2937" stroke="#18181b" stroke-width="6" stroke-linejoin="round"/>
+<rect x="180" y="72" width="152" height="368" rx="24" fill="#3b82f6"/>
+<path d="M180,300 L332,150 L332,416 Q332,440 308,440 L204,440 Q180,440 180,416 Z" fill="#2563eb"/>
+<path d="M196,96 L236,96 L196,200 L196,120 Z" fill="#93c5fd" opacity="0.8"/>
+<path d="M262,84 L292,84 L200,250 L200,196 Z" fill="#bfdbfe" opacity="0.55"/>
+<circle cx="256" cy="250" r="34" fill="#dbeafe"/>
+<circle cx="256" cy="240" r="13" fill="#60a5fa"/>
+<path d="M232,276 Q256,252 280,276 L280,282 L232,282 Z" fill="#60a5fa"/>
+<rect x="206" y="312" width="100" height="12" rx="6" fill="#dbeafe"/>
+<rect x="222" y="336" width="68" height="12" rx="6" fill="#bfdbfe"/>
+<rect x="226" y="72" width="60" height="16" rx="8" fill="#1f2937"/>
+<rect x="340" y="150" width="8" height="50" rx="4" fill="#1f2937" stroke="#18181b" stroke-width="4" stroke-linejoin="round"/>
+<rect x="164" y="130" width="8" height="34" rx="4" fill="#1f2937" stroke="#18181b" stroke-width="4" stroke-linejoin="round"/>
+<rect x="164" y="176" width="8" height="34" rx="4" fill="#1f2937" stroke="#18181b" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="344" cy="84" r="30" fill="#f97316" stroke="#18181b" stroke-width="6"/>
+<circle cx="344" cy="84" r="9" fill="#fff7ed"/>
+</g><!--fit-->
+</svg>

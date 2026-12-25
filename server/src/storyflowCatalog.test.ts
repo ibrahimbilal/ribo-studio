@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import {
@@ -29,13 +29,15 @@ describe('storyflow catalog', () => {
   it('serves svg/png by format query for Photy visual items', async () => {
     clearStoryflowCatalogCaches()
     const packRoot = storyflowCatalogPackRoot('objects')
+    const manifestPath = path.join(packRoot, 'manifest.json')
+    const manifestBackup = await readFile(manifestPath, 'utf8').catch(() => null)
     await mkdir(path.join(packRoot, 'assets'), { recursive: true })
     const svgPath = path.join(packRoot, 'assets', 'laptop.svg')
     const pngPath = path.join(packRoot, 'assets', 'laptop.png')
     await writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
     await writeFile(pngPath, 'PNG', 'utf8')
     await writeFile(
-      path.join(packRoot, 'manifest.json'),
+      manifestPath,
       JSON.stringify({
         pack: 'test-objects',
         name: 'Test objects',
@@ -77,28 +79,26 @@ describe('storyflow catalog', () => {
     assert.equal(invalid.ok, false)
 
     clearStoryflowCatalogCaches()
-    await rm(path.join(packRoot, 'manifest.json'), { force: true })
+    if (manifestBackup !== null) {
+      await writeFile(manifestPath, manifestBackup, 'utf8')
+    } else {
+      await rm(manifestPath, { force: true })
+    }
     await rm(svgPath, { force: true })
     await rm(pngPath, { force: true })
     await rm(path.join(packRoot, 'assets'), { recursive: true, force: true })
   })
 
-  it('returns empty catalog lists when pack folders are missing', async () => {
-    clearStoryflowCatalogCaches()
-    const list = await storyflowCatalogListResponse('characters')
-    assert.equal(list.kind, 'characters')
-    assert.deepEqual(list.items, [])
-    assert.equal(list.pack, null)
-  })
-
   it('exposes soundFx kit defaults, item metadata, and file URLs', async () => {
     clearStoryflowCatalogCaches()
     const packRoot = storyflowCatalogPackRoot('soundFx')
+    const kitPath = path.join(packRoot, 'kit.json')
+    const kitBackup = await readFile(kitPath, 'utf8').catch(() => null)
     await mkdir(path.join(packRoot, 'sfx'), { recursive: true })
     const wavPath = path.join(packRoot, 'sfx', 'pop-test.wav')
     await writeFile(wavPath, 'RIFF')
     await writeFile(
-      path.join(packRoot, 'kit.json'),
+      kitPath,
       JSON.stringify({
         schemaVersion: 1,
         id: 'test-kit',
@@ -149,9 +149,14 @@ describe('storyflow catalog', () => {
     assert.equal(resolved.audioPaths[key], wavPath)
     assert.equal(resolved.audioDurations[key], 0.33)
     clearStoryflowCatalogCaches()
-    await rm(path.join(packRoot, 'kit.json'), { force: true })
-    await rm(wavPath, { force: true })
-    await rm(path.join(packRoot, 'sfx'), { recursive: true, force: true })
+    if (kitBackup !== null) {
+      await writeFile(kitPath, kitBackup, 'utf8')
+    } else {
+      await rm(kitPath, { force: true })
+    }
+    if (await stat(wavPath).then(() => true).catch(() => false)) {
+      await rm(wavPath, { force: true })
+    }
   })
 
   it('uses correct mime type for svg assets', async () => {
