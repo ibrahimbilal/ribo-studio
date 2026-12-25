@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  parseCatalogVisualFormatQuery,
   pickStoryflowVisualItemAsset,
   storyflowCatalogItemFilePath,
   storyflowVisualItemRelativePath,
@@ -46,6 +47,32 @@ describe('Photy visual catalog manifests', () => {
     assert.equal(manifest!.characters?.[0]!.poses.length, 2)
   })
 
+  it('accepts string license and style on visual manifests', () => {
+    const manifest = parseStoryflowObjectsManifest({
+      pack: 'props',
+      name: 'Props',
+      category: 'objects',
+      version: '1',
+      license: 'CC0',
+      style: 'flat',
+      items: [
+        {
+          id: 'laptop',
+          name: 'Laptop',
+          category: 'tech',
+          svg: 'laptop.svg',
+          width: 100,
+          height: 80,
+          license: 'CC-BY-4.0',
+        },
+      ],
+    })
+    assert.ok(manifest)
+    assert.equal(manifest!.license, 'CC0')
+    assert.equal(manifest!.style, 'flat')
+    assert.equal(manifest!.items[0]!.license, 'CC-BY-4.0')
+  })
+
   it('parses objects/manifest.json shape', () => {
     const manifest = parseStoryflowObjectsManifest({
       pack: 'ribo-objects-core',
@@ -67,6 +94,13 @@ describe('Photy visual catalog manifests', () => {
     })
     assert.ok(manifest)
     assert.equal(manifest!.items[0]!.id, 'laptop')
+  })
+
+  it('normalizes format query case and rejects unknown values', () => {
+    assert.deepEqual(parseCatalogVisualFormatQuery('PNG'), { kind: 'format', format: 'png' })
+    assert.deepEqual(parseCatalogVisualFormatQuery('SVG'), { kind: 'format', format: 'svg' })
+    assert.deepEqual(parseCatalogVisualFormatQuery(undefined), { kind: 'auto' })
+    assert.deepEqual(parseCatalogVisualFormatQuery('gif'), { kind: 'invalid' })
   })
 
   it('picks svg by default when both assets exist', () => {

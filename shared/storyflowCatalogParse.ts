@@ -9,6 +9,8 @@ import type {
   StoryflowSoundFxKitCategory,
   StoryflowSoundFxKitItem,
   StoryflowSoundFxKitManifest,
+  StoryflowCatalogLicense,
+  StoryflowCatalogStyle,
   StoryflowVisualPackLicense,
 } from './storyflowCatalog'
 
@@ -26,9 +28,16 @@ function parseTags(raw: unknown): string[] | undefined {
   return tags.length > 0 ? tags : undefined
 }
 
-function parseLicense(raw: unknown): StoryflowVisualPackLicense | undefined {
-  if (!raw || typeof raw !== 'object') return undefined
-  return raw as StoryflowVisualPackLicense
+function parseCatalogLicense(raw: unknown): StoryflowCatalogLicense | undefined {
+  if (typeof raw === 'string' && raw.trim()) return raw.trim()
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw as StoryflowVisualPackLicense
+  return undefined
+}
+
+function parseCatalogStyle(raw: unknown): StoryflowCatalogStyle | undefined {
+  if (typeof raw === 'string' && raw.trim()) return raw.trim()
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw as Record<string, unknown>
+  return undefined
 }
 
 function parseSettings(raw: unknown): StoryflowPhotyVisualItemSettings | undefined {
@@ -68,7 +77,7 @@ function parsePhotyVisualItemBase(row: Record<string, unknown>): StoryflowPhotyO
     width: Math.max(1, Math.round(numberOr(row.width, 512))),
     height: Math.max(1, Math.round(numberOr(row.height, 512))),
     ...(stringOr(row.defaultAccent) ? { defaultAccent: stringOr(row.defaultAccent) } : {}),
-    ...(parseLicense(row.license) ? { license: parseLicense(row.license) } : {}),
+    ...(parseCatalogLicense(row.license) ? { license: parseCatalogLicense(row.license) } : {}),
     ...(parseSettings(row.settings) ? { settings: parseSettings(row.settings) } : {}),
   }
 }
@@ -112,23 +121,19 @@ function parsePhotyPackHeader(data: Record<string, unknown>): {
   pack: string
   name: string
   version: string
-  license?: StoryflowVisualPackLicense
-  style?: Record<string, unknown>
+  license?: StoryflowCatalogLicense
+  style?: StoryflowCatalogStyle
 } | null {
   const pack = stringOr(data.pack) || stringOr(data.id)
   const name = stringOr(data.name, 'Pack')
   const version = stringOr(data.version, '1')
   if (!pack) return null
-  const style =
-    data.style && typeof data.style === 'object' && !Array.isArray(data.style)
-      ? (data.style as Record<string, unknown>)
-      : undefined
   return {
     pack,
     name,
     version,
-    ...(parseLicense(data.license) ? { license: parseLicense(data.license) } : {}),
-    ...(style ? { style } : {}),
+    ...(parseCatalogLicense(data.license) ? { license: parseCatalogLicense(data.license) } : {}),
+    ...(parseCatalogStyle(data.style) ? { style: parseCatalogStyle(data.style) } : {}),
   }
 }
 

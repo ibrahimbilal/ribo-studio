@@ -9,6 +9,12 @@ export function isStoryflowCatalogKind(value: string): value is StoryflowCatalog
 
 export type StoryflowCatalogVisualFormat = 'svg' | 'png'
 
+/** Photy manifests may use a SPDX-style string or a structured license object. */
+export type StoryflowCatalogLicense = string | StoryflowVisualPackLicense
+
+/** Photy manifests may use a style token string or a structured style object. */
+export type StoryflowCatalogStyle = string | Record<string, unknown>
+
 export interface StoryflowVisualPackLicense {
   spdx?: string
   label?: string
@@ -42,7 +48,7 @@ export interface StoryflowPhotyVisualItemBase {
   width: number
   height: number
   defaultAccent?: string
-  license?: StoryflowVisualPackLicense
+  license?: StoryflowCatalogLicense
   settings?: StoryflowPhotyVisualItemSettings
 }
 
@@ -62,8 +68,8 @@ export interface StoryflowPhotyCharactersManifest {
   name: string
   category: 'characters'
   version: string
-  license?: StoryflowVisualPackLicense
-  style?: Record<string, unknown>
+  license?: StoryflowCatalogLicense
+  style?: StoryflowCatalogStyle
   characters?: StoryflowPhotyCharacterDefinition[]
   items: StoryflowPhotyCharacterCatalogItem[]
 }
@@ -73,8 +79,8 @@ export interface StoryflowPhotyObjectsManifest {
   name: string
   category: 'objects'
   version: string
-  license?: StoryflowVisualPackLicense
-  style?: Record<string, unknown>
+  license?: StoryflowCatalogLicense
+  style?: StoryflowCatalogStyle
   items: StoryflowPhotyObjectCatalogItem[]
 }
 
@@ -145,15 +151,67 @@ export interface StoryflowCatalogPackSummary {
   version: string
 }
 
-export interface StoryflowCatalogListResponse {
-  kind: StoryflowCatalogKind
-  pack: StoryflowCatalogPackSummary | null
-  license?: StoryflowVisualPackLicense
-  style?: Record<string, unknown>
-  characters?: StoryflowPhotyCharacterDefinition[]
-  categories: StoryflowSoundFxKitCategory[]
-  items: Array<Record<string, unknown>>
+export interface StoryflowCatalogVisualListItem {
+  id: string
+  name: string
+  category: string
+  tags?: string[]
+  width: number
+  height: number
+  defaultAccent?: string
+  license?: StoryflowCatalogLicense
+  settings?: StoryflowPhotyVisualItemSettings
+  svgUrl?: string
+  pngUrl?: string
+  accentAttribute?: string
+  characterId?: string
+  characterName?: string
+  pose?: string
 }
+
+export interface StoryflowCatalogSoundFxListItem {
+  id: string
+  name: string
+  description?: string
+  category: string
+  tags?: string[]
+  durationSec: number
+  mimeType: string
+  fileSize: number
+  sampleRate: number
+  channels: number
+  align: StoryflowSoundFxAlign
+  peakDbfs?: number
+  peakOffsetSec?: number
+  levelHintDb?: number
+  license?: StoryflowSoundFxKitLicense
+  fileUrl: string
+  audioUrl: string
+}
+
+export type StoryflowCatalogListResponse =
+  | {
+      kind: 'soundFx'
+      pack: StoryflowCatalogPackSummary | null
+      defaultVolume?: number
+      defaultGainDb?: number
+      categories: StoryflowSoundFxKitCategory[]
+      items: StoryflowCatalogSoundFxListItem[]
+    }
+  | {
+      kind: 'characters' | 'objects'
+      pack: StoryflowCatalogPackSummary | null
+      license?: StoryflowCatalogLicense
+      style?: StoryflowCatalogStyle
+      characters?: StoryflowPhotyCharacterDefinition[]
+      categories: []
+      items: StoryflowCatalogVisualListItem[]
+    }
+
+export type StoryflowCatalogFileFormatQuery =
+  | { kind: 'auto' }
+  | { kind: 'format'; format: StoryflowCatalogVisualFormat }
+  | { kind: 'invalid' }
 
 /** Stable audio-path key for export mixing when a clip uses `source: 'catalog'`. */
 export function storyflowSoundFxCatalogAssetKey(catalogId: string): string {
@@ -167,6 +225,19 @@ export function storyflowCatalogItemFilePath(
 ): string {
   const id = encodeURIComponent(itemId.trim())
   return `/api/storyflow/catalog/${kind}/${id}/file?format=${format}`
+}
+
+export function storyflowCatalogSoundFxFilePath(itemId: string): string {
+  return `/api/storyflow/catalog/soundFx/${encodeURIComponent(itemId.trim())}/file`
+}
+
+export function parseCatalogVisualFormatQuery(value: unknown): StoryflowCatalogFileFormatQuery {
+  if (value === undefined || value === null || value === '') return { kind: 'auto' }
+  if (typeof value !== 'string') return { kind: 'invalid' }
+  const normalized = value.trim().toLowerCase()
+  if (normalized === 'svg') return { kind: 'format', format: 'svg' }
+  if (normalized === 'png') return { kind: 'format', format: 'png' }
+  return { kind: 'invalid' }
 }
 
 export function pickStoryflowVisualItemAsset(

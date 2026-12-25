@@ -7,6 +7,7 @@ import {
   listStoryflowCatalogItemFile,
   loadStoryflowSoundFxKit,
   mimeTypeForCatalogVisualFormat,
+  resolveCatalogFileFormatQuery,
   resolveStoryflowCatalogAudioForExport,
   resolveStoryflowCatalogRelativeFile,
   storyflowCatalogListResponse,
@@ -30,7 +31,9 @@ describe('storyflow catalog', () => {
     const packRoot = storyflowCatalogPackRoot('objects')
     await mkdir(path.join(packRoot, 'assets'), { recursive: true })
     const svgPath = path.join(packRoot, 'assets', 'laptop.svg')
+    const pngPath = path.join(packRoot, 'assets', 'laptop.png')
     await writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
+    await writeFile(pngPath, 'PNG', 'utf8')
     await writeFile(
       path.join(packRoot, 'manifest.json'),
       JSON.stringify({
@@ -38,28 +41,45 @@ describe('storyflow catalog', () => {
         name: 'Test objects',
         category: 'objects',
         version: '1',
+        license: 'CC0',
+        style: 'outline',
         items: [
           {
             id: 'laptop',
             name: 'Laptop',
             category: 'tech',
             svg: 'assets/laptop.svg',
+            png: 'assets/laptop.png',
             width: 100,
             height: 80,
+            license: 'CC0',
           },
         ],
       }),
       'utf8',
     )
     const list = await storyflowCatalogListResponse('objects')
+    assert.equal(list.kind, 'objects')
+    assert.equal(list.license, 'CC0')
+    assert.equal(list.style, 'outline')
     assert.equal(list.items[0]?.svgUrl, '/api/storyflow/catalog/objects/laptop/file?format=svg')
-    const svg = await listStoryflowCatalogItemFile('objects', 'laptop', { format: 'svg' })
-    assert.ok(svg)
-    assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
-    assert.equal(svg!.filePath, svgPath)
+    assert.equal(list.items[0]?.license, 'CC0')
+
+    const pngResolved = resolveCatalogFileFormatQuery('objects', 'PNG')
+    assert.equal(pngResolved.ok, true)
+    if (pngResolved.ok) {
+      const png = await listStoryflowCatalogItemFile('objects', 'laptop', { format: pngResolved.format })
+      assert.ok(png)
+      assert.equal(png!.filePath, pngPath)
+    }
+
+    const invalid = resolveCatalogFileFormatQuery('objects', 'gif')
+    assert.equal(invalid.ok, false)
+
     clearStoryflowCatalogCaches()
     await rm(path.join(packRoot, 'manifest.json'), { force: true })
     await rm(svgPath, { force: true })
+    await rm(pngPath, { force: true })
     await rm(path.join(packRoot, 'assets'), { recursive: true, force: true })
   })
 
@@ -71,7 +91,7 @@ describe('storyflow catalog', () => {
     assert.equal(list.pack, null)
   })
 
-  it('loads kit.json and resolves catalog export audio paths', async () => {
+  it('exposes soundFx kit defaults, item metadata, and file URLs', async () => {
     clearStoryflowCatalogCaches()
     const packRoot = storyflowCatalogPackRoot('soundFx')
     await mkdir(path.join(packRoot, 'sfx'), { recursive: true })
@@ -99,15 +119,29 @@ describe('storyflow catalog', () => {
             durationSec: 0.33,
             sampleRate: 48000,
             channels: 2,
-            align: 'start',
+            align: 'peak',
+            peakOffsetSec: 0.08,
+            levelHintDb: -6,
+            peakDbfs: -3.1,
           },
         ],
       }),
       'utf8',
     )
+    const list = await storyflowCatalogListResponse('soundFx')
+    assert.equal(list.kind, 'soundFx')
+    assert.equal(list.defaultVolume, 0.45)
+    assert.equal(list.defaultGainDb, -7)
+    const item = list.items[0]
+    assert.ok(item)
+    assert.equal(item!.align, 'peak')
+    assert.equal(item!.peakOffsetSec, 0.08)
+    assert.equal(item!.levelHintDb, -6)
+    assert.equal(item!.fileUrl, '/api/storyflow/catalog/soundFx/pop-test/file')
+    assert.equal(item!.audioUrl, item!.fileUrl)
+
     const kit = await loadStoryflowSoundFxKit()
     assert.ok(kit)
-    assert.equal(kit!.items.length, 1)
     const doc = createStoryflowDocument()
     doc.soundFxClips = [{ ...defaultStoryflowSoundFxClip('pop-test'), source: 'catalog', catalogId: 'pop-test' }]
     const resolved = await resolveStoryflowCatalogAudioForExport(doc)
@@ -118,5 +152,9 @@ describe('storyflow catalog', () => {
     await rm(path.join(packRoot, 'kit.json'), { force: true })
     await rm(wavPath, { force: true })
     await rm(path.join(packRoot, 'sfx'), { recursive: true, force: true })
+  })
+
+  it('uses correct mime type for svg assets', async () => {
+    assert.equal(mimeTypeForCatalogVisualFormat('svg'), 'image/svg+xml')
   })
 })
