@@ -126,7 +126,7 @@ export async function renderStoryflow(
 
   if (audioSegments.length > 0) {
     hooks.onProgress(0.7, 'Mixing audio')
-    const filter = storyflowAudioMixGraph(audioSegments)
+    const filter = storyflowAudioMixGraph(audioSegments, duration)
     const inputs = ['-i', silentVideo]
     audioSegments.forEach((segment) => {
       inputs.push('-i', segment.path)
