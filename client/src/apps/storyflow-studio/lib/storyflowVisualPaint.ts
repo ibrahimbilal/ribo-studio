@@ -1,9 +1,13 @@
 import type { ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import type { StoryflowChartElement, StoryflowIconElement } from '@shared/storyflowProject'
 import type { StoryflowElementShadow } from '@shared/storyflowVisualCommon'
-import { storyflowBuiltinIconById } from './storyflowBuiltinIcons'
-
-const ICON_VIEW = 24
+import {
+  extractStoryflowIconStrokePaths,
+  parseStoryflowIconViewBox,
+  type StoryflowIconViewBox,
+} from '@shared/storyflowIconSvg'
+import { storyflowBuiltinIconById, storyflowBuiltinIconSvg } from './storyflowBuiltinIcons'
+import { getStoryflowIconRaster } from './storyflowIconRasterCache'
 
 export function contentRevealProgress(state: ElementVisualState, enabled: boolean): number {
   if (!enabled) return 1
@@ -72,6 +76,27 @@ function drawBadge(
   ctx.fill()
 }
 
+function paintIconRasterReveal(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  viewBox: StoryflowIconViewBox,
+  reveal: number,
+): void {
+  const [minX, minY, vbWidth, vbHeight] = viewBox
+  const clamped = Math.min(1, Math.max(0, reveal))
+  if (clamped <= 0.001) return
+  if (clamped < 0.999) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(minX, minY, vbWidth * clamped, vbHeight)
+    ctx.clip()
+    ctx.drawImage(image, minX, minY, vbWidth, vbHeight)
+    ctx.restore()
+    return
+  }
+  ctx.drawImage(image, minX, minY, vbWidth, vbHeight)
+}
+
 function strokePaths(
   ctx: CanvasRenderingContext2D,
   paths: string[],
@@ -107,10 +132,13 @@ export function paintStoryflowIcon(
   layoutScale: number,
   visualState: ElementVisualState | null,
 ): void {
-  const def = storyflowBuiltinIconById(element.iconId)
-  if (!def) return
+  if (!storyflowBuiltinIconById(element.iconId)) return
+  const svgMarkup = storyflowBuiltinIconSvg(element.iconId)
+  if (!svgMarkup) return
+  const viewBox = parseStoryflowIconViewBox(svgMarkup)
+  const strokePathsDs = extractStoryflowIconStrokePaths(svgMarkup)
+  const raster = getStoryflowIconRaster(element.iconId, element.color, element.strokeWidth)
   const reveal = visualState ? contentRevealProgress(visualState, element.drawReveal) : 1
-  const strokeWidth = Math.max(0.5, element.strokeWidth * layoutScale)
 
   ctx.save()
 
@@ -118,17 +146,32 @@ export function paintStoryflowIcon(
 
   const pad = Math.min(boxW, boxH) * 0.12
   const size = Math.min(boxW, boxH) - pad * 2
-  const scale = size / ICON_VIEW
+  const vbSpan = Math.max(viewBox[2], viewBox[3])
+  const scale = size / vbSpan
   ctx.translate(pad, pad)
   ctx.scale(scale, scale)
+  ctx.translate(-viewBox[0], -viewBox[1])
 
-  if (element.shadow.enabled) {
-    applyShadow(ctx, element.shadow, layoutScale)
-    strokePaths(ctx, def.paths, reveal, element.strokeWidth, element.color)
-    clearShadow(ctx)
+  const drawVector = (): void => {
+    if (strokePathsDs.length > 0) {
+      if (element.shadow.enabled) {
+        applyShadow(ctx, element.shadow, layoutScale)
+        strokePaths(ctx, strokePathsDs, reveal, element.strokeWidth, element.color)
+        clearShadow(ctx)
+      }
+      strokePaths(ctx, strokePathsDs, reveal, element.strokeWidth, element.color)
+      return
+    }
+    if (!raster) return
+    if (element.shadow.enabled) {
+      applyShadow(ctx, element.shadow, layoutScale)
+      paintIconRasterReveal(ctx, raster, viewBox, reveal)
+      clearShadow(ctx)
+    }
+    paintIconRasterReveal(ctx, raster, viewBox, reveal)
   }
 
-  strokePaths(ctx, def.paths, reveal, element.strokeWidth, element.color)
+  drawVector()
   ctx.restore()
 }
 

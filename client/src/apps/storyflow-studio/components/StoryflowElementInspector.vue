@@ -23,6 +23,7 @@ import StudioTextarea from '../../../components/studio/StudioTextarea.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
 import { PanelsTopLeft } from '@/lib/riboIcons'
+import StoryflowBuiltinIconThumb from './StoryflowBuiltinIconThumb.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -214,9 +215,12 @@ function applyPalette(palette: string[]): void {
             class="h-auto min-h-0 p-1.5"
             @click="store.patchIconSelected({ iconId: icon.id })"
           >
-            <svg viewBox="0 0 24 24" class="size-6 stroke-current fill-none" stroke-width="2" aria-hidden="true">
-              <path v-for="(d, index) in icon.paths" :key="index" :d="d" />
-            </svg>
+            <StoryflowBuiltinIconThumb
+              :icon-id="icon.id"
+              :color="el.color"
+              :stroke-width="el.strokeWidth"
+              class="size-6"
+            />
           </Button>
         </div>
         <ColorField v-model="iconColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
