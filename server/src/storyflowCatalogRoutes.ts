@@ -3,6 +3,7 @@ import { Router, type Express } from 'express'
 import { isStoryflowCatalogKind } from '../../shared/storyflowCatalog'
 import {
   listStoryflowCatalogItemFile,
+  parseVisualFormatQuery,
   storyflowCatalogListResponse,
 } from './storyflowCatalog'
 
@@ -27,8 +28,8 @@ export function registerStoryflowCatalogRoutes(app: Express): void {
       res.status(404).json({ error: 'Not found.' })
       return
     }
-    const pose = typeof req.query.pose === 'string' ? req.query.pose : undefined
-    void listStoryflowCatalogItemFile(kind, itemId, pose)
+    const format = parseVisualFormatQuery(req.query.format)
+    void listStoryflowCatalogItemFile(kind, itemId, { format })
       .then((resolved) => {
         if (!resolved) {
           res.status(404).json({ error: 'Catalog item file not found.' })

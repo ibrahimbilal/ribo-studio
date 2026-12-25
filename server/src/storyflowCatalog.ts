@@ -2,10 +2,15 @@ import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import {
   isStoryflowCatalogKind,
+  pickStoryflowVisualItemAsset,
+  storyflowCatalogItemFilePath,
   storyflowSoundFxCatalogAssetKey,
+  storyflowVisualItemRelativePath,
   type StoryflowCatalogKind,
+  type StoryflowCatalogVisualFormat,
+  type StoryflowPhotyCharactersManifest,
+  type StoryflowPhotyVisualManifest,
   type StoryflowSoundFxKitManifest,
-  type StoryflowVisualPackManifest,
 } from '../../shared/storyflowCatalog'
 import {
   parseStoryflowSoundFxKitManifest,
@@ -17,7 +22,7 @@ import { moduleDir } from './moduleDir'
 
 const storyflowCatalogRoot = path.resolve(moduleDir(import.meta.url), '../assets/storyflow')
 
-const visualPackCache = new Map<StoryflowCatalogKind, StoryflowVisualPackManifest | null>()
+const visualPackCache = new Map<'characters' | 'objects', StoryflowPhotyVisualManifest | null>()
 let soundFxKitCache: StoryflowSoundFxKitManifest | null | undefined
 
 export function storyflowCatalogPackRoot(kind: StoryflowCatalogKind): string {
@@ -40,14 +45,15 @@ async function readJsonFile(filePath: string): Promise<unknown> {
   return JSON.parse(raw) as unknown
 }
 
-export async function loadStoryflowVisualPack(kind: 'characters' | 'objects'): Promise<StoryflowVisualPackManifest | null> {
+export async function loadStoryflowVisualPack(
+  kind: 'characters' | 'objects',
+): Promise<StoryflowPhotyVisualManifest | null> {
   if (visualPackCache.has(kind)) return visualPackCache.get(kind) ?? null
   const packRoot = storyflowCatalogPackRoot(kind)
   const manifestPath = path.join(packRoot, 'manifest.json')
-  let manifest: StoryflowVisualPackManifest | null = null
+  let manifest: StoryflowPhotyVisualManifest | null = null
   try {
-    const parsed = parseStoryflowVisualPackManifest(await readJsonFile(manifestPath))
-    manifest = parsed
+    manifest = parseStoryflowVisualPackManifest(kind, await readJsonFile(manifestPath))
   } catch {
     manifest = null
   }
@@ -72,10 +78,20 @@ export function clearStoryflowCatalogCaches(): void {
   soundFxKitCache = undefined
 }
 
+export function mimeTypeForCatalogVisualFormat(format: StoryflowCatalogVisualFormat): string {
+  return format === 'svg' ? 'image/svg+xml' : 'image/png'
+}
+
+function parseVisualFormatQuery(value: unknown): StoryflowCatalogVisualFormat | 'auto' {
+  if (value === 'png') return 'png'
+  if (value === 'svg') return 'svg'
+  return 'auto'
+}
+
 export function listStoryflowCatalogItemFile(
   kind: StoryflowCatalogKind,
   itemId: string,
-  poseId?: string,
+  options: { format?: StoryflowCatalogVisualFormat | 'auto' } = {},
 ): Promise<{ filePath: string; mimeType: string } | null> {
   if (!isStoryflowCatalogKind(kind)) return Promise.resolve(null)
   if (kind === 'soundFx') {
@@ -97,30 +113,19 @@ export function listStoryflowCatalogItemFile(
     const pack = await loadStoryflowVisualPack(kind)
     const item = pack?.items.find((row) => row.id === itemId)
     if (!item) return null
-    let relative = item.file
-    if (poseId && item.poses?.length) {
-      const pose = item.poses.find((row) => row.id === poseId)
-      if (pose?.file) relative = pose.file
-    }
+    const picked = pickStoryflowVisualItemAsset(item, options.format ?? 'auto')
+    if (!picked) return null
+    const relative = storyflowVisualItemRelativePath(item, picked)
+    if (!relative) return null
     const filePath = resolveStoryflowCatalogRelativeFile(storyflowCatalogPackRoot(kind), relative)
     if (!filePath) return null
     try {
       await stat(filePath)
-      return { filePath, mimeType: mimeFromPath(filePath) }
+      return { filePath, mimeType: mimeTypeForCatalogVisualFormat(picked) }
     } catch {
       return null
     }
   })()
-}
-
-function mimeFromPath(filePath: string): string {
-  const ext = path.extname(filePath).toLowerCase()
-  if (ext === '.png') return 'image/png'
-  if (ext === '.webp') return 'image/webp'
-  if (ext === '.svg') return 'image/svg+xml'
-  if (ext === '.wav') return 'audio/wav'
-  if (ext === '.mp3') return 'audio/mpeg'
-  return 'application/octet-stream'
 }
 
 export async function resolveStoryflowCatalogAudioForExport(
@@ -148,20 +153,35 @@ export async function resolveStoryflowCatalogAudioForExport(
   return { audioPaths, audioDurations }
 }
 
-export function storyflowCatalogListPayload(
-  kind: StoryflowCatalogKind,
-  pack: { id: string; name: string; version: string } | null,
-  categories: unknown[],
-  items: unknown[],
-) {
-  return { kind, pack, categories, items }
+function mapPhotyVisualListItem(kind: 'characters' | 'objects', item: StoryflowPhotyVisualManifest['items'][number]) {
+  const base: Record<string, unknown> = {
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    tags: item.tags,
+    width: item.width,
+    height: item.height,
+    defaultAccent: item.defaultAccent,
+    license: item.license,
+    settings: item.settings,
+  }
+  if (item.svg) base.svgUrl = storyflowCatalogItemFilePath(kind, item.id, 'svg')
+  if (item.png) base.pngUrl = storyflowCatalogItemFilePath(kind, item.id, 'png')
+  if ('accentAttribute' in item) {
+    const row = item as StoryflowPhotyCharactersManifest['items'][number]
+    base.accentAttribute = row.accentAttribute
+    base.characterId = row.characterId
+    base.characterName = row.characterName
+    base.pose = row.pose
+  }
+  return base
 }
 
 export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind) {
   if (kind === 'soundFx') {
     const kit = await loadStoryflowSoundFxKit()
     if (!kit) {
-      return storyflowCatalogListPayload(kind, null, [], [])
+      return { kind, pack: null, categories: [], items: [] }
     }
     const items = kit.items.map((item) => ({
       id: item.id,
@@ -175,30 +195,28 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind) {
       levelHintDb: item.levelHintDb,
       license: item.license,
     }))
-    return storyflowCatalogListPayload(
+    return {
       kind,
-      { id: kit.id, name: kit.name, version: kit.version },
-      kit.categories,
+      pack: { id: kit.id, name: kit.name, version: kit.version },
+      categories: kit.categories,
       items,
-    )
+    }
   }
   const pack = await loadStoryflowVisualPack(kind)
-  if (!pack) return storyflowCatalogListPayload(kind, null, [], [])
-  const items = pack.items.map((item) => ({
-    id: item.id,
-    name: item.name,
-    description: item.description,
-    category: item.category,
-    tags: item.tags,
-    poses: item.poses?.map((pose) => ({ id: pose.id, label: pose.label })),
-    license: item.license,
-  }))
-  return storyflowCatalogListPayload(
+  if (!pack) return { kind, pack: null, categories: [], items: [] }
+  const items = pack.items.map((item) => mapPhotyVisualListItem(kind, item))
+  const payload: Record<string, unknown> = {
     kind,
-    { id: pack.id, name: pack.name, version: pack.version },
-    pack.categories,
+    pack: { id: pack.pack, name: pack.name, version: pack.version },
+    categories: [],
     items,
-  )
+  }
+  if (pack.license) payload.license = pack.license
+  if (pack.style) payload.style = pack.style
+  if (kind === 'characters' && pack.category === 'characters' && pack.characters?.length) {
+    payload.characters = pack.characters
+  }
+  return payload
 }
 
-export { storyflowSoundFxCatalogAssetKey }
+export { storyflowSoundFxCatalogAssetKey, parseVisualFormatQuery }

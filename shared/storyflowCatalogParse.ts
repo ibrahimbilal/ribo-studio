@@ -1,11 +1,15 @@
 import type {
+  StoryflowPhotyCharacterCatalogItem,
+  StoryflowPhotyCharacterDefinition,
+  StoryflowPhotyCharactersManifest,
+  StoryflowPhotyObjectCatalogItem,
+  StoryflowPhotyObjectsManifest,
+  StoryflowPhotyVisualItemSettings,
   StoryflowSoundFxAlign,
   StoryflowSoundFxKitCategory,
   StoryflowSoundFxKitItem,
   StoryflowSoundFxKitManifest,
-  StoryflowVisualPackCategory,
-  StoryflowVisualPackItem,
-  StoryflowVisualPackManifest,
+  StoryflowVisualPackLicense,
 } from './storyflowCatalog'
 
 function numberOr(value: unknown, fallback: number): number {
@@ -16,67 +20,179 @@ function stringOr(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value.trim() : fallback
 }
 
-function parseAlign(value: unknown): StoryflowSoundFxAlign {
-  return value === 'peak' || value === 'end' ? value : 'start'
+function parseTags(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const tags = raw.filter((tag): tag is string => typeof tag === 'string').map((tag) => tag.trim()).filter(Boolean)
+  return tags.length > 0 ? tags : undefined
 }
 
-export function parseStoryflowVisualPackManifest(raw: unknown): StoryflowVisualPackManifest | null {
+function parseLicense(raw: unknown): StoryflowVisualPackLicense | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  return raw as StoryflowVisualPackLicense
+}
+
+function parseSettings(raw: unknown): StoryflowPhotyVisualItemSettings | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  return raw as StoryflowPhotyVisualItemSettings
+}
+
+function parseVisualAssetPaths(row: Record<string, unknown>): { svg?: string; png?: string } {
+  const svg = stringOr(row.svg)
+  const png = stringOr(row.png)
+  const legacyFile = stringOr(row.file)
+  if (svg || png) {
+    return {
+      ...(svg ? { svg } : {}),
+      ...(png ? { png } : {}),
+    }
+  }
+  if (legacyFile) {
+    if (/\.svg$/i.test(legacyFile)) return { svg: legacyFile }
+    if (/\.png$/i.test(legacyFile)) return { png: legacyFile }
+    return { png: legacyFile }
+  }
+  return {}
+}
+
+function parsePhotyVisualItemBase(row: Record<string, unknown>): StoryflowPhotyObjectCatalogItem | null {
+  const id = stringOr(row.id)
+  if (!id) return null
+  const assets = parseVisualAssetPaths(row)
+  if (!assets.svg && !assets.png) return null
+  return {
+    id,
+    name: stringOr(row.name, id),
+    category: stringOr(row.category, 'uncategorized'),
+    ...(parseTags(row.tags) ? { tags: parseTags(row.tags) } : {}),
+    ...assets,
+    width: Math.max(1, Math.round(numberOr(row.width, 512))),
+    height: Math.max(1, Math.round(numberOr(row.height, 512))),
+    ...(stringOr(row.defaultAccent) ? { defaultAccent: stringOr(row.defaultAccent) } : {}),
+    ...(parseLicense(row.license) ? { license: parseLicense(row.license) } : {}),
+    ...(parseSettings(row.settings) ? { settings: parseSettings(row.settings) } : {}),
+  }
+}
+
+function parseCharacterDefinition(raw: unknown): StoryflowPhotyCharacterDefinition | null {
   if (!raw || typeof raw !== 'object') return null
-  const data = raw as Record<string, unknown>
-  if (typeof data.schemaVersion !== 'number') return null
-  const id = stringOr(data.id)
+  const row = raw as Record<string, unknown>
+  const id = stringOr(row.id)
+  if (!id) return null
+  const poses: string[] = []
+  if (Array.isArray(row.poses)) {
+    for (const pose of row.poses) {
+      if (typeof pose === 'string' && pose.trim()) poses.push(pose.trim())
+      else if (pose && typeof pose === 'object' && typeof (pose as Record<string, unknown>).id === 'string') {
+        const poseId = stringOr((pose as Record<string, unknown>).id)
+        if (poseId) poses.push(poseId)
+      }
+    }
+  }
+  return {
+    id,
+    name: stringOr(row.name, id),
+    defaultAccent: stringOr(row.defaultAccent, '#3b82f6'),
+    poses,
+  }
+}
+
+function parseCharacterCatalogItem(row: Record<string, unknown>): StoryflowPhotyCharacterCatalogItem | null {
+  const base = parsePhotyVisualItemBase(row)
+  if (!base) return null
+  return {
+    ...base,
+    ...(stringOr(row.accentAttribute) ? { accentAttribute: stringOr(row.accentAttribute) } : {}),
+    ...(stringOr(row.characterId) ? { characterId: stringOr(row.characterId) } : {}),
+    ...(stringOr(row.characterName) ? { characterName: stringOr(row.characterName) } : {}),
+    ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
+  }
+}
+
+function parsePhotyPackHeader(data: Record<string, unknown>): {
+  pack: string
+  name: string
+  version: string
+  license?: StoryflowVisualPackLicense
+  style?: Record<string, unknown>
+} | null {
+  const pack = stringOr(data.pack) || stringOr(data.id)
   const name = stringOr(data.name, 'Pack')
   const version = stringOr(data.version, '1')
-  if (!id) return null
-  const categories: StoryflowVisualPackCategory[] = []
-  if (Array.isArray(data.categories)) {
-    for (const item of data.categories) {
-      if (!item || typeof item !== 'object') continue
-      const row = item as Record<string, unknown>
-      const catId = stringOr(row.id)
-      if (!catId) continue
-      categories.push({
-        id: catId,
-        label: stringOr(row.label, catId),
-        ...(typeof row.description === 'string' ? { description: row.description } : {}),
-      })
+  if (!pack) return null
+  const style =
+    data.style && typeof data.style === 'object' && !Array.isArray(data.style)
+      ? (data.style as Record<string, unknown>)
+      : undefined
+  return {
+    pack,
+    name,
+    version,
+    ...(parseLicense(data.license) ? { license: parseLicense(data.license) } : {}),
+    ...(style ? { style } : {}),
+  }
+}
+
+export function parseStoryflowCharactersManifest(raw: unknown): StoryflowPhotyCharactersManifest | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  const header = parsePhotyPackHeader(data)
+  if (!header) return null
+  const category = stringOr(data.category, 'characters')
+  if (category !== 'characters') return null
+  const characters: StoryflowPhotyCharacterDefinition[] = []
+  if (Array.isArray(data.characters)) {
+    for (const entry of data.characters) {
+      const parsed = parseCharacterDefinition(entry)
+      if (parsed) characters.push(parsed)
     }
   }
-  const items: StoryflowVisualPackItem[] = []
+  const items: StoryflowPhotyCharacterCatalogItem[] = []
   if (Array.isArray(data.items)) {
-    for (const item of data.items) {
-      if (!item || typeof item !== 'object') continue
-      const row = item as Record<string, unknown>
-      const itemId = stringOr(row.id)
-      const file = stringOr(row.file)
-      if (!itemId || !file) continue
-      const entry: StoryflowVisualPackItem = {
-        id: itemId,
-        name: stringOr(row.name, itemId),
-        category: stringOr(row.category, 'uncategorized'),
-        file,
-      }
-      if (typeof row.description === 'string') entry.description = row.description
-      if (Array.isArray(row.tags)) {
-        entry.tags = row.tags.filter((tag): tag is string => typeof tag === 'string').map((tag) => tag.trim()).filter(Boolean)
-      }
-      if (row.license && typeof row.license === 'object') entry.license = row.license as StoryflowVisualPackItem['license']
-      if (Array.isArray(row.poses)) {
-        const poses = []
-        for (const pose of row.poses) {
-          if (!pose || typeof pose !== 'object') continue
-          const p = pose as Record<string, unknown>
-          const poseId = stringOr(p.id)
-          const poseFile = stringOr(p.file)
-          if (!poseId || !poseFile) continue
-          poses.push({ id: poseId, label: stringOr(p.label, poseId), file: poseFile })
-        }
-        if (poses.length > 0) entry.poses = poses
-      }
-      items.push(entry)
+    for (const entry of data.items) {
+      if (!entry || typeof entry !== 'object') continue
+      const parsed = parseCharacterCatalogItem(entry as Record<string, unknown>)
+      if (parsed) items.push(parsed)
     }
   }
-  return { schemaVersion: data.schemaVersion, id, name, version, categories, items }
+  return {
+    ...header,
+    category: 'characters',
+    ...(characters.length > 0 ? { characters } : {}),
+    items,
+  }
+}
+
+export function parseStoryflowObjectsManifest(raw: unknown): StoryflowPhotyObjectsManifest | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as Record<string, unknown>
+  const header = parsePhotyPackHeader(data)
+  if (!header) return null
+  const category = stringOr(data.category, 'objects')
+  if (category !== 'objects') return null
+  const items: StoryflowPhotyObjectCatalogItem[] = []
+  if (Array.isArray(data.items)) {
+    for (const entry of data.items) {
+      if (!entry || typeof entry !== 'object') continue
+      const parsed = parsePhotyVisualItemBase(entry as Record<string, unknown>)
+      if (parsed) items.push(parsed)
+    }
+  }
+  return {
+    ...header,
+    category: 'objects',
+    items,
+  }
+}
+
+export function parseStoryflowVisualPackManifest(
+  kind: 'characters' | 'objects',
+  raw: unknown,
+): StoryflowPhotyCharactersManifest | StoryflowPhotyObjectsManifest | null {
+  return kind === 'characters' ? parseStoryflowCharactersManifest(raw) : parseStoryflowObjectsManifest(raw)
+}
+
+function parseAlign(value: unknown): StoryflowSoundFxAlign {
+  return value === 'peak' || value === 'end' ? value : 'start'
 }
 
 export function parseStoryflowSoundFxKitManifest(raw: unknown): StoryflowSoundFxKitManifest | null {
@@ -125,9 +241,7 @@ export function parseStoryflowSoundFxKitManifest(raw: unknown): StoryflowSoundFx
         align: parseAlign(row.align),
       }
       if (typeof row.description === 'string') entry.description = row.description
-      if (Array.isArray(row.tags)) {
-        entry.tags = row.tags.filter((tag): tag is string => typeof tag === 'string').map((tag) => tag.trim()).filter(Boolean)
-      }
+      if (parseTags(row.tags)) entry.tags = parseTags(row.tags)
       if (typeof row.peakDbfs === 'number') entry.peakDbfs = row.peakDbfs
       if (typeof row.peakOffsetSec === 'number') entry.peakOffsetSec = row.peakOffsetSec
       if (typeof row.levelHintDb === 'number') entry.levelHintDb = row.levelHintDb

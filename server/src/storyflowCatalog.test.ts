@@ -4,7 +4,9 @@ import path from 'node:path'
 import { describe, it } from 'node:test'
 import {
   clearStoryflowCatalogCaches,
+  listStoryflowCatalogItemFile,
   loadStoryflowSoundFxKit,
+  mimeTypeForCatalogVisualFormat,
   resolveStoryflowCatalogAudioForExport,
   resolveStoryflowCatalogRelativeFile,
   storyflowCatalogListResponse,
@@ -21,6 +23,44 @@ describe('storyflow catalog', () => {
     assert.equal(resolveStoryflowCatalogRelativeFile(root, '/etc/passwd'), null)
     const inside = resolveStoryflowCatalogRelativeFile(root, 'sfx/pop.wav')
     assert.ok(inside?.endsWith(`${path.sep}sfx${path.sep}pop.wav`))
+  })
+
+  it('serves svg/png by format query for Photy visual items', async () => {
+    clearStoryflowCatalogCaches()
+    const packRoot = storyflowCatalogPackRoot('objects')
+    await mkdir(path.join(packRoot, 'assets'), { recursive: true })
+    const svgPath = path.join(packRoot, 'assets', 'laptop.svg')
+    await writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
+    await writeFile(
+      path.join(packRoot, 'manifest.json'),
+      JSON.stringify({
+        pack: 'test-objects',
+        name: 'Test objects',
+        category: 'objects',
+        version: '1',
+        items: [
+          {
+            id: 'laptop',
+            name: 'Laptop',
+            category: 'tech',
+            svg: 'assets/laptop.svg',
+            width: 100,
+            height: 80,
+          },
+        ],
+      }),
+      'utf8',
+    )
+    const list = await storyflowCatalogListResponse('objects')
+    assert.equal(list.items[0]?.svgUrl, '/api/storyflow/catalog/objects/laptop/file?format=svg')
+    const svg = await listStoryflowCatalogItemFile('objects', 'laptop', { format: 'svg' })
+    assert.ok(svg)
+    assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
+    assert.equal(svg!.filePath, svgPath)
+    clearStoryflowCatalogCaches()
+    await rm(path.join(packRoot, 'manifest.json'), { force: true })
+    await rm(svgPath, { force: true })
+    await rm(path.join(packRoot, 'assets'), { recursive: true, force: true })
   })
 
   it('returns empty catalog lists when pack folders are missing', async () => {

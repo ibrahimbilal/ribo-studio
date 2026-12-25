@@ -7,11 +7,7 @@ export function isStoryflowCatalogKind(value: string): value is StoryflowCatalog
   return (STORYFLOW_CATALOG_KINDS as readonly string[]).includes(value)
 }
 
-export interface StoryflowVisualPackCategory {
-  id: string
-  label: string
-  description?: string
-}
+export type StoryflowCatalogVisualFormat = 'svg' | 'png'
 
 export interface StoryflowVisualPackLicense {
   spdx?: string
@@ -21,33 +17,74 @@ export interface StoryflowVisualPackLicense {
   sourceSite?: string
   sourceUrl?: string
   notes?: string
+  [key: string]: unknown
 }
 
-export interface StoryflowCharacterPoseVariant {
-  id: string
-  label: string
-  file: string
-}
-
-export interface StoryflowVisualPackItem {
+/** Photy `characters` pack entry in top-level `characters` array. */
+export interface StoryflowPhotyCharacterDefinition {
   id: string
   name: string
-  description?: string
+  defaultAccent: string
+  poses: string[]
+}
+
+export interface StoryflowPhotyVisualItemSettings {
+  [key: string]: unknown
+}
+
+export interface StoryflowPhotyVisualItemBase {
+  id: string
+  name: string
   category: string
   tags?: string[]
-  file: string
-  /** Character packs: alternate pose files (fallback to `file` when pose missing). */
-  poses?: StoryflowCharacterPoseVariant[]
+  svg?: string
+  png?: string
+  width: number
+  height: number
+  defaultAccent?: string
   license?: StoryflowVisualPackLicense
+  settings?: StoryflowPhotyVisualItemSettings
 }
 
-export interface StoryflowVisualPackManifest {
-  schemaVersion: number
-  id: string
+/** Photy `characters/manifest.json` item row. */
+export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisualItemBase {
+  accentAttribute?: string
+  characterId?: string
+  characterName?: string
+  pose?: string
+}
+
+/** Photy `objects/manifest.json` item row. */
+export type StoryflowPhotyObjectCatalogItem = StoryflowPhotyVisualItemBase
+
+export interface StoryflowPhotyCharactersManifest {
+  pack: string
   name: string
+  category: 'characters'
   version: string
-  categories: StoryflowVisualPackCategory[]
-  items: StoryflowVisualPackItem[]
+  license?: StoryflowVisualPackLicense
+  style?: Record<string, unknown>
+  characters?: StoryflowPhotyCharacterDefinition[]
+  items: StoryflowPhotyCharacterCatalogItem[]
+}
+
+export interface StoryflowPhotyObjectsManifest {
+  pack: string
+  name: string
+  category: 'objects'
+  version: string
+  license?: StoryflowVisualPackLicense
+  style?: Record<string, unknown>
+  items: StoryflowPhotyObjectCatalogItem[]
+}
+
+export type StoryflowPhotyVisualManifest = StoryflowPhotyCharactersManifest | StoryflowPhotyObjectsManifest
+
+/** @deprecated Legacy visual pack types — use Photy manifest types above. */
+export interface StoryflowVisualPackCategory {
+  id: string
+  label: string
+  description?: string
 }
 
 /** Soeffy StoryFlow SFX kit (`kit.json` at pack root). */
@@ -102,14 +139,54 @@ export interface StoryflowSoundFxKitManifest {
   items: StoryflowSoundFxKitItem[]
 }
 
+export interface StoryflowCatalogPackSummary {
+  id: string
+  name: string
+  version: string
+}
+
 export interface StoryflowCatalogListResponse {
   kind: StoryflowCatalogKind
-  pack: { id: string; name: string; version: string } | null
-  categories: StoryflowVisualPackCategory[] | StoryflowSoundFxKitCategory[]
+  pack: StoryflowCatalogPackSummary | null
+  license?: StoryflowVisualPackLicense
+  style?: Record<string, unknown>
+  characters?: StoryflowPhotyCharacterDefinition[]
+  categories: StoryflowSoundFxKitCategory[]
   items: Array<Record<string, unknown>>
 }
 
 /** Stable audio-path key for export mixing when a clip uses `source: 'catalog'`. */
 export function storyflowSoundFxCatalogAssetKey(catalogId: string): string {
   return `storyflow-catalog-sfx:${catalogId.trim()}`
+}
+
+export function storyflowCatalogItemFilePath(
+  kind: 'characters' | 'objects',
+  itemId: string,
+  format: StoryflowCatalogVisualFormat,
+): string {
+  const id = encodeURIComponent(itemId.trim())
+  return `/api/storyflow/catalog/${kind}/${id}/file?format=${format}`
+}
+
+export function pickStoryflowVisualItemAsset(
+  item: Pick<StoryflowPhotyVisualItemBase, 'svg' | 'png'>,
+  format?: StoryflowCatalogVisualFormat | 'auto',
+): StoryflowCatalogVisualFormat | null {
+  const want = format ?? 'auto'
+  if (want === 'svg') return item.svg ? 'svg' : null
+  if (want === 'png') return item.png ? 'png' : null
+  if (item.svg) return 'svg'
+  if (item.png) return 'png'
+  return null
+}
+
+export function storyflowVisualItemRelativePath(
+  item: Pick<StoryflowPhotyVisualItemBase, 'svg' | 'png'>,
+  format?: StoryflowCatalogVisualFormat | 'auto',
+): string | null {
+  const picked = pickStoryflowVisualItemAsset(item, format)
+  if (picked === 'svg') return item.svg ?? null
+  if (picked === 'png') return item.png ?? null
+  return null
 }

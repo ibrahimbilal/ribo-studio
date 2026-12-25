@@ -74,14 +74,22 @@ export {
 } from './storyflowSoundFx'
 export type {
   StoryflowCatalogKind,
+  StoryflowPhotyCharacterCatalogItem,
+  StoryflowPhotyCharacterDefinition,
+  StoryflowPhotyCharactersManifest,
+  StoryflowPhotyObjectCatalogItem,
+  StoryflowPhotyObjectsManifest,
   StoryflowSoundFxKitManifest,
   StoryflowSoundFxKitItem,
-  StoryflowVisualPackManifest,
-  StoryflowVisualPackItem,
 } from './storyflowCatalog'
-export { storyflowSoundFxCatalogAssetKey } from './storyflowCatalog'
+export { storyflowCatalogItemFilePath, storyflowSoundFxCatalogAssetKey } from './storyflowCatalog'
 export { resolveStoryflowSoundFxGlobalStartSec } from './storyflowAudioTimeline'
-export { parseStoryflowSoundFxKitManifest, parseStoryflowVisualPackManifest } from './storyflowCatalogParse'
+export {
+  parseStoryflowCharactersManifest,
+  parseStoryflowObjectsManifest,
+  parseStoryflowSoundFxKitManifest,
+  parseStoryflowVisualPackManifest,
+} from './storyflowCatalogParse'
 
 export type {
   StoryflowBackgroundMusic,
