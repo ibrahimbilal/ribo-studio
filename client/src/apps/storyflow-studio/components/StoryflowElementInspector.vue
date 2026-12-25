@@ -174,11 +174,77 @@ const fitOptions = computed(() => [
   { value: 'cover', label: t('storyflow.objects.fit.cover') },
 ])
 
-function switchCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
+interface CharacterSwitcherEntry {
+  characterId: string
+  name: string
+  defaultAccent: string
+  poses: string[]
+}
+
+const characterSwitcherEntries = computed((): CharacterSwitcherEntry[] => {
+  const entries = new Map<string, CharacterSwitcherEntry>()
+  for (const def of characterCatalogDefs.value) {
+    entries.set(def.id, {
+      characterId: def.id,
+      name: def.name,
+      defaultAccent: def.defaultAccent,
+      poses: def.poses?.length ? [...def.poses] : [...STORYFLOW_CHARACTER_POSES],
+    })
+  }
+  for (const row of characterCatalogItems.value) {
+    const characterId = row.characterId ?? row.id
+    if (entries.has(characterId)) continue
+    entries.set(characterId, {
+      characterId,
+      name: row.characterName ?? row.name,
+      defaultAccent: row.defaultAccent ?? '#3b82f6',
+      poses: row.pose ? [row.pose] : [...STORYFLOW_CHARACTER_POSES],
+    })
+  }
+  return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name))
+})
+
+function selectedCharacterId(): string | null {
+  if (el.value?.kind !== 'character' || !el.value.catalogId) return null
+  const item = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
+  return item?.characterId ?? item?.id ?? null
+}
+
+function catalogRowForCharacter(characterId: string, pose: StoryflowCharacterPose): StoryflowCatalogVisualListItem | undefined {
+  return characterCatalogItems.value.find(
+    (row) =>
+      (row.characterId ?? row.id) === characterId &&
+      (row.pose === pose || (!row.pose && pose === 'neutral')),
+  )
+}
+
+function onCharacterPoseChange(pose: StoryflowCharacterPose): void {
+  if (el.value?.kind !== 'character') return
+  const characterId = selectedCharacterId()
+  const row = characterId ? catalogRowForCharacter(characterId, pose) : undefined
+  store.patchCharacterSelected({
+    pose,
+    ...(row ? { catalogId: row.id } : {}),
+  })
+}
+
+function switchCharacterEntry(entry: CharacterSwitcherEntry): void {
+  if (el.value?.kind !== 'character') return
+  const poses = entry.poses
+  let nextPose: StoryflowCharacterPose = el.value.pose
+  if (!poses.includes(nextPose)) {
+    nextPose = poses.includes('neutral')
+      ? 'neutral'
+      : ((poses[0] ?? 'neutral') as StoryflowCharacterPose)
+  }
+  const row = catalogRowForCharacter(entry.characterId, nextPose) ?? characterCatalogItems.value.find(
+    (item) => (item.characterId ?? item.id) === entry.characterId,
+  )
+  if (!row) return
   store.patchCharacterSelected({
     catalogId: row.id,
-    assetId: undefined,
-    accentColor: row.defaultAccent ?? '#3b82f6',
+    pose: nextPose,
+    accentColor: entry.defaultAccent,
   })
 }
 
@@ -480,17 +546,17 @@ function switchObjectCatalog(catalogId: string): void {
         :title="t('storyflow.inspector.characterSection')"
         :open="true"
       >
-        <div v-if="el.catalogId && characterCatalogItems.length" class="mb-2 max-h-36 space-y-1 overflow-y-auto">
+        <div v-if="el.catalogId && characterSwitcherEntries.length" class="mb-2 max-h-36 space-y-1 overflow-y-auto">
           <Button
-            v-for="row in characterCatalogItems"
-            :key="row.id"
+            v-for="entry in characterSwitcherEntries"
+            :key="entry.characterId"
             type="button"
             size="sm"
-            :variant="el.catalogId === row.id ? 'default' : 'ghost'"
+            :variant="selectedCharacterId() === entry.characterId ? 'default' : 'ghost'"
             class="w-full justify-start truncate"
-            @click="switchCharacterCatalog(row)"
+            @click="switchCharacterEntry(entry)"
           >
-            {{ row.characterName ?? row.name }}
+            {{ entry.name }}
           </Button>
         </div>
         <label class="block">
@@ -499,7 +565,7 @@ function switchObjectCatalog(catalogId: string): void {
             :model-value="el.pose"
             :options="characterPoseOptions"
             trigger-class="field w-full"
-            @update:model-value="store.patchCharacterSelected({ pose: $event as StoryflowCharacterPose })"
+            @update:model-value="onCharacterPoseChange($event as StoryflowCharacterPose)"
           />
         </label>
         <label class="flex items-center justify-between gap-3">
