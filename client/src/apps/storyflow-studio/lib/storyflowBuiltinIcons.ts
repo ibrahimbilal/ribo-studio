@@ -1,3 +1,8 @@
+import {
+  STORYFLOW_BUILTIN_ICON_IDS,
+  storyflowBuiltinHugeicon,
+  storyflowBuiltinIconSvg,
+} from '@shared/storyflowBuiltinIconHugeicons'
 import type { MessageKey } from '../../../i18n'
 
 export type StoryflowIconCategoryId =
@@ -13,12 +18,6 @@ export interface StoryflowBuiltinIconDef {
   category: StoryflowIconCategoryId
   labelKey: MessageKey
 }
-
-const iconSvgModules = import.meta.glob('../assets/icons/**/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
 
 export const STORYFLOW_ICON_CATEGORY_IDS: StoryflowIconCategoryId[] = [
   'tech',
@@ -76,19 +75,17 @@ export const STORYFLOW_BUILTIN_ICONS: StoryflowBuiltinIconDef[] = [
 
 const iconById = new Map(STORYFLOW_BUILTIN_ICONS.map((item) => [item.id, item]))
 
-function storyflowBuiltinIconAssetKey(category: StoryflowIconCategoryId, id: string): string {
-  return `../assets/icons/${category}/${id}.svg`
+for (const id of STORYFLOW_BUILTIN_ICON_IDS) {
+  if (!iconById.has(id)) {
+    throw new Error(`StoryFlow builtin icon catalog missing id: ${id}`)
+  }
 }
 
 export function storyflowBuiltinIconById(iconId: string): StoryflowBuiltinIconDef | null {
   return iconById.get(iconId) ?? null
 }
 
-export function storyflowBuiltinIconSvg(iconId: string): string | null {
-  const def = storyflowBuiltinIconById(iconId)
-  if (!def) return null
-  return iconSvgModules[storyflowBuiltinIconAssetKey(def.category, def.id)] ?? null
-}
+export { storyflowBuiltinHugeicon, storyflowBuiltinIconSvg }
 
 export function storyflowIconsInCategory(category: StoryflowIconCategoryId): StoryflowBuiltinIconDef[] {
   return STORYFLOW_BUILTIN_ICONS.filter((item) => item.category === category)

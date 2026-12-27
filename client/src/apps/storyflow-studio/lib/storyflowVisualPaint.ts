@@ -144,11 +144,13 @@ export function paintStoryflowIcon(
 
   drawBadge(ctx, boxW, boxH, element.badgeShape, element.badgeFill, element.badgePadding * layoutScale)
 
-  const pad = Math.min(boxW, boxH) * 0.12
-  const size = Math.min(boxW, boxH) - pad * 2
+  const inset = Math.min(boxW, boxH) * 0.12
+  const size = Math.min(boxW, boxH) - inset * 2
+  const offsetX = (boxW - size) / 2
+  const offsetY = (boxH - size) / 2
   const vbSpan = Math.max(viewBox[2], viewBox[3])
   const scale = size / vbSpan
-  ctx.translate(pad, pad)
+  ctx.translate(offsetX, offsetY)
   ctx.scale(scale, scale)
   ctx.translate(-viewBox[0], -viewBox[1])
 

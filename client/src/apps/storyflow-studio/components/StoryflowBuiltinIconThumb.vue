@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { tintStoryflowIconSvg } from '@shared/storyflowIconSvg'
+import { HugeiconsIcon } from '@hugeicons/vue'
 import { computed } from 'vue'
-import { storyflowBuiltinIconSvg } from '../lib/storyflowBuiltinIcons'
+import { storyflowBuiltinHugeicon } from '@shared/storyflowBuiltinIconHugeicons'
 
 const props = withDefaults(
   defineProps<{
@@ -12,26 +12,31 @@ const props = withDefaults(
   }>(),
   {
     color: 'currentColor',
-    strokeWidth: 2,
+    strokeWidth: 1.75,
     class: 'size-8',
   },
 )
 
-const markup = computed(() => {
-  const raw = storyflowBuiltinIconSvg(props.iconId)
-  if (!raw) return ''
-  return tintStoryflowIconSvg(raw, {
-    color: props.color,
-    strokeWidth: props.strokeWidth,
-  })
+const icon = computed(() => storyflowBuiltinHugeicon(props.iconId))
+
+const sizeClass = computed(() => {
+  const value = props.class ?? 'size-8'
+  return value.includes('size-') ? value : `${value} size-8`
 })
 </script>
 
 <template>
   <span
+    v-if="icon"
     class="inline-flex shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full"
-    :class="props.class"
+    :class="sizeClass"
     aria-hidden="true"
-    v-html="markup"
-  />
+  >
+    <HugeiconsIcon
+      :icon="icon"
+      class="h-full w-full"
+      :color="props.color"
+      :stroke-width="props.strokeWidth"
+    />
+  </span>
 </template>

@@ -65,6 +65,12 @@ const shapeStroke = computed({
 })
 
 const iconCategory = ref<StoryflowIconCategoryId>('tech')
+const iconCategoryOptions = computed(() =>
+  STORYFLOW_ICON_CATEGORY_IDS.map((cat) => ({
+    value: cat,
+    label: t(`storyflow.icons.category.${cat}`),
+  })),
+)
 const iconPickerIcons = computed(() =>
   STORYFLOW_BUILTIN_ICONS.filter((item) => item.category === iconCategory.value),
 )
@@ -349,33 +355,27 @@ function switchObjectCatalog(catalogId: string): void {
       </SettingsAccordion>
 
       <SettingsAccordion v-else-if="el.kind === 'icon'" :title="t('storyflow.inspector.iconSection')" :open="true">
-        <div class="mb-2 flex flex-wrap gap-1">
-          <Button
-            v-for="cat in STORYFLOW_ICON_CATEGORY_IDS"
-            :key="cat"
-            type="button"
-            size="sm"
-            :variant="iconCategory === cat ? 'default' : 'ghost'"
-            @click="iconCategory = cat as StoryflowIconCategoryId"
-          >
-            {{ t(`storyflow.icons.category.${cat}`) }}
-          </Button>
-        </div>
+        <label class="mb-2 block">
+          <span class="section-label mb-1 block">{{ t('storyflow.icons.categoryFilter') }}</span>
+          <StudioSelect
+            :model-value="iconCategory"
+            :options="iconCategoryOptions"
+            trigger-class="field w-full"
+            :aria-label="t('storyflow.icons.categoryFilter')"
+            @update:model-value="iconCategory = $event as StoryflowIconCategoryId"
+          />
+        </label>
         <div class="mb-3 grid max-h-40 grid-cols-5 gap-1 overflow-y-auto">
           <Button
             v-for="icon in iconPickerIcons"
             :key="icon.id"
-            type="button"
             :variant="el.iconId === icon.id ? 'default' : 'ghost'"
+            size="lg"
+            type="button"
             class="h-auto min-h-0 p-1.5"
             @click="store.patchIconSelected({ iconId: icon.id })"
           >
-            <StoryflowBuiltinIconThumb
-              :icon-id="icon.id"
-              :color="el.color"
-              :stroke-width="el.strokeWidth"
-              class="size-6"
-            />
+            <StoryflowBuiltinIconThumb :icon-id="icon.id" :stroke-width="el.strokeWidth" />
           </Button>
         </div>
         <ColorField v-model="iconColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />

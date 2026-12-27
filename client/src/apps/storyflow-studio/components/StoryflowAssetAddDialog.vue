@@ -385,7 +385,7 @@ onMounted(() => {
     </template>
     <template v-else-if="mode === 'icons'">
       <Input v-model="iconSearch" class="mb-3" :placeholder="t('storyflow.icons.search')" />
-      <div class="mb-3 flex flex-wrap gap-1">
+      <div class="mb-3 flex flex-wrap gap-1 border-b border-line pb-2">
         <Button
           type="button"
           size="sm"
@@ -412,10 +412,11 @@ onMounted(() => {
             :key="icon.id"
             type="button"
             variant="ghost"
+            size="lg"
             class="h-auto min-h-0 flex flex-col items-center gap-1 py-2 text-center text-xs"
             @click="onPickIcon(icon.id)"
           >
-            <StoryflowBuiltinIconThumb :icon-id="icon.id" class="size-8" />
+            <StoryflowBuiltinIconThumb :icon-id="icon.id" />
             <span class="truncate leading-tight">{{ t(icon.labelKey) }}</span>
           </Button>
         </div>

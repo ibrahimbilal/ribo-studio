@@ -218,6 +218,7 @@ export const storyflow = {
   },
   icons: {
     search: 'Search icons',
+    categoryFilter: 'Category',
     categoryAll: 'All',
     empty: 'No icons match this search.',
     badgeShape: 'Badge shape',
