@@ -18,7 +18,7 @@ const forwarded = useForwardProps(delegatedProps)
 </script>
 
 <template>
-  <NumberFieldIncrement data-slot="increment" v-bind="forwarded" :class="cn('absolute top-1/2 -translate-y-1/2 end-0 disabled:cursor-not-allowed disabled:opacity-20 p-3', props.class)">
+  <NumberFieldIncrement data-slot="increment" v-bind="forwarded" :class="cn('absolute top-1/2 -translate-y-1/2 end-0 disabled:cursor-not-allowed disabled:opacity-20 p-3 cursor-pointer', props.class)">
     <slot>
       <PlusSignIcon class="h-4 w-4" />
     </slot>

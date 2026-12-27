@@ -38,6 +38,7 @@ import {
 } from '../lib/storyflowCatalogApi'
 import { STORYFLOW_EFFECT_ADD_KINDS, type StoryflowEffectAddKind } from '../lib/storyflowEffectKinds'
 import { paintStoryflowEffectPreview } from '../lib/storyflowEffectPaint'
+import { STORYFLOW_CHART_KIND_ICONS } from '../lib/storyflowChartKindIcons'
 import { STORYFLOW_SHAPE_KIND_ICONS } from '../lib/storyflowShapeKindIcons'
 import StoryflowBuiltinIconThumb from './StoryflowBuiltinIconThumb.vue'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -547,10 +548,11 @@ onBeforeUnmount(() => {
           :key="kind"
           type="button"
           variant="ghost"
-          class="h-auto min-h-0 flex flex-col items-center gap-1 py-3"
+          class="h-auto min-h-0 flex flex-col items-center gap-1.5 py-3 text-center"
           @click="onPickChart(kind)"
         >
-          <span class="text-sm font-semibold capitalize">{{ t(`storyflow.charts.kind.${kind}`) }}</span>
+          <component :is="STORYFLOW_CHART_KIND_ICONS[kind]" class="size-6 shrink-0" aria-hidden="true" />
+          <span class="text-sm font-semibold capitalize leading-tight">{{ t(`storyflow.charts.kind.${kind}`) }}</span>
         </Button>
       </div>
     </template>

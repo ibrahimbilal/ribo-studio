@@ -74,6 +74,16 @@ watch(
     }
   },
 )
+
+watch(
+  () => store.selectedElementId,
+  (elementId) => {
+    if (elementId) {
+      inspector.value = 'element'
+      tab.value = 'settings'
+    }
+  },
+)
 const tabs = computed(() => [
   { id: 'source' as const, label: t('storyflow.tabSource'), icon: Clapperboard },
   { id: 'preview' as const, label: t('storyflow.tabPreview'), icon: MonitorPlay },

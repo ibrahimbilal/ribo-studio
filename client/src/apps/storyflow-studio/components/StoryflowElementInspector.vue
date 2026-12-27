@@ -21,12 +21,13 @@ import {
 } from '../lib/storyflowBuiltinIcons'
 import { STORYFLOW_CHART_PALETTE_PRESETS } from '../lib/storyflowChartStarters'
 import ColorField from '../../../components/ColorField.vue'
+import ColorInput from '../../../components/ColorInput.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
 import StudioTextarea from '../../../components/studio/StudioTextarea.vue'
 import StudioNumberField from '../../../components/studio/StudioNumberField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
-import { PanelsTopLeft } from '@/lib/riboIcons'
+import { PanelsTopLeft, Trash2, Plus } from '@/lib/riboIcons'
 import StoryflowBuiltinIconThumb from './StoryflowBuiltinIconThumb.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
@@ -467,10 +468,11 @@ function switchObjectCatalog(catalogId: string): void {
           <div
             v-for="(row, index) in el.data"
             :key="index"
-            class="grid grid-cols-[1fr_72px_72px_32px] items-center gap-1"
+            class="grid grid-cols-[1fr_90px_32px_32px] items-center gap-1"
           >
             <StudioInput
               :model-value="row.label"
+              class="min-w-auto"
               @update:model-value="patchChartDataRow(index, { label: String($event) })"
             />
             <StudioNumberField
@@ -478,15 +480,27 @@ function switchObjectCatalog(catalogId: string): void {
               :min="0"
               @update:model-value="patchChartDataRow(index, { value: $event })"
             />
-            <input
-              type="color"
-              class="h-8 w-full cursor-pointer rounded border border-line bg-inset"
-              :value="row.color ?? el.palette[index % el.palette.length]"
-              @input="patchChartDataRow(index, { color: ($event.target as HTMLInputElement).value })"
+            <ColorInput
+              :model-value="row.color ?? el.palette[index % el.palette.length]"
+              additive
+              :aria-label="`${t('storyflow.inspector.color')} ${row.label}`"
+              @update:model-value="patchChartDataRow(index, { color: $event })"
             />
-            <Button type="button" variant="ghost" size="sm" @click="removeChartRow(index)">×</Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              class="!bg-transparent"
+              :aria-label="t('storyflow.inspector.delete')"
+              @click="removeChartRow(index)"
+            >
+              <Trash2 class="size-4" aria-hidden="true" />
+            </Button>
           </div>
-          <Button type="button" variant="outline" size="sm" @click="addChartRow">{{ t('storyflow.charts.addRow') }}</Button>
+          <Button type="button" variant="outline" size="sm" @click="addChartRow">
+            <Plus class="size-4" aria-hidden="true" />
+            {{ t('storyflow.charts.addRow') }}
+          </Button>
         </div>
         <div class="flex flex-wrap gap-1 pt-2">
           <Button
