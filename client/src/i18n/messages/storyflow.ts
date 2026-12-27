@@ -358,6 +358,8 @@ export const storyflow = {
     search: 'Search library',
     categoryAll: 'All',
     catalogEmpty: 'No bundled sound effects are installed yet. Upload your own audio above.',
+    catalogBundledStatus: 'Built-in',
+    addToProject: 'Add to project',
     preview: 'Preview',
     stop: 'Stop',
     saved: 'Sound effect added.',

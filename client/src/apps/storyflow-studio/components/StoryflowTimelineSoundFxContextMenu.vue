@@ -32,6 +32,6 @@ function remove(): void {
 <template>
   <AppStudioContextMenu :open="open" :x="x" :y="y" @close="emit('close')">
     <AppStudioContextMenuItem :label="t('storyflow.inspector.duplicate')" :icon="Copy" @select="duplicate" />
-    <AppStudioContextMenuItem :label="t('storyflow.inspector.delete')" :icon="Trash2" destructive @select="remove" />
+    <AppStudioContextMenuItem :label="t('storyflow.inspector.delete')" :icon="Trash2" danger @select="remove" />
   </AppStudioContextMenu>
 </template>

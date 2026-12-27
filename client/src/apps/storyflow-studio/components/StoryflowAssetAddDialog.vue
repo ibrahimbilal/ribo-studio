@@ -12,11 +12,16 @@ import type {
   StoryflowPhotyCharacterDefinition,
   StoryflowSoundFxKitCategory,
 } from '@shared/storyflowCatalog'
-import { computed, inject, onMounted, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/shadcn/button'
 import { Input } from '@/components/shadcn/input'
+import { Plus } from '@/lib/riboIcons'
+import AudioTrackCard from '../../../components/audio/AudioTrackCard.vue'
 import AppDialog from '../../../components/studio/AppDialog.vue'
 import FileDropZone from '../../../components/FileDropZone.vue'
+import { exclusiveAudioPreview } from '../../../composables/useExclusiveAudioPreview'
+import { formatAudioTechnicalMetaLine } from '../../../lib/audioTechnicalMeta'
+import { audioFormatKey } from '../../../lib/media'
 import { useI18n } from '../../../i18n'
 import { isComingSoonAssetMode, type StoryflowAssetAddMode } from '../lib/storyflowAssetTypes'
 import {
@@ -69,7 +74,8 @@ const sfxCatalogLoaded = ref(false)
 const sfxCategory = ref('all')
 const sfxSearch = ref('')
 const sfxPreviewId = ref<string | null>(null)
-let sfxPreviewAudio: HTMLAudioElement | null = null
+const sfxPreviewProgress = ref(0)
+const sfxPreviewAudioEl = ref<HTMLAudioElement | null>(null)
 
 const filteredSfx = computed(() => {
   const q = sfxSearch.value.trim().toLowerCase()
@@ -366,29 +372,52 @@ async function onSfxUpload(files: File[]): Promise<void> {
   }
 }
 
-function stopSfxPreview(): void {
-  if (sfxPreviewAudio) {
-    sfxPreviewAudio.pause()
-    sfxPreviewAudio.removeAttribute('src')
-    sfxPreviewAudio = null
-  }
-  sfxPreviewId.value = null
+function sfxCatalogMetaLine(item: StoryflowSoundFxCatalogItem): string {
+  return formatAudioTechnicalMetaLine({
+    fileSize: item.fileSize,
+    durationSec: item.durationSec,
+    sampleRate: item.sampleRate,
+    channels: item.channels,
+  })
 }
 
-function toggleSfxPreview(item: StoryflowSoundFxCatalogItem): void {
+function sfxCatalogFormatName(item: StoryflowSoundFxCatalogItem): string {
+  const ext = audioFormatKey('', item.mimeType)
+  return ext ? `${item.id}.${ext}` : item.id
+}
+
+function syncSfxPreviewProgress(): void {
+  const audio = sfxPreviewAudioEl.value
+  if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+  sfxPreviewProgress.value = Math.min(100, (audio.currentTime / audio.duration) * 100)
+}
+
+function stopSfxPreview(): void {
+  sfxPreviewAudioEl.value?.pause()
+  sfxPreviewId.value = null
+  sfxPreviewProgress.value = 0
+  exclusiveAudioPreview.release(stopSfxPreview)
+}
+
+async function toggleSfxPreview(item: StoryflowSoundFxCatalogItem): Promise<void> {
   if (sfxPreviewId.value === item.id) {
     stopSfxPreview()
     return
   }
   stopSfxPreview()
   sfxPreviewId.value = item.id
+  exclusiveAudioPreview.register(stopSfxPreview)
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   const url = storyflowSoundFxPlaybackUrl(item)
   if (!url) return
-  sfxPreviewAudio = new Audio(url)
-  void sfxPreviewAudio.play().catch(() => {})
-  sfxPreviewAudio.onended = () => {
-    sfxPreviewId.value = null
-    sfxPreviewAudio = null
+  const audio = sfxPreviewAudioEl.value
+  if (!audio) return
+  audio.src = url
+  try {
+    await audio.play()
+    syncSfxPreviewProgress()
+  } catch {
+    stopSfxPreview()
   }
 }
 
@@ -404,6 +433,10 @@ onMounted(() => {
   if (open.value && mode.value === 'soundFx') void loadSfxCatalog()
   if (open.value && mode.value === 'characters') void loadCharactersCatalog()
   if (open.value && mode.value === 'objects') void loadObjectsCatalog()
+})
+
+onBeforeUnmount(() => {
+  stopSfxPreview()
 })
 </script>
 
@@ -520,7 +553,7 @@ onMounted(() => {
         @files="onSfxUpload"
       />
       <Input v-model="sfxSearch" class="mb-2" :placeholder="t('storyflow.soundFx.search')" />
-      <div class="mb-2 flex flex-wrap gap-1">
+      <div class="mb-2 flex flex-wrap gap-1 border-b border-line pb-2">
         <Button
           type="button"
           size="sm"
@@ -540,28 +573,51 @@ onMounted(() => {
           {{ cat.label }}
         </Button>
       </div>
-      <div class="max-h-56 space-y-1 overflow-y-auto rounded border border-line p-2">
+      <div class="max-h-56 space-y-2 overflow-y-auto pr-1">
         <p v-if="sfxCatalogLoaded && !filteredSfx.length" class="py-4 text-center text-sm text-zinc-500">
           {{ t('storyflow.soundFx.catalogEmpty') }}
         </p>
-        <div
-          v-for="item in filteredSfx"
-          :key="item.id"
-          class="flex items-center gap-2 rounded px-1 py-1 hover:bg-zinc-800/50"
-        >
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            class="min-w-0 flex-1 justify-start truncate text-left"
-            @click="addCatalogSfx(item)"
-          >
-            {{ item.name }}
-          </Button>
-          <Button type="button" size="sm" variant="outline" @click="toggleSfxPreview(item)">
-            {{ sfxPreviewId === item.id ? t('storyflow.soundFx.stop') : t('storyflow.soundFx.preview') }}
-          </Button>
-        </div>
+        <ul v-else class="space-y-2">
+          <li v-for="item in filteredSfx" :key="item.id">
+            <AudioTrackCard
+              :title="item.name"
+              :meta-line="sfxCatalogMetaLine(item) || null"
+              status="ready"
+              :status-label="t('storyflow.soundFx.catalogBundledStatus')"
+              :status-tooltip="t('storyflow.soundFx.catalogBundledStatus')"
+              :status-aria-label="t('storyflow.soundFx.catalogBundledStatus')"
+              :format-file-name="sfxCatalogFormatName(item)"
+              :playing="sfxPreviewId === item.id"
+              :playback-progress="sfxPreviewId === item.id ? sfxPreviewProgress : null"
+              show-play
+              :play-label="t('storyflow.soundFx.preview')"
+              :pause-label="t('storyflow.soundFx.stop')"
+              @toggle-play="toggleSfxPreview(item)"
+            >
+              <template #trailing>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="icon-action"
+                  :aria-label="t('storyflow.soundFx.addToProject')"
+                  :title="t('storyflow.soundFx.addToProject')"
+                  @click="addCatalogSfx(item)"
+                >
+                  <Plus :size="16" />
+                </Button>
+              </template>
+            </AudioTrackCard>
+          </li>
+        </ul>
+        <audio
+          ref="sfxPreviewAudioEl"
+          class="sr-only"
+          preload="metadata"
+          @timeupdate="syncSfxPreviewProgress"
+          @pause="sfxPreviewId = null"
+          @ended="stopSfxPreview"
+        />
       </div>
     </template>
     <template v-else-if="mode === 'effects'">
