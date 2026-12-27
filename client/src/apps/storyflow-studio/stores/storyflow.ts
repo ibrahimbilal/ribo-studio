@@ -86,7 +86,7 @@ import {
   STORYFLOW_MAX_SOUND_FX_CLIPS,
   type StoryflowSoundFxClip,
 } from '@shared/storyflowSoundFx'
-import { starterChartData } from '../lib/storyflowChartStarters'
+import { starterChartData, storyflowProgressChartHeight } from '../lib/storyflowChartStarters'
 import type { StoredImageAsset, StoredStoryflowAudioAsset } from '../../../lib/idb'
 import * as projectLibrary from '../lib/storyflowProjectLibrary'
 import * as assetStore from '../lib/assetStore'
@@ -689,13 +689,15 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
       const width = chartKind === 'progress' ? 520 : 480
-      const height = chartKind === 'progress' ? 120 : 320
+      const starterData = starterChartData(chartKind)
+      const height =
+        chartKind === 'progress' ? storyflowProgressChartHeight(starterData.length) : 320
       const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, width)
       base.height = height
       base.y = Math.round((draft.export.height - height) / 2)
       const el = createStoryflowChartElement(base)
       el.chartKind = chartKind
-      el.data = starterChartData(chartKind)
+      el.data = starterData
       el.title = chartKind === 'progress' ? 'Progress' : ''
       if (!addElement(s, el)) return
       newId = el.id

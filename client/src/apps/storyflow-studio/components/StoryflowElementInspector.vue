@@ -5,6 +5,7 @@ import {
   STORYFLOW_FONT_FAMILIES,
   STORYFLOW_ICON_BADGE_SHAPES,
   type StoryflowChartDatum,
+  type StoryflowChartElement,
   type StoryflowChartKind,
   type StoryflowCharacterPose,
   type StoryflowEffectKind,
@@ -19,7 +20,10 @@ import {
   STORYFLOW_ICON_CATEGORY_IDS,
   type StoryflowIconCategoryId,
 } from '../lib/storyflowBuiltinIcons'
-import { STORYFLOW_CHART_PALETTE_PRESETS } from '../lib/storyflowChartStarters'
+import {
+  STORYFLOW_CHART_PALETTE_PRESETS,
+  storyflowProgressChartHeight,
+} from '../lib/storyflowChartStarters'
 import ColorField from '../../../components/ColorField.vue'
 import ColorInput from '../../../components/ColorInput.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
@@ -95,16 +99,28 @@ function patchChartDataRow(index: number, patch: Partial<StoryflowChartDatum>): 
   store.patchChartSelected({ data: next })
 }
 
+function patchProgressChartHeightForRows(rowCount: number): Pick<StoryflowChartElement, 'height'> | undefined {
+  if (el.value?.kind !== 'chart' || el.value.chartKind !== 'progress') return undefined
+  const nextHeight = storyflowProgressChartHeight(rowCount)
+  return el.value.height < nextHeight ? { height: nextHeight } : undefined
+}
+
 function addChartRow(): void {
   if (el.value?.kind !== 'chart' || el.value.data.length >= 32) return
+  const nextData = [...el.value.data, { label: `Item ${el.value.data.length + 1}`, value: 10 }]
   store.patchChartSelected({
-    data: [...el.value.data, { label: `Item ${el.value.data.length + 1}`, value: 10 }],
+    data: nextData,
+    ...patchProgressChartHeightForRows(nextData.length),
   })
 }
 
 function removeChartRow(index: number): void {
   if (el.value?.kind !== 'chart' || el.value.data.length <= 1) return
-  store.patchChartSelected({ data: el.value.data.filter((_, i) => i !== index) })
+  const nextData = el.value.data.filter((_, i) => i !== index)
+  store.patchChartSelected({
+    data: nextData,
+    ...patchProgressChartHeightForRows(nextData.length),
+  })
 }
 
 function applyPalette(palette: string[]): void {

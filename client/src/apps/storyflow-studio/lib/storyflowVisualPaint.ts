@@ -218,26 +218,52 @@ export function paintStoryflowChart(
   ctx.clip()
 
   if (element.chartKind === 'progress') {
-    const row = data[0]!
-    const pct = Math.min(1, row.value / 100)
-    const barH = chartH * 0.35
-    const y = chartTop + (chartH - barH) / 2
-    const radius = barH / 2
-    ctx.fillStyle = '#e5e7eb'
-    ctx.beginPath()
-    ctx.roundRect(12 * layoutScale, y, chartW - 24 * layoutScale, barH, radius)
-    ctx.fill()
-    const fillW = Math.max(0, (chartW - 24 * layoutScale) * pct * reveal)
-    ctx.fillStyle = chartColor(element, 0)
-    ctx.beginPath()
-    ctx.roundRect(12 * layoutScale, y, fillW, barH, radius)
-    ctx.fill()
-    if (element.showLabels) {
-      ctx.fillStyle = '#374151'
-      ctx.font = `500 ${12 * layoutScale}px Inter, system-ui, sans-serif`
-      ctx.textAlign = 'center'
-      ctx.fillText(`${row.label} · ${Math.round(pct * 100)}%`, chartW / 2, y - 6 * layoutScale, chartW)
+    const progressRows = element.data
+      .map((row, index) => ({ row, index }))
+      .filter(({ row }) => Number.isFinite(row.value))
+    if (progressRows.length === 0) {
+      ctx.restore()
+      return
     }
+    const padX = 12 * layoutScale
+    const trackW = chartW - padX * 2
+    const labelSize = 12 * layoutScale
+    const labelGap = 4 * layoutScale
+    const rowCount = progressRows.length
+    const rowBand = chartH / rowCount
+
+    progressRows.forEach(({ row, index }, visualIndex) => {
+      const pct = Math.min(1, row.value / 100)
+      const bandTop = chartTop + visualIndex * rowBand
+      const labelBlock = element.showLabels ? labelSize + labelGap : 0
+      const innerH = rowBand - labelBlock
+      const barH = Math.max(10 * layoutScale, Math.min(innerH * 0.55, 32 * layoutScale))
+      let barY = bandTop + labelBlock + (innerH - barH) / 2
+
+      if (element.showLabels) {
+        ctx.fillStyle = '#374151'
+        ctx.font = `500 ${labelSize}px Inter, system-ui, sans-serif`
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'top'
+        ctx.fillText(
+          `${row.label} · ${Math.round(pct * 100)}%`,
+          padX,
+          bandTop + 2 * layoutScale,
+          trackW,
+        )
+      }
+
+      const radius = barH / 2
+      ctx.fillStyle = '#e5e7eb'
+      ctx.beginPath()
+      ctx.roundRect(padX, barY, trackW, barH, radius)
+      ctx.fill()
+      const fillW = Math.max(0, trackW * pct * reveal)
+      ctx.fillStyle = chartColor(element, index)
+      ctx.beginPath()
+      ctx.roundRect(padX, barY, fillW, barH, radius)
+      ctx.fill()
+    })
     ctx.restore()
     return
   }

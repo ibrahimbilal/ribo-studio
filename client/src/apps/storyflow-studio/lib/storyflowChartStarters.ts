@@ -7,6 +7,11 @@ export const STORYFLOW_CHART_PALETTE_PRESETS: string[][] = [
   ['#1f2937', '#6b7280', '#9ca3af', '#d1d5db'],
 ]
 
+/** Vertical layout for progress charts (~52px per row plus title/chrome). */
+export function storyflowProgressChartHeight(rowCount: number): number {
+  return 48 + Math.max(1, rowCount) * 52
+}
+
 export function starterChartData(kind: StoryflowChartKind): StoryflowChartDatum[] {
   switch (kind) {
     case 'line':
@@ -24,7 +29,10 @@ export function starterChartData(kind: StoryflowChartKind): StoryflowChartDatum[
         { label: 'Tablet', value: 20 },
       ]
     case 'progress':
-      return [{ label: 'Completion', value: 72 }]
+      return [
+        { label: 'Completion', value: 72 },
+        { label: 'Quality', value: 45 },
+      ]
     case 'bar':
     default:
       return [
