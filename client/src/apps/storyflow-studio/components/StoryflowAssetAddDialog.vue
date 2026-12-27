@@ -295,9 +295,20 @@ function catalogRowForPose(group: CharacterCatalogGroup, pose: string): Storyflo
   return group.rows.find((row) => row.pose === pose || (!row.pose && pose === 'neutral'))
 }
 
-function pickCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
+function characterPoseFromRow(
+  row: StoryflowCatalogVisualListItem,
+  pose?: StoryflowCharacterPose,
+): StoryflowCharacterPose {
+  if (pose) return pose
+  if (row.pose && (STORYFLOW_CHARACTER_POSES as readonly string[]).includes(row.pose)) {
+    return row.pose as StoryflowCharacterPose
+  }
+  return 'neutral'
+}
+
+function pickCharacterCatalog(row: StoryflowCatalogVisualListItem, pose?: StoryflowCharacterPose): void {
   const accent = row.defaultAccent ?? '#3b82f6'
-  store.addCharacter(row.id, accent)
+  store.addCharacter(row.id, accent, characterPoseFromRow(row, pose))
   close()
 }
 
@@ -678,7 +689,7 @@ onBeforeUnmount(() => {
               variant="ghost"
               class="h-auto min-h-0 flex flex-col gap-1 pb-2 px-0 text-center text-xs"
               :disabled="!tile.row"
-              @click="tile.row && pickCharacterCatalog(tile.row)"
+              @click="tile.row && pickCharacterCatalog(tile.row, tile.pose)"
             >
               <img
                 v-if="tile.row && characterPreviewUrl(tile.row)"

@@ -41,6 +41,7 @@ import {
   type StoryflowChartElement,
   type StoryflowChartKind,
   type StoryflowCharacterElement,
+  type StoryflowCharacterPose,
   type StoryflowEffectElement,
   type StoryflowEffectKind,
   type StoryflowIconElement,
@@ -737,7 +738,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     if (newId) selectedElementId.value = newId
   }
 
-  function addCharacter(catalogId: string, accentColor?: string): void {
+  function addCharacter(catalogId: string, accentColor?: string, pose?: StoryflowCharacterPose): void {
     let newId: string | null = null
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
@@ -748,6 +749,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       const el = createStoryflowCharacterElement(base, catalogId)
       if (!el) return
       if (accentColor) el.accentColor = accentColor
+      if (pose) el.pose = pose
       if (!addElement(s, el)) return
       newId = el.id
     })
