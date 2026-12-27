@@ -4,6 +4,7 @@ import {
   STORYFLOW_CHART_KINDS,
   STORYFLOW_SHAPE_KINDS,
   type StoryflowChartKind,
+  type StoryflowCharacterPose,
   type StoryflowShapeKind,
 } from '@shared/storyflowProject'
 import type {
@@ -94,9 +95,73 @@ const objectCatalogLoaded = ref(false)
 const objectSearch = ref('')
 const objectCategory = ref('all')
 
+type CharacterCatalogGroup = {
+  def?: StoryflowPhotyCharacterDefinition
+  rows: StoryflowCatalogVisualListItem[]
+}
+
+function characterPosesForGroup(group: CharacterCatalogGroup): StoryflowCharacterPose[] {
+  const raw = group.def?.poses?.length ? group.def.poses : [...STORYFLOW_CHARACTER_POSES]
+  return raw.filter((pose): pose is StoryflowCharacterPose =>
+    (STORYFLOW_CHARACTER_POSES as readonly string[]).includes(pose),
+  )
+}
+
+function characterNameMatchesSearch(group: CharacterCatalogGroup, q: string): boolean {
+  const name = group.def?.name ?? group.rows[0]?.characterName ?? group.rows[0]?.name ?? ''
+  if (name.toLowerCase().includes(q)) return true
+  return group.rows.some((row) => row.name.toLowerCase().includes(q))
+}
+
+function characterSearchTokens(q: string): string[] {
+  return q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+}
+
+function characterPosesMatchingQuery(token: string): StoryflowCharacterPose[] {
+  if (!token) return []
+  return STORYFLOW_CHARACTER_POSES.filter((pose) => {
+    if (pose.includes(token)) return true
+    return t(`storyflow.characters.pose.${pose}`).toLowerCase().includes(token)
+  })
+}
+
+function tokenMatchesCharacterGroup(group: CharacterCatalogGroup, token: string): boolean {
+  if (characterNameMatchesSearch(group, token)) return true
+  const poses = characterPosesForGroup(group)
+  if (characterPosesMatchingQuery(token).some((pose) => poses.includes(pose))) return true
+  return group.rows.some((row) => row.pose?.toLowerCase().includes(token))
+}
+
+function characterGroupMatchesSearch(group: CharacterCatalogGroup, tokens: string[]): boolean {
+  if (!tokens.length) return true
+  return tokens.every((token) => tokenMatchesCharacterGroup(group, token))
+}
+
+function characterPoseTokensFromSearch(tokens: string[]): Set<StoryflowCharacterPose> {
+  const hits = new Set<StoryflowCharacterPose>()
+  for (const token of tokens) {
+    for (const pose of characterPosesMatchingQuery(token)) hits.add(pose)
+  }
+  return hits
+}
+
+type CharacterPoseTile = { pose: StoryflowCharacterPose; row?: StoryflowCatalogVisualListItem }
+
+function characterPoseTiles(group: CharacterCatalogGroup): CharacterPoseTile[] {
+  return characterPosesForGroup(group).map((pose) => ({ pose, row: catalogRowForPose(group, pose) }))
+}
+
+function characterPoseTilesForSearch(group: CharacterCatalogGroup, tokens: string[]): CharacterPoseTile[] {
+  const all = characterPoseTiles(group)
+  if (!tokens.length) return all
+  const poseHits = characterPoseTokensFromSearch(tokens)
+  if (!poseHits.size) return all
+  return all.filter((tile) => poseHits.has(tile.pose))
+}
+
 const groupedCharacters = computed(() => {
-  const q = characterSearch.value.trim().toLowerCase()
-  const byCharacter = new Map<string, { def?: StoryflowPhotyCharacterDefinition; rows: StoryflowCatalogVisualListItem[] }>()
+  const tokens = characterSearchTokens(characterSearch.value)
+  const byCharacter = new Map<string, CharacterCatalogGroup>()
   for (const row of characterItems.value) {
     const key = row.characterId ?? row.id
     const bucket = byCharacter.get(key) ?? { rows: [] }
@@ -105,11 +170,14 @@ const groupedCharacters = computed(() => {
     bucket.rows.push(row)
     byCharacter.set(key, bucket)
   }
-  return [...byCharacter.values()].filter((group) => {
-    const name = group.def?.name ?? group.rows[0]?.characterName ?? group.rows[0]?.name ?? ''
-    if (!q) return true
-    return name.toLowerCase().includes(q) || group.rows.some((row) => row.name.toLowerCase().includes(q))
-  })
+  return [...byCharacter.values()].filter((group) => characterGroupMatchesSearch(group, tokens))
+})
+
+const groupedCharacterViews = computed(() => {
+  const tokens = characterSearchTokens(characterSearch.value)
+  return groupedCharacters.value
+    .map((group) => ({ group, tiles: characterPoseTilesForSearch(group, tokens) }))
+    .filter((entry) => entry.tiles.length > 0)
 })
 
 const objectCategories = computed(() => {
@@ -215,6 +283,10 @@ function onPickEffect(effectKind: StoryflowEffectAddKind): void {
 
 function characterPreviewUrl(row: StoryflowCatalogVisualListItem): string {
   return row.pngUrl ?? row.svgUrl ?? ''
+}
+
+function catalogRowForPose(group: CharacterCatalogGroup, pose: string): StoryflowCatalogVisualListItem | undefined {
+  return group.rows.find((row) => row.pose === pose || (!row.pose && pose === 'neutral'))
 }
 
 function pickCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
@@ -525,42 +597,50 @@ onMounted(() => {
         @files="onCharacterUpload"
       />
       <Input v-model="characterSearch" class="mb-3" :placeholder="t('storyflow.characters.search')" />
-      <div class="max-h-64 space-y-2 overflow-y-auto rounded border border-line p-2">
-        <p v-if="charactersCatalogLoaded && !groupedCharacters.length" class="py-4 text-center text-sm text-zinc-500">
+      <div class="max-h-64 space-y-2 overflow-y-auto">
+        <p v-if="charactersCatalogLoaded && !groupedCharacterViews.length" class="py-4 text-center text-sm text-zinc-500">
           {{ t('storyflow.characters.catalogEmpty') }}
         </p>
-        <Button
-          v-for="group in groupedCharacters"
-          :key="group.rows[0]?.id ?? group.def?.id"
-          type="button"
-          variant="ghost"
-          class="h-auto min-h-0 w-full justify-start gap-3 py-2"
-          @click="pickCharacterCatalog(group.rows.find((r) => r.pose === 'neutral' || !r.pose) ?? group.rows[0]!)"
+        <div
+          v-for="{ group, tiles } in groupedCharacterViews"
+          :key="group.rows[0]?.characterId ?? group.def?.id ?? group.rows[0]?.id"
+          class="border-b border-line/60 py-3 last:border-b-0"
         >
-          <img
-            v-if="characterPreviewUrl(group.rows[0]!)"
-            :src="characterPreviewUrl(group.rows[0]!)"
-            alt=""
-            class="size-14 shrink-0 rounded bg-zinc-900 object-contain"
-          />
-          <span
-            v-else
-            class="flex size-14 shrink-0 items-center justify-center rounded bg-zinc-800 text-xs text-zinc-500"
-          >
-            —
-          </span>
-          <span class="min-w-0 text-left">
-            <span class="block truncate font-medium">{{ group.def?.name ?? group.rows[0]?.name }}</span>
-            <span class="block text-xs text-zinc-400">
-              {{ t('storyflow.characters.posesAvailable', { count: group.def?.poses?.length ?? STORYFLOW_CHARACTER_POSES.length }) }}
-            </span>
+          <div class="mb-2 flex min-w-0 items-center gap-2">
+            <span class="truncate font-medium">{{ group.def?.name ?? group.rows[0]?.characterName ?? group.rows[0]?.name }}</span>
             <span
               v-if="group.def?.defaultAccent || group.rows[0]?.defaultAccent"
-              class="mt-1 inline-block size-3 rounded-full border border-line"
+              class="size-3 shrink-0 rounded-full"
               :style="{ backgroundColor: group.def?.defaultAccent ?? group.rows[0]?.defaultAccent }"
             />
-          </span>
-        </Button>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <Button
+              v-for="tile in tiles"
+              :key="tile.pose"
+              type="button"
+              variant="ghost"
+              class="h-auto min-h-0 flex flex-col gap-1 pb-2 px-0 text-center text-xs"
+              :disabled="!tile.row"
+              @click="tile.row && pickCharacterCatalog(tile.row)"
+            >
+              <img
+                v-if="tile.row && characterPreviewUrl(tile.row)"
+                :src="characterPreviewUrl(tile.row)"
+                alt=""
+                class="aspect-square w-full object-contain"
+              />
+              <span
+                v-else
+                class="flex aspect-square w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
+                aria-hidden="true"
+              >
+                —
+              </span>
+              <span class="truncate leading-tight text-zinc-400">{{ t(`storyflow.characters.pose.${tile.pose}`) }}</span>
+            </Button>
+          </div>
+        </div>
       </div>
     </template>
     <template v-else-if="mode === 'objects'">

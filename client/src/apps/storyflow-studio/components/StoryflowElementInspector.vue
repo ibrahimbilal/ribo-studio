@@ -210,6 +210,13 @@ const characterSwitcherEntries = computed((): CharacterSwitcherEntry[] => {
   return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name))
 })
 
+const characterSwitcherOptions = computed(() =>
+  characterSwitcherEntries.value.map((entry) => ({
+    value: entry.characterId,
+    label: entry.name,
+  })),
+)
+
 function selectedCharacterId(): string | null {
   if (el.value?.kind !== 'character' || !el.value.catalogId) return null
   const item = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
@@ -252,6 +259,11 @@ function switchCharacterEntry(entry: CharacterSwitcherEntry): void {
     pose: nextPose,
     accentColor: entry.defaultAccent,
   })
+}
+
+function onCharacterSwitcherChange(characterId: string): void {
+  const entry = characterSwitcherEntries.value.find((row) => row.characterId === characterId)
+  if (entry) switchCharacterEntry(entry)
 }
 
 function switchObjectCatalog(catalogId: string): void {
@@ -546,18 +558,13 @@ function switchObjectCatalog(catalogId: string): void {
         :title="t('storyflow.inspector.characterSection')"
         :open="true"
       >
-        <div v-if="el.catalogId && characterSwitcherEntries.length" class="mb-2 max-h-36 space-y-1 overflow-y-auto">
-          <Button
-            v-for="entry in characterSwitcherEntries"
-            :key="entry.characterId"
-            type="button"
-            size="sm"
-            :variant="selectedCharacterId() === entry.characterId ? 'default' : 'ghost'"
-            class="w-full justify-start truncate"
-            @click="switchCharacterEntry(entry)"
-          >
-            {{ entry.name }}
-          </Button>
+        <div v-if="el.catalogId && characterSwitcherEntries.length" class="mb-2">
+          <StudioSelect
+            :model-value="selectedCharacterId() ?? ''"
+            :options="characterSwitcherOptions"
+            trigger-class="field w-full"
+            @update:model-value="onCharacterSwitcherChange"
+          />
         </div>
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.characters.poseLabel') }}</span>

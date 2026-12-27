@@ -300,7 +300,7 @@ export const storyflow = {
     },
   },
   characters: {
-    search: 'Search characters',
+    search: 'Search by character or pose (e.g. Maya happy)',
     dropUpload: 'Upload a custom character image',
     catalogEmpty: 'No bundled characters are installed yet. Upload your own image above.',
     posesAvailable: '{count} poses',
