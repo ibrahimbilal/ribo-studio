@@ -169,9 +169,9 @@ type ParallaxLayer = {
 }
 
 const PARALLAX_LAYERS: ParallaxLayer[] = [
-  { depth: 0.35, countFactor: 0.34, speedMul: 0.38, scaleMul: 0.58, alphaMin: 0.45, alphaMax: 0.65 },
-  { depth: 0.65, countFactor: 0.36, speedMul: 0.72, scaleMul: 0.88, alphaMin: 0.7, alphaMax: 0.85 },
-  { depth: 1, countFactor: 0.3, speedMul: 1.05, scaleMul: 1.18, alphaMin: 0.85, alphaMax: 0.98 },
+  { depth: 0.35, countFactor: 0.34, speedMul: 0.38, scaleMul: 0.58, alphaMin: 0.65, alphaMax: 0.8 },
+  { depth: 0.65, countFactor: 0.36, speedMul: 0.72, scaleMul: 0.88, alphaMin: 0.85, alphaMax: 0.95 },
+  { depth: 1, countFactor: 0.3, speedMul: 1.05, scaleMul: 1.18, alphaMin: 0.94, alphaMax: 1 },
 ]
 
 function parallaxCloudAlpha(layer: ParallaxLayer, jitter01: number): number {

@@ -56,20 +56,20 @@ function hash01(seed: string, index: number): number {
   return storyflowEffectHash01(seed, index)
 }
 
-/** One cohesive cumulus silhouette: puffy dome on top, flatter base along the bottom. */
+/** Wide overlapping cumulus domes — puffy top, flatter shared base. */
 function baseCumulusEllipses(seed: string, variantIndex: number, aspect: number): StoryflowCloudEllipse[] {
-  const count = 6 + Math.floor(hash01(seed, variantIndex * 7) * 2)
+  const count = 7 + Math.floor(hash01(seed, variantIndex * 7) * 2)
   const ellipses: StoryflowCloudEllipse[] = []
   for (let i = 0; i < count; i += 1) {
     const vertical = i / Math.max(1, count - 1)
     const hx = hash01(seed, i * 11 + variantIndex * 3)
     const hy = hash01(seed, i * 11 + 1 + variantIndex * 3)
-    const cx = 158 + hx * 204 + (vertical - 0.45) * 28
-    const cy = 98 + vertical * 98 + hy * 22 * aspect
-    const domeBoost = 1 + (1 - vertical) * 0.28
-    const baseFlatten = 1 - vertical * 0.42
-    const rx = (40 + hx * 54) * baseFlatten * (aspect > 1.05 ? 1.12 : 1) * domeBoost * 0.92
-    const ry = (26 + hy * 36) * (domeBoost * 0.95 + baseFlatten * 0.55)
+    const cx = 148 + hx * 224 + (vertical - 0.48) * 34
+    const cy = 90 + vertical * 104 + hy * 16 * aspect
+    const domeBoost = 1 + (1 - vertical) * 0.38
+    const baseFlatten = 1 - vertical * 0.36
+    const rx = (70 + hx * 40) * (baseFlatten * 0.68 + 0.32) * (aspect > 1.05 ? 1.06 : 1) * (0.88 + domeBoost * 0.12)
+    const ry = (20 + hy * 26) * (domeBoost * 1.15 + baseFlatten * 0.42)
     ellipses.push({ cx, cy, rx, ry })
   }
   return ellipses
@@ -80,10 +80,10 @@ function midShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): StoryflowClou
   return base
     .filter((e) => e.cy > 152)
     .map((e) => ({
-      cx: e.cx + 5,
-      cy: e.cy + 14,
-      rx: e.rx * 0.88,
-      ry: e.ry * 0.8,
+      cx: e.cx + 4,
+      cy: e.cy + 8,
+      rx: e.rx * 0.86,
+      ry: e.ry * 0.78,
     }))
 }
 
@@ -93,9 +93,9 @@ function undersideShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): Storyfl
     .filter((e) => e.cy > 168)
     .map((e) => ({
       cx: e.cx + 2,
-      cy: e.cy + 20,
-      rx: e.rx * 0.7,
-      ry: e.ry * 0.64,
+      cy: e.cy + 16,
+      rx: e.rx * 0.68,
+      ry: e.ry * 0.58,
     }))
 }
 
@@ -111,10 +111,11 @@ function layerFilter(
   numOctaves: number,
   dispScale: number,
   blur: number,
+  baseFrequency: number,
 ): string {
   return `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
   <feGaussianBlur in="SourceGraphic" stdDeviation="${blur.toFixed(2)}" result="blur" />
-  <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="${numOctaves}" seed="${seed}" result="noise" />
+  <feTurbulence type="fractalNoise" baseFrequency="${baseFrequency.toFixed(3)}" numOctaves="${numOctaves}" seed="${seed}" result="noise" />
   <feDisplacementMap in="blur" in2="noise" scale="${dispScale.toFixed(1)}" xChannelSelector="R" yChannelSelector="G" />
 </filter>`
 }
@@ -162,29 +163,30 @@ export function buildStoryflowCloudSpriteSvg(spec: StoryflowCloudSpriteSpec): st
   const noiseSeed = storyflowCloudSpriteNoiseSeed(spec)
   const turb = clamp01(spec.turbulence)
   const softness = clamp01(spec.softness)
-  const blur = 6 + softness * 16
+  const blur = 5 + softness * 4
+  const baseFrequency = 0.018 + hash01(seedKey, 4) * 0.004
   const colors = storyflowCloudShadowColors(spec.color)
-  const dispCore = 65 + turb * 40
-  const dispL1 = dispCore
-  const dispL2 = dispCore * 0.9
-  const dispL3 = dispCore * 0.78
+  const dispCore = 45 + turb * 30
+  const dispL1 = dispCore * 0.92
+  const dispL2 = dispCore * 0.86
+  const dispL3 = dispCore * 0.8
 
   const sunlit = baseCumulusEllipses(seedKey, spec.variantIndex, aspect)
   const mid = midShadowEllipsesFromBase(sunlit)
   const underside = undersideShadowEllipsesFromBase(sunlit)
 
   const defs = [
-    layerFilter('cloudL1', noiseSeed, 5, dispL1, blur),
-    layerFilter('cloudL2', noiseSeed, 4, dispL2, blur * 0.92),
-    layerFilter('cloudL3', noiseSeed, 4, dispL3, blur * 0.85),
+    layerFilter('cloudL1', noiseSeed, 5, dispL1, blur, baseFrequency),
+    layerFilter('cloudL2', noiseSeed, 5, dispL2, blur * 0.95, baseFrequency * 0.98),
+    layerFilter('cloudL3', noiseSeed, 5, dispL3, blur * 0.9, baseFrequency * 0.96),
   ].join('')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH} ${STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT}" width="${STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH}" height="${STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT}">
   <defs>${defs}</defs>
-  <g filter="url(#cloudL1)" opacity="0.99">${ellipseMarkup(sunlit, colors.sunlit)}</g>
-  <g filter="url(#cloudL2)" opacity="0.42">${ellipseMarkup(mid, colors.mid)}</g>
   <g filter="url(#cloudL3)" opacity="0.36">${ellipseMarkup(underside, colors.underside)}</g>
+  <g filter="url(#cloudL2)" opacity="0.42">${ellipseMarkup(mid, colors.mid)}</g>
+  <g filter="url(#cloudL1)" opacity="1">${ellipseMarkup(sunlit, colors.sunlit)}</g>
 </svg>`
 }
 
