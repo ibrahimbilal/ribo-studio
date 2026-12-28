@@ -5,6 +5,8 @@ import {
   buildStoryflowCloudSpriteSvg,
   STORYFLOW_CLOUD_VARIANT_COUNT,
   storyflowCloudSpriteCacheKey,
+  storyflowCloudSpriteSpec,
+  storyflowCloudSpriteSpecsForEffect,
   type StoryflowCloudSpriteSpec,
 } from '@shared/storyflowCloudSvg'
 
@@ -78,14 +80,26 @@ export async function ensureStoryflowCloudSprite(spec: StoryflowCloudSpriteSpec)
   return load
 }
 
-function specsForElement(el: StoryflowEffectElement): StoryflowCloudSpriteSpec[] {
-  return Array.from({ length: STORYFLOW_CLOUD_VARIANT_COUNT }, (_, variantIndex) => ({
-    patternSeed: el.patternSeed,
+export function storyflowCloudRenderSpriteSpec(
+  el: StoryflowEffectElement,
+  variantIndex: number,
+): StoryflowCloudSpriteSpec {
+  return storyflowCloudSpriteSpec(
+    el.patternSeed,
     variantIndex,
-    color: el.color,
-    softness: el.softness,
-    turbulence: el.variation,
-  }))
+    el.color,
+    el.softness,
+    el.variation,
+  )
+}
+
+function specsForElement(el: StoryflowEffectElement): StoryflowCloudSpriteSpec[] {
+  return storyflowCloudSpriteSpecsForEffect(
+    el.patternSeed,
+    el.color,
+    el.softness,
+    el.variation,
+  )
 }
 
 export async function preloadStoryflowCloudSprites(doc: StoryflowDocument): Promise<void> {
@@ -150,13 +164,12 @@ type ParallaxLayer = {
   speedMul: number
   scaleMul: number
   alphaMul: number
-  softnessMul: number
 }
 
 const PARALLAX_LAYERS: ParallaxLayer[] = [
-  { depth: 0.35, countFactor: 0.34, speedMul: 0.38, scaleMul: 0.58, alphaMul: 0.42, softnessMul: 1.25 },
-  { depth: 0.65, countFactor: 0.36, speedMul: 0.72, scaleMul: 0.88, alphaMul: 0.72, softnessMul: 1.05 },
-  { depth: 1, countFactor: 0.3, speedMul: 1.05, scaleMul: 1.18, alphaMul: 1, softnessMul: 0.95 },
+  { depth: 0.35, countFactor: 0.34, speedMul: 0.38, scaleMul: 0.58, alphaMul: 0.42 },
+  { depth: 0.65, countFactor: 0.36, speedMul: 0.72, scaleMul: 0.88, alphaMul: 0.72 },
+  { depth: 1, countFactor: 0.3, speedMul: 1.05, scaleMul: 1.18, alphaMul: 1 },
 ]
 
 export function paintStoryflowCloudEffect(
@@ -169,7 +182,8 @@ export function paintStoryflowCloudEffect(
   const density = Math.min(1, Math.max(0, el.intensity))
   const baseCount = Math.round(5 + density * 10)
   const seed = `${el.id}:${el.patternSeed}`
-  const t = Math.max(0, sceneLocalTimeSec) * Math.max(0.1, el.speed)
+  const timeSec = Math.max(0, sceneLocalTimeSec)
+  const speed = Math.max(0.1, el.speed)
   const margin = boxW * 0.35
   const wrapSpan = boxW + margin * 2
   const wind = windVector(el.windAngleDeg, 1)
@@ -189,25 +203,25 @@ export function paintStoryflowCloudEffect(
       const cell = stratifiedPosition(`${seed}:layer${layer.depth}`, placement, layerCount * PARALLAX_LAYERS.length, boxW, boxH)
       placement += 1
       const variant = Math.floor(hash01(seed, placement + 90) * STORYFLOW_CLOUD_VARIANT_COUNT)
-      const spec: StoryflowCloudSpriteSpec = {
-        patternSeed: el.patternSeed,
-        variantIndex: variant,
-        color: el.color,
-        softness: el.softness * layer.softnessMul,
-        turbulence: el.variation,
-      }
-      const sprite = getStoryflowCloudSprite(spec)
+      const spec = storyflowCloudRenderSpriteSpec(el, variant)
+      let sprite = getStoryflowCloudSprite(spec)
+      if (!sprite) void ensureStoryflowCloudSprite(spec)
       const hx = hash01(seed, placement + 12)
-      const drift =
-        (t * layer.speedMul * (0.55 + hx * 0.45) + hx * wrapSpan + placement * 37) % wrapSpan - margin
-      const x = cell.x + drift + wind.x * cell.y * 0.15
+      const driftRate = boxW * 0.025 * layer.speedMul * speed * (0.55 + hx * 0.45)
+      const initialOffset = hx * wrapSpan * 0.25 + placement * 37
+      const driftX = initialOffset + timeSec * driftRate
+      const x =
+        ((((cell.x + driftX + margin) % wrapSpan) + wrapSpan) % wrapSpan) -
+        margin +
+        wind.x * cell.y * 0.15
       const y = cell.y * (0.55 + layer.depth * 0.12) + wind.y * cell.y * 0.08
       const drawScale = el.scale * layer.scaleMul * (0.82 + hash01(seed, placement + 22) * 0.38)
       const alpha = density * layer.alphaMul * (0.55 + hash01(seed, placement + 33) * 0.45)
 
+      sprite = getStoryflowCloudSprite(spec)
       if (sprite) {
         const aspect = sprite.naturalWidth / Math.max(1, sprite.naturalHeight)
-        const drawH = boxH * 0.16 * drawScale
+        const drawH = boxH * 0.3 * drawScale
         const drawW = drawH * aspect
         ctx.globalAlpha = el.opacity * alpha
         ctx.drawImage(sprite, x - drawW / 2, y - drawH / 2, drawW, drawH)

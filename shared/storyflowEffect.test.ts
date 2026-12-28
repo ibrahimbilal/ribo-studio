@@ -12,7 +12,9 @@ import {
 } from './storyflowEffectPresets'
 import {
   buildStoryflowCloudSpriteSvg,
+  storyflowCloudSpriteCacheKey,
   storyflowCloudSpriteNoiseSeed,
+  storyflowCloudSpriteSpecsForEffect,
   STORYFLOW_CLOUD_VARIANT_COUNT,
 } from './storyflowCloudSvg'
 import { createStoryflowEffectElement, parseExtendedStoryflowElement } from './storyflowElements'
@@ -135,6 +137,26 @@ describe('storyflow effect determinism helpers', () => {
       assert.match(svg, /<ellipse /)
     }
     assert.equal(seeds.size, STORYFLOW_CLOUD_VARIANT_COUNT)
+  })
+
+  it('uses matching sprite cache keys for preload specs and per-variant render specs', () => {
+    const patternSeed = 9
+    const color = '#f8fafc'
+    const softness = 0.62
+    const turbulence = 0.55
+    const preloadSpecs = storyflowCloudSpriteSpecsForEffect(patternSeed, color, softness, turbulence)
+    const preloadKeys = new Set(preloadSpecs.map((spec) => storyflowCloudSpriteCacheKey(spec)))
+    for (let variantIndex = 0; variantIndex < STORYFLOW_CLOUD_VARIANT_COUNT; variantIndex += 1) {
+      const renderSpec = {
+        patternSeed,
+        variantIndex,
+        color,
+        softness,
+        turbulence,
+      }
+      assert.ok(preloadKeys.has(storyflowCloudSpriteCacheKey(renderSpec)))
+    }
+    assert.equal(preloadKeys.size, STORYFLOW_CLOUD_VARIANT_COUNT)
   })
 
   it('spreads hash values across deciles for consecutive indices', () => {
