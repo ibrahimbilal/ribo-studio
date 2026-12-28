@@ -34,6 +34,16 @@ export interface StoryflowPhotyCharacterDefinition {
   poses: string[]
 }
 
+/** Character catalog style tab (e.g. Humaaans, Open Peeps). */
+export interface StoryflowCharactersCatalogGroup {
+  id: string
+  name: string
+  description?: string
+  license?: StoryflowCatalogLicense
+  source?: string
+  count: number
+}
+
 export interface StoryflowPhotyVisualItemSettings {
   [key: string]: unknown
 }
@@ -58,9 +68,10 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   characterId?: string
   characterName?: string
   pose?: string
-  /** CC0 style pack id (`humaaans`, `open-peeps`, …). */
   group?: string
   groupName?: string
+  /** When true, item is kept for file URLs but omitted from catalog list responses. */
+  legacy?: boolean
 }
 
 /** Photy `objects/manifest.json` item row. */
@@ -74,6 +85,7 @@ export interface StoryflowPhotyCharactersManifest {
   license?: StoryflowCatalogLicense
   style?: StoryflowCatalogStyle
   characters?: StoryflowPhotyCharacterDefinition[]
+  groups?: StoryflowCharactersCatalogGroup[]
   items: StoryflowPhotyCharacterCatalogItem[]
 }
 
@@ -154,11 +166,6 @@ export interface StoryflowCatalogPackSummary {
   version: string
 }
 
-export interface StoryflowCatalogCharacterStyleGroup {
-  id: string
-  name: string
-}
-
 export interface StoryflowCatalogVisualListItem {
   id: string
   name: string
@@ -214,8 +221,7 @@ export type StoryflowCatalogListResponse =
       license?: StoryflowCatalogLicense
       style?: StoryflowCatalogStyle
       characters?: StoryflowPhotyCharacterDefinition[]
-      /** Tab order + labels when the server catalog exposes style packs. */
-      groups?: StoryflowCatalogCharacterStyleGroup[]
+      groups?: StoryflowCharactersCatalogGroup[]
       categories: []
       items: StoryflowCatalogVisualListItem[]
     }

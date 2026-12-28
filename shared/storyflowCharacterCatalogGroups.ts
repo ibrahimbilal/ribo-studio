@@ -1,7 +1,4 @@
-import type {
-  StoryflowCatalogCharacterStyleGroup,
-  StoryflowCatalogVisualListItem,
-} from './storyflowCatalog'
+import type { StoryflowCatalogVisualListItem, StoryflowCharactersCatalogGroup } from './storyflowCatalog'
 
 /** Stable tab order when the catalog response omits `groups`. */
 export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK = [
@@ -65,7 +62,7 @@ export function characterCatalogGroupLabelFallback(group: string): string {
 export function characterCatalogGroupLabel(
   group: string,
   options: {
-    serverGroups?: readonly StoryflowCatalogCharacterStyleGroup[]
+    serverGroups?: readonly StoryflowCharactersCatalogGroup[]
     items?: readonly StoryflowCatalogVisualListItem[]
   } = {},
 ): string {
@@ -98,7 +95,7 @@ function distinctPickerGroupIds(items: readonly StoryflowCatalogVisualListItem[]
 /** Style-group tabs for the Characters picker (picker rows only). */
 export function buildCharacterCatalogStyleTabs(
   items: readonly StoryflowCatalogVisualListItem[],
-  serverGroups?: readonly StoryflowCatalogCharacterStyleGroup[],
+  serverGroups?: readonly StoryflowCharactersCatalogGroup[],
 ): CharacterCatalogStyleTab[] {
   const pickerItems = filterCharacterCatalogPickerItems(items)
   const present = new Set(distinctPickerGroupIds(pickerItems))

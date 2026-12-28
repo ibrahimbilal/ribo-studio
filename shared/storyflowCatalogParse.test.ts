@@ -7,8 +7,10 @@ import {
   storyflowVisualItemRelativePath,
 } from './storyflowCatalog'
 import {
+  deriveStoryflowCharactersFromItems,
   parseStoryflowCharactersManifest,
   parseStoryflowObjectsManifest,
+  StoryflowCatalogManifestError,
 } from './storyflowCatalogParse'
 
 describe('Photy visual catalog manifests', () => {
@@ -101,6 +103,102 @@ describe('Photy visual catalog manifests', () => {
     assert.deepEqual(parseCatalogVisualFormatQuery('SVG'), { kind: 'format', format: 'svg' })
     assert.deepEqual(parseCatalogVisualFormatQuery(undefined), { kind: 'auto' })
     assert.deepEqual(parseCatalogVisualFormatQuery('gif'), { kind: 'invalid' })
+  })
+
+  it('derives characters[] from items when the manifest omits characters', () => {
+    const manifest = parseStoryflowCharactersManifest({
+      pack: 'chars-no-roster',
+      name: 'Derived roster',
+      category: 'characters',
+      version: '1',
+      items: [
+        {
+          id: 'host-neutral',
+          name: 'Host — neutral',
+          category: 'characters',
+          svg: 'host-neutral.svg',
+          png: 'host-neutral.png',
+          width: 512,
+          height: 512,
+          characterId: 'host',
+          characterName: 'Host',
+          pose: 'neutral',
+          defaultAccent: '#22c55e',
+        },
+        {
+          id: 'host-pointing',
+          name: 'Host — pointing',
+          category: 'characters',
+          svg: 'host-pointing.svg',
+          width: 512,
+          height: 512,
+          characterId: 'host',
+          characterName: 'Host',
+          pose: 'pointing',
+          defaultAccent: '#22c55e',
+        },
+      ],
+    })
+    assert.ok(manifest)
+    assert.equal(manifest!.characters?.length, 1)
+    assert.deepEqual(manifest!.characters![0]!.poses, ['neutral', 'pointing'])
+    assert.equal(manifest!.characters![0]!.defaultAccent, '#22c55e')
+    assert.deepEqual(deriveStoryflowCharactersFromItems(manifest!.items)[0]!.poses, ['neutral', 'pointing'])
+  })
+
+  it('parses legacy character rows for hidden catalog items', () => {
+    const manifest = parseStoryflowCharactersManifest({
+      pack: 'chars',
+      name: 'Chars',
+      category: 'characters',
+      version: '1',
+      items: [
+        {
+          id: 'alex-neutral',
+          name: 'Alex',
+          category: 'characters',
+          svg: 'alex-neutral.svg',
+          png: 'alex-neutral.png',
+          width: 1024,
+          height: 1024,
+          legacy: true,
+          characterId: 'alex',
+          characterName: 'Alex',
+          pose: 'neutral',
+        },
+        {
+          id: 'humaaans-standing-1',
+          name: 'Standing',
+          category: 'characters',
+          svg: 'humaaans/humaaans-standing-1.svg',
+          width: 1024,
+          height: 1024,
+          group: 'humaaans',
+          groupName: 'Humaaans',
+        },
+      ],
+    })
+    assert.ok(manifest)
+    assert.equal(manifest!.items[0]!.legacy, true)
+    assert.equal(manifest!.characters?.length, 1)
+    assert.equal(manifest!.characters![0]!.id, 'humaaans-standing-1')
+  })
+
+  it('rejects duplicate character item ids', () => {
+    assert.throws(
+      () =>
+        parseStoryflowCharactersManifest({
+          pack: 'dup',
+          name: 'Dup',
+          category: 'characters',
+          version: '1',
+          items: [
+            { id: 'same', name: 'A', category: 'characters', svg: 'a.svg', width: 1, height: 1 },
+            { id: 'same', name: 'B', category: 'characters', svg: 'b.svg', width: 1, height: 1 },
+          ],
+        }),
+      StoryflowCatalogManifestError,
+    )
   })
 
   it('picks svg by default when both assets exist', () => {

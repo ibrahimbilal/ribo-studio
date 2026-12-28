@@ -39,7 +39,7 @@ describe('storyflowCharacterCatalogGroups', () => {
     assert.equal(characterCatalogGroupLabelFallback('custom-pack'), 'Custom Pack')
     assert.equal(
       characterCatalogGroupLabel('humaaans', {
-        serverGroups: [{ id: 'humaaans', name: 'Humaaans (server)' }],
+        serverGroups: [{ id: 'humaaans', name: 'Humaaans (server)', count: 1 }],
       }),
       'Humaaans (server)',
     )
@@ -60,9 +60,9 @@ describe('storyflowCharacterCatalogGroups', () => {
       row({ id: 'legacy', characterId: 'alex' }),
     ]
     const tabs = buildCharacterCatalogStyleTabs(items, [
-      { id: 'notionists', name: 'Notionists' },
-      { id: 'humaaans', name: 'Humaaans' },
-      { id: 'kenney-toon', name: 'Kenney Toon' },
+      { id: 'notionists', name: 'Notionists', count: 1 },
+      { id: 'humaaans', name: 'Humaaans', count: 1 },
+      { id: 'kenney-toon', name: 'Kenney Toon', count: 1 },
     ])
     assert.deepEqual(
       tabs.map((tab) => tab.id),
