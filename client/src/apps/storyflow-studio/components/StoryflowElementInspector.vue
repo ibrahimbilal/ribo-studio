@@ -472,12 +472,20 @@ function switchObjectCatalog(catalogId: string): void {
         </label>
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.charts.title') }}</span>
-          <StudioInput
-            class="w-full"
-            :model-value="el.title"
-            maxlength="120"
-            @update:model-value="store.patchChartSelected({ title: String($event) })"
-          />
+          <div class="flex items-center gap-2">
+            <StudioInput
+              class="min-w-0 flex-1"
+              :model-value="el.title"
+              maxlength="120"
+              @update:model-value="store.patchChartSelected({ title: String($event) })"
+            />
+            <ColorInput
+              :model-value="el.titleColor"
+              additive
+              :aria-label="t('storyflow.charts.titleColor')"
+              @update:model-value="store.patchChartSelected({ titleColor: $event })"
+            />
+          </div>
         </label>
         <div class="space-y-2">
           <span class="section-label block">{{ t('storyflow.charts.dataTable') }}</span>

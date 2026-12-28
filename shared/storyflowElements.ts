@@ -150,6 +150,7 @@ export interface StoryflowChartElement extends StoryflowElementBaseFields {
   kind: 'chart'
   chartKind: StoryflowChartKind
   title: string
+  titleColor: string
   data: StoryflowChartDatum[]
   palette: string[]
   showLabels: boolean
@@ -213,11 +214,12 @@ export function defaultIconElementSettings(): Pick<
 
 export function defaultChartElementSettings(): Pick<
   StoryflowChartElement,
-  'chartKind' | 'title' | 'data' | 'palette' | 'showLabels' | 'showGrid' | 'animateReveal'
+  'chartKind' | 'title' | 'titleColor' | 'data' | 'palette' | 'showLabels' | 'showGrid' | 'animateReveal'
 > {
   return {
     chartKind: 'bar',
     title: '',
+    titleColor: '#111827',
     data: [
       { label: 'A', value: 40 },
       { label: 'B', value: 65 },
@@ -294,6 +296,7 @@ export function parseExtendedStoryflowElement(
       kind: 'chart',
       chartKind: parseChartKind(data.chartKind ?? data.chartType),
       title: typeof data.title === 'string' ? data.title.slice(0, 120) : defaults.title,
+      titleColor: parseHexColor(data.titleColor, defaults.titleColor),
       data: parseChartData(data.data ?? data.items),
       palette: palette.length > 0 ? palette : defaults.palette,
       showLabels: data.showLabels !== false,

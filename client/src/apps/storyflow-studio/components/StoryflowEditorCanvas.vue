@@ -13,6 +13,7 @@ import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
 import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
+import StoryflowChartGraphic from './StoryflowChartGraphic.vue'
 import StoryflowIconChartGraphic from './StoryflowIconChartGraphic.vue'
 import StoryflowExtendedGraphic from './StoryflowExtendedGraphic.vue'
 
@@ -523,7 +524,6 @@ watch([exportW, exportH], () => {
           <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
           <StoryflowIconChartGraphic
             v-else-if="el.kind === 'icon'"
-            kind="icon"
             :icon="el"
             :layout-scale="scale"
             :scene-duration-sec="store.scene.durationSec"
@@ -531,9 +531,8 @@ watch([exportW, exportH], () => {
             :preview-active="previewActive"
             :hover-state="previewActive ? null : hoverVisualState(el)"
           />
-          <StoryflowIconChartGraphic
+          <StoryflowChartGraphic
             v-else-if="el.kind === 'chart'"
-            kind="chart"
             :chart="el"
             :layout-scale="scale"
             :scene-duration-sec="store.scene.durationSec"
@@ -645,7 +644,6 @@ watch([exportW, exportH], () => {
             <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
             <StoryflowIconChartGraphic
               v-else-if="el.kind === 'icon'"
-              kind="icon"
               :icon="el"
               :layout-scale="scale"
               :scene-duration-sec="blendScene?.durationSec ?? 0"
@@ -653,9 +651,8 @@ watch([exportW, exportH], () => {
               :preview-active="true"
               :hover-state="null"
             />
-            <StoryflowIconChartGraphic
+            <StoryflowChartGraphic
               v-else-if="el.kind === 'chart'"
-              kind="chart"
               :chart="el"
               :layout-scale="scale"
               :scene-duration-sec="blendScene?.durationSec ?? 0"

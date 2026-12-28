@@ -339,6 +339,7 @@ export const storyflow = {
     pickHint: 'Choose a chart type with starter data you can edit later.',
     chartType: 'Chart type',
     title: 'Title',
+    titleColor: 'Title color',
     dataTable: 'Data',
     addRow: 'Add row',
     showLabels: 'Show labels',

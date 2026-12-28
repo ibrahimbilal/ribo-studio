@@ -26,7 +26,8 @@ import {
 } from './storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from './storyflowCatalogApi'
 import { paintStoryflowEffect } from './storyflowEffectPaint'
-import { paintStoryflowChart, paintStoryflowIcon } from './storyflowVisualPaint'
+import { paintStoryflowChart } from './storyflowChartEcharts'
+import { paintStoryflowIcon } from './storyflowVisualPaint'
 
 let sceneScratchCanvas: HTMLCanvasElement | null = null
 
@@ -345,7 +346,7 @@ function drawElement(
   } else if (element.kind === 'icon') {
     paintStoryflowIcon(ctx, element, width, height, layoutScale, visualState)
   } else if (element.kind === 'chart') {
-    paintStoryflowChart(ctx, element, width, height, layoutScale, visualState)
+    paintStoryflowChart(ctx, element, width, height, visualState)
   } else if (element.kind === 'effect') {
     paintStoryflowEffect(ctx, element as StoryflowEffectElement, width, height, localTimeSec)
   } else if (element.kind === 'character' || element.kind === 'object') {
