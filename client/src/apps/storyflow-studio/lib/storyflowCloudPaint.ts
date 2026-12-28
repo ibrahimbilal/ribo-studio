@@ -7,6 +7,7 @@ import {
   storyflowCloudSpriteCacheKey,
   storyflowCloudSpriteSpec,
   storyflowCloudSpriteSpecsForEffect,
+  STORYFLOW_CLOUD_SPRITE_ASPECT,
   type StoryflowCloudSpriteSpec,
 } from '@shared/storyflowCloudSvg'
 
@@ -225,7 +226,10 @@ export function paintStoryflowCloudEffect(
 
       sprite = getStoryflowCloudSprite(spec)
       if (sprite) {
-        const aspect = sprite.naturalWidth / Math.max(1, sprite.naturalHeight)
+        const aspect =
+          sprite.naturalWidth > 0
+            ? sprite.naturalWidth / sprite.naturalHeight
+            : STORYFLOW_CLOUD_SPRITE_ASPECT
         const drawH = boxH * 0.34 * drawScale
         const drawW = drawH * aspect
         ctx.globalAlpha = el.opacity * alpha

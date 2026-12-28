@@ -1,5 +1,11 @@
 import { storyflowEffectHash01 } from './storyflowEffectMath'
 
+/** Sprite canvas — extra vertical padding so displacement + underside shadow never clip. */
+export const STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH = 520
+export const STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT = 340
+export const STORYFLOW_CLOUD_SPRITE_ASPECT =
+  STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH / STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT
+
 export type StoryflowCloudSpriteLayer = 'sunlit' | 'mid' | 'underside'
 
 export interface StoryflowCloudSpriteSpec {
@@ -58,8 +64,8 @@ function baseCumulusEllipses(seed: string, variantIndex: number, aspect: number)
     const vertical = i / Math.max(1, count - 1)
     const hx = hash01(seed, i * 11 + variantIndex * 3)
     const hy = hash01(seed, i * 11 + 1 + variantIndex * 3)
-    const cx = 138 + hx * 204 + (vertical - 0.45) * 28
-    const cy = 68 + vertical * 98 + hy * 22 * aspect
+    const cx = 158 + hx * 204 + (vertical - 0.45) * 28
+    const cy = 98 + vertical * 98 + hy * 22 * aspect
     const domeBoost = 1 + (1 - vertical) * 0.28
     const baseFlatten = 1 - vertical * 0.42
     const rx = (40 + hx * 54) * baseFlatten * (aspect > 1.05 ? 1.12 : 1) * domeBoost * 0.92
@@ -71,7 +77,7 @@ function baseCumulusEllipses(seed: string, variantIndex: number, aspect: number)
 
 function midShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): StoryflowCloudEllipse[] {
   return base.map((e) => {
-    const belly = e.cy > 138
+    const belly = e.cy > 168
     return {
       cx: e.cx + 4,
       cy: e.cy + 11,
@@ -83,7 +89,7 @@ function midShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): StoryflowClou
 
 function undersideShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): StoryflowCloudEllipse[] {
   return base.map((e) => {
-    const belly = e.cy > 125
+    const belly = e.cy > 155
     return {
       cx: e.cx + 2,
       cy: e.cy + 24,
@@ -106,7 +112,7 @@ function layerFilter(
   dispScale: number,
   blur: number,
 ): string {
-  return `<filter id="${id}" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
+  return `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
   <feGaussianBlur in="SourceGraphic" stdDeviation="${blur.toFixed(2)}" result="blur" />
   <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="${numOctaves}" seed="${seed}" result="noise" />
   <feDisplacementMap in="blur" in2="noise" scale="${dispScale.toFixed(1)}" xChannelSelector="R" yChannelSelector="G" />
@@ -174,7 +180,7 @@ export function buildStoryflowCloudSpriteSvg(spec: StoryflowCloudSpriteSpec): st
   ].join('')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH} ${STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT}" width="${STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH}" height="${STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT}">
   <defs>${defs}</defs>
   <g filter="url(#cloudL1)">${ellipseMarkup(sunlit, colors.sunlit)}</g>
   <g filter="url(#cloudL2)" opacity="0.88">${ellipseMarkup(mid, colors.mid)}</g>

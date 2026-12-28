@@ -135,6 +135,7 @@ describe('storyflow effect determinism helpers', () => {
       assert.match(svg, /cloudL2/)
       assert.match(svg, /cloudL3/)
       assert.match(svg, /<ellipse /)
+      assert.match(svg, /viewBox="0 0 520 340"/)
     }
     assert.equal(seeds.size, STORYFLOW_CLOUD_VARIANT_COUNT)
   })
