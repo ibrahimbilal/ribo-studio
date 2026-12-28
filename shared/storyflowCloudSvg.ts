@@ -38,7 +38,7 @@ function toHex(r: number, g: number, b: number): string {
   return `#${pack(r)}${pack(g)}${pack(b)}`
 }
 
-/** Derive mid-tone and underside shadow colors from the user sunlit tint. */
+/** Derive soft underside tones from the user sunlit tint (sunlit stays full strength). */
 export function storyflowCloudShadowColors(sunlitHex: string): {
   sunlit: string
   mid: string
@@ -46,9 +46,9 @@ export function storyflowCloudShadowColors(sunlitHex: string): {
 } {
   const { r, g, b } = parseHex(sunlitHex)
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  const cool = lum > 140 ? 0.94 : 0.97
-  const mid = toHex(r * 0.82 * cool, g * 0.8 * cool, b * 0.86)
-  const underside = toHex(r * 0.64 * cool, g * 0.62 * cool, b * 0.7)
+  const cool = lum > 200 ? 1 : lum > 140 ? 0.98 : 0.99
+  const mid = toHex(r * 0.909 * cool, g * 0.929 * cool, b * 0.953 * cool)
+  const underside = toHex(r * 0.784 * cool, g * 0.824 * cool, b * 0.871 * cool)
   return { sunlit: sunlitHex.toLowerCase(), mid, underside }
 }
 
@@ -75,28 +75,28 @@ function baseCumulusEllipses(seed: string, variantIndex: number, aspect: number)
   return ellipses
 }
 
+/** Lower-middle third only — upper dome stays pure sunlit. */
 function midShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): StoryflowCloudEllipse[] {
-  return base.map((e) => {
-    const belly = e.cy > 168
-    return {
-      cx: e.cx + 4,
-      cy: e.cy + 11,
-      rx: e.rx * (belly ? 0.9 : 0.96),
-      ry: e.ry * (belly ? 0.86 : 0.94),
-    }
-  })
+  return base
+    .filter((e) => e.cy > 152)
+    .map((e) => ({
+      cx: e.cx + 5,
+      cy: e.cy + 14,
+      rx: e.rx * 0.88,
+      ry: e.ry * 0.8,
+    }))
 }
 
+/** Thin underside belly only. */
 function undersideShadowEllipsesFromBase(base: StoryflowCloudEllipse[]): StoryflowCloudEllipse[] {
-  return base.map((e) => {
-    const belly = e.cy > 155
-    return {
+  return base
+    .filter((e) => e.cy > 168)
+    .map((e) => ({
       cx: e.cx + 2,
-      cy: e.cy + 24,
-      rx: e.rx * (belly ? 0.8 : 0.9),
-      ry: e.ry * (belly ? 0.74 : 0.86),
-    }
-  })
+      cy: e.cy + 20,
+      rx: e.rx * 0.7,
+      ry: e.ry * 0.64,
+    }))
 }
 
 function ellipseMarkup(ellipses: StoryflowCloudEllipse[], fill: string): string {
@@ -182,9 +182,9 @@ export function buildStoryflowCloudSpriteSvg(spec: StoryflowCloudSpriteSpec): st
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH} ${STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT}" width="${STORYFLOW_CLOUD_SPRITE_VIEW_WIDTH}" height="${STORYFLOW_CLOUD_SPRITE_VIEW_HEIGHT}">
   <defs>${defs}</defs>
-  <g filter="url(#cloudL1)">${ellipseMarkup(sunlit, colors.sunlit)}</g>
-  <g filter="url(#cloudL2)" opacity="0.88">${ellipseMarkup(mid, colors.mid)}</g>
-  <g filter="url(#cloudL3)" opacity="0.82">${ellipseMarkup(underside, colors.underside)}</g>
+  <g filter="url(#cloudL1)" opacity="0.99">${ellipseMarkup(sunlit, colors.sunlit)}</g>
+  <g filter="url(#cloudL2)" opacity="0.42">${ellipseMarkup(mid, colors.mid)}</g>
+  <g filter="url(#cloudL3)" opacity="0.36">${ellipseMarkup(underside, colors.underside)}</g>
 </svg>`
 }
 

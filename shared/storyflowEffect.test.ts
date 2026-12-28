@@ -12,6 +12,7 @@ import {
 } from './storyflowEffectPresets'
 import {
   buildStoryflowCloudSpriteSvg,
+  storyflowCloudShadowColors,
   storyflowCloudSpriteCacheKey,
   storyflowCloudSpriteNoiseSeed,
   storyflowCloudSpriteSpecsForEffect,
@@ -138,6 +139,13 @@ describe('storyflow effect determinism helpers', () => {
       assert.match(svg, /viewBox="0 0 520 340"/)
     }
     assert.equal(seeds.size, STORYFLOW_CLOUD_VARIANT_COUNT)
+  })
+
+  it('keeps white sunlit clouds bright with only soft underside greys', () => {
+    const { sunlit, mid, underside } = storyflowCloudShadowColors('#ffffff')
+    assert.equal(sunlit, '#ffffff')
+    assert.equal(mid, '#e8edf3')
+    assert.equal(underside, '#c8d2de')
   })
 
   it('uses matching sprite cache keys for preload specs and per-variant render specs', () => {

@@ -37,7 +37,7 @@ export function atmosphericEffectPreset(kind: StoryflowAtmosphericEffectKind): P
     case 'snow':
       return { ...base, color: '#f8fafc', intensity: 0.75, speed: 0.65, windAngleDeg: -8, blendMode: 'screen', softness: 0.75, scale: 1.1 }
     case 'clouds':
-      return { ...base, color: '#e2e8f0', intensity: 0.55, speed: 0.35, windAngleDeg: 0, blendMode: 'normal', softness: 0.85, scale: 1.2 }
+      return { ...base, color: '#ffffff', intensity: 0.55, speed: 0.35, windAngleDeg: 0, blendMode: 'normal', softness: 0.85, scale: 1.2 }
     case 'smoke':
       return { ...base, color: '#cbd5e1', intensity: 0.5, speed: 0.45, windAngleDeg: 6, blendMode: 'screen', softness: 0.9, scale: 1.15, variation: 0.5 }
     case 'thunder':
