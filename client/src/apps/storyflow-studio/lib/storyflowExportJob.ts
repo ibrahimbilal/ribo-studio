@@ -16,6 +16,7 @@ import {
   renderStoryflowExportFrame,
   syncStoryflowExportVideosAtTime,
 } from './renderStoryflowExportFrame'
+import { preloadStoryflowCloudSprites } from './storyflowCloudPaint'
 import {
   listStoryflowIconRasterLoadsFromDocument,
   preloadStoryflowIconRasters,
@@ -96,6 +97,7 @@ export async function submitStoryflowExport(input: StoryflowExportInput): Promis
     input.assetUrls,
   )
   await preloadStoryflowIconRasters(listStoryflowIconRasterLoadsFromDocument(doc))
+  await preloadStoryflowCloudSprites(doc)
   await preloadStoryflowCatalogElementMedia(doc, media)
   if (document.fonts?.ready) await document.fonts.ready
 

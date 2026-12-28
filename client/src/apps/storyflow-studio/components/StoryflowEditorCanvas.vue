@@ -10,6 +10,7 @@ import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
+import { storyflowEffectCssBlendMode } from '../lib/storyflowEffectKinds'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
@@ -215,6 +216,13 @@ function resize(): void {
     height: Math.max(1, Math.round(frameH)),
   }
   scale.value = frameW / exportW.value
+}
+
+function isFullScreenEffect(el: StoryflowElement): boolean {
+  if (el.kind !== 'effect') return false
+  const w = exportW.value
+  const h = exportH.value
+  return el.x <= 1 && el.y <= 1 && el.width >= w - 2 && el.height >= h - 2
 }
 
 function elementStyle(el: StoryflowElement): Record<string, string> {
@@ -475,13 +483,22 @@ watch([exportW, exportH], () => {
         v-for="el in elements"
         :key="el.id"
         class="absolute touch-none select-none"
-        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : ''"
+        :class="[
+          el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : '',
+          el.kind === 'effect' ? 'pointer-events-none' : '',
+        ]"
         :style="{
           ...elementStyle(el),
-          cursor: canEditCanvas() && editingTextId !== el.id ? 'move' : 'default',
+          ...(el.kind === 'effect' ? { mixBlendMode: storyflowEffectCssBlendMode(el.blendMode) } : {}),
+          cursor:
+            el.kind === 'effect'
+              ? 'default'
+              : canEditCanvas() && editingTextId !== el.id
+                ? 'move'
+                : 'default',
         }"
-        @pointerdown="(e) => onElementPointerDown(e, el)"
-        @contextmenu="(e) => onElementContextMenu(e, el)"
+        @pointerdown="(e) => (el.kind === 'effect' ? undefined : onElementPointerDown(e, el))"
+        @contextmenu="(e) => (el.kind === 'effect' ? undefined : onElementContextMenu(e, el))"
       >
         <div
           class="h-full w-full origin-center"
@@ -578,11 +595,13 @@ watch([exportW, exportH], () => {
             :hover-state="previewActive ? null : hoverVisualState(el)"
           />
         </div>
-        <template v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id">
+        <template
+          v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id && !isFullScreenEffect(el)"
+        >
           <span
             v-for="handle in ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']"
             :key="handle"
-            class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-sky-500"
+            class="pointer-events-auto absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-sky-500"
             :class="{
               'left-0 top-0': handle === 'nw',
               'left-1/2 top-0': handle === 'n',
@@ -597,7 +616,7 @@ watch([exportW, exportH], () => {
             @pointerdown.stop="(e) => onResizePointerDown(e, el, handle)"
           />
           <span
-            class="absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-[150%] cursor-grab rounded-full border border-white bg-amber-400 active:cursor-grabbing"
+            class="pointer-events-auto absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-[150%] cursor-grab rounded-full border border-white bg-amber-400 active:cursor-grabbing"
             @pointerdown.stop="(e) => onRotatePointerDown(e, el)"
           />
         </template>

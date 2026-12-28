@@ -67,9 +67,19 @@ export {
   defaultObjectElementSettings,
   STORYFLOW_CHART_KINDS,
   STORYFLOW_CHARACTER_POSES,
+  STORYFLOW_ATMOSPHERIC_EFFECT_KINDS,
+  STORYFLOW_EFFECT_BLEND_MODES,
   STORYFLOW_EFFECT_KINDS,
   STORYFLOW_ICON_BADGE_SHAPES,
 } from './storyflowElements'
+export type { StoryflowAtmosphericEffectKind, StoryflowEffectBlendMode } from './storyflowElements'
+export {
+  atmosphericEffectPreset,
+  isStoryflowAtmosphericEffectKind,
+  isStoryflowLegacyEffectKind,
+  STORYFLOW_EFFECT_COLOR_SWATCHES,
+  buildPreviewEffectElement,
+} from './storyflowEffectPresets'
 export type { StoryflowSoundFxClip, StoryflowSoundFxLinkedTrigger, StoryflowSoundFxSource } from './storyflowSoundFx'
 export {
   defaultStoryflowSoundFxClip,

@@ -44,7 +44,22 @@ export interface StoryflowChartDatum {
   color?: string
 }
 
-export const STORYFLOW_EFFECT_KINDS = [
+export const STORYFLOW_ATMOSPHERIC_EFFECT_KINDS = [
+  'rain',
+  'snow',
+  'clouds',
+  'smoke',
+  'thunder',
+  'fog',
+  'embers',
+  'dust',
+  'sunbeams',
+  'confetti',
+] as const
+export type StoryflowAtmosphericEffectKind = (typeof STORYFLOW_ATMOSPHERIC_EFFECT_KINDS)[number]
+
+/** Legacy overlay kinds kept for safe load of older projects. */
+export const STORYFLOW_LEGACY_EFFECT_KINDS = [
   'spotlight',
   'highlight',
   'glow',
@@ -56,9 +71,24 @@ export const STORYFLOW_EFFECT_KINDS = [
   'vignette',
   'blur',
 ] as const
+
+export const STORYFLOW_EFFECT_KINDS = [...STORYFLOW_ATMOSPHERIC_EFFECT_KINDS, ...STORYFLOW_LEGACY_EFFECT_KINDS] as const
 export type StoryflowEffectKind = (typeof STORYFLOW_EFFECT_KINDS)[number]
 
+export const STORYFLOW_EFFECT_BLEND_MODES = ['normal', 'screen', 'lighter', 'multiply', 'overlay'] as const
+export type StoryflowEffectBlendMode = (typeof STORYFLOW_EFFECT_BLEND_MODES)[number]
+
 const EFFECT_KIND_ALIASES: Record<string, StoryflowEffectKind> = {
+  rain: 'rain',
+  snow: 'snow',
+  clouds: 'clouds',
+  smoke: 'smoke',
+  thunder: 'thunder',
+  fog: 'fog',
+  embers: 'embers',
+  dust: 'dust',
+  sunbeams: 'sunbeams',
+  confetti: 'confetti',
   highlight: 'highlight',
   'highlight-box': 'highlight-box',
   underline: 'underline',
@@ -98,12 +128,19 @@ function parseChartKind(value: unknown): StoryflowChartKind {
   return 'bar'
 }
 
+function parseEffectBlendMode(value: unknown, fallback: StoryflowEffectBlendMode): StoryflowEffectBlendMode {
+  if (typeof value === 'string' && (STORYFLOW_EFFECT_BLEND_MODES as readonly string[]).includes(value)) {
+    return value as StoryflowEffectBlendMode
+  }
+  return fallback
+}
+
 function parseEffectKind(value: unknown): StoryflowEffectKind {
   if (typeof value === 'string') {
     const mapped = EFFECT_KIND_ALIASES[value]
     if (mapped) return mapped
   }
-  return 'spotlight'
+  return 'rain'
 }
 
 function parseCharacterPose(value: unknown): StoryflowCharacterPose {
@@ -174,6 +211,17 @@ export interface StoryflowEffectElement extends StoryflowElementBaseFields {
   color: string
   intensity: number
   speed: number
+  windAngleDeg: number
+  scale: number
+  softness: number
+  blendMode: StoryflowEffectBlendMode
+  patternSeed: number
+  /** Organic motion amount (smoke, fog, embers, dust, confetti, thunder branch jitter). */
+  variation: number
+  /** Thunder full-screen flash strength (0–1). */
+  flashIntensity: number
+  /** Thunder strikes per minute (approx). */
+  strikeFrequency: number
 }
 
 export interface StoryflowCharacterElement extends StoryflowElementBaseFields {
@@ -257,12 +305,40 @@ export function defaultChartElementSettings(): Pick<
   }
 }
 
-export function defaultEffectElementSettings(): Pick<StoryflowEffectElement, 'effectKind' | 'color' | 'intensity' | 'speed'> {
+export function defaultEffectExtendedFields(): Pick<
+  StoryflowEffectElement,
+  | 'windAngleDeg'
+  | 'scale'
+  | 'softness'
+  | 'blendMode'
+  | 'patternSeed'
+  | 'variation'
+  | 'flashIntensity'
+  | 'strikeFrequency'
+> {
   return {
-    effectKind: 'spotlight',
-    color: '#fbbf24',
-    intensity: 0.75,
+    windAngleDeg: 0,
+    scale: 1,
+    softness: 0.55,
+    blendMode: 'screen',
+    patternSeed: 1,
+    variation: 0.35,
+    flashIntensity: 0.85,
+    strikeFrequency: 8,
+  }
+}
+
+export function defaultEffectElementSettings(): Pick<
+  StoryflowEffectElement,
+  'effectKind' | 'color' | 'intensity' | 'speed'
+> &
+  ReturnType<typeof defaultEffectExtendedFields> {
+  return {
+    effectKind: 'rain',
+    color: '#94a3b8',
+    intensity: 0.7,
     speed: 1,
+    ...defaultEffectExtendedFields(),
   }
 }
 
@@ -337,13 +413,22 @@ export function parseExtendedStoryflowElement(
   }
   if (kind === 'effect') {
     const defaults = defaultEffectElementSettings()
+    const effectKind = parseEffectKind(data.effectKind ?? data.effectType)
     return {
       ...base,
       kind: 'effect',
-      effectKind: parseEffectKind(data.effectKind ?? data.effectType),
+      effectKind,
       color: parseHexColor(data.color, defaults.color),
       intensity: clampUnit01(numberOr(data.intensity, defaults.intensity)),
       speed: Math.min(8, Math.max(0.1, numberOr(data.speed, defaults.speed))),
+      windAngleDeg: Math.min(60, Math.max(-60, numberOr(data.windAngleDeg ?? data.windAngle, defaults.windAngleDeg))),
+      scale: Math.min(2.5, Math.max(0.4, numberOr(data.scale, defaults.scale))),
+      softness: clampUnit01(numberOr(data.softness, defaults.softness)),
+      blendMode: parseEffectBlendMode(data.blendMode, defaults.blendMode),
+      patternSeed: Math.min(999_999, Math.max(1, Math.floor(numberOr(data.patternSeed ?? data.seed, defaults.patternSeed)))),
+      variation: clampUnit01(numberOr(data.variation ?? data.turbulence, defaults.variation)),
+      flashIntensity: clampUnit01(numberOr(data.flashIntensity, defaults.flashIntensity)),
+      strikeFrequency: Math.min(24, Math.max(0.5, numberOr(data.strikeFrequency, defaults.strikeFrequency))),
     }
   }
   if (kind === 'character') {

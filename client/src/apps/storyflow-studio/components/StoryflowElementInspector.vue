@@ -8,8 +8,11 @@ import {
   type StoryflowChartElement,
   type StoryflowChartKind,
   type StoryflowCharacterPose,
+  STORYFLOW_EFFECT_BLEND_MODES,
+  type StoryflowEffectBlendMode,
   type StoryflowEffectKind,
 } from '@shared/storyflowProject'
+import { isStoryflowAtmosphericEffectKind, STORYFLOW_EFFECT_COLOR_SWATCHES } from '@shared/storyflowEffectPresets'
 import type { StoryflowCatalogVisualListItem, StoryflowPhotyCharacterDefinition } from '@shared/storyflowCatalog'
 import { computed, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
@@ -151,6 +154,20 @@ const effectColor = computed({
   get: () => (el.value?.kind === 'effect' ? el.value.color : '#fbbf24'),
   set: (value: string) => store.patchEffectSelected({ color: value }),
 })
+
+const effectBlendOptions = computed(() =>
+  STORYFLOW_EFFECT_BLEND_MODES.map((mode) => ({ value: mode, label: t(`storyflow.effects.blendMode.${mode}`) })),
+)
+
+const effectAtmospheric = computed(() => el.value?.kind === 'effect' && isStoryflowAtmosphericEffectKind(el.value.effectKind))
+
+function onEffectKindChange(kind: StoryflowEffectKind): void {
+  if (isStoryflowAtmosphericEffectKind(kind)) {
+    store.applyEffectKindPreset(kind)
+  } else {
+    store.patchEffectSelected({ effectKind: kind })
+  }
+}
 
 const characterCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
 const characterCatalogDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
@@ -588,10 +605,9 @@ function switchObjectCatalog(catalogId: string): void {
             :model-value="el.effectKind"
             :options="effectKindOptions"
             trigger-class="field w-full"
-            @update:model-value="store.patchEffectSelected({ effectKind: $event as StoryflowEffectKind })"
+            @update:model-value="onEffectKindChange($event as StoryflowEffectKind)"
           />
         </label>
-        <ColorField v-model="effectColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
         <SliderField
           :model-value="Math.round(el.intensity * 100)"
           :label="t('storyflow.effects.intensity')"
@@ -609,6 +625,85 @@ function switchObjectCatalog(catalogId: string): void {
           :step="0.1"
           @update:model-value="store.patchEffectSelected({ speed: $event })"
         />
+        <ColorField v-model="effectColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
+        <div v-if="effectAtmospheric" class="mb-2 flex flex-wrap gap-2">
+          <button
+            v-for="swatch in STORYFLOW_EFFECT_COLOR_SWATCHES"
+            :key="swatch"
+            type="button"
+            class="size-7 rounded-md border border-zinc-600/80 shadow-sm transition hover:scale-105"
+            :style="{ backgroundColor: swatch }"
+            :title="swatch"
+            @click="store.patchEffectSelected({ color: swatch })"
+          />
+        </div>
+        <SliderField
+          :model-value="el.windAngleDeg"
+          :label="t('storyflow.effects.windAngle')"
+          :min="-60"
+          :max="60"
+          :step="1"
+          :suffix="t('storyflow.effects.degreesSuffix')"
+          @update:model-value="store.patchEffectSelected({ windAngleDeg: $event })"
+        />
+        <SliderField
+          :model-value="el.scale"
+          :label="t('storyflow.effects.scale')"
+          :min="0.4"
+          :max="2.5"
+          :step="0.05"
+          @update:model-value="store.patchEffectSelected({ scale: $event })"
+        />
+        <SliderField
+          :model-value="Math.round(el.softness * 100)"
+          :label="t('storyflow.effects.softness')"
+          :min="0"
+          :max="100"
+          :step="1"
+          suffix="%"
+          @update:model-value="store.patchEffectSelected({ softness: $event / 100 })"
+        />
+        <label class="block">
+          <span class="section-label mb-1 block">{{ t('storyflow.effects.blendMode.label') }}</span>
+          <StudioSelect
+            :model-value="el.blendMode"
+            :options="effectBlendOptions"
+            trigger-class="field w-full"
+            @update:model-value="store.patchEffectSelected({ blendMode: $event as StoryflowEffectBlendMode })"
+          />
+        </label>
+        <SliderField
+          v-if="el.effectKind === 'thunder'"
+          :model-value="Math.round(el.flashIntensity * 100)"
+          :label="t('storyflow.effects.flashIntensity')"
+          :min="0"
+          :max="100"
+          :step="1"
+          suffix="%"
+          @update:model-value="store.patchEffectSelected({ flashIntensity: $event / 100 })"
+        />
+        <SliderField
+          v-if="el.effectKind === 'thunder'"
+          :model-value="el.strikeFrequency"
+          :label="t('storyflow.effects.strikeFrequency')"
+          :min="0.5"
+          :max="24"
+          :step="0.5"
+          @update:model-value="store.patchEffectSelected({ strikeFrequency: $event })"
+        />
+        <SliderField
+          v-else-if="effectAtmospheric"
+          :model-value="Math.round(el.variation * 100)"
+          :label="t('storyflow.effects.variation')"
+          :min="0"
+          :max="100"
+          :step="1"
+          suffix="%"
+          @update:model-value="store.patchEffectSelected({ variation: $event / 100 })"
+        />
+        <Button variant="secondary" class="w-full" @click="store.regenerateEffectPattern()">
+          {{ t('storyflow.effects.regeneratePattern') }}
+        </Button>
       </SettingsAccordion>
 
       <SettingsAccordion

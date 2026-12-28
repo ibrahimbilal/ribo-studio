@@ -6,7 +6,8 @@ import type {
   StoryflowObjectElement,
 } from '@shared/storyflowElements'
 import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { subscribeStoryflowCloudSpritesReady } from '../lib/storyflowCloudPaint'
 import { paintStoryflowEffect } from '../lib/storyflowEffectPaint'
 import {
   loadCatalogVisualImage,
@@ -101,7 +102,7 @@ async function paint(): Promise<void> {
   ctx.clearRect(0, 0, cssW, cssH)
 
   if (props.kind === 'effect' && props.effect) {
-    paintStoryflowEffect(ctx, props.effect, cssW, cssH, props.sceneLocalTimeSec)
+    paintStoryflowEffect(ctx, props.effect, cssW, cssH, props.sceneLocalTimeSec, { canvasBlend: false })
     return
   }
 
@@ -114,7 +115,16 @@ async function paint(): Promise<void> {
   }
 }
 
-onMounted(() => void paint())
+let unsubscribeCloudReady: (() => void) | null = null
+
+onMounted(() => {
+  unsubscribeCloudReady = subscribeStoryflowCloudSpritesReady(() => void paint())
+  void paint()
+})
+
+onBeforeUnmount(() => {
+  unsubscribeCloudReady?.()
+})
 watch(
   () => [
     props.effect,

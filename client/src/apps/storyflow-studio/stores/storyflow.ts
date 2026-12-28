@@ -80,6 +80,10 @@ import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
 import { storyflowCatalogSoundFxFilePath } from '@shared/storyflowCatalog'
 import {
+  atmosphericEffectPreset,
+  isStoryflowAtmosphericEffectKind,
+} from '@shared/storyflowEffectPresets'
+import {
   defaultStoryflowSoundFxClip,
   sanitizeStoryflowSoundFxClip,
   soundFxClipMixDurationSec,
@@ -730,14 +734,53 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
-      const el = createStoryflowEffectElement(placedGraphicElementBase(s, draft.export.width, draft.export.height, 420))
-      el.height = Math.round(draft.export.height * 0.55)
-      el.y = Math.round((draft.export.height - el.height) / 2)
+      const w = draft.export.width
+      const h = draft.export.height
+      const behindZ =
+        s.elements.length > 0 ? Math.min(...s.elements.map((item) => item.zIndex)) - 1 : 0
+      const el = createStoryflowEffectElement({
+        id: crypto.randomUUID(),
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        rotation: 0,
+        opacity: 1,
+        zIndex: behindZ,
+        startTime: 0,
+        endTime: s.durationSec,
+        animation: defaultElementAnimation(),
+      })
       el.effectKind = effectKind
+      if (isStoryflowAtmosphericEffectKind(effectKind)) {
+        Object.assign(el, atmosphericEffectPreset(effectKind))
+        el.x = 0
+        el.y = 0
+        el.width = w
+        el.height = h
+      }
       if (!addElement(s, el)) return
       newId = el.id
     })
     if (newId) selectedElementId.value = newId
+  }
+
+  function applyEffectKindPreset(kind: StoryflowEffectKind): void {
+    if (!isStoryflowAtmosphericEffectKind(kind)) return
+    patchEffectSelected({ effectKind: kind, ...atmosphericEffectPreset(kind) })
+  }
+
+  function regenerateEffectPattern(): void {
+    const id = selectedElementId.value
+    if (!id) return
+    edit((draft) => {
+      const el = draft.scenes
+        .find((item) => item.id === draft.activeSceneId)
+        ?.elements.find((item) => item.id === id)
+      if (!el || el.kind !== 'effect') return
+      const next = Math.min(999_999, Math.max(1, Math.floor(el.patternSeed + 1 + Math.random() * 997)))
+      el.patternSeed = next
+    })
   }
 
   function addCharacter(catalogId: string, accentColor?: string, pose?: StoryflowCharacterPose): void {
@@ -1491,6 +1534,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     patchIconSelected,
     patchChartSelected,
     patchEffectSelected,
+    applyEffectKindPreset,
+    regenerateEffectPattern,
     patchCharacterSelected,
     patchObjectSelected,
     selectedSoundFxClipId,
