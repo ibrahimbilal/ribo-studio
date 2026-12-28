@@ -7,6 +7,7 @@ import {
 } from '@shared/storyflowEffectMath'
 import { buildPreviewEffectElement, isStoryflowLegacyEffectKind } from '@shared/storyflowEffectPresets'
 import type { StoryflowEffectAddKind } from './storyflowEffectKinds'
+import { paintStoryflowThunder, thunderPreviewTime } from './storyflowThunderPaint'
 
 export type PaintStoryflowEffectOptions = {
   /** When false, pixels use `source-over` so CSS `mix-blend-mode` can match export on the live canvas. */
@@ -381,101 +382,6 @@ function paintSmoke(
   ctx.restore()
 }
 
-type LightningPoint = { x: number; y: number }
-
-function buildLightningPath(
-  xTop: number,
-  yTop: number,
-  xBot: number,
-  yBot: number,
-  segments: number,
-  jitter: number,
-  seed: string,
-  pathKey: number,
-): LightningPoint[] {
-  const points: LightningPoint[] = [{ x: xTop, y: yTop }]
-  let px = xTop
-  let py = yTop
-  const dyStep = (yBot - yTop) / segments
-  const driftX = (xBot - xTop) / segments
-  let zigzag = hash01(seed, pathKey + 999) > 0.5 ? 1 : -1
-
-  for (let s = 1; s <= segments; s += 1) {
-    const frac = s / segments
-    const amp = jitter * (1.05 - frac * 0.35)
-    if (hash01(seed, pathKey + s * 7) > 0.38) zigzag *= -1
-    const wobble = (hash01(seed, pathKey + s * 11) - 0.5) * amp * 0.35
-    const lateral = zigzag * amp * (0.62 + hash01(seed, pathKey + s) * 0.55) + wobble
-    const vertical = dyStep * (0.82 + hash01(seed, pathKey + s + 90) * 0.38)
-    px += driftX + lateral
-    py += vertical
-    points.push({ x: px, y: py })
-  }
-  points[points.length - 1] = { x: points[points.length - 1]!.x * 0.35 + xBot * 0.65, y: yBot }
-  return points
-}
-
-function strokeLightningPath(ctx: CanvasRenderingContext2D, points: LightningPoint[]): void {
-  if (points.length < 2) return
-  ctx.beginPath()
-  ctx.moveTo(points[0]!.x, points[0]!.y)
-  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i]!.x, points[i]!.y)
-  ctx.stroke()
-}
-
-function paintThunderBolt(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  el: StoryflowEffectElement,
-  strikeSeed: string,
-): void {
-  const startX = w * (0.22 + hash01(strikeSeed, 1) * 0.56)
-  const endX = startX + windDrift(el.windAngleDeg, h, h) * 0.22 + (hash01(strikeSeed, 2) - 0.5) * w * 0.14
-  const jitter = w * 0.055 * (0.55 + el.variation * 0.65)
-  const main = buildLightningPath(startX, 0, endX, h * 0.9, 18, jitter, strikeSeed, 10)
-  const branches: LightningPoint[][] = []
-  const forkCount = 2 + Math.floor(hash01(strikeSeed, 298) * 3)
-  const usedAnchors = new Set<number>()
-  for (let b = 0; b < forkCount; b += 1) {
-    const side = b % 2 === 0 ? -1 : 1
-    const minIdx = 4
-    const maxIdx = Math.max(minIdx + 1, main.length - 3)
-    let anchorIdx = minIdx + Math.floor(hash01(strikeSeed, 310 + b * 5) * (maxIdx - minIdx))
-    for (let guard = 0; usedAnchors.has(anchorIdx) && guard < 12; guard += 1) {
-      anchorIdx = minIdx + ((anchorIdx - minIdx + 2) % (maxIdx - minIdx))
-    }
-    usedAnchors.add(anchorIdx)
-    const anchor = main[anchorIdx]
-    if (!anchor) continue
-    const reach = w * (0.07 + hash01(strikeSeed, 330 + b) * 0.16)
-    const drop = h * (0.09 + hash01(strikeSeed, 340 + b) * 0.16)
-    const bx = anchor.x + side * reach + (hash01(strikeSeed, 350 + b) - 0.5) * w * 0.04
-    const by = anchor.y + drop
-    branches.push(buildLightningPath(anchor.x, anchor.y, bx, by, 10, jitter * (0.48 + hash01(strikeSeed, 360 + b) * 0.22), strikeSeed, 400 + b * 25))
-  }
-
-  const glowColor = el.color
-  ctx.save()
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.strokeStyle = withAlpha(glowColor, 0.55 * el.intensity)
-  ctx.lineWidth = Math.max(3, w * 0.012 * el.scale)
-  ctx.shadowColor = withAlpha(glowColor, 0.9)
-  ctx.shadowBlur = (14 + 36 * el.softness) * el.scale * (w / 900)
-  strokeLightningPath(ctx, main)
-  for (const branch of branches) strokeLightningPath(ctx, branch)
-  ctx.shadowBlur = 0
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)'
-  ctx.lineWidth = Math.max(1, w * 0.0025 * el.scale)
-  strokeLightningPath(ctx, main)
-  for (const branch of branches) {
-    ctx.lineWidth = Math.max(0.75, w * 0.0018 * el.scale)
-    strokeLightningPath(ctx, branch)
-  }
-  ctx.restore()
-}
-
 function paintThunder(
   ctx: CanvasRenderingContext2D,
   el: StoryflowEffectElement,
@@ -484,25 +390,7 @@ function paintThunder(
   t: number,
   seed: string,
 ): void {
-  const interval = 60 / Math.max(0.5, el.strikeFrequency)
-  const cycle = t % interval
-  const strikeActive = cycle < interval * 0.2
-  const flashEnvelope = strikeActive ? Math.pow(1 - cycle / (interval * 0.2), 1.6) : 0
-  const flash = el.flashIntensity * flashEnvelope
-
-  if (flash > 0.008) {
-    ctx.save()
-    const sky = hexToRgb(el.color)
-    ctx.fillStyle = `rgba(${sky.r},${sky.g},${sky.b},${flash * 0.48 * el.intensity})`
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = `rgba(245,248,255,${flash * 0.22 * el.intensity})`
-    ctx.fillRect(0, 0, w, h)
-    ctx.restore()
-  }
-
-  if (!strikeActive || cycle > interval * 0.16) return
-  const strikeSeed = `${seed}:${Math.floor(t / interval)}`
-  paintThunderBolt(ctx, w, h, el, strikeSeed)
+  paintStoryflowThunder(ctx, el, w, h, t, seed)
 }
 
 function paintFog(
@@ -771,13 +659,18 @@ export function paintStoryflowEffectPreview(
   previewT: number,
 ): void {
   const previewEl = buildPreviewEffectElement(kind, w, h)
+  const sampleT = kind === 'thunder' ? thunderPreviewTime(previewEl) : previewT
   ctx.clearRect(0, 0, w, h)
   ctx.fillStyle = '#0f172a'
   ctx.fillRect(0, 0, w, h)
   const seed = effectSeedFromElement(previewEl.id, previewEl.patternSeed)
   ctx.save()
   ctx.globalCompositeOperation = canvasBlendMode(previewEl.blendMode)
-  paintAtmosphericKind(ctx, kind, previewEl, w, h, previewT, seed)
+  if (kind === 'thunder') {
+    paintStoryflowThunder(ctx, previewEl, w, h, sampleT, seed, { forcePhase: 0.25 })
+  } else {
+    paintAtmosphericKind(ctx, kind, previewEl, w, h, sampleT, seed)
+  }
   ctx.restore()
 }
 
