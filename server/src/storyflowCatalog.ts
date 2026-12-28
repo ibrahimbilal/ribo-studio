@@ -206,6 +206,7 @@ function mapPhotyVisualListItem(
     base.characterId = row.characterId
     base.characterName = row.characterName
     base.pose = row.pose
+    if (row.group) base.group = row.group
   }
   return base
 }

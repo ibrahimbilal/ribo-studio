@@ -58,6 +58,8 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   characterId?: string
   characterName?: string
   pose?: string
+  /** CC0 style pack id (`starter`, `humaaans`, …). Omitted rows count as `starter`. */
+  group?: string
 }
 
 /** Photy `objects/manifest.json` item row. */
@@ -167,6 +169,7 @@ export interface StoryflowCatalogVisualListItem {
   characterId?: string
   characterName?: string
   pose?: string
+  group?: string
 }
 
 export interface StoryflowCatalogSoundFxListItem {
