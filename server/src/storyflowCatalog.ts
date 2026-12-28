@@ -13,11 +13,13 @@ import {
   type StoryflowCatalogSoundFxListItem,
   type StoryflowCatalogVisualFormat,
   type StoryflowCatalogVisualListItem,
+  type StoryflowCharactersCatalogGroup,
   type StoryflowPhotyCharactersManifest,
   type StoryflowPhotyVisualManifest,
   type StoryflowSoundFxKitManifest,
 } from '../../shared/storyflowCatalog'
 import {
+  StoryflowCatalogManifestError,
   parseStoryflowSoundFxKitManifest,
   parseStoryflowVisualPackManifest,
 } from '../../shared/storyflowCatalogParse'
@@ -59,7 +61,8 @@ export async function loadStoryflowVisualPack(
   let manifest: StoryflowPhotyVisualManifest | null = null
   try {
     manifest = parseStoryflowVisualPackManifest(kind, await readJsonFile(manifestPath))
-  } catch {
+  } catch (error) {
+    if (error instanceof StoryflowCatalogManifestError) throw error
     manifest = null
   }
   visualPackCache.set(kind, manifest)
@@ -200,14 +203,32 @@ function mapPhotyVisualListItem(
   }
   if (item.svg) base.svgUrl = storyflowCatalogItemFilePath(kind, item.id, 'svg')
   if (item.png) base.pngUrl = storyflowCatalogItemFilePath(kind, item.id, 'png')
-  if ('accentAttribute' in item) {
+  if ('accentAttribute' in item || 'characterId' in item || 'group' in item) {
     const row = item as StoryflowPhotyCharactersManifest['items'][number]
     base.accentAttribute = row.accentAttribute
     base.characterId = row.characterId
     base.characterName = row.characterName
     base.pose = row.pose
+    if (row.group) base.group = row.group
+    if (row.groupName) base.groupName = row.groupName
   }
   return base
+}
+
+function buildCharactersCatalogGroups(
+  pack: StoryflowPhotyCharactersManifest,
+): StoryflowCharactersCatalogGroup[] | undefined {
+  if (!pack.groups?.length) return undefined
+  const countByGroup = new Map<string, number>()
+  for (const item of pack.items) {
+    const groupId = item.group?.trim()
+    if (!groupId) continue
+    countByGroup.set(groupId, (countByGroup.get(groupId) ?? 0) + 1)
+  }
+  return pack.groups.map((group) => ({
+    ...group,
+    count: countByGroup.get(group.id) ?? group.count,
+  }))
 }
 
 function mapSoundFxListItem(item: StoryflowSoundFxKitManifest['items'][number]): StoryflowCatalogSoundFxListItem {
@@ -258,8 +279,10 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   }
   if (pack.license !== undefined) response.license = pack.license
   if (pack.style !== undefined) response.style = pack.style
-  if (kind === 'characters' && pack.category === 'characters' && pack.characters?.length) {
-    response.characters = pack.characters
+  if (kind === 'characters' && pack.category === 'characters') {
+    if (pack.characters?.length) response.characters = pack.characters
+    const groups = buildCharactersCatalogGroups(pack)
+    if (groups?.length) response.groups = groups
   }
   return response
 }

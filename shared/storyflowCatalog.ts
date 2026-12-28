@@ -34,6 +34,16 @@ export interface StoryflowPhotyCharacterDefinition {
   poses: string[]
 }
 
+/** Character catalog style tab (e.g. Humaaans, Open Peeps). */
+export interface StoryflowCharactersCatalogGroup {
+  id: string
+  name: string
+  description?: string
+  license?: StoryflowCatalogLicense
+  source?: string
+  count: number
+}
+
 export interface StoryflowPhotyVisualItemSettings {
   [key: string]: unknown
 }
@@ -58,6 +68,8 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   characterId?: string
   characterName?: string
   pose?: string
+  group?: string
+  groupName?: string
 }
 
 /** Photy `objects/manifest.json` item row. */
@@ -71,6 +83,7 @@ export interface StoryflowPhotyCharactersManifest {
   license?: StoryflowCatalogLicense
   style?: StoryflowCatalogStyle
   characters?: StoryflowPhotyCharacterDefinition[]
+  groups?: StoryflowCharactersCatalogGroup[]
   items: StoryflowPhotyCharacterCatalogItem[]
 }
 
@@ -167,6 +180,8 @@ export interface StoryflowCatalogVisualListItem {
   characterId?: string
   characterName?: string
   pose?: string
+  group?: string
+  groupName?: string
 }
 
 export interface StoryflowCatalogSoundFxListItem {
@@ -204,6 +219,7 @@ export type StoryflowCatalogListResponse =
       license?: StoryflowCatalogLicense
       style?: StoryflowCatalogStyle
       characters?: StoryflowPhotyCharacterDefinition[]
+      groups?: StoryflowCharactersCatalogGroup[]
       categories: []
       items: StoryflowCatalogVisualListItem[]
     }

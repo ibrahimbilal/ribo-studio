@@ -1,4 +1,5 @@
 import type {
+  StoryflowCharactersCatalogGroup,
   StoryflowPhotyCharacterCatalogItem,
   StoryflowPhotyCharacterDefinition,
   StoryflowPhotyCharactersManifest,
@@ -13,6 +14,10 @@ import type {
   StoryflowCatalogStyle,
   StoryflowVisualPackLicense,
 } from './storyflowCatalog'
+
+export class StoryflowCatalogManifestError extends Error {
+  readonly name = 'StoryflowCatalogManifestError'
+}
 
 function numberOr(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback
@@ -114,6 +119,61 @@ function parseCharacterCatalogItem(row: Record<string, unknown>): StoryflowPhoty
     ...(stringOr(row.characterId) ? { characterId: stringOr(row.characterId) } : {}),
     ...(stringOr(row.characterName) ? { characterName: stringOr(row.characterName) } : {}),
     ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
+    ...(stringOr(row.group) ? { group: stringOr(row.group) } : {}),
+    ...(stringOr(row.groupName) ? { groupName: stringOr(row.groupName) } : {}),
+  }
+}
+
+function parseCharactersCatalogGroup(raw: unknown): StoryflowCharactersCatalogGroup | null {
+  if (!raw || typeof raw !== 'object') return null
+  const row = raw as Record<string, unknown>
+  const id = stringOr(row.id)
+  if (!id) return null
+  const count = Math.max(0, Math.round(numberOr(row.count, 0)))
+  return {
+    id,
+    name: stringOr(row.name, id),
+    ...(typeof row.description === 'string' && row.description.trim()
+      ? { description: row.description.trim() }
+      : {}),
+    ...(parseCatalogLicense(row.license) ? { license: parseCatalogLicense(row.license) } : {}),
+    ...(stringOr(row.source) ? { source: stringOr(row.source) } : {}),
+    count,
+  }
+}
+
+export function deriveStoryflowCharactersFromItems(
+  items: StoryflowPhotyCharacterCatalogItem[],
+): StoryflowPhotyCharacterDefinition[] {
+  const byCharacterId = new Map<string, StoryflowPhotyCharacterDefinition>()
+  for (const item of items) {
+    const characterId = stringOr(item.characterId) || item.id
+    const pose = stringOr(item.pose)
+    const defaultAccent = stringOr(item.defaultAccent, '#3b82f6')
+    const characterName = stringOr(item.characterName, characterId)
+    const existing = byCharacterId.get(characterId)
+    if (!existing) {
+      byCharacterId.set(characterId, {
+        id: characterId,
+        name: characterName,
+        defaultAccent,
+        poses: pose ? [pose] : [],
+      })
+      continue
+    }
+    if (pose && !existing.poses.includes(pose)) existing.poses.push(pose)
+    if (!existing.defaultAccent && defaultAccent) existing.defaultAccent = defaultAccent
+  }
+  return [...byCharacterId.values()]
+}
+
+function assertUniqueCharacterItemIds(items: StoryflowPhotyCharacterCatalogItem[]): void {
+  const seen = new Set<string>()
+  for (const item of items) {
+    if (seen.has(item.id)) {
+      throw new StoryflowCatalogManifestError(`Storyflow characters manifest: duplicate item id "${item.id}"`)
+    }
+    seen.add(item.id)
   }
 }
 
@@ -144,6 +204,13 @@ export function parseStoryflowCharactersManifest(raw: unknown): StoryflowPhotyCh
   if (!header) return null
   const category = stringOr(data.category, 'characters')
   if (category !== 'characters') return null
+  const groups: StoryflowCharactersCatalogGroup[] = []
+  if (Array.isArray(data.groups)) {
+    for (const entry of data.groups) {
+      const parsed = parseCharactersCatalogGroup(entry)
+      if (parsed) groups.push(parsed)
+    }
+  }
   const characters: StoryflowPhotyCharacterDefinition[] = []
   if (Array.isArray(data.characters)) {
     for (const entry of data.characters) {
@@ -159,10 +226,14 @@ export function parseStoryflowCharactersManifest(raw: unknown): StoryflowPhotyCh
       if (parsed) items.push(parsed)
     }
   }
+  assertUniqueCharacterItemIds(items)
+  const resolvedCharacters =
+    characters.length > 0 ? characters : items.length > 0 ? deriveStoryflowCharactersFromItems(items) : []
   return {
     ...header,
     category: 'characters',
-    ...(characters.length > 0 ? { characters } : {}),
+    ...(groups.length > 0 ? { groups } : {}),
+    ...(resolvedCharacters.length > 0 ? { characters: resolvedCharacters } : {}),
     items,
   }
 }
