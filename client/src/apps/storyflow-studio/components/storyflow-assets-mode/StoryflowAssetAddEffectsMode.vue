@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { Button } from '@/components/shadcn/button'
+import { subscribeStoryflowCloudSpritesReady } from '../../lib/storyflowCloudPaint'
 import { useI18n } from '../../../../i18n'
 import { STORYFLOW_EFFECT_ADD_KINDS, type StoryflowEffectAddKind } from '../../lib/storyflowEffectKinds'
 import { paintStoryflowEffectPreview } from '../../lib/storyflowEffectPaint'
@@ -9,6 +11,19 @@ const emit = defineEmits<{ close: [] }>()
 
 const store = useStoryflowStore()
 const { t } = useI18n()
+const cloudPreviewPass = ref(0)
+
+let unsubscribeCloudReady: (() => void) | null = null
+
+onMounted(() => {
+  unsubscribeCloudReady = subscribeStoryflowCloudSpritesReady(() => {
+    cloudPreviewPass.value += 1
+  })
+})
+
+onBeforeUnmount(() => {
+  unsubscribeCloudReady?.()
+})
 
 function onPickEffect(effectKind: StoryflowEffectAddKind): void {
   store.addEffect(effectKind)
@@ -43,6 +58,7 @@ function mountEffectPreview(canvas: HTMLCanvasElement | null, kind: StoryflowEff
       @click="onPickEffect(kind)"
     >
       <canvas
+        :key="`${kind}-${cloudPreviewPass}`"
         :ref="(node) => mountEffectPreview(node as HTMLCanvasElement | null, kind)"
         class="aspect-[5/3] w-full rounded border border-line bg-zinc-900"
         aria-hidden="true"

@@ -7,6 +7,8 @@ import {
 } from '@shared/storyflowEffectMath'
 import { buildPreviewEffectElement, isStoryflowLegacyEffectKind } from '@shared/storyflowEffectPresets'
 import type { StoryflowEffectAddKind } from './storyflowEffectKinds'
+import { ensureStoryflowCloudSprite, paintStoryflowCloudEffect } from './storyflowCloudPaint'
+import { STORYFLOW_CLOUD_VARIANT_COUNT } from '@shared/storyflowCloudSvg'
 import { paintStoryflowThunder, thunderPreviewTime } from './storyflowThunderPaint'
 
 export type PaintStoryflowEffectOptions = {
@@ -304,38 +306,6 @@ function paintSnow(
   ctx.restore()
 }
 
-function paintClouds(
-  ctx: CanvasRenderingContext2D,
-  el: StoryflowEffectElement,
-  w: number,
-  h: number,
-  t: number,
-  seed: string,
-): void {
-  const lobes = Math.round(22 * clamp01(el.intensity) * el.scale)
-  const { r, g, b } = hexToRgb(el.color)
-  ctx.save()
-  for (let i = 0; i < lobes; i += 1) {
-    const cell = stratifiedPosition(`${seed}:cloud`, i, lobes, w, h)
-    const hx = hash01(seed, i + 77)
-    const drift = (t * 0.035 * (0.5 + hx) + hx) % 1.25
-    const cx = cell.x * 0.92 + (drift - 0.5) * w * 0.28 + windDrift(el.windAngleDeg, cell.y, h) * 0.25
-    const cy = cell.y * 0.75 + h * 0.06
-    const rx = w * (0.11 + hx * 0.14) * el.scale
-    const ry = h * (0.045 + hx * 0.07) * el.scale * (0.75 + el.softness * 0.35)
-    const alpha = el.intensity * (0.06 + hx * 0.14)
-    const grad = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.15, cx, cy, Math.max(rx, ry))
-    grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
-    grad.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.55})`)
-    grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
-    ctx.fillStyle = grad
-    ctx.beginPath()
-    ctx.ellipse(cx, cy, rx, ry, hash01(seed, i + 3) * 0.5 - 0.25, 0, Math.PI * 2)
-    ctx.fill()
-  }
-  ctx.restore()
-}
-
 function paintSmoke(
   ctx: CanvasRenderingContext2D,
   el: StoryflowEffectElement,
@@ -607,7 +577,7 @@ function paintAtmosphericKind(
       paintSnow(ctx, el, w, h, t, seed)
       break
     case 'clouds':
-      paintClouds(ctx, el, w, h, t, seed)
+      paintStoryflowCloudEffect(ctx, el, w, h, t)
       break
     case 'smoke':
       paintSmoke(ctx, el, w, h, t, seed)
@@ -668,6 +638,17 @@ export function paintStoryflowEffectPreview(
   ctx.globalCompositeOperation = canvasBlendMode(previewEl.blendMode)
   if (kind === 'thunder') {
     paintStoryflowThunder(ctx, previewEl, w, h, sampleT, seed, { forcePhase: 0.25 })
+  } else if (kind === 'clouds') {
+    for (let variantIndex = 0; variantIndex < STORYFLOW_CLOUD_VARIANT_COUNT; variantIndex += 1) {
+      void ensureStoryflowCloudSprite({
+        patternSeed: previewEl.patternSeed,
+        variantIndex,
+        color: previewEl.color,
+        softness: previewEl.softness,
+        turbulence: previewEl.variation,
+      })
+    }
+    paintStoryflowCloudEffect(ctx, previewEl, w, h, sampleT)
   } else {
     paintAtmosphericKind(ctx, kind, previewEl, w, h, sampleT, seed)
   }

@@ -10,6 +10,11 @@ import {
   isStoryflowAtmosphericEffectKind,
   isStoryflowLegacyEffectKind,
 } from './storyflowEffectPresets'
+import {
+  buildStoryflowCloudSpriteSvg,
+  storyflowCloudSpriteNoiseSeed,
+  STORYFLOW_CLOUD_VARIANT_COUNT,
+} from './storyflowCloudSvg'
 import { createStoryflowEffectElement, parseExtendedStoryflowElement } from './storyflowElements'
 import { defaultElementAnimation } from './storyflowAnimation'
 
@@ -107,6 +112,29 @@ describe('storyflow effect determinism helpers', () => {
     assert.equal(effectSeedFromElement('abc', 12), 'abc:12')
     assert.equal(effectLocalTimeSec(3, 1, 2), 4)
     assert.equal(effectLocalTimeSec(0.5, 1, 1), 0)
+  })
+
+  it('builds photorealistic cloud SVG with turbulence displacement layers', () => {
+    const seeds = new Set<number>()
+    for (let variantIndex = 0; variantIndex < STORYFLOW_CLOUD_VARIANT_COUNT; variantIndex += 1) {
+      const spec = {
+        patternSeed: 42,
+        variantIndex,
+        color: '#e2e8f0',
+        softness: 0.75,
+        turbulence: 0.4,
+      }
+      seeds.add(storyflowCloudSpriteNoiseSeed(spec))
+      const svg = buildStoryflowCloudSpriteSvg(spec)
+      assert.match(svg, /feTurbulence[^>]+type="fractalNoise"/)
+      assert.match(svg, /feGaussianBlur/)
+      assert.match(svg, /feDisplacementMap/)
+      assert.match(svg, /cloudL1/)
+      assert.match(svg, /cloudL2/)
+      assert.match(svg, /cloudL3/)
+      assert.match(svg, /<ellipse /)
+    }
+    assert.equal(seeds.size, STORYFLOW_CLOUD_VARIANT_COUNT)
   })
 
   it('spreads hash values across deciles for consecutive indices', () => {
