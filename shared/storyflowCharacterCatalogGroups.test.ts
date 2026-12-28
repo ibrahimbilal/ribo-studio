@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
-  STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP,
+  buildCharacterCatalogStyleTabs,
   characterCatalogGroupLabel,
+  characterCatalogGroupLabelFallback,
+  characterCatalogItemInPicker,
   compareCharacterCatalogStyleGroups,
   filterCharacterCatalogItemsByStyleGroup,
-  orderedCharacterCatalogStyleGroups,
+  filterCharacterCatalogPickerItems,
   resolveCharacterCatalogItemGroup,
 } from './storyflowCharacterCatalogGroups'
 import type { StoryflowCatalogVisualListItem } from './storyflowCatalog'
+import { defaultElementAnimation } from './storyflowAnimation'
+import { createStoryflowCharacterElement } from './storyflowElements'
+import { addElement, createStoryflowDocument, parseStoryflowDocument } from './storyflowProject'
 
 function row(partial: Partial<StoryflowCatalogVisualListItem> & { id: string }): StoryflowCatalogVisualListItem {
   return {
@@ -21,54 +26,108 @@ function row(partial: Partial<StoryflowCatalogVisualListItem> & { id: string }):
 }
 
 describe('storyflowCharacterCatalogGroups', () => {
-  it('defaults missing group to starter', () => {
-    assert.equal(resolveCharacterCatalogItemGroup({}), STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP)
-    assert.equal(resolveCharacterCatalogItemGroup({ group: '  ' }), STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP)
-    assert.equal(resolveCharacterCatalogItemGroup({ group: 'humaaans' }), 'humaaans')
+  it('excludes legacy rows without group from the picker', () => {
+    assert.equal(characterCatalogItemInPicker({}), false)
+    assert.equal(characterCatalogItemInPicker({ group: '  ' }), false)
+    assert.equal(characterCatalogItemInPicker({ group: 'humaaans' }), true)
+    assert.equal(filterCharacterCatalogPickerItems([row({ id: 'a' }), row({ id: 'b', group: 'lorelei' })]).length, 1)
   })
 
   it('labels known and unknown groups', () => {
-    assert.equal(characterCatalogGroupLabel('starter'), 'Alex & Maya')
-    assert.equal(characterCatalogGroupLabel('open-peeps'), 'Open Peeps')
-    assert.equal(characterCatalogGroupLabel('kenney-toon'), 'Kenney Toon')
-    assert.equal(characterCatalogGroupLabel('custom-pack'), 'Custom Pack')
+    assert.equal(characterCatalogGroupLabelFallback('open-peeps'), 'Open Peeps')
+    assert.equal(characterCatalogGroupLabelFallback('kenney-toon'), 'Kenney Toon')
+    assert.equal(characterCatalogGroupLabelFallback('custom-pack'), 'Custom Pack')
+    assert.equal(
+      characterCatalogGroupLabel('humaaans', {
+        serverGroups: [{ id: 'humaaans', name: 'Humaaans (server)' }],
+      }),
+      'Humaaans (server)',
+    )
+    assert.equal(
+      characterCatalogGroupLabel('lorelei', {
+        items: [row({ id: 'x', group: 'lorelei', groupName: 'Lorelei Avatars' })],
+      }),
+      'Lorelei Avatars',
+    )
   })
 
-  it('orders known groups then unknown alphabetically', () => {
+  it('orders tabs from server groups then fallback for unknown ids', () => {
     const items = [
       row({ id: 'z', group: 'zebra-pack' }),
       row({ id: 'n', group: 'notionists' }),
-      row({ id: 's' }),
       row({ id: 'h', group: 'humaaans' }),
       row({ id: 'k', group: 'kenney-toon' }),
-      row({ id: 'a', group: 'alpha-pack' }),
-      row({ id: 'l', group: 'lorelei' }),
+      row({ id: 'legacy', characterId: 'alex' }),
     ]
-    assert.deepEqual(orderedCharacterCatalogStyleGroups(items), [
-      STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP,
+    const tabs = buildCharacterCatalogStyleTabs(items, [
+      { id: 'notionists', name: 'Notionists' },
+      { id: 'humaaans', name: 'Humaaans' },
+      { id: 'kenney-toon', name: 'Kenney Toon' },
+    ])
+    assert.deepEqual(
+      tabs.map((tab) => tab.id),
+      ['notionists', 'humaaans', 'kenney-toon', 'zebra-pack'],
+    )
+    assert.equal(tabs[0]!.label, 'Notionists')
+  })
+
+  it('falls back to known pack order when groups metadata is absent', () => {
+    const items = [
+      row({ id: 'l', group: 'lorelei' }),
+      row({ id: 'h', group: 'humaaans' }),
+      row({ id: 'k', group: 'kenney-toon' }),
+    ]
+    assert.deepEqual(buildCharacterCatalogStyleTabs(items).map((tab) => tab.id), [
       'humaaans',
       'lorelei',
-      'notionists',
       'kenney-toon',
-      'alpha-pack',
-      'zebra-pack',
     ])
   })
 
   it('compareCharacterCatalogStyleGroups ranks known before unknown', () => {
-    assert.ok(compareCharacterCatalogStyleGroups('starter', 'humaaans') < 0)
+    assert.ok(compareCharacterCatalogStyleGroups('humaaans', 'notionists') < 0)
     assert.ok(compareCharacterCatalogStyleGroups('notionists', 'kenney-toon') < 0)
     assert.ok(compareCharacterCatalogStyleGroups('humaaans', 'mystery') < 0)
-    assert.ok(compareCharacterCatalogStyleGroups('aaa', 'bbb') < 0)
   })
 
-  it('filters items by resolved style group', () => {
+  it('filters picker items by style group', () => {
     const items = [
       row({ id: 'a', group: 'open-doodles' }),
       row({ id: 'b' }),
       row({ id: 'c', group: 'open-doodles' }),
     ]
     assert.equal(filterCharacterCatalogItemsByStyleGroup(items, 'open-doodles').length, 2)
-    assert.equal(filterCharacterCatalogItemsByStyleGroup(items, STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP).length, 1)
+    assert.equal(filterCharacterCatalogItemsByStyleGroup(items, 'missing').length, 0)
+    assert.equal(resolveCharacterCatalogItemGroup(row({ id: 'x', group: 'lorelei' })), 'lorelei')
+  })
+
+  it('parses a legacy project that still references removed starter characters', () => {
+    const base = createStoryflowDocument('Legacy Alex')
+    const scene = base.scenes[0]!
+    const legacyCharacter = createStoryflowCharacterElement(
+      {
+        id: 'char-alex',
+        x: 120,
+        y: 200,
+        width: 320,
+        height: 480,
+        rotation: 0,
+        opacity: 1,
+        zIndex: 2,
+        startTime: 0,
+        endTime: scene.durationSec,
+        animation: defaultElementAnimation(),
+      },
+      'alex-neutral',
+    )
+    assert.ok(legacyCharacter)
+    legacyCharacter.pose = 'pointing'
+    addElement(scene, legacyCharacter)
+    const roundTrip = parseStoryflowDocument(JSON.parse(JSON.stringify(base)))
+    assert.ok(roundTrip)
+    const character = roundTrip!.scenes[0]!.elements.find((el) => el.kind === 'character')
+    assert.ok(character && character.kind === 'character')
+    assert.equal(character.catalogId, 'alex-neutral')
+    assert.equal(character.pose, 'pointing')
   })
 })

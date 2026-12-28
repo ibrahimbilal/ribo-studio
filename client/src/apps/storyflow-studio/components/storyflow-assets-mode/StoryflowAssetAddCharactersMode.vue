@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {
-  characterCatalogGroupLabel,
-  orderedCharacterCatalogStyleGroups,
+  buildCharacterCatalogStyleTabs,
   filterCharacterCatalogItemsByStyleGroup,
+  filterCharacterCatalogPickerItems,
 } from '@shared/storyflowCharacterCatalogGroups'
 import type {
+  StoryflowCatalogCharacterStyleGroup,
   StoryflowCatalogVisualListItem,
   StoryflowPhotyCharacterDefinition,
 } from '@shared/storyflowCatalog'
@@ -38,41 +39,47 @@ const { t } = useI18n()
 const uploading = ref(false)
 const characterItems = ref<StoryflowCatalogVisualListItem[]>([])
 const characterDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
+const characterCatalogGroups = ref<StoryflowCatalogCharacterStyleGroup[]>([])
 const charactersCatalogLoaded = ref(false)
 const characterSearch = ref('')
 const styleGroupTab = ref('')
 
-const characterStyleGroups = computed(() => orderedCharacterCatalogStyleGroups(characterItems.value))
+const pickerCharacterItems = computed(() => filterCharacterCatalogPickerItems(characterItems.value))
 
-const showStyleGroupTabs = computed(() => characterStyleGroups.value.length > 1)
+const characterStyleTabs = computed(() =>
+  buildCharacterCatalogStyleTabs(characterItems.value, characterCatalogGroups.value),
+)
+
+const showStyleGroupTabs = computed(() => characterStyleTabs.value.length > 1)
 
 const groupedCharacterViews = computed(() => {
   const pool =
     showStyleGroupTabs.value && styleGroupTab.value
       ? filterCharacterCatalogItemsByStyleGroup(characterItems.value, styleGroupTab.value)
-      : characterItems.value
+      : pickerCharacterItems.value
   return groupCharacterCatalogRows(pool, characterDefs.value, characterSearch.value, (pose) =>
     t(`storyflow.characters.pose.${pose}`),
   )
 })
 
 function syncStyleGroupTab(): void {
-  const groups = characterStyleGroups.value
-  if (!groups.length) {
+  const tabs = characterStyleTabs.value
+  const ids = tabs.map((tab) => tab.id)
+  if (!ids.length) {
     styleGroupTab.value = ''
     return
   }
   const remembered = getLastCharacterCatalogStyleTab()
-  if (remembered && groups.includes(remembered)) {
+  if (remembered && ids.includes(remembered)) {
     styleGroupTab.value = remembered
     return
   }
-  if (!groups.includes(styleGroupTab.value)) {
-    styleGroupTab.value = groups[0]!
+  if (!ids.includes(styleGroupTab.value)) {
+    styleGroupTab.value = ids[0]!
   }
 }
 
-watch(characterStyleGroups, syncStyleGroupTab, { immediate: true })
+watch(characterStyleTabs, syncStyleGroupTab, { immediate: true })
 
 watch(styleGroupTab, (group) => {
   if (group) setLastCharacterCatalogStyleTab(group)
@@ -83,6 +90,7 @@ async function loadCharactersCatalog(): Promise<void> {
   if (payload.kind === 'characters') {
     characterItems.value = applyDevCharacterStyleGroupTabFixture(payload.items)
     characterDefs.value = payload.characters ?? []
+    characterCatalogGroups.value = payload.groups ?? []
   }
   charactersCatalogLoaded.value = true
   syncStyleGroupTab()
@@ -132,12 +140,12 @@ onMounted(() => {
   <Tabs v-if="showStyleGroupTabs" v-model="styleGroupTab" class="mb-2 gap-2">
     <TabsList variant="line" class="h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
       <TabsTrigger
-        v-for="group in characterStyleGroups"
-        :key="group"
-        :value="group"
+        v-for="tab in characterStyleTabs"
+        :key="tab.id"
+        :value="tab.id"
         class="shrink-0 px-2 text-xs"
       >
-        {{ characterCatalogGroupLabel(group) }}
+        {{ tab.label }}
       </TabsTrigger>
     </TabsList>
   </Tabs>

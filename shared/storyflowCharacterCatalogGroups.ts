@@ -1,11 +1,10 @@
-import type { StoryflowCatalogVisualListItem } from './storyflowCatalog'
+import type {
+  StoryflowCatalogCharacterStyleGroup,
+  StoryflowCatalogVisualListItem,
+} from './storyflowCatalog'
 
-/** Default style group for Alex & Maya and legacy rows without `group`. */
-export const STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP = 'starter'
-
-/** Stable tab order for known CC0 character style packs. */
-export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER = [
-  STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP,
+/** Stable tab order when the catalog response omits `groups`. */
+export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK = [
   'humaaans',
   'open-peeps',
   'open-doodles',
@@ -14,11 +13,7 @@ export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER = [
   'kenney-toon',
 ] as const
 
-export type StoryflowCharacterCatalogKnownGroup =
-  (typeof STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER)[number]
-
-const GROUP_LABELS: Record<string, string> = {
-  [STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP]: 'Alex & Maya',
+const FALLBACK_GROUP_LABELS: Record<string, string> = {
   humaaans: 'Humaaans',
   'open-peeps': 'Open Peeps',
   'open-doodles': 'Open Doodles',
@@ -27,15 +22,28 @@ const GROUP_LABELS: Record<string, string> = {
   'kenney-toon': 'Kenney Toon',
 }
 
-const ORDER_INDEX = new Map<string, number>(
-  STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER.map((id, index) => [id, index]),
+const FALLBACK_ORDER_INDEX = new Map<string, number>(
+  STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK.map((id, index) => [id, index]),
 )
+
+export type CharacterCatalogStyleTab = { id: string; label: string }
+
+/** Rows without `group` are legacy starter-pack entries — hidden from the picker, not a tab. */
+export function characterCatalogItemInPicker(item: Pick<StoryflowCatalogVisualListItem, 'group'>): boolean {
+  return Boolean(item.group?.trim())
+}
+
+export function filterCharacterCatalogPickerItems(
+  items: readonly StoryflowCatalogVisualListItem[],
+): StoryflowCatalogVisualListItem[] {
+  return items.filter(characterCatalogItemInPicker)
+}
 
 export function resolveCharacterCatalogItemGroup(
   item: Pick<StoryflowCatalogVisualListItem, 'group'>,
-): string {
+): string | null {
   const raw = item.group?.trim()
-  return raw || STORYFLOW_CHARACTER_CATALOG_STARTER_GROUP
+  return raw || null
 }
 
 function titleCaseGroupSegment(segment: string): string {
@@ -43,10 +51,9 @@ function titleCaseGroupSegment(segment: string): string {
   return segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase()
 }
 
-/** Human-readable label for a style `group` id (known packs or title-cased unknown). */
-export function characterCatalogGroupLabel(group: string): string {
+export function characterCatalogGroupLabelFallback(group: string): string {
   const key = group.trim()
-  const known = GROUP_LABELS[key]
+  const known = FALLBACK_GROUP_LABELS[key]
   if (known) return known
   return key
     .split(/[-_]+/)
@@ -55,24 +62,73 @@ export function characterCatalogGroupLabel(group: string): string {
     .join(' ')
 }
 
+export function characterCatalogGroupLabel(
+  group: string,
+  options: {
+    serverGroups?: readonly StoryflowCatalogCharacterStyleGroup[]
+    items?: readonly StoryflowCatalogVisualListItem[]
+  } = {},
+): string {
+  const id = group.trim()
+  const fromServer = options.serverGroups?.find((row) => row.id === id)?.name?.trim()
+  if (fromServer) return fromServer
+  const fromItem = options.items?.find((row) => row.group?.trim() === id)?.groupName?.trim()
+  if (fromItem) return fromItem
+  return characterCatalogGroupLabelFallback(id)
+}
+
 export function compareCharacterCatalogStyleGroups(a: string, b: string): number {
-  const ai = ORDER_INDEX.get(a)
-  const bi = ORDER_INDEX.get(b)
+  const ai = FALLBACK_ORDER_INDEX.get(a)
+  const bi = FALLBACK_ORDER_INDEX.get(b)
   if (ai !== undefined && bi !== undefined) return ai - bi
   if (ai !== undefined) return -1
   if (bi !== undefined) return 1
   return a.localeCompare(b)
 }
 
-/** Distinct style groups present in `items`, in stable display order. */
-export function orderedCharacterCatalogStyleGroups(
-  items: readonly Pick<StoryflowCatalogVisualListItem, 'group'>[],
-): string[] {
+function distinctPickerGroupIds(items: readonly StoryflowCatalogVisualListItem[]): string[] {
   const distinct = new Set<string>()
   for (const item of items) {
-    distinct.add(resolveCharacterCatalogItemGroup(item))
+    const group = resolveCharacterCatalogItemGroup(item)
+    if (group) distinct.add(group)
   }
-  return [...distinct].sort(compareCharacterCatalogStyleGroups)
+  return [...distinct]
+}
+
+/** Style-group tabs for the Characters picker (picker rows only). */
+export function buildCharacterCatalogStyleTabs(
+  items: readonly StoryflowCatalogVisualListItem[],
+  serverGroups?: readonly StoryflowCatalogCharacterStyleGroup[],
+): CharacterCatalogStyleTab[] {
+  const pickerItems = filterCharacterCatalogPickerItems(items)
+  const present = new Set(distinctPickerGroupIds(pickerItems))
+  if (!present.size) return []
+
+  const tabs: CharacterCatalogStyleTab[] = []
+  const used = new Set<string>()
+
+  if (serverGroups?.length) {
+    for (const row of serverGroups) {
+      const id = row.id.trim()
+      if (!id || !present.has(id) || used.has(id)) continue
+      used.add(id)
+      tabs.push({
+        id,
+        label: row.name?.trim() || characterCatalogGroupLabel(id, { items: pickerItems }),
+      })
+    }
+  }
+
+  const remaining = [...present].filter((id) => !used.has(id))
+  remaining.sort(compareCharacterCatalogStyleGroups)
+  for (const id of remaining) {
+    tabs.push({
+      id,
+      label: characterCatalogGroupLabel(id, { serverGroups, items: pickerItems }),
+    })
+  }
+
+  return tabs
 }
 
 export function filterCharacterCatalogItemsByStyleGroup(
@@ -80,5 +136,7 @@ export function filterCharacterCatalogItemsByStyleGroup(
   group: string,
 ): StoryflowCatalogVisualListItem[] {
   const want = group.trim()
-  return items.filter((item) => resolveCharacterCatalogItemGroup(item) === want)
+  return filterCharacterCatalogPickerItems(items).filter(
+    (item) => resolveCharacterCatalogItemGroup(item) === want,
+  )
 }

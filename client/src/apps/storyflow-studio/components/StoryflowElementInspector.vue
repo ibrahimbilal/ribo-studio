@@ -13,6 +13,7 @@ import {
   type StoryflowEffectKind,
 } from '@shared/storyflowProject'
 import { isStoryflowAtmosphericEffectKind, STORYFLOW_EFFECT_COLOR_SWATCHES } from '@shared/storyflowEffectPresets'
+import { filterCharacterCatalogPickerItems } from '@shared/storyflowCharacterCatalogGroups'
 import type { StoryflowCatalogVisualListItem, StoryflowPhotyCharacterDefinition } from '@shared/storyflowCatalog'
 import { computed, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
@@ -41,7 +42,11 @@ import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
 import { STORYFLOW_EFFECT_ADD_KINDS } from '../lib/storyflowEffectKinds'
-import { objectOutlineActive, resolveCharacterCatalogItem } from '../lib/storyflowCatalogVisual'
+import {
+  loadStoryflowCharacterVisual,
+  objectOutlineActive,
+  resolveCharacterCatalogItem,
+} from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
 import StoryflowContentPositionFields from './StoryflowContentPositionFields.vue'
 
@@ -171,7 +176,10 @@ function onEffectKindChange(kind: StoryflowEffectKind): void {
 
 const characterCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
 const characterCatalogDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
+const characterCatalogUnavailable = ref(false)
 const objectCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
+
+const characterPickerCatalogItems = computed(() => filterCharacterCatalogPickerItems(characterCatalogItems.value))
 
 watch(
   () => el.value?.kind,
@@ -238,8 +246,11 @@ interface CharacterSwitcherEntry {
 }
 
 const characterSwitcherEntries = computed((): CharacterSwitcherEntry[] => {
+  const pickerRows = characterPickerCatalogItems.value
+  const allowedCharacterIds = new Set(pickerRows.map((row) => row.characterId ?? row.id))
   const entries = new Map<string, CharacterSwitcherEntry>()
   for (const def of characterCatalogDefs.value) {
+    if (!allowedCharacterIds.has(def.id)) continue
     entries.set(def.id, {
       characterId: def.id,
       name: def.name,
@@ -247,7 +258,7 @@ const characterSwitcherEntries = computed((): CharacterSwitcherEntry[] => {
       poses: def.poses?.length ? [...def.poses] : [...STORYFLOW_CHARACTER_POSES],
     })
   }
-  for (const row of characterCatalogItems.value) {
+  for (const row of pickerRows) {
     const characterId = row.characterId ?? row.id
     if (entries.has(characterId)) continue
     entries.set(characterId, {
@@ -273,8 +284,39 @@ function selectedCharacterId(): string | null {
   return item?.characterId ?? item?.id ?? null
 }
 
+watch(
+  () => {
+    const current = el.value
+    if (current?.kind !== 'character') return null
+    return {
+      catalogId: current.catalogId,
+      assetId: current.assetId,
+      pose: current.pose,
+      catalogSize: characterCatalogItems.value.length,
+    }
+  },
+  async (snapshot) => {
+    if (!snapshot) {
+      characterCatalogUnavailable.value = false
+      return
+    }
+    const current = el.value
+    if (current?.kind !== 'character') {
+      characterCatalogUnavailable.value = false
+      return
+    }
+    if (snapshot.assetId || !snapshot.catalogId) {
+      characterCatalogUnavailable.value = false
+      return
+    }
+    const visual = await loadStoryflowCharacterVisual(current, characterCatalogItems.value)
+    characterCatalogUnavailable.value = !visual
+  },
+  { immediate: true },
+)
+
 function catalogRowForCharacter(characterId: string, pose: StoryflowCharacterPose): StoryflowCatalogVisualListItem | undefined {
-  return characterCatalogItems.value.find(
+  return characterPickerCatalogItems.value.find(
     (row) =>
       (row.characterId ?? row.id) === characterId &&
       (row.pose === pose || (!row.pose && pose === 'neutral')),
@@ -300,7 +342,7 @@ function switchCharacterEntry(entry: CharacterSwitcherEntry): void {
       ? 'neutral'
       : ((poses[0] ?? 'neutral') as StoryflowCharacterPose)
   }
-  const row = catalogRowForCharacter(entry.characterId, nextPose) ?? characterCatalogItems.value.find(
+  const row = catalogRowForCharacter(entry.characterId, nextPose) ?? characterPickerCatalogItems.value.find(
     (item) => (item.characterId ?? item.id) === entry.characterId,
   )
   if (!row) return
@@ -711,7 +753,10 @@ function switchObjectCatalog(catalogId: string): void {
         :title="t('storyflow.inspector.characterSection')"
         :open="true"
       >
-        <div v-if="el.catalogId && characterSwitcherEntries.length" class="mb-2">
+        <p v-if="characterCatalogUnavailable" class="mb-2 text-xs text-amber-500/90">
+          {{ t('storyflow.characters.missingCatalog') }}
+        </p>
+        <div v-else-if="characterSwitcherEntries.length" class="mb-2">
           <StudioSelect
             :model-value="selectedCharacterId() ?? ''"
             :options="characterSwitcherOptions"

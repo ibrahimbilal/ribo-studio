@@ -115,6 +115,7 @@ function parseCharacterCatalogItem(row: Record<string, unknown>): StoryflowPhoty
     ...(stringOr(row.characterName) ? { characterName: stringOr(row.characterName) } : {}),
     ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
     ...(stringOr(row.group) ? { group: stringOr(row.group) } : {}),
+    ...(stringOr(row.groupName) ? { groupName: stringOr(row.groupName) } : {}),
   }
 }
 

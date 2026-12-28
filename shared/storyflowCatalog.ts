@@ -58,8 +58,9 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   characterId?: string
   characterName?: string
   pose?: string
-  /** CC0 style pack id (`starter`, `humaaans`, …). Omitted rows count as `starter`. */
+  /** CC0 style pack id (`humaaans`, `open-peeps`, …). */
   group?: string
+  groupName?: string
 }
 
 /** Photy `objects/manifest.json` item row. */
@@ -153,6 +154,11 @@ export interface StoryflowCatalogPackSummary {
   version: string
 }
 
+export interface StoryflowCatalogCharacterStyleGroup {
+  id: string
+  name: string
+}
+
 export interface StoryflowCatalogVisualListItem {
   id: string
   name: string
@@ -170,6 +176,7 @@ export interface StoryflowCatalogVisualListItem {
   characterName?: string
   pose?: string
   group?: string
+  groupName?: string
 }
 
 export interface StoryflowCatalogSoundFxListItem {
@@ -207,6 +214,8 @@ export type StoryflowCatalogListResponse =
       license?: StoryflowCatalogLicense
       style?: StoryflowCatalogStyle
       characters?: StoryflowPhotyCharacterDefinition[]
+      /** Tab order + labels when the server catalog exposes style packs. */
+      groups?: StoryflowCatalogCharacterStyleGroup[]
       categories: []
       items: StoryflowCatalogVisualListItem[]
     }
