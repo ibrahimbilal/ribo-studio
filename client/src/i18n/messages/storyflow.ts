@@ -122,6 +122,7 @@ export const storyflow = {
     effectSection: 'Effect',
     characterSection: 'Character',
     objectSection: 'Object',
+    contentPosition: 'Position',
     alignCenterH: 'Center horizontally',
     alignCenterV: 'Center vertically',
     animationMenu: {
@@ -215,6 +216,17 @@ export const storyflow = {
       sfx: 'Music',
       voiceover: 'Voiceover',
     },
+  },
+  contentPosition: {
+    topLeft: 'Top left',
+    topCenter: 'Top center',
+    topRight: 'Top right',
+    middleLeft: 'Middle left',
+    center: 'Center',
+    middleRight: 'Middle right',
+    bottomLeft: 'Bottom left',
+    bottomCenter: 'Bottom center',
+    bottomRight: 'Bottom right',
   },
   icons: {
     search: 'Search icons',

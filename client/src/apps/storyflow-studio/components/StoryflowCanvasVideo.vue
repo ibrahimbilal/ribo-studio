@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
   src: string
+  objectPosition?: string
   localTimeSec: number
   startTime: number
   endTime: number
@@ -64,6 +65,7 @@ onBeforeUnmount(() => {
     ref="videoRef"
     :src="src"
     class="pointer-events-none h-full w-full object-contain"
+    :style="props.objectPosition ? { objectPosition: props.objectPosition } : undefined"
     muted
     playsinline
     preload="auto"

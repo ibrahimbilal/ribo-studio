@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
+import { storyflowContentObjectPosition } from '@shared/storyflowLayout'
 import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Textarea } from '@/components/shadcn/textarea'
@@ -237,6 +238,10 @@ function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, stri
     color: el.color,
     textAlign: el.textAlign,
   }
+}
+
+function mediaContentStyle(el: StoryflowElement & { kind: 'image' | 'video' }): Record<string, string> {
+  return { objectPosition: storyflowContentObjectPosition(el.alignH, el.alignV) }
 }
 
 function onCanvasBackgroundPointerDown(): void {
@@ -488,11 +493,13 @@ watch([exportW, exportH], () => {
             v-if="el.kind === 'image' && store.assetUrls[el.assetId]"
             :src="store.assetUrls[el.assetId]"
             class="pointer-events-none h-full w-full object-contain"
+            :style="mediaContentStyle(el)"
             alt=""
           />
           <StoryflowCanvasVideo
             v-else-if="el.kind === 'video' && store.assetUrls[el.assetId]"
             :src="store.assetUrls[el.assetId]"
+            :object-position="storyflowContentObjectPosition(el.alignH, el.alignV)"
             :local-time-sec="store.sceneLocalTimeSec"
             :start-time="el.startTime"
             :end-time="el.endTime"
@@ -622,11 +629,13 @@ watch([exportW, exportH], () => {
               v-if="el.kind === 'image' && store.assetUrls[el.assetId]"
               :src="store.assetUrls[el.assetId]"
               class="pointer-events-none h-full w-full object-contain"
+              :style="mediaContentStyle(el)"
               alt=""
             />
             <StoryflowCanvasVideo
               v-else-if="el.kind === 'video' && store.assetUrls[el.assetId]"
               :src="store.assetUrls[el.assetId]"
+              :object-position="storyflowContentObjectPosition(el.alignH, el.alignV)"
               :local-time-sec="store.blendSceneLocalTimeSec"
               :start-time="el.startTime"
               :end-time="el.endTime"

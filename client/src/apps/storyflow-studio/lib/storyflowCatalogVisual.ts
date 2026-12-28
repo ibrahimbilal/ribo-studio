@@ -5,7 +5,7 @@ import type {
   StoryflowObjectElement,
 } from '@shared/storyflowElements'
 import type { StoryflowElementShadow } from '@shared/storyflowVisualCommon'
-import { drawImageCover } from '@shared/storyflowLayout'
+import { drawImageCover, storyflowContentAlignOffset } from '@shared/storyflowLayout'
 
 const recolorCache = new Map<string, string>()
 const imageCache = new Map<string, Promise<HTMLImageElement>>()
@@ -238,8 +238,8 @@ export function paintStoryflowCharacterObject(
       const scale = Math.min(boxW / sw, boxH / sh)
       drawW = sw * scale
       drawH = sh * scale
-      drawX = (boxW - drawW) / 2
-      drawY = (boxH - drawH) / 2
+      drawX = storyflowContentAlignOffset(boxW, drawW, element.alignH)
+      drawY = storyflowContentAlignOffset(boxH, drawH, element.alignV)
       ctx.drawImage(image, drawX, drawY, drawW, drawH)
       return
     }

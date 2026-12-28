@@ -4,7 +4,14 @@ import {
   sanitizeAnimation,
   type ElementAnimationConfig,
 } from './storyflowAnimation'
-import { clampElementGeometry } from './storyflowLayout'
+import {
+  clampElementGeometry,
+  parseStoryflowContentAlignH,
+  parseStoryflowContentAlignV,
+  STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT,
+  type StoryflowContentAlignH,
+  type StoryflowContentAlignV,
+} from './storyflowLayout'
 import {
   parseBackgroundMusic,
   parseContinuousVoiceover,
@@ -295,6 +302,8 @@ export interface StoryflowImageElement extends StoryflowElementBase {
   assetId: string
   sourceWidth: number
   sourceHeight: number
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
 }
 
 export interface StoryflowVideoElement extends StoryflowElementBase {
@@ -303,6 +312,8 @@ export interface StoryflowVideoElement extends StoryflowElementBase {
   sourceWidth: number
   sourceHeight: number
   sourceDurationSec: number
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
 }
 
 export interface StoryflowTextElement extends StoryflowElementBase {
@@ -452,6 +463,8 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       assetId: data.assetId.trim(),
       sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
       sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
+      alignH: parseStoryflowContentAlignH(data.alignH, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV),
     }
   }
   if (kind === 'video') {
@@ -463,6 +476,8 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
       sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
       sourceDurationSec: Math.max(0.01, numberOr(data.sourceDurationSec, 1)),
+      alignH: parseStoryflowContentAlignH(data.alignH, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV),
     }
   }
   if (kind === 'text') {
@@ -901,6 +916,8 @@ export function createImageElement(
     assetId,
     sourceWidth: Math.max(1, sourceWidth),
     sourceHeight: Math.max(1, sourceHeight),
+    alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
   }
   return el
 }
@@ -947,6 +964,8 @@ export function createVideoElement(
     sourceWidth: Math.max(1, sourceWidth),
     sourceHeight: Math.max(1, sourceHeight),
     sourceDurationSec: Math.max(0.01, sourceDurationSec),
+    alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
   }
   return el
 }

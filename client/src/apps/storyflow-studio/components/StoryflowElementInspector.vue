@@ -40,6 +40,7 @@ import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
 import { STORYFLOW_EFFECT_ADD_KINDS } from '../lib/storyflowEffectKinds'
 import { objectOutlineActive, resolveCharacterCatalogItem } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
+import StoryflowContentPositionFields from './StoryflowContentPositionFields.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -79,6 +80,21 @@ const iconCategoryOptions = computed(() =>
 const iconPickerIcons = computed(() =>
   STORYFLOW_BUILTIN_ICONS.filter((item) => item.category === iconCategory.value),
 )
+
+const contentAlignElement = computed(() => {
+  const selected = el.value
+  if (!selected) return null
+  if (
+    selected.kind === 'icon' ||
+    selected.kind === 'image' ||
+    selected.kind === 'video' ||
+    selected.kind === 'character' ||
+    selected.kind === 'object'
+  ) {
+    return selected
+  }
+  return null
+})
 
 const iconColor = computed({
   get: () => (el.value?.kind === 'icon' ? el.value.color : '#1f2937'),
@@ -337,6 +353,10 @@ function switchObjectCatalog(catalogId: string): void {
     </div>
 
     <template v-if="el">
+      <div v-if="contentAlignElement" class="space-y-4 border-b border-line px-4 py-4">
+        <StoryflowContentPositionFields :element="contentAlignElement" />
+      </div>
+
       <SettingsAccordion v-if="el.kind === 'text'" :title="t('storyflow.inspector.textContent')" :open="true">
         <StudioTextarea
           class="min-h-20"

@@ -40,6 +40,138 @@ export function alignElementCenterVertical(
   return Math.round((canvasH - height) / 2)
 }
 
+export type StoryflowContentAlignH = 'left' | 'center' | 'right'
+export type StoryflowContentAlignV = 'top' | 'center' | 'bottom'
+
+/** Nine-grid cell ids (same layout as thumbnail badge anchors). */
+export type StoryflowContentAlignCell =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'middle-left'
+  | 'center'
+  | 'middle-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right'
+
+export const STORYFLOW_CONTENT_ALIGN_GRID: StoryflowContentAlignCell[] = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'middle-left',
+  'center',
+  'middle-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+]
+
+const CONTENT_ALIGN_BY_CELL: Record<
+  StoryflowContentAlignCell,
+  { alignH: StoryflowContentAlignH; alignV: StoryflowContentAlignV }
+> = {
+  'top-left': { alignH: 'left', alignV: 'top' },
+  'top-center': { alignH: 'center', alignV: 'top' },
+  'top-right': { alignH: 'right', alignV: 'top' },
+  'middle-left': { alignH: 'left', alignV: 'center' },
+  center: { alignH: 'center', alignV: 'center' },
+  'middle-right': { alignH: 'right', alignV: 'center' },
+  'bottom-left': { alignH: 'left', alignV: 'bottom' },
+  'bottom-center': { alignH: 'center', alignV: 'bottom' },
+  'bottom-right': { alignH: 'right', alignV: 'bottom' },
+}
+
+export const STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT: {
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
+} = {
+  alignH: 'center',
+  alignV: 'center',
+}
+
+export const STORYFLOW_ICON_CONTENT_ALIGN_DEFAULT: {
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
+} = {
+  alignH: 'left',
+  alignV: 'top',
+}
+
+export function parseStoryflowContentAlignH(
+  raw: unknown,
+  fallback: StoryflowContentAlignH,
+): StoryflowContentAlignH {
+  if (raw === 'center' || raw === 'right' || raw === 'left') return raw
+  return fallback
+}
+
+export function parseStoryflowContentAlignV(
+  raw: unknown,
+  fallback: StoryflowContentAlignV,
+): StoryflowContentAlignV {
+  if (raw === 'center' || raw === 'bottom' || raw === 'top') return raw
+  return fallback
+}
+
+export function storyflowContentAlignFromCell(
+  cell: StoryflowContentAlignCell,
+): { alignH: StoryflowContentAlignH; alignV: StoryflowContentAlignV } {
+  return CONTENT_ALIGN_BY_CELL[cell]
+}
+
+export function storyflowContentAlignToCell(
+  alignH: StoryflowContentAlignH,
+  alignV: StoryflowContentAlignV,
+): StoryflowContentAlignCell {
+  for (const cell of STORYFLOW_CONTENT_ALIGN_GRID) {
+    const pair = CONTENT_ALIGN_BY_CELL[cell]
+    if (pair.alignH === alignH && pair.alignV === alignV) return cell
+  }
+  return 'top-left'
+}
+
+/** CSS `object-position` for `object-contain` previews. */
+export function storyflowContentObjectPosition(
+  alignH: StoryflowContentAlignH,
+  alignV: StoryflowContentAlignV,
+): string {
+  return `${alignH} ${alignV}`
+}
+
+/** Position a child rect inside a parent axis (icon in element box, etc.). */
+export function storyflowContentAlignOffset(
+  outer: number,
+  inner: number,
+  align: StoryflowContentAlignH | StoryflowContentAlignV,
+): number {
+  const slack = Math.max(0, outer - inner)
+  if (align === 'right' || align === 'bottom') return slack
+  if (align === 'center') return slack / 2
+  return 0
+}
+
+/** `object-fit: contain` draw with nine-grid alignment inside a box. */
+export function drawImageContainedAligned(
+  ctx: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  x: number,
+  y: number,
+  boxW: number,
+  boxH: number,
+  alignH: StoryflowContentAlignH,
+  alignV: StoryflowContentAlignV,
+): void {
+  const { width: sourceWidth, height: sourceHeight } = imageSourceSize(image)
+  if (!sourceWidth || !sourceHeight) return
+  const fit = Math.min(boxW / sourceWidth, boxH / sourceHeight)
+  const drawW = sourceWidth * fit
+  const drawH = sourceHeight * fit
+  const drawX = x + storyflowContentAlignOffset(boxW, drawW, alignH)
+  const drawY = y + storyflowContentAlignOffset(boxH, drawH, alignV)
+  ctx.drawImage(image, drawX, drawY, drawW, drawH)
+}
+
 export function previewScaleForBox(
   canvasW: number,
   canvasH: number,

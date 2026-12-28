@@ -1,22 +1,16 @@
 <script setup lang="ts">
-import { ANCHORS, maxBadgeMarginPx, type FixedAnchor } from '@shared/thumbnailLayout'
+import { maxBadgeMarginPx, type FixedAnchor } from '@shared/thumbnailLayout'
+import {
+  storyflowContentAlignFromCell,
+  storyflowContentAlignToCell,
+  type StoryflowContentAlignCell,
+} from '@shared/storyflowLayout'
 import { DURATION_BADGE_OPTIONS, RESOLUTION_BADGE_OPTIONS } from '@shared/thumbnailBadges'
 import type { BadgeId } from '@shared/thumbnailProject'
 import { Button } from '@/components/shadcn/button'
-import {
-  SquareArrowDown02,
-  SquareArrowDownLeft,
-  SquareArrowDownRight,
-  SquareDot,
-  SquareArrowLeft02,
-  SquareArrowRight02,
-  SquareArrowUp02,
-  SquareArrowUpLeft,
-  SquareArrowUpRight02,
-  Undo2,
-} from '@/lib/riboIcons'
-import type { Component } from 'vue'
+import { Undo2 } from '@/lib/riboIcons'
 import { computed } from 'vue'
+import AppContentPositionGrid from '../../../components/studio/AppContentPositionGrid.vue'
 import SettingsAccordion from '../../../components/SettingsAccordion.vue'
 import SliderField from '../../../components/SliderField.vue'
 import StudioSelect from '../../../components/studio/StudioSelect.vue'
@@ -44,7 +38,7 @@ const textFieldLabel = computed(() =>
 
 const marginMaxPx = computed(() => maxBadgeMarginPx(store.doc.export.width, store.doc.export.height))
 
-const ANCHOR_LABEL_KEYS: Record<string, MessageKey> = {
+const CELL_LABEL_KEYS: Record<StoryflowContentAlignCell, MessageKey> = {
   'top-left': 'thumbnail.anchors.topLeft',
   'top-center': 'thumbnail.anchors.topCenter',
   'top-right': 'thumbnail.anchors.topRight',
@@ -56,23 +50,29 @@ const ANCHOR_LABEL_KEYS: Record<string, MessageKey> = {
   'bottom-right': 'thumbnail.anchors.bottomRight',
 }
 
-const ANCHOR_ICONS: Record<FixedAnchor, Component> = {
-  'top-left': SquareArrowUpLeft,
-  'top-center': SquareArrowUp02,
-  'top-right': SquareArrowUpRight02,
-  'middle-left': SquareArrowLeft02,
-  center: SquareDot,
-  'middle-right': SquareArrowRight02,
-  'bottom-left': SquareArrowDownLeft,
-  'bottom-center': SquareArrowDown02,
-  'bottom-right': SquareArrowDownRight,
+const anchorAlign = computed(() => {
+  const anchor = badge.value.anchor
+  if (anchor === 'free') {
+    return storyflowContentAlignFromCell('top-left')
+  }
+  return storyflowContentAlignFromCell(anchor as StoryflowContentAlignCell)
+})
+
+function cellAriaLabel(cell: StoryflowContentAlignCell): string {
+  return t(CELL_LABEL_KEYS[cell])
 }
 
-const anchorGridItems = ANCHORS.map((anchor) => ({
-  id: anchor.id,
-  labelKey: ANCHOR_LABEL_KEYS[anchor.id],
-  icon: ANCHOR_ICONS[anchor.id],
-}))
+function onAnchorAlignH(alignH: (typeof anchorAlign.value)['alignH']): void {
+  if (badge.value.deliberate) return
+  const cell = storyflowContentAlignToCell(alignH, anchorAlign.value.alignV)
+  store.place(props.badgeId, cell as FixedAnchor)
+}
+
+function onAnchorAlignV(alignV: (typeof anchorAlign.value)['alignV']): void {
+  if (badge.value.deliberate) return
+  const cell = storyflowContentAlignToCell(anchorAlign.value.alignH, alignV)
+  store.place(props.badgeId, cell as FixedAnchor)
+}
 
 const badgeTextOptions = computed(() =>
   labelOptions.value.map((option) => ({ value: option.label, label: option.label })),
@@ -106,23 +106,14 @@ function onLabelChange(value: string): void {
               @update:model-value="onLabelChange"
             />
           </label>
-          <div class="block">
-            <p class="mb-2 text-xs text-zinc-500">{{ t('thumbnail.settings.position') }}</p>
-            <div class="grid grid-cols-3 gap-2 max-w-max mx-auto">
-              <Button
-                v-for="item in anchorGridItems"
-                :key="item.id"
-                size="icon-lg"
-                :variant="badge.anchor === item.id && !badge.deliberate ? 'default' : 'ghost'"
-                type="button"
-                :aria-label="item.labelKey ? t(item.labelKey) : item.id"
-                :title="item.labelKey ? t(item.labelKey) : item.id"
-                @click="store.place(badgeId, item.id)"
-              >
-                <component :is="item.icon" class="size-4" aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
+          <AppContentPositionGrid
+            :label="t('thumbnail.settings.position')"
+            :align-h="anchorAlign.alignH"
+            :align-v="anchorAlign.alignV"
+            :cell-aria-label="cellAriaLabel"
+            @update:align-h="onAnchorAlignH"
+            @update:align-v="onAnchorAlignV"
+          />
           <SliderField
             v-if="!badge.deliberate"
             :label="t('thumbnail.settings.distanceFromEdges')"

@@ -1,6 +1,6 @@
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
-import { drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
+import { drawImageContainedAligned, drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
 import {
   sceneBackgroundColor,
   type StoryflowDocument,
@@ -335,10 +335,10 @@ function drawElement(
 
   if (element.kind === 'image') {
     const image = media.images.get(element.assetId)
-    if (image) drawImageContained(ctx, image, 0, 0, width, height)
+    if (image) drawImageContainedAligned(ctx, image, 0, 0, width, height, element.alignH, element.alignV)
   } else if (element.kind === 'video') {
     const video = media.videos.get(element.assetId)
-    if (video) drawImageContained(ctx, video, 0, 0, width, height)
+    if (video) drawImageContainedAligned(ctx, video, 0, 0, width, height, element.alignH, element.alignV)
   } else if (element.kind === 'text') {
     drawTextElement(ctx, element, width, height, layoutScale)
   } else if (element.kind === 'shape') {
@@ -365,24 +365,6 @@ function drawElement(
   }
 
   ctx.restore()
-}
-
-function drawImageContained(
-  ctx: CanvasRenderingContext2D,
-  image: CanvasImageSource,
-  x: number,
-  y: number,
-  boxW: number,
-  boxH: number,
-): void {
-  const { width: sourceWidth, height: sourceHeight } = imageSourceSize(image)
-  if (!sourceWidth || !sourceHeight) return
-  const fit = Math.min(boxW / sourceWidth, boxH / sourceHeight)
-  const drawW = sourceWidth * fit
-  const drawH = sourceHeight * fit
-  const drawX = x + (boxW - drawW) / 2
-  const drawY = y + (boxH - drawH) / 2
-  ctx.drawImage(image, drawX, drawY, drawW, drawH)
 }
 
 function drawTextElement(

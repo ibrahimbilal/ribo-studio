@@ -1,5 +1,13 @@
 import type { ElementAnimationConfig } from './storyflowAnimation'
 import {
+  parseStoryflowContentAlignH,
+  parseStoryflowContentAlignV,
+  STORYFLOW_ICON_CONTENT_ALIGN_DEFAULT,
+  STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT,
+  type StoryflowContentAlignH,
+  type StoryflowContentAlignV,
+} from './storyflowLayout'
+import {
   clampUnit01,
   defaultStoryflowElementShadow,
   parseStoryflowElementShadow,
@@ -139,6 +147,8 @@ export interface StoryflowIconElement extends StoryflowElementBaseFields {
   iconId: string
   color: string
   strokeWidth: number
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
   badgeShape: StoryflowIconBadgeShape
   badgeFill: string
   badgePadding: number
@@ -173,6 +183,8 @@ export interface StoryflowCharacterElement extends StoryflowElementBaseFields {
   pose: StoryflowCharacterPose
   flipX: boolean
   accentColor: string
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
   shadow: StoryflowElementShadow
 }
 
@@ -183,6 +195,8 @@ export interface StoryflowObjectElement extends StoryflowElementBaseFields {
   flipX: boolean
   flipY: boolean
   fit: StoryflowMediaFit
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
   shadow: StoryflowElementShadow
   outlineColor: string
 }
@@ -198,12 +212,23 @@ export const DEFAULT_STORYFLOW_ICON_ID = 'star'
 
 export function defaultIconElementSettings(): Pick<
   StoryflowIconElement,
-  'iconId' | 'color' | 'strokeWidth' | 'badgeShape' | 'badgeFill' | 'badgePadding' | 'shadow' | 'drawReveal'
+  | 'iconId'
+  | 'color'
+  | 'strokeWidth'
+  | 'alignH'
+  | 'alignV'
+  | 'badgeShape'
+  | 'badgeFill'
+  | 'badgePadding'
+  | 'shadow'
+  | 'drawReveal'
 > {
   return {
     iconId: DEFAULT_STORYFLOW_ICON_ID,
     color: '#1f2937',
     strokeWidth: 2,
+    alignH: STORYFLOW_ICON_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_ICON_CONTENT_ALIGN_DEFAULT.alignV,
     badgeShape: 'none',
     badgeFill: '#3b82f6',
     badgePadding: 8,
@@ -243,24 +268,28 @@ export function defaultEffectElementSettings(): Pick<StoryflowEffectElement, 'ef
 
 export function defaultCharacterElementSettings(): Pick<
   StoryflowCharacterElement,
-  'pose' | 'flipX' | 'accentColor' | 'shadow'
+  'pose' | 'flipX' | 'accentColor' | 'alignH' | 'alignV' | 'shadow'
 > {
   return {
     pose: 'neutral',
     flipX: false,
     accentColor: '#3b82f6',
+    alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
     shadow: defaultStoryflowElementShadow(),
   }
 }
 
 export function defaultObjectElementSettings(): Pick<
   StoryflowObjectElement,
-  'flipX' | 'flipY' | 'fit' | 'shadow' | 'outlineColor'
+  'flipX' | 'flipY' | 'fit' | 'alignH' | 'alignV' | 'shadow' | 'outlineColor'
 > {
   return {
     flipX: false,
     flipY: false,
     fit: 'contain',
+    alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
     shadow: defaultStoryflowElementShadow(),
     outlineColor: '#000000',
   }
@@ -281,6 +310,8 @@ export function parseExtendedStoryflowElement(
       iconId,
       color: parseHexColor(data.color, defaults.color),
       strokeWidth: Math.min(24, Math.max(0, numberOr(data.strokeWidth, defaults.strokeWidth))),
+      alignH: parseStoryflowContentAlignH(data.alignH, defaults.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, defaults.alignV),
       badgeShape: parseBadgeShape(data.badgeShape),
       badgeFill: parseHexColor(data.badgeFill, defaults.badgeFill),
       badgePadding: Math.min(48, Math.max(0, numberOr(data.badgePadding, defaults.badgePadding))),
@@ -328,6 +359,8 @@ export function parseExtendedStoryflowElement(
       pose: parseCharacterPose(data.pose),
       flipX: data.flipX === true,
       accentColor: parseHexColor(data.accentColor, defaults.accentColor),
+      alignH: parseStoryflowContentAlignH(data.alignH, defaults.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, defaults.alignV),
       shadow: parseStoryflowElementShadow(data.shadow),
     }
   }
@@ -344,6 +377,8 @@ export function parseExtendedStoryflowElement(
       flipX: data.flipX === true,
       flipY: data.flipY === true,
       fit: parseStoryflowMediaFit(data.fit, defaults.fit),
+      alignH: parseStoryflowContentAlignH(data.alignH, defaults.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, defaults.alignV),
       shadow: parseStoryflowElementShadow(data.shadow),
       outlineColor: parseHexColor(data.outlineColor, defaults.outlineColor),
     }

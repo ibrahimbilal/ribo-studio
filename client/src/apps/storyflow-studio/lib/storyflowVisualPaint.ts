@@ -6,6 +6,7 @@ import {
   parseStoryflowIconViewBox,
   type StoryflowIconViewBox,
 } from '@shared/storyflowIconSvg'
+import { storyflowContentAlignOffset } from '@shared/storyflowLayout'
 import { storyflowBuiltinIconById, storyflowBuiltinIconSvg } from './storyflowBuiltinIcons'
 import { getStoryflowIconRaster } from './storyflowIconRasterCache'
 
@@ -146,8 +147,8 @@ export function paintStoryflowIcon(
 
   const inset = Math.min(boxW, boxH) * 0.12
   const size = Math.min(boxW, boxH) - inset * 2
-  const offsetX = (boxW - size) / 2
-  const offsetY = (boxH - size) / 2
+  const offsetX = storyflowContentAlignOffset(boxW, size, element.alignH)
+  const offsetY = storyflowContentAlignOffset(boxH, size, element.alignV)
   const vbSpan = Math.max(viewBox[2], viewBox[3])
   const scale = size / vbSpan
   ctx.translate(offsetX, offsetY)
