@@ -60,7 +60,7 @@ function fractalPath(
 function buildThunderTree(w: number, h: number, el: StoryflowEffectElement, strikeSeed: string): ThunderTree {
   const density = clamp01(el.intensity)
   const originX = w * (0.28 + hash01(strikeSeed, 1) * 0.44) + windOffset(el.windAngleDeg, 0, h) * 0.2
-  const origin: Pt = { x: originX, y: h * 0.02 }
+  const origin: Pt = { x: originX, y: h * 0.07 }
   const disp = w * 0.11 * el.scale * (0.45 + el.variation * 0.65)
   const depth = 6
   const trunkCount = 2 + Math.floor(hash01(strikeSeed, 2) * 2)
@@ -106,10 +106,12 @@ function buildThunderTree(w: number, h: number, el: StoryflowEffectElement, stri
     }
   }
 
+  const level1Segments = segments.filter((seg) => seg.level === 1)
   const extraTertiary = Math.round(12 * density * el.scale)
   for (let e = 0; e < extraTertiary; e += 1) {
-    const parent = segments.find((seg) => seg.level === 1 && hash01(strikeSeed, 700 + e) > 0.35)
-    if (!parent) break
+    if (!level1Segments.length) break
+    const pick = Math.floor(hash01(strikeSeed, 700 + e) * level1Segments.length)
+    const parent = level1Segments[pick]!
     const idx = 1 + Math.floor(hash01(strikeSeed, 710 + e) * (parent.points.length - 2))
     const anchor = parent.points[idx]
     if (!anchor) continue
@@ -143,9 +145,18 @@ type StrikeAnim = {
   visible: boolean
 }
 
+function strikeIntervalSec(el: StoryflowEffectElement): number {
+  return 60 / Math.max(0.5, el.strikeFrequency)
+}
+
+function strikeDurationSec(el: StoryflowEffectElement): number {
+  const interval = strikeIntervalSec(el)
+  return Math.min(interval * 0.55, 0.7 / Math.max(0.25, el.speed))
+}
+
 function strikeAnimation(el: StoryflowEffectElement, t: number, h: number, forcePhase?: number): StrikeAnim {
-  const interval = 60 / Math.max(0.5, el.strikeFrequency)
-  const strikeDuration = interval * 0.58
+  const interval = strikeIntervalSec(el)
+  const strikeDuration = strikeDurationSec(el)
   const cycle = t % interval
   const inStrike = forcePhase !== undefined ? true : cycle <= strikeDuration
   if (!inStrike) {
@@ -222,6 +233,24 @@ function strokePolyline(ctx: CanvasRenderingContext2D, points: Pt[]): void {
   ctx.stroke()
 }
 
+/** Three overlapping length thirds so width tapers 1.0× → 0.6× → 0.25× without gaps. */
+function strokeTaperedPolyline(ctx: CanvasRenderingContext2D, points: Pt[], baseLineWidth: number): void {
+  if (points.length < 2) return
+  const n = points.length
+  const third = Math.max(1, Math.floor(n / 3))
+  const steps = [
+    { from: 0, to: Math.min(n, third + 1), mul: 1 },
+    { from: third, to: Math.min(n, third * 2 + 1), mul: 0.6 },
+    { from: third * 2, to: n, mul: 0.25 },
+  ]
+  for (const step of steps) {
+    const slice = points.slice(step.from, step.to)
+    if (slice.length < 2) continue
+    ctx.lineWidth = Math.max(0.45, baseLineWidth * step.mul)
+    strokePolyline(ctx, slice)
+  }
+}
+
 function paintOriginFlare(
   ctx: CanvasRenderingContext2D,
   origin: Pt,
@@ -232,15 +261,15 @@ function paintOriginFlare(
   softness: number,
 ): void {
   const { r, g, b } = hexToRgb(color)
-  const rx = w * (0.14 + softness * 0.08)
-  const ry = h * (0.028 + softness * 0.012)
-  const outer = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, Math.max(rx, ry) * 1.8)
+  const rx = w * (0.055 + softness * 0.012)
+  const ry = h * (0.01 + softness * 0.004)
+  const outer = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, Math.max(rx, ry) * 2.2)
   outer.addColorStop(0, `rgba(${r},${g},${b},${alpha * 0.55})`)
   outer.addColorStop(0.45, `rgba(${r},${g},${b},${alpha * 0.2})`)
   outer.addColorStop(1, `rgba(${r},${g},${b},0)`)
   ctx.fillStyle = outer
   ctx.beginPath()
-  ctx.ellipse(origin.x, origin.y, rx * 1.6, ry * 1.4, 0, 0, Math.PI * 2)
+  ctx.ellipse(origin.x, origin.y, rx * 1.35, ry * 1.25, 0, 0, Math.PI * 2)
   ctx.fill()
   const core = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, Math.max(rx, ry) * 0.45)
   core.addColorStop(0, `rgba(255,255,255,${alpha * 0.95})`)
@@ -311,7 +340,7 @@ export function paintStoryflowThunder(
   seed: string,
   options?: PaintThunderOptions,
 ): void {
-  const interval = 60 / Math.max(0.5, el.strikeFrequency)
+  const interval = strikeIntervalSec(el)
   const cycleIndex = Math.floor(t / interval)
   const strikeSeed = `${seed}:${cycleIndex}`
   const anim = strikeAnimation(el, t, h, options?.forcePhase)
@@ -339,18 +368,19 @@ export function paintStoryflowThunder(
   paintAmbientBoltGlow(ctx, tree, color, w, h, anim.haloAlpha * anim.brightness * 0.9)
   paintOriginFlare(ctx, tree.origin, color, w, h, anim.brightness * anim.haloAlpha, el.softness)
 
+  const minFilament = Math.max(0.5, w * 0.0042)
   const widthForLevel = (level: 0 | 1 | 2): number => {
-    const base = w * 0.016 * el.scale
+    const base = Math.max(minFilament, w * 0.0035 * el.scale)
     if (level === 0) return base
-    if (level === 1) return base * 0.55
-    return base * 0.22
+    if (level === 1) return base * 0.58
+    return base * 0.28
   }
 
   const passes = [
-    { widthMul: 3.6, alphaMul: 0.14, color, halo: true },
-    { widthMul: 2.1, alphaMul: 0.32, color, halo: true },
-    { widthMul: 1.15, alphaMul: 0.62, color, halo: false },
-    { widthMul: 0.55, alphaMul: 0.92, color: '#ffffff', halo: false },
+    { widthMul: 3.6, alphaMul: 0.13, color },
+    { widthMul: 2.35, alphaMul: 0.28, color },
+    { widthMul: 1, alphaMul: 0.58, color },
+    { widthMul: 0.45, alphaMul: 0.92, color: '#ffffff' },
   ] as const
 
   for (const pass of passes) {
@@ -365,8 +395,8 @@ export function paintStoryflowThunder(
       if (anim.jitterAmp > 0 && pass.widthMul <= 1.2) {
         pts = applyMicroJitter(pts, strikeSeed, t, jitterAmp * (seg.level === 0 ? 1 : 0.45), seg.level * 1000)
       }
-      ctx.lineWidth = Math.max(0.35, widthForLevel(seg.level) * pass.widthMul)
-      strokePolyline(ctx, pts)
+      const passWidth = Math.max(minFilament * 0.35, widthForLevel(seg.level) * pass.widthMul)
+      strokeTaperedPolyline(ctx, pts, passWidth)
     }
   }
 
@@ -376,6 +406,5 @@ export function paintStoryflowThunder(
 
 /** Picker preview time → phase at return-stroke peak (~0.25). */
 export function thunderPreviewTime(el: StoryflowEffectElement): number {
-  const interval = 60 / Math.max(0.5, el.strikeFrequency)
-  return interval * 0.58 * 0.25
+  return strikeDurationSec(el) * 0.25
 }
