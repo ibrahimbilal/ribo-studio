@@ -108,4 +108,20 @@ describe('storyflow effect determinism helpers', () => {
     assert.equal(effectLocalTimeSec(3, 1, 2), 4)
     assert.equal(effectLocalTimeSec(0.5, 1, 1), 0)
   })
+
+  it('spreads hash values across deciles for consecutive indices', () => {
+    const buckets = new Array<number>(10).fill(0)
+    let sum = 0
+    for (let i = 0; i < 200; i += 1) {
+      const value = storyflowEffectHash01('distribution-check', i)
+      sum += value
+      const bucket = Math.min(9, Math.floor(value * 10))
+      buckets[bucket] += 1
+    }
+    const mean = sum / 200
+    assert.ok(Math.abs(mean - 0.5) < 0.08, `mean ${mean} not near 0.5`)
+    for (let d = 0; d < 10; d += 1) {
+      assert.ok(buckets[d]! >= 8, `decile ${d} only has ${buckets[d]} samples`)
+    }
+  })
 })

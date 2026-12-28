@@ -394,14 +394,24 @@ function buildLightningPath(
   pathKey: number,
 ): LightningPoint[] {
   const points: LightningPoint[] = [{ x: xTop, y: yTop }]
+  let px = xTop
+  let py = yTop
+  const dyStep = (yBot - yTop) / segments
+  const driftX = (xBot - xTop) / segments
+  let zigzag = hash01(seed, pathKey + 999) > 0.5 ? 1 : -1
+
   for (let s = 1; s <= segments; s += 1) {
     const frac = s / segments
-    const tx = xTop + (xBot - xTop) * frac
-    const ty = yTop + (yBot - yTop) * frac
-    const jx = (hash01(seed, pathKey + s) - 0.5) * jitter * (1.1 - frac * 0.45)
-    const jy = (hash01(seed, pathKey + s + 90) - 0.5) * jitter * 0.35
-    points.push({ x: tx + jx, y: ty + jy })
+    const amp = jitter * (1.05 - frac * 0.35)
+    if (hash01(seed, pathKey + s * 7) > 0.38) zigzag *= -1
+    const wobble = (hash01(seed, pathKey + s * 11) - 0.5) * amp * 0.35
+    const lateral = zigzag * amp * (0.62 + hash01(seed, pathKey + s) * 0.55) + wobble
+    const vertical = dyStep * (0.82 + hash01(seed, pathKey + s + 90) * 0.38)
+    px += driftX + lateral
+    py += vertical
+    points.push({ x: px, y: py })
   }
+  points[points.length - 1] = { x: points[points.length - 1]!.x * 0.35 + xBot * 0.65, y: yBot }
   return points
 }
 
@@ -425,15 +435,24 @@ function paintThunderBolt(
   const jitter = w * 0.055 * (0.55 + el.variation * 0.65)
   const main = buildLightningPath(startX, 0, endX, h * 0.9, 18, jitter, strikeSeed, 10)
   const branches: LightningPoint[][] = []
-  const branchAnchors = [5, 9, 13, 16]
-  for (let b = 0; b < branchAnchors.length; b += 1) {
-    if (hash01(strikeSeed, 300 + b) < 0.32) continue
-    const anchor = main[branchAnchors[b]!]
+  const forkCount = 2 + Math.floor(hash01(strikeSeed, 298) * 3)
+  const usedAnchors = new Set<number>()
+  for (let b = 0; b < forkCount; b += 1) {
+    const side = b % 2 === 0 ? -1 : 1
+    const minIdx = 4
+    const maxIdx = Math.max(minIdx + 1, main.length - 3)
+    let anchorIdx = minIdx + Math.floor(hash01(strikeSeed, 310 + b * 5) * (maxIdx - minIdx))
+    for (let guard = 0; usedAnchors.has(anchorIdx) && guard < 12; guard += 1) {
+      anchorIdx = minIdx + ((anchorIdx - minIdx + 2) % (maxIdx - minIdx))
+    }
+    usedAnchors.add(anchorIdx)
+    const anchor = main[anchorIdx]
     if (!anchor) continue
-    const dir = hash01(strikeSeed, 320 + b) > 0.5 ? 1 : -1
-    const bx = anchor.x + dir * w * (0.08 + hash01(strikeSeed, 330 + b) * 0.12)
-    const by = anchor.y + h * (0.06 + hash01(strikeSeed, 340 + b) * 0.12)
-    branches.push(buildLightningPath(anchor.x, anchor.y, bx, by, 8, jitter * 0.55, strikeSeed, 400 + b * 20))
+    const reach = w * (0.07 + hash01(strikeSeed, 330 + b) * 0.16)
+    const drop = h * (0.09 + hash01(strikeSeed, 340 + b) * 0.16)
+    const bx = anchor.x + side * reach + (hash01(strikeSeed, 350 + b) - 0.5) * w * 0.04
+    const by = anchor.y + drop
+    branches.push(buildLightningPath(anchor.x, anchor.y, bx, by, 10, jitter * (0.48 + hash01(strikeSeed, 360 + b) * 0.22), strikeSeed, 400 + b * 25))
   }
 
   const glowColor = el.color
