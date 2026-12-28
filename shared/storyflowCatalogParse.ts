@@ -121,6 +121,7 @@ function parseCharacterCatalogItem(row: Record<string, unknown>): StoryflowPhoty
     ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
     ...(stringOr(row.group) ? { group: stringOr(row.group) } : {}),
     ...(stringOr(row.groupName) ? { groupName: stringOr(row.groupName) } : {}),
+    ...(row.legacy === true ? { legacy: true } : {}),
   }
 }
 
@@ -227,8 +228,13 @@ export function parseStoryflowCharactersManifest(raw: unknown): StoryflowPhotyCh
     }
   }
   assertUniqueCharacterItemIds(items)
+  const listableItems = items.filter((item) => !item.legacy)
   const resolvedCharacters =
-    characters.length > 0 ? characters : items.length > 0 ? deriveStoryflowCharactersFromItems(items) : []
+    characters.length > 0
+      ? characters
+      : listableItems.length > 0
+        ? deriveStoryflowCharactersFromItems(listableItems)
+        : []
   return {
     ...header,
     category: 'characters',

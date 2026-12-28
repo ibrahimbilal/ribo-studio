@@ -20,6 +20,7 @@ import {
 } from '../../shared/storyflowCatalog'
 import {
   StoryflowCatalogManifestError,
+  deriveStoryflowCharactersFromItems,
   parseStoryflowSoundFxKitManifest,
   parseStoryflowVisualPackManifest,
 } from '../../shared/storyflowCatalogParse'
@@ -215,12 +216,19 @@ function mapPhotyVisualListItem(
   return base
 }
 
+export function storyflowCharacterCatalogListItems(
+  pack: StoryflowPhotyCharactersManifest,
+): StoryflowPhotyCharactersManifest['items'] {
+  return pack.items.filter((item) => !item.legacy)
+}
+
 function buildCharactersCatalogGroups(
   pack: StoryflowPhotyCharactersManifest,
+  listItems: StoryflowPhotyCharactersManifest['items'],
 ): StoryflowCharactersCatalogGroup[] | undefined {
   if (!pack.groups?.length) return undefined
   const countByGroup = new Map<string, number>()
-  for (const item of pack.items) {
+  for (const item of listItems) {
     const groupId = item.group?.trim()
     if (!groupId) continue
     countByGroup.set(groupId, (countByGroup.get(groupId) ?? 0) + 1)
@@ -271,17 +279,22 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   }
   const pack = await loadStoryflowVisualPack(kind)
   if (!pack) return { kind, pack: null, categories: [], items: [] }
+  const characterPack = kind === 'characters' && pack.category === 'characters' ? pack : null
+  const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
   const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'objects' }> = {
     kind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
     categories: [],
-    items: pack.items.map((item) => mapPhotyVisualListItem(kind, item)),
+    items: (listedCharacterItems ?? pack.items).map((item) => mapPhotyVisualListItem(kind, item)),
   }
   if (pack.license !== undefined) response.license = pack.license
   if (pack.style !== undefined) response.style = pack.style
-  if (kind === 'characters' && pack.category === 'characters') {
-    if (pack.characters?.length) response.characters = pack.characters
-    const groups = buildCharactersCatalogGroups(pack)
+  if (characterPack) {
+    if (characterPack.characters?.length) response.characters = characterPack.characters
+    else if (listedCharacterItems!.length > 0) {
+      response.characters = deriveStoryflowCharactersFromItems(listedCharacterItems!)
+    }
+    const groups = buildCharactersCatalogGroups(characterPack, listedCharacterItems!)
     if (groups?.length) response.groups = groups
   }
   return response

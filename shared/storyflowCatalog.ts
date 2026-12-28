@@ -70,6 +70,8 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   pose?: string
   group?: string
   groupName?: string
+  /** When true, item is kept for file URLs but omitted from catalog list responses. */
+  legacy?: boolean
 }
 
 /** Photy `objects/manifest.json` item row. */

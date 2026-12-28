@@ -146,6 +146,44 @@ describe('Photy visual catalog manifests', () => {
     assert.deepEqual(deriveStoryflowCharactersFromItems(manifest!.items)[0]!.poses, ['neutral', 'pointing'])
   })
 
+  it('parses legacy character rows for hidden catalog items', () => {
+    const manifest = parseStoryflowCharactersManifest({
+      pack: 'chars',
+      name: 'Chars',
+      category: 'characters',
+      version: '1',
+      items: [
+        {
+          id: 'alex-neutral',
+          name: 'Alex',
+          category: 'characters',
+          svg: 'alex-neutral.svg',
+          png: 'alex-neutral.png',
+          width: 1024,
+          height: 1024,
+          legacy: true,
+          characterId: 'alex',
+          characterName: 'Alex',
+          pose: 'neutral',
+        },
+        {
+          id: 'humaaans-standing-1',
+          name: 'Standing',
+          category: 'characters',
+          svg: 'humaaans/humaaans-standing-1.svg',
+          width: 1024,
+          height: 1024,
+          group: 'humaaans',
+          groupName: 'Humaaans',
+        },
+      ],
+    })
+    assert.ok(manifest)
+    assert.equal(manifest!.items[0]!.legacy, true)
+    assert.equal(manifest!.characters?.length, 1)
+    assert.equal(manifest!.characters![0]!.id, 'humaaans-standing-1')
+  })
+
   it('rejects duplicate character item ids', () => {
     assert.throws(
       () =>
