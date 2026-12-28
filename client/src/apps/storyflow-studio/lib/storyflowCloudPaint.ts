@@ -163,14 +163,19 @@ type ParallaxLayer = {
   countFactor: number
   speedMul: number
   scaleMul: number
-  alphaMul: number
+  alphaMin: number
+  alphaMax: number
 }
 
 const PARALLAX_LAYERS: ParallaxLayer[] = [
-  { depth: 0.35, countFactor: 0.34, speedMul: 0.38, scaleMul: 0.58, alphaMul: 0.42 },
-  { depth: 0.65, countFactor: 0.36, speedMul: 0.72, scaleMul: 0.88, alphaMul: 0.72 },
-  { depth: 1, countFactor: 0.3, speedMul: 1.05, scaleMul: 1.18, alphaMul: 1 },
+  { depth: 0.35, countFactor: 0.34, speedMul: 0.38, scaleMul: 0.58, alphaMin: 0.45, alphaMax: 0.65 },
+  { depth: 0.65, countFactor: 0.36, speedMul: 0.72, scaleMul: 0.88, alphaMin: 0.7, alphaMax: 0.85 },
+  { depth: 1, countFactor: 0.3, speedMul: 1.05, scaleMul: 1.18, alphaMin: 0.85, alphaMax: 0.98 },
 ]
+
+function parallaxCloudAlpha(layer: ParallaxLayer, jitter01: number): number {
+  return layer.alphaMin + jitter01 * (layer.alphaMax - layer.alphaMin)
+}
 
 export function paintStoryflowCloudEffect(
   ctx: CanvasRenderingContext2D,
@@ -207,7 +212,7 @@ export function paintStoryflowCloudEffect(
       let sprite = getStoryflowCloudSprite(spec)
       if (!sprite) void ensureStoryflowCloudSprite(spec)
       const hx = hash01(seed, placement + 12)
-      const driftRate = boxW * 0.025 * layer.speedMul * speed * (0.55 + hx * 0.45)
+      const driftRate = boxW * 0.035 * layer.speedMul * speed * (0.55 + hx * 0.45)
       const initialOffset = hx * wrapSpan * 0.25 + placement * 37
       const driftX = initialOffset + timeSec * driftRate
       const x =
@@ -216,12 +221,12 @@ export function paintStoryflowCloudEffect(
         wind.x * cell.y * 0.15
       const y = cell.y * (0.55 + layer.depth * 0.12) + wind.y * cell.y * 0.08
       const drawScale = el.scale * layer.scaleMul * (0.82 + hash01(seed, placement + 22) * 0.38)
-      const alpha = density * layer.alphaMul * (0.55 + hash01(seed, placement + 33) * 0.45)
+      const alpha = parallaxCloudAlpha(layer, hash01(seed, placement + 33))
 
       sprite = getStoryflowCloudSprite(spec)
       if (sprite) {
         const aspect = sprite.naturalWidth / Math.max(1, sprite.naturalHeight)
-        const drawH = boxH * 0.3 * drawScale
+        const drawH = boxH * 0.34 * drawScale
         const drawW = drawH * aspect
         ctx.globalAlpha = el.opacity * alpha
         ctx.drawImage(sprite, x - drawW / 2, y - drawH / 2, drawW, drawH)
