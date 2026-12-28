@@ -635,7 +635,7 @@ onBeforeUnmount(() => {
     </template>
     <template v-else-if="mode === 'effects'">
       <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.effects.pickHint') }}</p>
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto overflow-x-hidden">
         <Button
           v-for="kind in STORYFLOW_EFFECT_ADD_KINDS"
           :key="kind"
@@ -651,7 +651,7 @@ onBeforeUnmount(() => {
           />
           <span>
             <span class="block text-sm font-semibold">{{ t(`storyflow.effects.kind.${kind}`) }}</span>
-            <span class="mt-0.5 block text-xs text-zinc-400">{{ t(`storyflow.effects.kindDesc.${kind}`) }}</span>
+            <span class="mt-0.5 block text-xs text-zinc-400 whitespace-normal">{{ t(`storyflow.effects.kindDesc.${kind}`) }}</span>
           </span>
         </Button>
       </div>
