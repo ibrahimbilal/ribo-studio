@@ -23,7 +23,7 @@ describe('storyflow atmospheric effects schema', () => {
 
   it('provides per-kind atmospheric defaults', () => {
     const rain = atmosphericEffectPreset('rain')
-    assert.equal(rain.color, '#94a3b8')
+    assert.equal(rain.color, '#b8c9e8')
     assert.ok((rain.windAngleDeg ?? 0) > 0)
     const thunder = atmosphericEffectPreset('thunder')
     assert.ok((thunder.flashIntensity ?? 0) > 0.5)

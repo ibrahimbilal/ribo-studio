@@ -605,15 +605,6 @@ function switchObjectCatalog(catalogId: string): void {
           :step="0.1"
           @update:model-value="store.patchEffectSelected({ speed: $event })"
         />
-        <SliderField
-          :model-value="Math.round(el.opacity * 100)"
-          :label="t('storyflow.effects.opacity')"
-          :min="0"
-          :max="100"
-          :step="1"
-          suffix="%"
-          @update:model-value="store.patchSelectedElement({ opacity: $event / 100 })"
-        />
         <ColorField v-model="effectColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
         <div v-if="effectAtmospheric" class="mb-2 flex flex-wrap gap-2">
           <button

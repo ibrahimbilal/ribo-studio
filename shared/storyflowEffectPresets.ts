@@ -1,5 +1,10 @@
+import { defaultElementAnimation } from './storyflowAnimation'
 import type { StoryflowEffectElement, StoryflowEffectKind, StoryflowAtmosphericEffectKind } from './storyflowElements'
-import { STORYFLOW_ATMOSPHERIC_EFFECT_KINDS, STORYFLOW_LEGACY_EFFECT_KINDS } from './storyflowElements'
+import {
+  defaultEffectElementSettings,
+  STORYFLOW_ATMOSPHERIC_EFFECT_KINDS,
+  STORYFLOW_LEGACY_EFFECT_KINDS,
+} from './storyflowElements'
 
 export { STORYFLOW_LEGACY_EFFECT_KINDS }
 export type StoryflowLegacyEffectKind = (typeof STORYFLOW_LEGACY_EFFECT_KINDS)[number]
@@ -28,7 +33,7 @@ export function atmosphericEffectPreset(kind: StoryflowAtmosphericEffectKind): P
   }
   switch (kind) {
     case 'rain':
-      return { ...base, color: '#94a3b8', intensity: 0.65, speed: 1.4, windAngleDeg: 12, blendMode: 'screen', softness: 0.35, scale: 1 }
+      return { ...base, color: '#b8c9e8', intensity: 0.65, speed: 1.4, windAngleDeg: 12, blendMode: 'screen', softness: 0.35, scale: 1 }
     case 'snow':
       return { ...base, color: '#f8fafc', intensity: 0.75, speed: 0.65, windAngleDeg: -8, blendMode: 'screen', softness: 0.75, scale: 1.1 }
     case 'clouds':
@@ -38,7 +43,7 @@ export function atmosphericEffectPreset(kind: StoryflowAtmosphericEffectKind): P
     case 'thunder':
       return {
         ...base,
-        color: '#e2e8f0',
+        color: '#dbeafe',
         intensity: 0.85,
         speed: 1,
         windAngleDeg: 0,
@@ -61,6 +66,33 @@ export function atmosphericEffectPreset(kind: StoryflowAtmosphericEffectKind): P
       return { ...base, color: '#f472b6', intensity: 0.85, speed: 1.1, windAngleDeg: 22, blendMode: 'normal', softness: 0.2, scale: 1, variation: 0.6 }
     default:
       return base
+  }
+}
+
+/** Picker thumbnail + preview element built from atmospheric presets. */
+export function buildPreviewEffectElement(
+  kind: StoryflowAtmosphericEffectKind,
+  width: number,
+  height: number,
+): StoryflowEffectElement {
+  const preset = atmosphericEffectPreset(kind)
+  const base = defaultEffectElementSettings()
+  return {
+    kind: 'effect',
+    id: `preview-${kind}`,
+    x: 0,
+    y: 0,
+    width,
+    height,
+    rotation: 0,
+    opacity: 1,
+    zIndex: 0,
+    startTime: 0,
+    endTime: 10,
+    animation: defaultElementAnimation(),
+    ...base,
+    ...preset,
+    effectKind: kind,
   }
 }
 

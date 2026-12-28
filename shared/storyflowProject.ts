@@ -71,6 +71,7 @@ export {
   isStoryflowAtmosphericEffectKind,
   isStoryflowLegacyEffectKind,
   STORYFLOW_EFFECT_COLOR_SWATCHES,
+  buildPreviewEffectElement,
 } from './storyflowEffectPresets'
 export type { StoryflowSoundFxClip, StoryflowSoundFxLinkedTrigger, StoryflowSoundFxSource } from './storyflowSoundFx'
 export {

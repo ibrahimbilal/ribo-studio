@@ -9,6 +9,7 @@ import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
+import { storyflowEffectCssBlendMode } from '../lib/storyflowEffectKinds'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
@@ -214,6 +215,13 @@ function resize(): void {
     height: Math.max(1, Math.round(frameH)),
   }
   scale.value = frameW / exportW.value
+}
+
+function isFullScreenEffect(el: StoryflowElement): boolean {
+  if (el.kind !== 'effect') return false
+  const w = exportW.value
+  const h = exportH.value
+  return el.x <= 1 && el.y <= 1 && el.width >= w - 2 && el.height >= h - 2
 }
 
 function elementStyle(el: StoryflowElement): Record<string, string> {
@@ -476,6 +484,7 @@ watch([exportW, exportH], () => {
         ]"
         :style="{
           ...elementStyle(el),
+          ...(el.kind === 'effect' ? { mixBlendMode: storyflowEffectCssBlendMode(el.blendMode) } : {}),
           cursor:
             el.kind === 'effect'
               ? 'default'
@@ -579,7 +588,9 @@ watch([exportW, exportH], () => {
             :hover-state="previewActive ? null : hoverVisualState(el)"
           />
         </div>
-        <template v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id">
+        <template
+          v-if="el.id === store.selectedElementId && canEditCanvas() && editingTextId !== el.id && !isFullScreenEffect(el)"
+        >
           <span
             v-for="handle in ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']"
             :key="handle"

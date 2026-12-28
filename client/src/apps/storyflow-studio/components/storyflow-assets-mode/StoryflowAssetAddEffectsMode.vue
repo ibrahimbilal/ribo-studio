@@ -20,37 +20,34 @@ function effectPreviewCanvas(el: HTMLCanvasElement, kind: StoryflowEffectAddKind
   const h = el.height
   const ctx = el.getContext('2d')
   if (!ctx) return
-  paintStoryflowEffectPreview(ctx, kind, w, h, '#fbbf24', 0.75, 0.6)
+  paintStoryflowEffectPreview(ctx, kind, w, h, 0.85)
 }
 
 function mountEffectPreview(canvas: HTMLCanvasElement | null, kind: StoryflowEffectAddKind): void {
   if (!canvas) return
-  canvas.width = 96
-  canvas.height = 64
+  canvas.width = 140
+  canvas.height = 88
   effectPreviewCanvas(canvas, kind)
 }
 </script>
 
 <template>
   <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.effects.pickHint') }}</p>
-  <div class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto overflow-x-hidden">
+  <div class="max-h-72 grid grid-cols-2 gap-2 overflow-y-auto overflow-x-hidden">
     <Button
       v-for="kind in STORYFLOW_EFFECT_ADD_KINDS"
       :key="kind"
       type="button"
       variant="ghost"
-      class="h-auto min-h-0 items-start justify-start gap-3 py-3 text-left"
+      class="h-auto min-h-0 flex flex-col gap-1 py-2 text-xs"
       @click="onPickEffect(kind)"
     >
       <canvas
         :ref="(node) => mountEffectPreview(node as HTMLCanvasElement | null, kind)"
-        class="size-24 shrink-0 rounded border border-line bg-zinc-900"
+        class="aspect-[5/3] w-full rounded border border-line bg-zinc-900"
         aria-hidden="true"
       />
-      <span>
-        <span class="block text-sm font-semibold">{{ t(`storyflow.effects.kind.${kind}`) }}</span>
-        <span class="mt-0.5 block text-xs text-zinc-400 whitespace-normal">{{ t(`storyflow.effects.kindDesc.${kind}`) }}</span>
-      </span>
+      <span class="truncate text-left text-sm font-semibold">{{ t(`storyflow.effects.kind.${kind}`) }}</span>
     </Button>
   </div>
 </template>

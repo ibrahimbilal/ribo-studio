@@ -101,7 +101,7 @@ async function paint(): Promise<void> {
   ctx.clearRect(0, 0, cssW, cssH)
 
   if (props.kind === 'effect' && props.effect) {
-    paintStoryflowEffect(ctx, props.effect, cssW, cssH, props.sceneLocalTimeSec)
+    paintStoryflowEffect(ctx, props.effect, cssW, cssH, props.sceneLocalTimeSec, { canvasBlend: false })
     return
   }
 

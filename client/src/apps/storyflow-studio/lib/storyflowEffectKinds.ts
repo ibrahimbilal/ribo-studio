@@ -1,4 +1,4 @@
-import type { StoryflowEffectKind } from '@shared/storyflowElements'
+import type { StoryflowEffectBlendMode, StoryflowEffectKind } from '@shared/storyflowElements'
 import { isStoryflowAtmosphericEffectKind, isStoryflowLegacyEffectKind } from '@shared/storyflowEffectPresets'
 import { STORYFLOW_ATMOSPHERIC_EFFECT_KINDS } from '@shared/storyflowElements'
 
@@ -18,4 +18,20 @@ export function storyflowEffectLabelKind(kind: StoryflowEffectKind): StoryflowEf
 /** @deprecated Use storyflowEffectLabelKind; kept for imports during migration. */
 export function storyflowEffectPaintKind(kind: StoryflowEffectKind): StoryflowEffectKind {
   return storyflowEffectLabelKind(kind)
+}
+
+/** CSS `mix-blend-mode` for live canvas preview (export uses Canvas2D composite on the shared frame). */
+export function storyflowEffectCssBlendMode(mode: StoryflowEffectBlendMode): string {
+  switch (mode) {
+    case 'screen':
+      return 'screen'
+    case 'lighter':
+      return 'plus-lighter'
+    case 'multiply':
+      return 'multiply'
+    case 'overlay':
+      return 'overlay'
+    default:
+      return 'normal'
+  }
 }

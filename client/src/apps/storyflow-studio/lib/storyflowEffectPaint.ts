@@ -5,8 +5,13 @@ import {
   effectSeedFromElement,
   storyflowEffectHash01,
 } from '@shared/storyflowEffectMath'
-import { isStoryflowLegacyEffectKind } from '@shared/storyflowEffectPresets'
+import { buildPreviewEffectElement, isStoryflowLegacyEffectKind } from '@shared/storyflowEffectPresets'
 import type { StoryflowEffectAddKind } from './storyflowEffectKinds'
+
+export type PaintStoryflowEffectOptions = {
+  /** When false, pixels use `source-over` so CSS `mix-blend-mode` can match export on the live canvas. */
+  canvasBlend?: boolean
+}
 
 function clamp01(value: number): number {
   return clampEffectUnit(value)
@@ -46,6 +51,42 @@ function windDrift(windAngleDeg: number, y: number, h: number): number {
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const n = Number.parseInt(hex.slice(1), 16)
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }
+}
+
+function stratifiedPosition(seed: string, index: number, total: number, w: number, h: number): { x: number; y: number } {
+  const cols = Math.max(1, Math.ceil(Math.sqrt(total)))
+  const rows = Math.max(1, Math.ceil(total / cols))
+  const col = index % cols
+  const row = Math.floor(index / cols)
+  const jx = hash01(seed, index * 5)
+  const jy = hash01(seed, index * 5 + 1)
+  return {
+    x: ((col + jx) / cols) * w,
+    y: ((row + jy) / rows) * h,
+  }
+}
+
+function paintRainStreak(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  width: number,
+  color: string,
+  alpha: number,
+): void {
+  const grad = ctx.createLinearGradient(x1, y1, x2, y2)
+  grad.addColorStop(0, withAlpha(color, 0))
+  grad.addColorStop(0.55, withAlpha(color, alpha * 0.25))
+  grad.addColorStop(1, withAlpha(color, alpha))
+  ctx.strokeStyle = grad
+  ctx.lineWidth = width
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(x1, y1)
+  ctx.lineTo(x2, y2)
+  ctx.stroke()
 }
 
 // —— Legacy small-box overlays (older saved projects) ——
@@ -182,37 +223,37 @@ function paintRain(
   t: number,
   seed: string,
 ): void {
+  const density = clamp01(el.intensity)
   const layers = [
-    { count: 90, depth: 0.35, speedMul: 1.85 },
-    { count: 140, depth: 0.65, speedMul: 1.35 },
-    { count: 200, depth: 1, speedMul: 1 },
+    { count: Math.round(60 * density), depth: 0.35, speedMul: 1.85, lenMul: 0.42, alphaMul: 0.4, widthMul: 0.55 },
+    { count: Math.round(120 * density), depth: 0.68, speedMul: 1.35, lenMul: 0.7, alphaMul: 0.72, widthMul: 0.85 },
+    { count: Math.round(220 * density), depth: 1, speedMul: 1, lenMul: 1, alphaMul: 1, widthMul: 1.15 },
   ]
   const slant = (el.windAngleDeg * Math.PI) / 180
-  const lenBase = h * 0.045 * el.scale
+  const lenBase = h * (0.028 + 0.034 * el.scale)
   ctx.save()
-  ctx.strokeLinecap = 'round'
+  let streakIndex = 0
   for (const layer of layers) {
     for (let i = 0; i < layer.count; i += 1) {
-      const hx = hash01(seed, i + layer.depth * 1000)
-      const phase = (t * layer.speedMul * (0.8 + layer.depth) + hx * 12) % 1
-      const x0 = hx * w * 1.08 - w * 0.04 + windDrift(el.windAngleDeg, phase * h, h)
-      const y0 = phase * h * 1.15 - h * 0.08
-      const len = lenBase * (0.5 + layer.depth * 0.9)
-      const dx = Math.sin(slant) * len
-      const dy = Math.cos(slant) * len * (0.25 + layer.depth * 0.85)
-      const alpha = el.intensity * (0.08 + layer.depth * 0.22) * (0.7 + 0.3 * hash01(seed, i + 17))
-      ctx.strokeStyle = withAlpha(el.color, alpha)
-      ctx.lineWidth = Math.max(0.5, (0.6 + layer.depth) * el.scale * (w / 900))
-      ctx.beginPath()
-      ctx.moveTo(x0, y0)
-      ctx.lineTo(x0 + dx, y0 + dy)
-      ctx.stroke()
+      const hx = hash01(seed, streakIndex + layer.depth * 1000)
+      const phase = (t * layer.speedMul * (0.85 + layer.depth * 0.35) + hx * 9 + i * 0.002) % 1
+      const col = stratifiedPosition(`${seed}:rain`, streakIndex, layer.count, w, h)
+      const x0 = col.x + windDrift(el.windAngleDeg, phase * h, h) * 0.35
+      const y0 = phase * h * 1.18 - h * 0.12
+      const len = lenBase * layer.lenMul * (0.75 + hash01(seed, streakIndex + 11) * 0.45)
+      const dx = Math.sin(slant) * len * 0.35
+      const dy = Math.cos(slant) * len * (0.55 + layer.depth * 0.45)
+      const alpha =
+        density * (0.1 + layer.depth * 0.28) * layer.alphaMul * (0.65 + 0.35 * hash01(seed, streakIndex + 17))
+      const width = Math.max(0.45, layer.widthMul * el.scale * (w / 960))
+      paintRainStreak(ctx, x0, y0, x0 + dx, y0 + dy, width, el.color, alpha)
+      streakIndex += 1
     }
   }
-  const mist = ctx.createLinearGradient(0, h * 0.55, 0, h)
+  const mist = ctx.createLinearGradient(0, h * 0.5, 0, h)
   const { r, g, b } = hexToRgb(el.color)
   mist.addColorStop(0, `rgba(${r},${g},${b},0)`)
-  mist.addColorStop(1, `rgba(${r},${g},${b},${el.intensity * 0.12 * el.softness})`)
+  mist.addColorStop(1, `rgba(${r},${g},${b},${density * 0.1 * el.softness})`)
   ctx.fillStyle = mist
   ctx.fillRect(0, 0, w, h)
   ctx.restore()
@@ -226,27 +267,38 @@ function paintSnow(
   t: number,
   seed: string,
 ): void {
-  const flakes = Math.round(120 * el.intensity * el.scale)
+  const density = clamp01(el.intensity)
+  const layerDefs = [
+    { count: Math.round(50 * density), depth: 0.35, speed: 0.11, sizeMul: 0.55, alphaMul: 0.45 },
+    { count: Math.round(95 * density), depth: 0.65, speed: 0.17, sizeMul: 0.85, alphaMul: 0.75 },
+    { count: Math.round(180 * density), depth: 1, speed: 0.24, sizeMul: 1.15, alphaMul: 1 },
+  ]
   ctx.save()
-  for (let i = 0; i < flakes; i += 1) {
-    const hx = hash01(seed, i)
-    const hy = hash01(seed, i + 51)
-    const depth = 0.35 + hash01(seed, i + 99) * 0.65
-    const speed = (0.12 + depth * 0.28) * (1 + el.variation * 0.35)
-    const swayAmp = w * 0.03 * (0.4 + el.variation)
-    const y = ((t * speed * h * 0.35 + hy * h) % (h * 1.12)) - h * 0.06
-    const sway = Math.sin(t * 1.3 + hx * 12) * swayAmp
-    const x = hx * w + sway + windDrift(el.windAngleDeg, y, h)
-    const size = (2 + depth * 6) * el.scale * (Math.min(w, h) / 720)
-    const alpha = el.intensity * (0.15 + depth * 0.45)
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, size * (2 + el.softness * 2))
-    glow.addColorStop(0, withAlpha(el.color, alpha))
-    glow.addColorStop(0.45, withAlpha(el.color, alpha * 0.45))
-    glow.addColorStop(1, withAlpha(el.color, 0))
-    ctx.fillStyle = glow
-    ctx.beginPath()
-    ctx.arc(x, y, size * (1.5 + el.softness), 0, Math.PI * 2)
-    ctx.fill()
+  let flakeIndex = 0
+  for (const layer of layerDefs) {
+    for (let i = 0; i < layer.count; i += 1) {
+      const base = stratifiedPosition(`${seed}:snow-${layer.depth}`, i, layer.count, w, h)
+      const phase = hash01(seed, flakeIndex + 51)
+      const speed = layer.speed * (1 + el.variation * 0.25)
+      const swayAmp = w * 0.022 * (0.5 + el.variation) * (0.5 + layer.depth)
+      const swayFreq = 1.1 + hash01(seed, flakeIndex + 60) * 1.8
+      const y = ((t * speed * h * 0.38 + phase * h + base.y * 0.15) % (h * 1.14)) - h * 0.07
+      const sway = Math.sin(t * swayFreq + phase * 14) * swayAmp
+      const x = base.x + sway + windDrift(el.windAngleDeg, y, h) * 0.4
+      const core = (1.2 + layer.depth * 2.2) * layer.sizeMul * el.scale * (Math.min(w, h) / 780)
+      const alpha = density * (0.18 + layer.depth * 0.42) * layer.alphaMul
+      const halo = core * (1.8 + el.softness * 2.2)
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, halo)
+      glow.addColorStop(0, withAlpha('#ffffff', alpha * 0.95))
+      glow.addColorStop(0.18, withAlpha(el.color, alpha * 0.85))
+      glow.addColorStop(0.5, withAlpha(el.color, alpha * 0.22))
+      glow.addColorStop(1, withAlpha(el.color, 0))
+      ctx.fillStyle = glow
+      ctx.beginPath()
+      ctx.arc(x, y, halo, 0, Math.PI * 2)
+      ctx.fill()
+      flakeIndex += 1
+    }
   }
   ctx.restore()
 }
@@ -259,25 +311,25 @@ function paintClouds(
   t: number,
   seed: string,
 ): void {
-  const blobs = Math.round(10 + 8 * el.scale)
+  const lobes = Math.round(22 * clamp01(el.intensity) * el.scale)
   const { r, g, b } = hexToRgb(el.color)
   ctx.save()
-  for (let i = 0; i < blobs; i += 1) {
-    const hx = hash01(seed, i)
-    const hy = hash01(seed, i + 77)
-    const drift = (t * 0.04 * (0.6 + hx) + hx) % 1.35
-    const cx = (drift - 0.2) * w * 1.25 + windDrift(el.windAngleDeg, hy * h, h)
-    const cy = h * (0.08 + hy * 0.55)
-    const rx = w * (0.18 + hx * 0.22) * el.scale
-    const ry = h * (0.06 + hy * 0.1) * el.scale * (0.8 + el.softness)
-    const alpha = el.intensity * (0.08 + hy * 0.18)
-    const grad = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.2, cx, cy, Math.max(rx, ry))
+  for (let i = 0; i < lobes; i += 1) {
+    const cell = stratifiedPosition(`${seed}:cloud`, i, lobes, w, h)
+    const hx = hash01(seed, i + 77)
+    const drift = (t * 0.035 * (0.5 + hx) + hx) % 1.25
+    const cx = cell.x * 0.92 + (drift - 0.5) * w * 0.28 + windDrift(el.windAngleDeg, cell.y, h) * 0.25
+    const cy = cell.y * 0.75 + h * 0.06
+    const rx = w * (0.11 + hx * 0.14) * el.scale
+    const ry = h * (0.045 + hx * 0.07) * el.scale * (0.75 + el.softness * 0.35)
+    const alpha = el.intensity * (0.06 + hx * 0.14)
+    const grad = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.15, cx, cy, Math.max(rx, ry))
     grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
     grad.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.55})`)
     grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
     ctx.fillStyle = grad
     ctx.beginPath()
-    ctx.ellipse(cx, cy, rx, ry, hash01(seed, i + 3) * 0.4 - 0.2, 0, Math.PI * 2)
+    ctx.ellipse(cx, cy, rx, ry, hash01(seed, i + 3) * 0.5 - 0.25, 0, Math.PI * 2)
     ctx.fill()
   }
   ctx.restore()
@@ -291,61 +343,118 @@ function paintSmoke(
   t: number,
   seed: string,
 ): void {
-  const plumes = Math.round(14 + 10 * el.scale)
+  const cols = 10
+  const rows = 8
+  const puffsPerCell = 4
   const { r, g, b } = hexToRgb(el.color)
   ctx.save()
-  for (let i = 0; i < plumes; i += 1) {
-    const hx = hash01(seed, i)
-    const life = (t * 0.08 * (0.5 + hx) + hx * 2 + el.variation) % 1
-    const cx = w * (0.1 + hx * 0.8) + windDrift(el.windAngleDeg, life * h, h) + Math.sin(t * 0.5 + i) * w * 0.02 * el.variation
-    const cy = h * (0.92 - life * 1.05)
-    const rad = Math.min(w, h) * (0.12 + hx * 0.18) * el.scale * (0.7 + el.softness * 0.6)
-    const alpha = el.intensity * (0.06 + (1 - life) * 0.22)
-    const grad = ctx.createRadialGradient(cx, cy, rad * 0.1, cx, cy, rad)
-    grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
-    grad.addColorStop(0.5, `rgba(${r},${g},${b},${alpha * 0.4})`)
-    grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
-    ctx.fillStyle = grad
-    ctx.beginPath()
-    ctx.arc(cx, cy, rad, 0, Math.PI * 2)
-    ctx.fill()
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      for (let p = 0; p < puffsPerCell; p += 1) {
+        const i = row * cols * puffsPerCell + col * puffsPerCell + p
+        const hx = hash01(seed, i)
+        const life = (t * 0.06 * (0.45 + hx) + hx * 1.7 + row * 0.05 + el.variation * 0.15) % 1
+        const cellW = w / cols
+        const cellH = h / rows
+        const jx = hash01(seed, i + 13)
+        const jy = hash01(seed, i + 29)
+        const cx =
+          col * cellW +
+          jx * cellW +
+          Math.sin(t * 0.35 + i * 0.4) * cellW * 0.08 * el.variation +
+          windDrift(el.windAngleDeg, life * h, h) * 0.45
+        const cy = h * (0.96 - life * 1.05) + row * (cellH * 0.08) + jy * cellH * 0.25
+        const rx = cellW * (0.35 + hx * 0.55) * el.scale * (0.65 + el.softness * 0.45)
+        const ry = cellH * (0.55 + jy * 0.8) * el.scale * (0.7 + el.softness * 0.55)
+        const alpha = el.intensity * (0.04 + (1 - life) * 0.16) * (0.55 + hash01(seed, i + 41) * 0.45)
+        const grad = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.08, cx, cy, Math.max(rx, ry))
+        grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
+        grad.addColorStop(0.45, `rgba(${r},${g},${b},${alpha * 0.45})`)
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
+        ctx.fillStyle = grad
+        ctx.beginPath()
+        ctx.ellipse(cx, cy, rx, ry * 1.15, hash01(seed, i + 7) * 0.35 - 0.18, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
   }
   ctx.restore()
 }
 
-function drawLightningBranch(
-  ctx: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  depth: number,
+type LightningPoint = { x: number; y: number }
+
+function buildLightningPath(
+  xTop: number,
+  yTop: number,
+  xBot: number,
+  yBot: number,
+  segments: number,
   jitter: number,
   seed: string,
-  branchIndex: number,
-): void {
-  if (depth <= 0) return
-  const segments = 6
-  ctx.beginPath()
-  ctx.moveTo(x1, y1)
-  let px = x1
-  let py = y1
+  pathKey: number,
+): LightningPoint[] {
+  const points: LightningPoint[] = [{ x: xTop, y: yTop }]
   for (let s = 1; s <= segments; s += 1) {
     const frac = s / segments
-    const tx = x1 + (x2 - x1) * frac
-    const ty = y1 + (y2 - y1) * frac
-    const jx = (hash01(seed, branchIndex + s) - 0.5) * jitter * (1 - frac * 0.35)
-    const jy = (hash01(seed, branchIndex + s + 40) - 0.5) * jitter * 0.65
-    px = tx + jx
-    py = ty + jy
-    ctx.lineTo(px, py)
-    if (depth > 1 && s === 3 && hash01(seed, branchIndex + 200) > 0.55) {
-      const bx = px + (hash01(seed, branchIndex + 201) - 0.5) * jitter * 2.5
-      const by = py + jitter * (0.6 + hash01(seed, branchIndex + 202))
-      drawLightningBranch(ctx, px, py, bx, by, depth - 1, jitter * 0.65, seed, branchIndex + 500 + s)
-    }
+    const tx = xTop + (xBot - xTop) * frac
+    const ty = yTop + (yBot - yTop) * frac
+    const jx = (hash01(seed, pathKey + s) - 0.5) * jitter * (1.1 - frac * 0.45)
+    const jy = (hash01(seed, pathKey + s + 90) - 0.5) * jitter * 0.35
+    points.push({ x: tx + jx, y: ty + jy })
   }
+  return points
+}
+
+function strokeLightningPath(ctx: CanvasRenderingContext2D, points: LightningPoint[]): void {
+  if (points.length < 2) return
+  ctx.beginPath()
+  ctx.moveTo(points[0]!.x, points[0]!.y)
+  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i]!.x, points[i]!.y)
   ctx.stroke()
+}
+
+function paintThunderBolt(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  el: StoryflowEffectElement,
+  strikeSeed: string,
+): void {
+  const startX = w * (0.22 + hash01(strikeSeed, 1) * 0.56)
+  const endX = startX + windDrift(el.windAngleDeg, h, h) * 0.22 + (hash01(strikeSeed, 2) - 0.5) * w * 0.14
+  const jitter = w * 0.055 * (0.55 + el.variation * 0.65)
+  const main = buildLightningPath(startX, 0, endX, h * 0.9, 18, jitter, strikeSeed, 10)
+  const branches: LightningPoint[][] = []
+  const branchAnchors = [5, 9, 13, 16]
+  for (let b = 0; b < branchAnchors.length; b += 1) {
+    if (hash01(strikeSeed, 300 + b) < 0.32) continue
+    const anchor = main[branchAnchors[b]!]
+    if (!anchor) continue
+    const dir = hash01(strikeSeed, 320 + b) > 0.5 ? 1 : -1
+    const bx = anchor.x + dir * w * (0.08 + hash01(strikeSeed, 330 + b) * 0.12)
+    const by = anchor.y + h * (0.06 + hash01(strikeSeed, 340 + b) * 0.12)
+    branches.push(buildLightningPath(anchor.x, anchor.y, bx, by, 8, jitter * 0.55, strikeSeed, 400 + b * 20))
+  }
+
+  const glowColor = el.color
+  ctx.save()
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = withAlpha(glowColor, 0.55 * el.intensity)
+  ctx.lineWidth = Math.max(3, w * 0.012 * el.scale)
+  ctx.shadowColor = withAlpha(glowColor, 0.9)
+  ctx.shadowBlur = (14 + 36 * el.softness) * el.scale * (w / 900)
+  strokeLightningPath(ctx, main)
+  for (const branch of branches) strokeLightningPath(ctx, branch)
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+  ctx.lineWidth = Math.max(1, w * 0.0025 * el.scale)
+  strokeLightningPath(ctx, main)
+  for (const branch of branches) {
+    ctx.lineWidth = Math.max(0.75, w * 0.0018 * el.scale)
+    strokeLightningPath(ctx, branch)
+  }
+  ctx.restore()
 }
 
 function paintThunder(
@@ -358,29 +467,23 @@ function paintThunder(
 ): void {
   const interval = 60 / Math.max(0.5, el.strikeFrequency)
   const cycle = t % interval
-  const strike = cycle < interval * 0.22
-  const flashPeak = strike ? Math.exp(-cycle * 18) : 0
-  const flash = el.flashIntensity * flashPeak
+  const strikeActive = cycle < interval * 0.2
+  const flashEnvelope = strikeActive ? Math.pow(1 - cycle / (interval * 0.2), 1.6) : 0
+  const flash = el.flashIntensity * flashEnvelope
 
-  if (flash > 0.01) {
+  if (flash > 0.008) {
     ctx.save()
-    ctx.fillStyle = `rgba(220,230,255,${flash * 0.55 * el.intensity})`
+    const sky = hexToRgb(el.color)
+    ctx.fillStyle = `rgba(${sky.r},${sky.g},${sky.b},${flash * 0.48 * el.intensity})`
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = `rgba(245,248,255,${flash * 0.22 * el.intensity})`
     ctx.fillRect(0, 0, w, h)
     ctx.restore()
   }
 
-  if (!strike || cycle > interval * 0.15) return
-
+  if (!strikeActive || cycle > interval * 0.16) return
   const strikeSeed = `${seed}:${Math.floor(t / interval)}`
-  const startX = w * (0.25 + hash01(strikeSeed, 1) * 0.5)
-  ctx.save()
-  ctx.strokeStyle = withAlpha('#f8fafc', 0.85 * el.intensity)
-  ctx.lineWidth = Math.max(1.5, w * 0.003 * el.scale)
-  ctx.shadowColor = '#e0f2fe'
-  ctx.shadowBlur = (8 + 28 * el.softness) * el.scale
-  drawLightningBranch(ctx, startX, 0, startX + windDrift(el.windAngleDeg, h, h) * 0.15, h * 0.88, 3, w * 0.04 * (0.6 + el.variation), strikeSeed, 0)
-  ctx.shadowBlur = 0
-  ctx.restore()
+  paintThunderBolt(ctx, w, h, el, strikeSeed)
 }
 
 function paintFog(
@@ -391,23 +494,24 @@ function paintFog(
   t: number,
   seed: string,
 ): void {
-  const bands = 5
+  const bands = Math.round(14 * clamp01(el.intensity))
   const { r, g, b } = hexToRgb(el.color)
   ctx.save()
   for (let b = 0; b < bands; b += 1) {
+    const cell = stratifiedPosition(`${seed}:fog`, b, bands, w, h)
     const hy = hash01(seed, b + 30)
-    const drift = (t * 0.05 * (0.4 + hy) + b * 0.17) % 1.2
-    const bandH = h * (0.18 + hy * 0.12) * el.scale
-    const y = h * (0.25 + hy * 0.45) + Math.sin(t * 0.3 + b) * h * 0.02
-    const x = (drift - 0.15) * w + windDrift(el.windAngleDeg, y, h)
-    const grad = ctx.createLinearGradient(x, y - bandH, x + w, y + bandH)
-    const alpha = el.intensity * (0.05 + hy * 0.14) * (0.7 + el.softness * 0.5)
+    const drift = (t * 0.045 * (0.35 + hy) + hy * 0.2) % 1.2
+    const bandH = h * (0.12 + hy * 0.1) * el.scale
+    const y = cell.y * 0.85 + Math.sin(t * 0.28 + b) * h * 0.018
+    const x = cell.x * 0.85 + (drift - 0.5) * w * 0.35 + windDrift(el.windAngleDeg, y, h) * 0.35
+    const grad = ctx.createLinearGradient(x, y - bandH, x + w * 0.6, y + bandH)
+    const alpha = el.intensity * (0.04 + hy * 0.11) * (0.65 + el.softness * 0.5)
     grad.addColorStop(0, `rgba(${r},${g},${b},0)`)
     grad.addColorStop(0.35, `rgba(${r},${g},${b},${alpha})`)
     grad.addColorStop(0.65, `rgba(${r},${g},${b},${alpha * 0.85})`)
     grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
     ctx.fillStyle = grad
-    ctx.fillRect(x - w * 0.1, y - bandH, w * 1.25, bandH * 2)
+    ctx.fillRect(x - w * 0.15, y - bandH, w * 0.9, bandH * 2)
   }
   ctx.restore()
 }
@@ -420,13 +524,14 @@ function paintEmbers(
   t: number,
   seed: string,
 ): void {
-  const count = Math.round(90 * el.intensity * el.scale)
+  const count = Math.round(110 * el.intensity * el.scale)
   ctx.save()
   for (let i = 0; i < count; i += 1) {
     const hx = hash01(seed, i)
+    const cell = stratifiedPosition(`${seed}:ember`, i, count, w, h)
     const life = (t * (0.35 + hx * 0.45) + hx * 3) % 2.4
     const rise = life / 2.4
-    const x = w * hx + windDrift(el.windAngleDeg, rise * h, h) + Math.sin(t * 2 + i) * w * 0.015 * el.variation
+    const x = cell.x + windDrift(el.windAngleDeg, rise * h, h) + Math.sin(t * 2 + i) * w * 0.015 * el.variation
     const y = h * (0.98 - rise * 1.05)
     const flicker = 0.55 + 0.45 * Math.sin(t * 9 + hx * 20)
     const alpha = el.intensity * (1 - rise) * flicker * 0.85
@@ -451,15 +556,15 @@ function paintDust(
   t: number,
   seed: string,
 ): void {
-  const motes = Math.round(70 * el.intensity * el.scale)
+  const motes = Math.round(95 * el.intensity * el.scale)
   ctx.save()
   for (let i = 0; i < motes; i += 1) {
     const hx = hash01(seed, i)
-    const hy = hash01(seed, i + 13)
+    const cell = stratifiedPosition(`${seed}:dust`, i, motes, w, h)
     const depth = 0.3 + hash01(seed, i + 29) * 0.7
     const driftT = t * (0.08 + depth * 0.12) + hx * 4
-    const x = (hx * w + Math.sin(driftT) * w * 0.04 * el.variation + windDrift(el.windAngleDeg, hy * h, h)) % w
-    const y = (hy * h + Math.cos(driftT * 0.7) * h * 0.03) % h
+    const x = (cell.x + Math.sin(driftT) * w * 0.04 * el.variation + windDrift(el.windAngleDeg, cell.y, h)) % w
+    const y = (cell.y + Math.cos(driftT * 0.7) * h * 0.03) % h
     const size = (3 + depth * 12 * el.scale) * (Math.min(w, h) / 900)
     const alpha = el.intensity * (0.06 + depth * 0.2) * (0.6 + el.softness * 0.5)
     const grad = ctx.createRadialGradient(x, y, 0, x, y, size)
@@ -483,15 +588,16 @@ function paintSunbeams(
   seed: string,
 ): void {
   const rad = (el.windAngleDeg * Math.PI) / 180
-  const beams = 6
+  const beams = 9
   const { r, g, b } = hexToRgb(el.color)
   const pulse = 0.75 + 0.25 * Math.sin(t * 0.9)
   ctx.save()
   ctx.translate(w * 0.5, h * 0.05)
   ctx.rotate(rad)
   for (let i = 0; i < beams; i += 1) {
-    const spread = w * (0.35 + hash01(seed, i) * 0.4) * el.scale
-    const offset = (hash01(seed, i + 50) - 0.5) * w * 0.9 + Math.sin(t * 0.25 + i) * w * 0.04
+    const spread = w * (0.22 + hash01(seed, i) * 0.28) * el.scale
+    const slot = stratifiedPosition(`${seed}:beam`, i, beams, w, h)
+    const offset = (slot.x - w * 0.5) + Math.sin(t * 0.25 + i) * w * 0.035
     const alpha = el.intensity * pulse * (0.06 + hash01(seed, i + 90) * 0.14) * (0.5 + el.softness * 0.5)
     const grad = ctx.createLinearGradient(offset - spread, 0, offset + spread, h * 1.2)
     grad.addColorStop(0, `rgba(${r},${g},${b},${alpha * 0.9})`)
@@ -517,16 +623,17 @@ function paintConfetti(
   t: number,
   seed: string,
 ): void {
-  const pieces = Math.round(110 * el.intensity * el.scale)
+  const pieces = Math.round(130 * el.intensity * el.scale)
   const palette = [el.color, '#38bdf8', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa']
   ctx.save()
   for (let i = 0; i < pieces; i += 1) {
     const hx = hash01(seed, i)
     const hy = hash01(seed, i + 44)
+    const cell = stratifiedPosition(`${seed}:confetti`, i, pieces, w, h)
     const life = (t * (0.45 + hx * 0.55) + hy * 2) % 2.8
     const fall = life / 2.8
     const spin = t * (2 + hx * 6) + hx * 10
-    const x = hx * w + windDrift(el.windAngleDeg, fall * h, h) + Math.sin(t + i) * w * 0.02 * el.variation
+    const x = cell.x + windDrift(el.windAngleDeg, fall * h, h) + Math.sin(t + i) * w * 0.02 * el.variation
     const y = -h * 0.08 + fall * h * 1.15
     const pw = (6 + hx * 10) * el.scale * (Math.min(w, h) / 720)
     const ph = (4 + hy * 8) * el.scale * (Math.min(w, h) / 720)
@@ -642,36 +749,9 @@ export function paintStoryflowEffectPreview(
   kind: StoryflowEffectAddKind,
   w: number,
   h: number,
-  color: string,
-  intensity: number,
   previewT: number,
 ): void {
-  const previewEl: StoryflowEffectElement = {
-    kind: 'effect',
-    id: `preview-${kind}`,
-    effectKind: kind,
-    x: 0,
-    y: 0,
-    width: w,
-    height: h,
-    rotation: 0,
-    opacity: 1,
-    zIndex: 0,
-    startTime: 0,
-    endTime: 10,
-    animation: { entrance: { enabled: false }, exit: { enabled: false } },
-    color,
-    intensity,
-    speed: 1,
-    windAngleDeg: kind === 'rain' ? 12 : kind === 'sunbeams' ? -28 : 0,
-    scale: 1,
-    softness: 0.55,
-    blendMode: kind === 'clouds' || kind === 'fog' || kind === 'confetti' ? 'normal' : 'screen',
-    patternSeed: 1,
-    variation: 0.35,
-    flashIntensity: 0.85,
-    strikeFrequency: 8,
-  }
+  const previewEl = buildPreviewEffectElement(kind, w, h)
   ctx.clearRect(0, 0, w, h)
   ctx.fillStyle = '#0f172a'
   ctx.fillRect(0, 0, w, h)
@@ -688,14 +768,16 @@ export function paintStoryflowEffect(
   boxW: number,
   boxH: number,
   sceneLocalTimeSec: number,
+  options?: PaintStoryflowEffectOptions,
 ): void {
   const t = effectLocalTimeSec(sceneLocalTimeSec, element.startTime, element.speed)
   const seed = effectSeedFromElement(element.id, element.patternSeed)
+  const useCanvasBlend = options?.canvasBlend !== false
   ctx.save()
   ctx.beginPath()
   ctx.rect(0, 0, boxW, boxH)
   ctx.clip()
-  ctx.globalCompositeOperation = canvasBlendMode(element.blendMode)
+  ctx.globalCompositeOperation = useCanvasBlend ? canvasBlendMode(element.blendMode) : 'source-over'
   paintEffectKind(ctx, element.effectKind, element, boxW, boxH, t, seed)
   ctx.restore()
 }
