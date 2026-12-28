@@ -470,13 +470,21 @@ watch([exportW, exportH], () => {
         v-for="el in elements"
         :key="el.id"
         class="absolute touch-none select-none"
-        :class="el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : ''"
+        :class="[
+          el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : '',
+          el.kind === 'effect' ? 'pointer-events-none' : '',
+        ]"
         :style="{
           ...elementStyle(el),
-          cursor: canEditCanvas() && editingTextId !== el.id ? 'move' : 'default',
+          cursor:
+            el.kind === 'effect'
+              ? 'default'
+              : canEditCanvas() && editingTextId !== el.id
+                ? 'move'
+                : 'default',
         }"
-        @pointerdown="(e) => onElementPointerDown(e, el)"
-        @contextmenu="(e) => onElementContextMenu(e, el)"
+        @pointerdown="(e) => (el.kind === 'effect' ? undefined : onElementPointerDown(e, el))"
+        @contextmenu="(e) => (el.kind === 'effect' ? undefined : onElementContextMenu(e, el))"
       >
         <div
           class="h-full w-full origin-center"
@@ -575,7 +583,7 @@ watch([exportW, exportH], () => {
           <span
             v-for="handle in ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']"
             :key="handle"
-            class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-sky-500"
+            class="pointer-events-auto absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-sky-500"
             :class="{
               'left-0 top-0': handle === 'nw',
               'left-1/2 top-0': handle === 'n',
@@ -590,7 +598,7 @@ watch([exportW, exportH], () => {
             @pointerdown.stop="(e) => onResizePointerDown(e, el, handle)"
           />
           <span
-            class="absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-[150%] cursor-grab rounded-full border border-white bg-amber-400 active:cursor-grabbing"
+            class="pointer-events-auto absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-[150%] cursor-grab rounded-full border border-white bg-amber-400 active:cursor-grabbing"
             @pointerdown.stop="(e) => onRotatePointerDown(e, el)"
           />
         </template>

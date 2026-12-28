@@ -1,40 +1,21 @@
 import type { StoryflowEffectKind } from '@shared/storyflowElements'
+import { isStoryflowAtmosphericEffectKind, isStoryflowLegacyEffectKind } from '@shared/storyflowEffectPresets'
+import { STORYFLOW_ATMOSPHERIC_EFFECT_KINDS } from '@shared/storyflowElements'
 
-/** Effect kinds exposed in the add-asset dialog (Batch 2). */
-export const STORYFLOW_EFFECT_ADD_KINDS = [
-  'spotlight',
-  'highlight',
-  'glow',
-  'underline',
-  'particles',
-] as const satisfies readonly StoryflowEffectKind[]
+/** Full-screen atmospheric effects exposed in the asset picker. */
+export const STORYFLOW_EFFECT_ADD_KINDS = [...STORYFLOW_ATMOSPHERIC_EFFECT_KINDS] as const
 
 export type StoryflowEffectAddKind = (typeof STORYFLOW_EFFECT_ADD_KINDS)[number]
 
-/** Map extended / legacy effect kinds to the paint implementation used in preview + export. */
-export function storyflowEffectPaintKind(kind: StoryflowEffectKind): StoryflowEffectAddKind {
-  switch (kind) {
-    case 'highlight':
-    case 'highlight-box':
-      return 'highlight'
-    case 'underline':
-    case 'underline-draw':
-      return 'underline'
-    case 'spotlight':
-    case 'vignette':
-      return 'spotlight'
-    case 'glow':
-      return 'glow'
-    case 'particles':
-    case 'circle-draw':
-      return 'particles'
-    case 'blur':
-      return 'glow'
-    default:
-      return 'spotlight'
-  }
+export { effectLocalTimeSec } from '@shared/storyflowEffectMath'
+
+/** i18n key for timeline labels (legacy kinds keep their own names). */
+export function storyflowEffectLabelKind(kind: StoryflowEffectKind): StoryflowEffectKind {
+  if (isStoryflowAtmosphericEffectKind(kind) || isStoryflowLegacyEffectKind(kind)) return kind
+  return 'rain'
 }
 
-export function effectLocalTimeSec(sceneLocalTimeSec: number, elementStartTime: number, speed: number): number {
-  return Math.max(0, sceneLocalTimeSec - elementStartTime) * Math.max(0.1, speed)
+/** @deprecated Use storyflowEffectLabelKind; kept for imports during migration. */
+export function storyflowEffectPaintKind(kind: StoryflowEffectKind): StoryflowEffectKind {
+  return storyflowEffectLabelKind(kind)
 }
