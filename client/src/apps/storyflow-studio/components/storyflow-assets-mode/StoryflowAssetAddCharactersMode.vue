@@ -30,6 +30,13 @@ import {
 } from '../../lib/storyflowCharacterCatalogStyleTabSession'
 import {
   scrollActiveStoryflowCatalogStyleTab,
+  STORYFLOW_CATALOG_PICKER_GRID_CLASS,
+  STORYFLOW_CATALOG_PICKER_ROOT_CLASS,
+  STORYFLOW_CATALOG_PICKER_SEARCH_CLASS,
+  STORYFLOW_CATALOG_PICKER_TILE_BUTTON_CLASS,
+  STORYFLOW_CATALOG_PICKER_TILE_IMAGE_CLASS,
+  STORYFLOW_CATALOG_PICKER_TILE_LABEL_CLASS,
+  STORYFLOW_CATALOG_PICKER_TILE_SCROLL_CLASS,
   STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS,
   STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS,
 } from '../../lib/storyflowCatalogStyleTabUi'
@@ -150,15 +157,20 @@ onMounted(() => {
 </script>
 
 <template>
+  <div :class="STORYFLOW_CATALOG_PICKER_ROOT_CLASS">
   <FileDropZone
-    class="mb-4"
+    class="mb-4 min-w-0 max-w-full"
     :accept="STORYFLOW_IMAGE_UPLOAD_ACCEPT"
     :disabled="uploading"
     :label="t('storyflow.characters.dropUpload')"
     :hint="t('storyflow.assets.imageFormats')"
     @files="onCharacterUpload"
   />
-  <Input v-model="characterSearch" class="mb-3" :placeholder="t('storyflow.characters.search')" />
+  <Input
+    v-model="characterSearch"
+    :class="STORYFLOW_CATALOG_PICKER_SEARCH_CLASS"
+    :placeholder="t('storyflow.characters.search')"
+  />
   <div v-if="showStyleGroupTabs" class="mb-2 min-w-0 shrink-0 overflow-hidden">
     <Tabs v-model="styleGroupTab" class="min-w-0 gap-0">
       <TabsList ref="styleTabsListRef" variant="line" :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS">
@@ -173,35 +185,36 @@ onMounted(() => {
       </TabsList>
     </Tabs>
   </div>
-  <div class="max-h-64 min-h-0 overflow-y-auto">
+  <div :class="STORYFLOW_CATALOG_PICKER_TILE_SCROLL_CLASS">
     <p v-if="charactersCatalogLoaded && !characterPickerTiles.length" class="py-4 text-center text-sm text-zinc-500">
       {{ t('storyflow.characters.catalogEmpty') }}
     </p>
-    <div class="grid grid-cols-4 gap-2">
+    <div :class="STORYFLOW_CATALOG_PICKER_GRID_CLASS">
       <Button
         v-for="row in characterPickerTiles"
         :key="row.id"
         type="button"
         variant="ghost"
-        class="h-auto min-h-0 flex flex-col gap-1 px-0 pb-2 text-center text-xs"
+        :class="STORYFLOW_CATALOG_PICKER_TILE_BUTTON_CLASS"
         @click="pickCharacterCatalog(row)"
       >
         <img
           v-if="characterPreviewUrl(row)"
           :src="characterPreviewUrl(row)"
           alt=""
-          class="aspect-square w-full object-contain"
+          :class="STORYFLOW_CATALOG_PICKER_TILE_IMAGE_CLASS"
           draggable="false"
         />
         <span
           v-else
-          class="flex aspect-square w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
+          class="flex aspect-square w-full max-w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
           aria-hidden="true"
         >
           —
         </span>
-        <span class="truncate leading-tight text-zinc-400">{{ pickerTileLabel(row) }}</span>
+        <span :class="STORYFLOW_CATALOG_PICKER_TILE_LABEL_CLASS">{{ pickerTileLabel(row) }}</span>
       </Button>
     </div>
+  </div>
   </div>
 </template>
