@@ -1,9 +1,9 @@
-import { storyflowObjectAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
+import { storyflowAnimalAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
 import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import type {
+  StoryflowAnimalElement,
   StoryflowCharacterElement,
   StoryflowCharacterPose,
-  StoryflowObjectElement,
 } from '@shared/storyflowElements'
 import type { StoryflowElementShadow } from '@shared/storyflowVisualCommon'
 import { drawImageCover, storyflowContentAlignOffset } from '@shared/storyflowLayout'
@@ -79,7 +79,7 @@ export function resolveCharacterCatalogItem(
   return direct ?? null
 }
 
-export function resolveObjectCatalogItem(
+export function resolveAnimalCatalogItem(
   items: StoryflowCatalogVisualListItem[],
   catalogId?: string,
 ): StoryflowCatalogVisualListItem | null {
@@ -88,8 +88,8 @@ export function resolveObjectCatalogItem(
 }
 
 export function catalogVisualCacheKey(
-  kind: 'character' | 'object',
-  element: StoryflowCharacterElement | StoryflowObjectElement,
+  kind: 'character' | 'animal',
+  element: StoryflowCharacterElement | StoryflowAnimalElement,
   itemId: string,
   sourceUrl: string,
   item?: Pick<StoryflowCatalogVisualListItem, 'accentAttribute' | 'defaultAccent'> | null,
@@ -98,10 +98,10 @@ export function catalogVisualCacheKey(
     const el = element as StoryflowCharacterElement
     return `character:${itemId}:${el.pose}:${el.accentColor}:${el.flipX}:${sourceUrl}`
   }
-  const el = element as StoryflowObjectElement
+  const el = element as StoryflowAnimalElement
   const accentPart =
-    storyflowObjectAccentColorForCatalogItem(el.accentColor, item ?? null) ?? 'native'
-  return `object:${itemId}:${el.fit}:${el.flipX}:${el.flipY}:${el.outlineColor}:${accentPart}:${sourceUrl}`
+    storyflowAnimalAccentColorForCatalogItem(el.accentColor, item ?? null) ?? 'native'
+  return `animal:${itemId}:${el.fit}:${el.flipX}:${el.flipY}:${el.outlineColor}:${accentPart}:${sourceUrl}`
 }
 
 function shadowPaintColor(shadow: StoryflowElementShadow): string {
@@ -205,8 +205,8 @@ export async function loadStoryflowCharacterVisual(
 }
 
 export async function loadCatalogVisualImage(
-  kind: 'character' | 'object',
-  element: StoryflowCharacterElement | StoryflowObjectElement,
+  kind: 'character' | 'animal',
+  element: StoryflowCharacterElement | StoryflowAnimalElement,
   item: StoryflowCatalogVisualListItem,
 ): Promise<HTMLImageElement | null> {
   if (element.assetId) return null
@@ -229,9 +229,9 @@ export async function loadCatalogVisualImage(
       return null
     }
   }
-  if (item.svgUrl && kind === 'object') {
-    const objectEl = element as StoryflowObjectElement
-    const accent = storyflowObjectAccentColorForCatalogItem(objectEl.accentColor, item)
+  if (item.svgUrl && kind === 'animal') {
+    const animalEl = element as StoryflowAnimalElement
+    const accent = storyflowAnimalAccentColorForCatalogItem(animalEl.accentColor, item)
     if (accent) {
       try {
         return await loadCharacterSvgImage(item.svgUrl, accent)
@@ -245,14 +245,14 @@ export async function loadCatalogVisualImage(
   return loadImageFromUrl(url)
 }
 
-export function objectOutlineActive(outlineColor: string): boolean {
+export function animalOutlineActive(outlineColor: string): boolean {
   return Boolean(outlineColor && outlineColor.toLowerCase() !== '#000000')
 }
 
-export function paintStoryflowCharacterObject(
+export function paintStoryflowCharacterAnimal(
   ctx: CanvasRenderingContext2D,
-  kind: 'character' | 'object',
-  element: StoryflowCharacterElement | StoryflowObjectElement,
+  kind: 'character' | 'animal',
+  element: StoryflowCharacterElement | StoryflowAnimalElement,
   image: CanvasImageSource,
   boxW: number,
   boxH: number,
@@ -266,12 +266,12 @@ export function paintStoryflowCharacterObject(
   ctx.save()
 
   const flipX = element.flipX ? -1 : 1
-  const flipY = kind === 'object' && (element as StoryflowObjectElement).flipY ? -1 : 1
+  const flipY = kind === 'animal' && (element as StoryflowAnimalElement).flipY ? -1 : 1
   ctx.translate(boxW / 2, boxH / 2)
   ctx.scale(flipX, flipY)
   ctx.translate(-boxW / 2, -boxH / 2)
 
-  const fit = kind === 'object' ? (element as StoryflowObjectElement).fit : 'contain'
+  const fit = kind === 'animal' ? (element as StoryflowAnimalElement).fit : 'contain'
   let drawX = 0
   let drawY = 0
   let drawW = boxW
@@ -307,8 +307,8 @@ export function paintStoryflowCharacterObject(
   }
   drawVisual()
 
-  if (kind === 'object' && objectOutlineActive((element as StoryflowObjectElement).outlineColor)) {
-    const color = (element as StoryflowObjectElement).outlineColor
+  if (kind === 'animal' && animalOutlineActive((element as StoryflowAnimalElement).outlineColor)) {
+    const color = (element as StoryflowAnimalElement).outlineColor
     clearShadow(ctx)
     ctx.lineWidth = Math.max(2, layoutScale * 3)
     ctx.strokeStyle = color
@@ -320,9 +320,9 @@ export function paintStoryflowCharacterObject(
 }
 
 export async function preloadCatalogVisualsForDocument(
-  elements: Array<StoryflowCharacterElement | StoryflowObjectElement>,
+  elements: Array<StoryflowCharacterElement | StoryflowAnimalElement>,
   resolveItem: (
-    el: StoryflowCharacterElement | StoryflowObjectElement,
+    el: StoryflowCharacterElement | StoryflowAnimalElement,
   ) => StoryflowCatalogVisualListItem | null,
   assetImageById: Map<string, HTMLImageElement>,
 ): Promise<Map<string, HTMLImageElement>> {
@@ -336,7 +336,7 @@ export async function preloadCatalogVisualsForDocument(
       }
       const item = resolveItem(el)
       if (!item) return
-      const kind = el.kind as 'character' | 'object'
+      const kind = el.kind as 'character' | 'animal'
       const sourceUrl = item.svgUrl ?? item.pngUrl ?? item.id
       const key = catalogVisualCacheKey(kind, el, item.id, sourceUrl, item)
       try {

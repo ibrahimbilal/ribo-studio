@@ -585,9 +585,9 @@ watch([exportW, exportH], () => {
             :hover-state="previewActive ? null : hoverVisualState(el)"
           />
           <StoryflowExtendedGraphic
-            v-else-if="el.kind === 'object'"
-            kind="object"
-            :object="el"
+            v-else-if="el.kind === 'animal'"
+            kind="animal"
+            :animal="el"
             :layout-scale="scale"
             :scene-duration-sec="store.scene.durationSec"
             :scene-local-time-sec="store.sceneLocalTimeSec"
@@ -709,9 +709,9 @@ watch([exportW, exportH], () => {
               :hover-state="null"
             />
             <StoryflowExtendedGraphic
-              v-else-if="el.kind === 'object'"
-              kind="object"
-              :object="el"
+              v-else-if="el.kind === 'animal'"
+              kind="animal"
+              :animal="el"
               :layout-scale="scale"
               :scene-duration-sec="blendScene?.durationSec ?? 0"
               :scene-local-time-sec="store.blendSceneLocalTimeSec"

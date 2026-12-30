@@ -3,7 +3,7 @@ import type { StoryflowImageElement, StoryflowVideoElement } from '@shared/story
 import type {
   StoryflowCharacterElement,
   StoryflowIconElement,
-  StoryflowObjectElement,
+  StoryflowAnimalElement,
 } from '@shared/storyflowElements'
 import type { StoryflowContentAlignCell } from '@shared/storyflowLayout'
 import AppContentPositionGrid from '../../../components/studio/AppContentPositionGrid.vue'
@@ -11,7 +11,7 @@ import { useI18n, type MessageKey } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
 
 const props = defineProps<{
-  element: StoryflowIconElement | StoryflowImageElement | StoryflowVideoElement | StoryflowCharacterElement | StoryflowObjectElement
+  element: StoryflowIconElement | StoryflowImageElement | StoryflowVideoElement | StoryflowCharacterElement | StoryflowAnimalElement
 }>()
 
 const store = useStoryflowStore()
@@ -46,7 +46,7 @@ function patchAlign(alignH: typeof props.element.alignH, alignV: typeof props.el
     store.patchCharacterSelected({ alignH, alignV })
     return
   }
-  store.patchObjectSelected({ alignH, alignV })
+  store.patchAnimalSelected({ alignH, alignV })
 }
 </script>
 

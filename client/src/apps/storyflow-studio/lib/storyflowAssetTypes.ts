@@ -27,7 +27,7 @@ export const STORYFLOW_ASSET_ADD_MODES = [
   'characters',
   'effects',
   'soundFx',
-  'objects',
+  'animals',
 ] as const
 
 export type StoryflowAssetAddMode = (typeof STORYFLOW_ASSET_ADD_MODES)[number]
@@ -60,7 +60,7 @@ export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
   { kind: 'button', mode: 'characters', icon: Users, labelKey: 'storyflow.assets.typeCharacters', action: 'dialog' },
   { kind: 'button', mode: 'soundFx', icon: AudioWaveform, labelKey: 'storyflow.assets.typeSoundFx', action: 'dialog' },
   { kind: 'button', mode: 'charts', icon: ChartAnalysis, labelKey: 'storyflow.assets.typeCharts', action: 'dialog' },
-  { kind: 'button', mode: 'objects', icon: PawPrint, labelKey: 'storyflow.assets.typeObjects', action: 'dialog' },
+  { kind: 'button', mode: 'animals', icon: PawPrint, labelKey: 'storyflow.assets.typeAnimals', action: 'dialog' },
   { kind: 'button', mode: 'effects', icon: Sparkles, labelKey: 'storyflow.assets.typeEffects', action: 'dialog' },
 ]
 

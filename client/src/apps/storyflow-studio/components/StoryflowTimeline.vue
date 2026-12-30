@@ -47,7 +47,7 @@ const LANE_HEIGHT_PX = 32
 /** Space below the last lane; includes reserve for the horizontal scrollbar on the tracks pane. */
 const TIMELINE_TRACKS_BOTTOM_SPACER_PX = 28
 
-type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart' | 'effect' | 'character' | 'object'
+type ElementKindGroupId = 'text' | 'image' | 'video' | 'shape' | 'icon' | 'chart' | 'effect' | 'character' | 'animal'
 
 const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = [
   'text',
@@ -58,7 +58,7 @@ const ELEMENT_KIND_GROUP_ORDER: ElementKindGroupId[] = [
   'chart',
   'effect',
   'character',
-  'object',
+  'animal',
 ]
 
 interface ElementKindGroup {
@@ -229,7 +229,7 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     group('chart', ChartAnalysis, 'storyflow.timeline.track.charts', 'storyflow.timeline.noCharts', 'chart'),
     group('effect', Sparkles, 'storyflow.timeline.track.effects', 'storyflow.timeline.noEffects', 'effect'),
     group('character', Users, 'storyflow.timeline.track.characters', 'storyflow.timeline.noCharacters', 'character'),
-    group('object', PawPrint, 'storyflow.timeline.track.objects', 'storyflow.timeline.noObjects', 'object'),
+    group('animal', PawPrint, 'storyflow.timeline.track.animals', 'storyflow.timeline.noAnimals', 'animal'),
   ]
   return [...groups].sort((a, b) => {
     const aEmpty = a.clips.length === 0
@@ -845,7 +845,7 @@ function elementLabel(el: StoryflowElement): string {
   if (el.kind === 'chart') return t('storyflow.timeline.chartClip')
   if (el.kind === 'effect') return t(`storyflow.effects.kind.${storyflowEffectPaintKind(el.effectKind)}`)
   if (el.kind === 'character') return t('storyflow.timeline.characterClip')
-  if (el.kind === 'object') return t('storyflow.timeline.objectClip')
+  if (el.kind === 'animal') return t('storyflow.timeline.animalClip')
   return t('storyflow.timeline.imageClip')
 }
 

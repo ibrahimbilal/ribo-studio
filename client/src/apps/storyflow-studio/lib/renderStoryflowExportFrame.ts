@@ -15,14 +15,14 @@ import { storyflowSceneSegments } from '@shared/storyflowTimeline'
 import type {
   StoryflowCharacterElement,
   StoryflowEffectElement,
-  StoryflowObjectElement,
+  StoryflowAnimalElement,
 } from '@shared/storyflowElements'
 import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import {
   loadCatalogVisualImage,
-  paintStoryflowCharacterObject,
   loadStoryflowCharacterVisual,
-  resolveObjectCatalogItem,
+  paintStoryflowCharacterAnimal,
+  resolveAnimalCatalogItem,
 } from './storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from './storyflowCatalogApi'
 import { paintStoryflowEffect } from './storyflowEffectPaint'
@@ -62,7 +62,7 @@ function paintSceneLayer(
 export interface StoryflowExportMedia {
   images: Map<string, HTMLImageElement>
   videos: Map<string, HTMLVideoElement>
-  /** Resolved paint sources for character/object elements (keyed by element id). */
+  /** Resolved paint sources for character/animal elements (keyed by element id). */
   catalogElementImages: Map<string, HTMLImageElement>
 }
 
@@ -117,8 +117,8 @@ export async function preloadStoryflowExportMedia(
 }
 
 async function catalogItemsForKind(
-  kind: 'characters' | 'objects',
-  cache: Map<'characters' | 'objects', StoryflowCatalogVisualListItem[]>,
+  kind: 'characters' | 'animals',
+  cache: Map<'characters' | 'animals', StoryflowCatalogVisualListItem[]>,
 ): Promise<StoryflowCatalogVisualListItem[]> {
   if (cache.has(kind)) return cache.get(kind)!
   const payload = await fetchStoryflowCatalog(kind)
@@ -131,11 +131,11 @@ export async function preloadStoryflowCatalogElementMedia(
   doc: StoryflowDocument,
   media: StoryflowExportMedia,
 ): Promise<void> {
-  const catalogCache = new Map<'characters' | 'objects', StoryflowCatalogVisualListItem[]>()
+  const catalogCache = new Map<'characters' | 'animals', StoryflowCatalogVisualListItem[]>()
   const tasks: Promise<void>[] = []
   for (const scene of doc.scenes) {
     for (const element of scene.elements) {
-      if (element.kind !== 'character' && element.kind !== 'object') continue
+      if (element.kind !== 'character' && element.kind !== 'animal') continue
       if (element.assetId) {
         const image = media.images.get(element.assetId)
         if (image) media.catalogElementImages.set(element.id, image)
@@ -143,7 +143,7 @@ export async function preloadStoryflowCatalogElementMedia(
       }
       tasks.push(
         (async () => {
-          const kind = element.kind === 'character' ? 'characters' : 'objects'
+          const kind = element.kind === 'character' ? 'characters' : 'animals'
           const items = await catalogItemsForKind(kind, catalogCache)
           if (element.kind === 'character') {
             try {
@@ -154,10 +154,10 @@ export async function preloadStoryflowCatalogElementMedia(
             }
             return
           }
-          const item = resolveObjectCatalogItem(items, element.catalogId)
+          const item = resolveAnimalCatalogItem(items, element.catalogId)
           if (!item) return
           try {
-            const visual = await loadCatalogVisualImage('object', element, item)
+            const visual = await loadCatalogVisualImage('animal', element, item)
             if (visual) media.catalogElementImages.set(element.id, visual)
           } catch {
             /* skip */
@@ -355,13 +355,13 @@ function drawElement(
     paintStoryflowChart(ctx, element, width, height, visualState)
   } else if (element.kind === 'effect') {
     paintStoryflowEffect(ctx, element as StoryflowEffectElement, width, height, localTimeSec)
-  } else if (element.kind === 'character' || element.kind === 'object') {
+  } else if (element.kind === 'character' || element.kind === 'animal') {
     const image = media.catalogElementImages.get(element.id)
     if (image) {
-      paintStoryflowCharacterObject(
+      paintStoryflowCharacterAnimal(
         ctx,
         element.kind,
-        element as StoryflowCharacterElement | StoryflowObjectElement,
+        element as StoryflowCharacterElement | StoryflowAnimalElement,
         image,
         width,
         height,

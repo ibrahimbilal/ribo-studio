@@ -10,7 +10,7 @@ import StoryflowAssetAddEffectsMode from './storyflow-assets-mode/StoryflowAsset
 import StoryflowAssetAddIconsMode from './storyflow-assets-mode/StoryflowAssetAddIconsMode.vue'
 import StoryflowAssetAddImageMode from './storyflow-assets-mode/StoryflowAssetAddImageMode.vue'
 import StoryflowAssetAddMusicMode from './storyflow-assets-mode/StoryflowAssetAddMusicMode.vue'
-import StoryflowAssetAddObjectsMode from './storyflow-assets-mode/StoryflowAssetAddObjectsMode.vue'
+import StoryflowAssetAddAnimalsMode from './storyflow-assets-mode/StoryflowAssetAddAnimalsMode.vue'
 import StoryflowAssetAddShapeMode from './storyflow-assets-mode/StoryflowAssetAddShapeMode.vue'
 import StoryflowAssetAddSoundFxMode from './storyflow-assets-mode/StoryflowAssetAddSoundFxMode.vue'
 import StoryflowAssetAddVideoMode from './storyflow-assets-mode/StoryflowAssetAddVideoMode.vue'
@@ -35,7 +35,7 @@ const dialogTitle = () => {
   if (value === 'soundFx') return t('storyflow.assets.addSoundFxTitle')
   if (value === 'effects') return t('storyflow.assets.addEffectsTitle')
   if (value === 'characters') return t('storyflow.assets.addCharactersTitle')
-  if (value === 'objects') return t('storyflow.assets.addObjectsTitle')
+  if (value === 'animals') return t('storyflow.assets.addAnimalsTitle')
   if (isComingSoonAssetMode(value)) return t('storyflow.assets.comingSoonTitle')
   return t('storyflow.assets.addImageTitle')
 }
@@ -56,7 +56,7 @@ function close(): void {
     <StoryflowAssetAddSoundFxMode v-else-if="mode === 'soundFx'" :active="open && mode === 'soundFx'" @close="close" />
     <StoryflowAssetAddEffectsMode v-else-if="mode === 'effects'" @close="close" />
     <StoryflowAssetAddCharactersMode v-else-if="mode === 'characters'" :active="open && mode === 'characters'" @close="close" />
-    <StoryflowAssetAddObjectsMode v-else-if="mode === 'objects'" :active="open && mode === 'objects'" @close="close" />
+    <StoryflowAssetAddAnimalsMode v-else-if="mode === 'animals'" :active="open && mode === 'animals'" @close="close" />
     <StoryflowAssetAddComingSoonMode v-else-if="mode && isComingSoonAssetMode(mode)" />
   </AppDialog>
 </template>

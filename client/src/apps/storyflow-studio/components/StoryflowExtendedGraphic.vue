@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import type {
+  StoryflowAnimalElement,
   StoryflowCharacterElement,
   StoryflowEffectElement,
-  StoryflowObjectElement,
 } from '@shared/storyflowElements'
 import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -13,8 +13,8 @@ import {
   loadCatalogVisualImage,
   loadStoryflowCharacterVisual,
   paintMissingStoryflowCharacter,
-  paintStoryflowCharacterObject,
-  resolveObjectCatalogItem,
+  paintStoryflowCharacterAnimal,
+  resolveAnimalCatalogItem,
 } from '../lib/storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
 import { useI18n } from '../../../i18n'
@@ -23,10 +23,10 @@ import { useStoryflowStore } from '../stores/storyflow'
 const { t } = useI18n()
 
 const props = defineProps<{
-  kind: 'effect' | 'character' | 'object'
+  kind: 'effect' | 'character' | 'animal'
   effect?: StoryflowEffectElement
   character?: StoryflowCharacterElement
-  object?: StoryflowObjectElement
+  animal?: StoryflowAnimalElement
   layoutScale: number
   sceneDurationSec: number
   sceneLocalTimeSec: number
@@ -42,11 +42,11 @@ const catalogLoaded = ref(false)
 function element():
   | StoryflowEffectElement
   | StoryflowCharacterElement
-  | StoryflowObjectElement
+  | StoryflowAnimalElement
   | undefined {
   if (props.kind === 'effect') return props.effect
   if (props.kind === 'character') return props.character
-  return props.object
+  return props.animal
 }
 
 function visualState(): ElementVisualState | null {
@@ -57,7 +57,7 @@ function visualState(): ElementVisualState | null {
   return elementVisualStateAt(props.sceneLocalTimeSec, props.sceneDurationSec, el)
 }
 
-async function ensureCatalog(kind: 'characters' | 'objects'): Promise<void> {
+async function ensureCatalog(kind: 'characters' | 'animals'): Promise<void> {
   if (catalogLoaded.value) return
   const payload = await fetchStoryflowCatalog(kind)
   if (payload.kind === kind) catalogItems.value = payload.items
@@ -67,7 +67,7 @@ async function ensureCatalog(kind: 'characters' | 'objects'): Promise<void> {
 async function resolveImage(): Promise<CanvasImageSource | null> {
   const el = element()
   if (!el || props.kind === 'effect') return null
-  const mediaEl = el as StoryflowCharacterElement | StoryflowObjectElement
+  const mediaEl = el as StoryflowCharacterElement | StoryflowAnimalElement
   if (mediaEl.assetId && store.assetUrls[mediaEl.assetId]) {
     const img = new Image()
     img.src = store.assetUrls[mediaEl.assetId]!
@@ -78,11 +78,11 @@ async function resolveImage(): Promise<CanvasImageSource | null> {
     await ensureCatalog('characters')
     return loadStoryflowCharacterVisual(props.character, catalogItems.value)
   }
-  if (props.kind === 'object' && props.object?.catalogId) {
-    await ensureCatalog('objects')
-    const item = resolveObjectCatalogItem(catalogItems.value, props.object.catalogId)
+  if (props.kind === 'animal' && props.animal?.catalogId) {
+    await ensureCatalog('animals')
+    const item = resolveAnimalCatalogItem(catalogItems.value, props.animal.catalogId)
     if (!item) return null
-    return loadCatalogVisualImage('object', props.object, item)
+    return loadCatalogVisualImage('animal', props.animal, item)
   }
   return null
 }
@@ -123,12 +123,12 @@ async function paint(): Promise<void> {
       }
       return
     }
-    paintStoryflowCharacterObject(ctx, 'character', props.character, image, cssW, cssH, props.layoutScale)
+    paintStoryflowCharacterAnimal(ctx, 'character', props.character, image, cssW, cssH, props.layoutScale)
     return
   }
   if (!image) return
-  if (props.kind === 'object' && props.object) {
-    paintStoryflowCharacterObject(ctx, 'object', props.object, image, cssW, cssH, props.layoutScale)
+  if (props.kind === 'animal' && props.animal) {
+    paintStoryflowCharacterAnimal(ctx, 'animal', props.animal, image, cssW, cssH, props.layoutScale)
   }
 }
 
@@ -146,7 +146,7 @@ watch(
   () => [
     props.effect,
     props.character,
-    props.object,
+    props.animal,
     props.sceneLocalTimeSec,
     props.previewActive,
     props.hoverState,

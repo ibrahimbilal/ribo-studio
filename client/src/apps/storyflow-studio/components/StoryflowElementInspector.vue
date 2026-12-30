@@ -32,7 +32,7 @@ import {
 } from '@shared/storyflowCatalogInspectorSwap'
 import {
   storyflowCatalogItemSupportsAccentRecolor,
-  storyflowObjectAccentColorForCatalogItem,
+  storyflowAnimalAccentColorForCatalogItem,
 } from '@shared/storyflowCatalogAccent'
 import { computed, onMounted, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
@@ -64,9 +64,9 @@ import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
 import { STORYFLOW_EFFECT_ADD_KINDS } from '../lib/storyflowEffectKinds'
 import {
   loadStoryflowCharacterVisual,
-  objectOutlineActive,
+  animalOutlineActive,
   resolveCharacterCatalogItem,
-  resolveObjectCatalogItem,
+  resolveAnimalCatalogItem,
 } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
 import {
@@ -123,7 +123,7 @@ const contentAlignElement = computed(() => {
     selected.kind === 'image' ||
     selected.kind === 'video' ||
     selected.kind === 'character' ||
-    selected.kind === 'object'
+    selected.kind === 'animal'
   ) {
     return selected
   }
@@ -203,16 +203,16 @@ function onEffectKindChange(kind: StoryflowEffectKind): void {
 const characterCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
 const characterCatalogDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
 const characterCatalogUnavailable = ref(false)
-const objectCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
-const objectCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
+const animalCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
+const animalCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
-const objectInspectorStyleGroup = ref('')
+const animalInspectorStyleGroup = ref('')
 const characterInspectorStyleGroup = ref('')
-const objectInspectorTabsListRef = ref<unknown>(null)
+const animalInspectorTabsListRef = ref<unknown>(null)
 const characterInspectorTabsListRef = ref<unknown>(null)
 
-function scrollObjectInspectorStyleTab(): void {
-  void scrollActiveStoryflowCatalogStyleTab(objectInspectorTabsListRef.value)
+function scrollAnimalInspectorStyleTab(): void {
+  void scrollActiveStoryflowCatalogStyleTab(animalInspectorTabsListRef.value)
 }
 
 function scrollCharacterInspectorStyleTab(): void {
@@ -233,11 +233,11 @@ watch(
         }
       })
     }
-    if (kind === 'object' && !objectCatalogItems.value.length) {
-      void fetchStoryflowCatalog('objects').then((payload) => {
-        if (payload.kind === 'objects') {
-          objectCatalogItems.value = payload.items
-          objectCatalogGroups.value = payload.groups ?? []
+    if (kind === 'animal' && !animalCatalogItems.value.length) {
+      void fetchStoryflowCatalog('animals').then((payload) => {
+        if (payload.kind === 'animals') {
+          animalCatalogItems.value = payload.items
+          animalCatalogGroups.value = payload.groups ?? []
         }
       })
     }
@@ -264,66 +264,66 @@ const characterAccent = computed({
   set: (value: string) => store.patchCharacterSelected({ accentColor: value }),
 })
 
-const selectedObjectCatalogItem = computed(() => {
-  if (el.value?.kind !== 'object' || !el.value.catalogId) return null
-  return resolveObjectCatalogItem(objectCatalogItems.value, el.value.catalogId)
+const selectedAnimalCatalogItem = computed(() => {
+  if (el.value?.kind !== 'animal' || !el.value.catalogId) return null
+  return resolveAnimalCatalogItem(animalCatalogItems.value, el.value.catalogId)
 })
 
-const objectAccentRecolorSupported = computed(() =>
-  storyflowCatalogItemSupportsAccentRecolor(selectedObjectCatalogItem.value),
+const animalAccentRecolorSupported = computed(() =>
+  storyflowCatalogItemSupportsAccentRecolor(selectedAnimalCatalogItem.value),
 )
 
-const objectAccent = computed({
+const animalAccent = computed({
   get: () => {
-    if (el.value?.kind !== 'object') return '#3b82f6'
+    if (el.value?.kind !== 'animal') return '#3b82f6'
     const resolved =
-      storyflowObjectAccentColorForCatalogItem(el.value.accentColor, selectedObjectCatalogItem.value) ??
+      storyflowAnimalAccentColorForCatalogItem(el.value.accentColor, selectedAnimalCatalogItem.value) ??
       el.value.accentColor
     return resolved ?? '#3b82f6'
   },
-  set: (value: string) => store.patchObjectSelected({ accentColor: value }),
+  set: (value: string) => store.patchAnimalSelected({ accentColor: value }),
 })
 
-const objectOutlineEnabled = computed({
-  get: () => (el.value?.kind === 'object' ? objectOutlineActive(el.value.outlineColor) : false),
+const animalOutlineEnabled = computed({
+  get: () => (el.value?.kind === 'animal' ? animalOutlineActive(el.value.outlineColor) : false),
   set: (enabled: boolean) => {
-    if (el.value?.kind !== 'object') return
-    store.patchObjectSelected({ outlineColor: enabled ? '#f97316' : '#000000' })
+    if (el.value?.kind !== 'animal') return
+    store.patchAnimalSelected({ outlineColor: enabled ? '#f97316' : '#000000' })
   },
 })
 
-const objectOutlineColor = computed({
-  get: () => (el.value?.kind === 'object' ? el.value.outlineColor : '#f97316'),
-  set: (value: string) => store.patchObjectSelected({ outlineColor: value }),
+const animalOutlineColor = computed({
+  get: () => (el.value?.kind === 'animal' ? el.value.outlineColor : '#f97316'),
+  set: (value: string) => store.patchAnimalSelected({ outlineColor: value }),
 })
 
 const fitOptions = computed(() => [
-  { value: 'contain', label: t('storyflow.objects.fit.contain') },
-  { value: 'cover', label: t('storyflow.objects.fit.cover') },
+  { value: 'contain', label: t('storyflow.animals.fit.contain') },
+  { value: 'cover', label: t('storyflow.animals.fit.cover') },
 ])
 
-const objectStyleTabs = computed(() =>
-  buildAnimalCatalogStyleTabs(objectCatalogItems.value, objectCatalogGroups.value),
+const animalStyleTabs = computed(() =>
+  buildAnimalCatalogStyleTabs(animalCatalogItems.value, animalCatalogGroups.value),
 )
 
 const characterStyleTabs = computed(() =>
   buildCharacterCatalogStyleTabs(characterCatalogItems.value, characterCatalogGroups.value),
 )
 
-const objectSwapRows = computed(() => {
-  const selected = selectedObjectCatalogItem.value
+const animalSwapRows = computed(() => {
+  const selected = selectedAnimalCatalogItem.value
   if (!catalogInspectorSwapUsesStyleTabs(selected)) {
-    return objectCatalogItems.value
+    return animalCatalogItems.value
   }
   return filterCatalogInspectorSwapRows(
-    objectCatalogItems.value,
-    objectInspectorStyleGroup.value,
+    animalCatalogItems.value,
+    animalInspectorStyleGroup.value,
   )
 })
 
-const showObjectInspectorStyleTabs = computed(
+const showAnimalInspectorStyleTabs = computed(
   () =>
-    catalogInspectorSwapUsesStyleTabs(selectedObjectCatalogItem.value) && objectStyleTabs.value.length > 1,
+    catalogInspectorSwapUsesStyleTabs(selectedAnimalCatalogItem.value) && animalStyleTabs.value.length > 1,
 )
 
 const characterRowsForInspectorSwap = computed(() => {
@@ -354,13 +354,13 @@ const showCharacterInspectorStyleTabs = computed(() => {
   return catalogInspectorSwapUsesStyleTabs(selected) && characterStyleTabs.value.length > 1
 })
 
-function syncObjectInspectorStyleGroup(): void {
-  if (el.value?.kind !== 'object') return
+function syncAnimalInspectorStyleGroup(): void {
+  if (el.value?.kind !== 'animal') return
   const tab = defaultCatalogInspectorStyleTab(
-    selectedObjectCatalogItem.value,
-    objectStyleTabs.value.map((row) => row.id),
+    selectedAnimalCatalogItem.value,
+    animalStyleTabs.value.map((row) => row.id),
   )
-  if (tab) objectInspectorStyleGroup.value = tab
+  if (tab) animalInspectorStyleGroup.value = tab
 }
 
 function syncCharacterInspectorStyleGroup(): void {
@@ -373,7 +373,7 @@ function syncCharacterInspectorStyleGroup(): void {
   if (tab) characterInspectorStyleGroup.value = tab
 }
 
-watch([selectedObjectCatalogItem, objectCatalogItems, objectStyleTabs], syncObjectInspectorStyleGroup, {
+watch([selectedAnimalCatalogItem, animalCatalogItems, animalStyleTabs], syncAnimalInspectorStyleGroup, {
   immediate: true,
 })
 
@@ -387,10 +387,10 @@ watch(
 )
 
 watch(
-  [showObjectInspectorStyleTabs, objectInspectorStyleGroup, () => objectCatalogItems.value.length],
+  [showAnimalInspectorStyleTabs, animalInspectorStyleGroup, () => animalCatalogItems.value.length],
   () => {
-    if (!showObjectInspectorStyleTabs.value) return
-    void scrollObjectInspectorStyleTab()
+    if (!showAnimalInspectorStyleTabs.value) return
+    void scrollAnimalInspectorStyleTab()
   },
   { flush: 'post' },
 )
@@ -405,7 +405,7 @@ watch(
 )
 
 onMounted(() => {
-  void scrollObjectInspectorStyleTab()
+  void scrollAnimalInspectorStyleTab()
   void scrollCharacterInspectorStyleTab()
 })
 
@@ -496,20 +496,20 @@ function onCharacterSwitcherChange(characterId: string): void {
   if (entry) switchCharacterEntry(entry)
 }
 
-function switchObjectCatalog(catalogId: string): void {
-  const row = objectCatalogItems.value.find((item) => item.id === catalogId)
+function switchAnimalCatalog(catalogId: string): void {
+  const row = animalCatalogItems.value.find((item) => item.id === catalogId)
   const patch: { catalogId: string; assetId?: undefined; accentColor?: string } = {
     catalogId,
     assetId: undefined,
   }
   if (row && storyflowCatalogItemSupportsAccentRecolor(row)) {
-    const accent = storyflowObjectAccentColorForCatalogItem(
-      el.value?.kind === 'object' ? el.value.accentColor : undefined,
+    const accent = storyflowAnimalAccentColorForCatalogItem(
+      el.value?.kind === 'animal' ? el.value.accentColor : undefined,
       row,
     )
     if (accent) patch.accentColor = accent
   }
-  store.patchObjectSelected(patch)
+  store.patchAnimalSelected(patch)
 }
 </script>
 
@@ -955,17 +955,17 @@ function switchObjectCatalog(catalogId: string): void {
         </label>
       </SettingsAccordion>
 
-      <SettingsAccordion v-else-if="el.kind === 'object'" :title="t('storyflow.inspector.objectSection')" :open="true">
-        <div v-if="el.catalogId && objectSwapRows.length" class="mb-2 space-y-2">
-          <div v-if="showObjectInspectorStyleTabs" class="min-w-0 overflow-hidden">
-            <Tabs v-model="objectInspectorStyleGroup" class="min-w-0 gap-0">
+      <SettingsAccordion v-else-if="el.kind === 'animal'" :title="t('storyflow.inspector.animalSection')" :open="true">
+        <div v-if="el.catalogId && animalSwapRows.length" class="mb-2 space-y-2">
+          <div v-if="showAnimalInspectorStyleTabs" class="min-w-0 overflow-hidden">
+            <Tabs v-model="animalInspectorStyleGroup" class="min-w-0 gap-0">
               <TabsList
-                ref="objectInspectorTabsListRef"
+                ref="animalInspectorTabsListRef"
                 variant="line"
                 :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS"
               >
                 <TabsTrigger
-                  v-for="tab in objectStyleTabs"
+                  v-for="tab in animalStyleTabs"
                   :key="tab.id"
                   :value="tab.id"
                   :class="STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS"
@@ -977,66 +977,66 @@ function switchObjectCatalog(catalogId: string): void {
           </div>
           <div class="max-h-36 space-y-1 overflow-y-auto">
             <Button
-              v-for="row in objectSwapRows"
+              v-for="row in animalSwapRows"
               :key="row.id"
               type="button"
               size="sm"
               :variant="el.catalogId === row.id ? 'default' : 'ghost'"
               class="w-full justify-start truncate"
-              @click="switchObjectCatalog(row.id)"
+              @click="switchAnimalCatalog(row.id)"
             >
               {{ row.animalName ?? row.name }}
             </Button>
           </div>
         </div>
         <label class="block">
-          <span class="section-label mb-1 block">{{ t('storyflow.objects.fitLabel') }}</span>
+          <span class="section-label mb-1 block">{{ t('storyflow.animals.fitLabel') }}</span>
           <StudioSelect
             :model-value="el.fit"
             :options="fitOptions"
             trigger-class="field w-full"
-            @update:model-value="store.patchObjectSelected({ fit: $event as 'contain' | 'cover' })"
+            @update:model-value="store.patchAnimalSelected({ fit: $event as 'contain' | 'cover' })"
           />
         </label>
         <ColorField
-          v-if="objectAccentRecolorSupported"
-          v-model="objectAccent"
+          v-if="animalAccentRecolorSupported"
+          v-model="animalAccent"
           :label="t('storyflow.characters.accentColor')"
           :show-swatches="false"
         />
         <label class="flex items-center justify-between gap-3">
-          <span>{{ t('storyflow.objects.flipX') }}</span>
-          <ToggleSwitch :model-value="el.flipX" @update:model-value="store.patchObjectSelected({ flipX: $event })" />
+          <span>{{ t('storyflow.animals.flipX') }}</span>
+          <ToggleSwitch :model-value="el.flipX" @update:model-value="store.patchAnimalSelected({ flipX: $event })" />
         </label>
         <label class="flex items-center justify-between gap-3">
-          <span>{{ t('storyflow.objects.flipY') }}</span>
-          <ToggleSwitch :model-value="el.flipY" @update:model-value="store.patchObjectSelected({ flipY: $event })" />
+          <span>{{ t('storyflow.animals.flipY') }}</span>
+          <ToggleSwitch :model-value="el.flipY" @update:model-value="store.patchAnimalSelected({ flipY: $event })" />
         </label>
         <label class="flex items-center justify-between gap-3">
-          <span>{{ t('storyflow.objects.shadow') }}</span>
+          <span>{{ t('storyflow.animals.shadow') }}</span>
           <ToggleSwitch
             :model-value="el.shadow.enabled"
-            @update:model-value="store.patchObjectSelected({ shadow: { ...el.shadow, enabled: $event } })"
+            @update:model-value="store.patchAnimalSelected({ shadow: { ...el.shadow, enabled: $event } })"
           />
         </label>
         <label class="flex items-center justify-between gap-3">
-          <span>{{ t('storyflow.objects.outline') }}</span>
-          <ToggleSwitch v-model="objectOutlineEnabled" />
+          <span>{{ t('storyflow.animals.outline') }}</span>
+          <ToggleSwitch v-model="animalOutlineEnabled" />
         </label>
         <ColorField
-          v-if="objectOutlineEnabled"
-          v-model="objectOutlineColor"
-          :label="t('storyflow.objects.outlineColor')"
+          v-if="animalOutlineEnabled"
+          v-model="animalOutlineColor"
+          :label="t('storyflow.animals.outlineColor')"
           :show-swatches="false"
         />
         <Button
-          v-if="objectOutlineEnabled"
+          v-if="animalOutlineEnabled"
           type="button"
           variant="ghost"
           size="sm"
-          @click="store.patchObjectSelected({ outlineColor: '#000000' })"
+          @click="store.patchAnimalSelected({ outlineColor: '#000000' })"
         >
-          {{ t('storyflow.objects.outlineClear') }}
+          {{ t('storyflow.animals.outlineClear') }}
         </Button>
       </SettingsAccordion>
 

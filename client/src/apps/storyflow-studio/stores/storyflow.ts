@@ -35,7 +35,7 @@ import {
   createStoryflowCharacterElement,
   createStoryflowEffectElement,
   createStoryflowIconElement,
-  createStoryflowObjectElement,
+  createStoryflowAnimalElement,
   nextZIndex,
   resolveStoryflowSoundFxGlobalStartSec,
   type StoryflowChartElement,
@@ -45,7 +45,7 @@ import {
   type StoryflowEffectElement,
   type StoryflowEffectKind,
   type StoryflowIconElement,
-  type StoryflowObjectElement,
+  type StoryflowAnimalElement,
 } from '@shared/storyflowProject'
 import { defaultElementAnimation, sanitizeAnimation, type ElementAnimationConfig, type ElementAnimationSlot } from '@shared/storyflowAnimation'
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
@@ -79,7 +79,7 @@ import {
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
 import { storyflowCatalogSoundFxFilePath, type StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
-import { storyflowObjectAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
+import { storyflowAnimalAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
 import {
   atmosphericEffectPreset,
   isStoryflowAtmosphericEffectKind,
@@ -802,17 +802,17 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     if (newId) selectedElementId.value = newId
   }
 
-  function addObject(catalogId: string, catalogRow?: StoryflowCatalogVisualListItem): void {
+  function addAnimal(catalogId: string, catalogRow?: StoryflowCatalogVisualListItem): void {
     let newId: string | null = null
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
       if (!s) return
       const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, 240)
-      const el = createStoryflowObjectElement(base, catalogId)
+      const el = createStoryflowAnimalElement(base, catalogId)
       if (!el) return
       el.outlineColor = '#000000'
       const accent = catalogRow
-        ? storyflowObjectAccentColorForCatalogItem(el.accentColor, catalogRow)
+        ? storyflowAnimalAccentColorForCatalogItem(el.accentColor, catalogRow)
         : null
       if (accent) el.accentColor = accent
       if (!addElement(s, el)) return
@@ -844,7 +844,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     }
   }
 
-  async function addObjectFromUpload(file: File): Promise<void> {
+  async function addAnimalFromUpload(file: File): Promise<void> {
     try {
       const record = await assetStore.storeImageBlob(file, file.name, doc.value.id)
       await refreshProjectAssets()
@@ -855,13 +855,13 @@ export const useStoryflowStore = defineStore('storyflow', () => {
         const base = placedGraphicElementBase(s, draft.export.width, draft.export.height, 240)
         base.height = Math.max(32, Math.round((record.height / record.width) * base.width))
         base.y = Math.round((draft.export.height - base.height) / 2)
-        const el = createStoryflowObjectElement(base, undefined, record.id)
+        const el = createStoryflowAnimalElement(base, undefined, record.id)
         if (!el) return
         if (!addElement(s, el)) return
         newId = el.id
       })
       if (newId) selectedElementId.value = newId
-      platform.toast(msg('storyflow.objects.saved'), 'success')
+      platform.toast(msg('storyflow.animals.saved'), 'success')
     } catch (error) {
       platform.toast(error instanceof Error ? error.message : msg('storyflow.assets.uploadFailed'), 'error')
     }
@@ -889,12 +889,12 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     })
   }
 
-  function patchObjectSelected(patch: Partial<StoryflowObjectElement>): void {
+  function patchAnimalSelected(patch: Partial<StoryflowAnimalElement>): void {
     const id = selectedElementId.value
     if (!id) return
     edit((draft) => {
       const el = draft.scenes.find((item) => item.id === draft.activeSceneId)?.elements.find((item) => item.id === id)
-      if (!el || el.kind !== 'object') return
+      if (!el || el.kind !== 'animal') return
       if (patch.catalogId?.trim()) delete el.assetId
       if (patch.assetId?.trim()) delete el.catalogId
       Object.assign(el, patch)
@@ -1533,16 +1533,16 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     addChart,
     addEffect,
     addCharacter,
-    addObject,
+    addAnimal,
     addCharacterFromUpload,
-    addObjectFromUpload,
+    addAnimalFromUpload,
     patchIconSelected,
     patchChartSelected,
     patchEffectSelected,
     applyEffectKindPreset,
     regenerateEffectPattern,
     patchCharacterSelected,
-    patchObjectSelected,
+    patchAnimalSelected,
     selectedSoundFxClipId,
     selectedSoundFxClip,
     soundFxTimelineClips,
