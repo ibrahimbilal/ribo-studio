@@ -10,6 +10,10 @@ Detailed agent-oriented development notes: `docs/ai/CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Changed
+
+- StoryFlow: removed Kenney Toon characters from the bundled catalog.
+
 ## [1.20.1] — 2026-12-21
 
 ### Changed

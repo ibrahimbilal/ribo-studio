@@ -7,7 +7,6 @@ export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK = [
   'open-doodles',
   'lorelei',
   'notionists',
-  'kenney-toon',
 ] as const
 
 const FALLBACK_GROUP_LABELS: Record<string, string> = {
@@ -16,7 +15,6 @@ const FALLBACK_GROUP_LABELS: Record<string, string> = {
   'open-doodles': 'Open Doodles',
   lorelei: 'Lorelei',
   notionists: 'Notionists',
-  'kenney-toon': 'Kenney Toon',
 }
 
 const FALLBACK_ORDER_INDEX = new Map<string, number>(

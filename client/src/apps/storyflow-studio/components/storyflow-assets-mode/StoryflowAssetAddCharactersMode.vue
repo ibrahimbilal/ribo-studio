@@ -162,13 +162,13 @@ onMounted(() => {
       <TabsList
         ref="styleTabsListRef"
         variant="line"
-        class="flex h-9 max-h-9 w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto overflow-y-hidden bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        class="flex flex-wrap items-start justify-start !h-auto w-full gap-1 overflow-x-auto overflow-y-hidden bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <TabsTrigger
           v-for="tab in characterStyleTabs"
           :key="tab.id"
           :value="tab.id"
-          class="max-w-[9.5rem] shrink-0 truncate px-2 text-xs"
+          class="shrink-1 basis-auto grow-0 px-2 text-xs cursor-pointer"
         >
           {{ tab.label }}
         </TabsTrigger>

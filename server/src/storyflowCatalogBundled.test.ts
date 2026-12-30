@@ -23,7 +23,6 @@ const CHARACTER_GROUP_ORDER = [
   'open-doodles',
   'lorelei',
   'notionists',
-  'kenney-toon',
 ] as const
 
 const CHARACTER_GROUP_SAMPLE_IDS: Record<(typeof CHARACTER_GROUP_ORDER)[number], string> = {
@@ -32,7 +31,6 @@ const CHARACTER_GROUP_SAMPLE_IDS: Record<(typeof CHARACTER_GROUP_ORDER)[number],
   'open-doodles': 'doodle-reading',
   lorelei: 'lorelei-nora-happy',
   notionists: 'notionist-sam-neutral',
-  'kenney-toon': 'kenney-male-person-idle',
 }
 
 const LEGACY_CHARACTER_IDS = [
@@ -80,12 +78,12 @@ describe('storyflow bundled starter packs', () => {
     if (!rejectsFormat.ok) assert.equal(rejectsFormat.status, 400)
   })
 
-  it('bundled characters catalog has 68 listable poses across six style groups', async () => {
+  it('bundled characters catalog has 56 listable poses across five style groups', async () => {
     const list = await storyflowCatalogListResponse('characters')
     assert.equal(list.kind, 'characters')
     assert.ok(list.pack, 'characters pack metadata should load')
     assert.equal(list.license, 'CC0')
-    assert.equal(list.items.length, 68)
+    assert.equal(list.items.length, 56)
 
     assert.ok(list.groups?.length, 'characters list should include groups')
     assert.deepEqual(
@@ -98,11 +96,10 @@ describe('storyflow bundled starter packs', () => {
     assert.equal(groupCounts['open-doodles'], 10)
     assert.equal(groupCounts.lorelei, 12)
     assert.equal(groupCounts.notionists, 12)
-    assert.equal(groupCounts['kenney-toon'], 12)
 
     const pack = (await loadStoryflowVisualPack('characters')) as StoryflowPhotyCharactersManifest | null
     assert.ok(pack)
-    assert.equal(pack!.items.length, 78, 'manifest retains legacy Alex/Maya rows for file serving')
+    assert.equal(pack!.items.length, 66, 'manifest retains legacy Alex/Maya rows for file serving')
     assert.equal(pack!.items.filter((row) => row.legacy).length, 10)
 
     for (const legacyId of LEGACY_CHARACTER_IDS) {

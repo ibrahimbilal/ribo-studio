@@ -45,20 +45,12 @@
       "license": "CC0",
       "source": "https://www.dicebear.com/styles/notionists/",
       "count": 12
-    },
-    {
-      "id": "kenney-toon",
-      "name": "Kenney Toon",
-      "description": "Full-body cartoon characters with expressive poses",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "count": 12
     }
   ],
   "items": [
     {
       "id": "humaaans-standing-1",
-      "name": "Humaaans \u2013 Standing 1",
+      "name": "Humaaans – Standing 1",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -89,7 +81,7 @@
     },
     {
       "id": "humaaans-standing-3",
-      "name": "Humaaans \u2013 Standing 2",
+      "name": "Humaaans – Standing 2",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -120,7 +112,7 @@
     },
     {
       "id": "humaaans-standing-5",
-      "name": "Humaaans \u2013 Standing 3",
+      "name": "Humaaans – Standing 3",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -151,7 +143,7 @@
     },
     {
       "id": "humaaans-standing-8",
-      "name": "Humaaans \u2013 Standing 4",
+      "name": "Humaaans – Standing 4",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -182,7 +174,7 @@
     },
     {
       "id": "humaaans-standing-12",
-      "name": "Humaaans \u2013 Standing 5",
+      "name": "Humaaans – Standing 5",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -213,7 +205,7 @@
     },
     {
       "id": "humaaans-standing-18",
-      "name": "Humaaans \u2013 Standing 6",
+      "name": "Humaaans – Standing 6",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -244,7 +236,7 @@
     },
     {
       "id": "humaaans-sitting-1",
-      "name": "Humaaans \u2013 Sitting 1",
+      "name": "Humaaans – Sitting 1",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -275,7 +267,7 @@
     },
     {
       "id": "humaaans-sitting-2",
-      "name": "Humaaans \u2013 Sitting 2",
+      "name": "Humaaans – Sitting 2",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -306,7 +298,7 @@
     },
     {
       "id": "humaaans-sitting-4",
-      "name": "Humaaans \u2013 Sitting 3",
+      "name": "Humaaans – Sitting 3",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -337,7 +329,7 @@
     },
     {
       "id": "humaaans-sitting-8",
-      "name": "Humaaans \u2013 Sitting 4",
+      "name": "Humaaans – Sitting 4",
       "category": "characters",
       "group": "humaaans",
       "groupName": "Humaaans",
@@ -368,7 +360,7 @@
     },
     {
       "id": "peep-liam-smiling",
-      "name": "Liam \u2013 Smiling",
+      "name": "Liam – Smiling",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -399,7 +391,7 @@
     },
     {
       "id": "peep-liam-excited",
-      "name": "Liam \u2013 Excited",
+      "name": "Liam – Excited",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -430,7 +422,7 @@
     },
     {
       "id": "peep-liam-thinking",
-      "name": "Liam \u2013 Thinking",
+      "name": "Liam – Thinking",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -461,7 +453,7 @@
     },
     {
       "id": "peep-liam-surprised",
-      "name": "Liam \u2013 Surprised",
+      "name": "Liam – Surprised",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -492,7 +484,7 @@
     },
     {
       "id": "peep-sofia-smiling",
-      "name": "Sofia \u2013 Smiling",
+      "name": "Sofia – Smiling",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -523,7 +515,7 @@
     },
     {
       "id": "peep-sofia-excited",
-      "name": "Sofia \u2013 Excited",
+      "name": "Sofia – Excited",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -554,7 +546,7 @@
     },
     {
       "id": "peep-sofia-thinking",
-      "name": "Sofia \u2013 Thinking",
+      "name": "Sofia – Thinking",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -585,7 +577,7 @@
     },
     {
       "id": "peep-sofia-surprised",
-      "name": "Sofia \u2013 Surprised",
+      "name": "Sofia – Surprised",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -616,7 +608,7 @@
     },
     {
       "id": "peep-marcus-smiling",
-      "name": "Marcus \u2013 Smiling",
+      "name": "Marcus – Smiling",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -647,7 +639,7 @@
     },
     {
       "id": "peep-marcus-excited",
-      "name": "Marcus \u2013 Excited",
+      "name": "Marcus – Excited",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -678,7 +670,7 @@
     },
     {
       "id": "peep-marcus-thinking",
-      "name": "Marcus \u2013 Thinking",
+      "name": "Marcus – Thinking",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -709,7 +701,7 @@
     },
     {
       "id": "peep-marcus-surprised",
-      "name": "Marcus \u2013 Surprised",
+      "name": "Marcus – Surprised",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "Open Peeps",
@@ -740,7 +732,7 @@
     },
     {
       "id": "doodle-reading",
-      "name": "Doodle \u2013 Reading",
+      "name": "Doodle – Reading",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -770,7 +762,7 @@
     },
     {
       "id": "doodle-sitting-reading",
-      "name": "Doodle \u2013 Sitting Reading",
+      "name": "Doodle – Sitting Reading",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -800,7 +792,7 @@
     },
     {
       "id": "doodle-strolling",
-      "name": "Doodle \u2013 Strolling",
+      "name": "Doodle – Strolling",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -830,7 +822,7 @@
     },
     {
       "id": "doodle-running",
-      "name": "Doodle \u2013 Running",
+      "name": "Doodle – Running",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -860,7 +852,7 @@
     },
     {
       "id": "doodle-jumping",
-      "name": "Doodle \u2013 Jumping",
+      "name": "Doodle – Jumping",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -890,7 +882,7 @@
     },
     {
       "id": "doodle-dancing",
-      "name": "Doodle \u2013 Dancing",
+      "name": "Doodle – Dancing",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -920,7 +912,7 @@
     },
     {
       "id": "doodle-meditating",
-      "name": "Doodle \u2013 Meditating",
+      "name": "Doodle – Meditating",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -950,7 +942,7 @@
     },
     {
       "id": "doodle-chilling",
-      "name": "Doodle \u2013 Chilling",
+      "name": "Doodle – Chilling",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -980,7 +972,7 @@
     },
     {
       "id": "doodle-selfie",
-      "name": "Doodle \u2013 Selfie",
+      "name": "Doodle – Selfie",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -1010,7 +1002,7 @@
     },
     {
       "id": "doodle-unboxing",
-      "name": "Doodle \u2013 Unboxing",
+      "name": "Doodle – Unboxing",
       "category": "characters",
       "group": "open-doodles",
       "groupName": "Open Doodles",
@@ -1040,7 +1032,7 @@
     },
     {
       "id": "lorelei-nora-happy",
-      "name": "Nora \u2013 Happy",
+      "name": "Nora – Happy",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1071,7 +1063,7 @@
     },
     {
       "id": "lorelei-nora-cheerful",
-      "name": "Nora \u2013 Cheerful",
+      "name": "Nora – Cheerful",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1102,7 +1094,7 @@
     },
     {
       "id": "lorelei-nora-calm",
-      "name": "Nora \u2013 Calm",
+      "name": "Nora – Calm",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1133,7 +1125,7 @@
     },
     {
       "id": "lorelei-nora-curious",
-      "name": "Nora \u2013 Curious",
+      "name": "Nora – Curious",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1164,7 +1156,7 @@
     },
     {
       "id": "lorelei-kai-happy",
-      "name": "Kai \u2013 Happy",
+      "name": "Kai – Happy",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1195,7 +1187,7 @@
     },
     {
       "id": "lorelei-kai-cheerful",
-      "name": "Kai \u2013 Cheerful",
+      "name": "Kai – Cheerful",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1226,7 +1218,7 @@
     },
     {
       "id": "lorelei-kai-calm",
-      "name": "Kai \u2013 Calm",
+      "name": "Kai – Calm",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1257,7 +1249,7 @@
     },
     {
       "id": "lorelei-kai-curious",
-      "name": "Kai \u2013 Curious",
+      "name": "Kai – Curious",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1288,7 +1280,7 @@
     },
     {
       "id": "lorelei-zara-happy",
-      "name": "Zara \u2013 Happy",
+      "name": "Zara – Happy",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1319,7 +1311,7 @@
     },
     {
       "id": "lorelei-zara-cheerful",
-      "name": "Zara \u2013 Cheerful",
+      "name": "Zara – Cheerful",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1350,7 +1342,7 @@
     },
     {
       "id": "lorelei-zara-calm",
-      "name": "Zara \u2013 Calm",
+      "name": "Zara – Calm",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1381,7 +1373,7 @@
     },
     {
       "id": "lorelei-zara-curious",
-      "name": "Zara \u2013 Curious",
+      "name": "Zara – Curious",
       "category": "characters",
       "group": "lorelei",
       "groupName": "Lorelei",
@@ -1412,7 +1404,7 @@
     },
     {
       "id": "notionist-sam-neutral",
-      "name": "Sam \u2013 Neutral",
+      "name": "Sam – Neutral",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1443,7 +1435,7 @@
     },
     {
       "id": "notionist-sam-smiling",
-      "name": "Sam \u2013 Smiling",
+      "name": "Sam – Smiling",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1474,7 +1466,7 @@
     },
     {
       "id": "notionist-sam-explaining",
-      "name": "Sam \u2013 Explaining",
+      "name": "Sam – Explaining",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1505,7 +1497,7 @@
     },
     {
       "id": "notionist-sam-waving",
-      "name": "Sam \u2013 Waving",
+      "name": "Sam – Waving",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1536,7 +1528,7 @@
     },
     {
       "id": "notionist-elena-neutral",
-      "name": "Elena \u2013 Neutral",
+      "name": "Elena – Neutral",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1567,7 +1559,7 @@
     },
     {
       "id": "notionist-elena-smiling",
-      "name": "Elena \u2013 Smiling",
+      "name": "Elena – Smiling",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1598,7 +1590,7 @@
     },
     {
       "id": "notionist-elena-explaining",
-      "name": "Elena \u2013 Explaining",
+      "name": "Elena – Explaining",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1629,7 +1621,7 @@
     },
     {
       "id": "notionist-elena-waving",
-      "name": "Elena \u2013 Waving",
+      "name": "Elena – Waving",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1660,7 +1652,7 @@
     },
     {
       "id": "notionist-omar-neutral",
-      "name": "Omar \u2013 Neutral",
+      "name": "Omar – Neutral",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1691,7 +1683,7 @@
     },
     {
       "id": "notionist-omar-smiling",
-      "name": "Omar \u2013 Smiling",
+      "name": "Omar – Smiling",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1722,7 +1714,7 @@
     },
     {
       "id": "notionist-omar-explaining",
-      "name": "Omar \u2013 Explaining",
+      "name": "Omar – Explaining",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1753,7 +1745,7 @@
     },
     {
       "id": "notionist-omar-waving",
-      "name": "Omar \u2013 Waving",
+      "name": "Omar – Waving",
       "category": "characters",
       "group": "notionists",
       "groupName": "Notionists",
@@ -1783,380 +1775,8 @@
       }
     },
     {
-      "id": "kenney-male-person-idle",
-      "name": "Male Person \u2013 Idle",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-male-person",
-      "characterName": "Male Person",
-      "pose": "idle",
-      "svg": "kenney-toon/kenney-male-person-idle.svg",
-      "png": "kenney-toon/kenney-male-person-idle.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "male-person",
-        "idle",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-male-person-cheer",
-      "name": "Male Person \u2013 Cheer",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-male-person",
-      "characterName": "Male Person",
-      "pose": "cheer",
-      "svg": "kenney-toon/kenney-male-person-cheer.svg",
-      "png": "kenney-toon/kenney-male-person-cheer.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "male-person",
-        "cheer",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-male-person-talk",
-      "name": "Male Person \u2013 Talk",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-male-person",
-      "characterName": "Male Person",
-      "pose": "talk",
-      "svg": "kenney-toon/kenney-male-person-talk.svg",
-      "png": "kenney-toon/kenney-male-person-talk.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "male-person",
-        "talk",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-male-person-walk",
-      "name": "Male Person \u2013 Walk",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-male-person",
-      "characterName": "Male Person",
-      "pose": "walk",
-      "svg": "kenney-toon/kenney-male-person-walk.svg",
-      "png": "kenney-toon/kenney-male-person-walk.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "male-person",
-        "walk",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-female-person-idle",
-      "name": "Female Person \u2013 Idle",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-female-person",
-      "characterName": "Female Person",
-      "pose": "idle",
-      "svg": "kenney-toon/kenney-female-person-idle.svg",
-      "png": "kenney-toon/kenney-female-person-idle.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "female-person",
-        "idle",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-female-person-cheer",
-      "name": "Female Person \u2013 Cheer",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-female-person",
-      "characterName": "Female Person",
-      "pose": "cheer",
-      "svg": "kenney-toon/kenney-female-person-cheer.svg",
-      "png": "kenney-toon/kenney-female-person-cheer.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "female-person",
-        "cheer",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-female-person-talk",
-      "name": "Female Person \u2013 Talk",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-female-person",
-      "characterName": "Female Person",
-      "pose": "talk",
-      "svg": "kenney-toon/kenney-female-person-talk.svg",
-      "png": "kenney-toon/kenney-female-person-talk.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "female-person",
-        "talk",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-female-person-walk",
-      "name": "Female Person \u2013 Walk",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-female-person",
-      "characterName": "Female Person",
-      "pose": "walk",
-      "svg": "kenney-toon/kenney-female-person-walk.svg",
-      "png": "kenney-toon/kenney-female-person-walk.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "female-person",
-        "walk",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-robot-idle",
-      "name": "Robot \u2013 Idle",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-robot",
-      "characterName": "Robot",
-      "pose": "idle",
-      "svg": "kenney-toon/kenney-robot-idle.svg",
-      "png": "kenney-toon/kenney-robot-idle.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "robot",
-        "idle",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-robot-cheer",
-      "name": "Robot \u2013 Cheer",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-robot",
-      "characterName": "Robot",
-      "pose": "cheer",
-      "svg": "kenney-toon/kenney-robot-cheer.svg",
-      "png": "kenney-toon/kenney-robot-cheer.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "robot",
-        "cheer",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-robot-talk",
-      "name": "Robot \u2013 Talk",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-robot",
-      "characterName": "Robot",
-      "pose": "talk",
-      "svg": "kenney-toon/kenney-robot-talk.svg",
-      "png": "kenney-toon/kenney-robot-talk.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "robot",
-        "talk",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
-      "id": "kenney-robot-walk",
-      "name": "Robot \u2013 Walk",
-      "category": "characters",
-      "group": "kenney-toon",
-      "groupName": "Kenney Toon",
-      "characterId": "kenney-robot",
-      "characterName": "Robot",
-      "pose": "walk",
-      "svg": "kenney-toon/kenney-robot-walk.svg",
-      "png": "kenney-toon/kenney-robot-walk.png",
-      "width": 1024,
-      "height": 1024,
-      "defaultAccent": "#3b82f6",
-      "accentAttribute": "data-accent=\"primary\"",
-      "license": "CC0",
-      "source": "https://kenney.nl/assets/toon-characters",
-      "tags": [
-        "character",
-        "kenney-toon",
-        "cartoon",
-        "full-body",
-        "robot",
-        "walk",
-        "explainer"
-      ],
-      "settings": {
-        "accentColor": "#3b82f6",
-        "flipHorizontal": false
-      }
-    },
-    {
       "id": "alex-neutral",
-      "name": "Alex \u2013 Neutral",
+      "name": "Alex – Neutral",
       "category": "characters",
       "tags": [
         "character",
@@ -2190,7 +1810,7 @@
     },
     {
       "id": "alex-pointing",
-      "name": "Alex \u2013 Pointing",
+      "name": "Alex – Pointing",
       "category": "characters",
       "tags": [
         "character",
@@ -2224,7 +1844,7 @@
     },
     {
       "id": "alex-thinking",
-      "name": "Alex \u2013 Thinking",
+      "name": "Alex – Thinking",
       "category": "characters",
       "tags": [
         "character",
@@ -2258,7 +1878,7 @@
     },
     {
       "id": "alex-happy",
-      "name": "Alex \u2013 Happy",
+      "name": "Alex – Happy",
       "category": "characters",
       "tags": [
         "character",
@@ -2292,7 +1912,7 @@
     },
     {
       "id": "alex-working",
-      "name": "Alex \u2013 Working",
+      "name": "Alex – Working",
       "category": "characters",
       "tags": [
         "character",
@@ -2327,7 +1947,7 @@
     },
     {
       "id": "maya-neutral",
-      "name": "Maya \u2013 Neutral",
+      "name": "Maya – Neutral",
       "category": "characters",
       "tags": [
         "character",
@@ -2362,7 +1982,7 @@
     },
     {
       "id": "maya-pointing",
-      "name": "Maya \u2013 Pointing",
+      "name": "Maya – Pointing",
       "category": "characters",
       "tags": [
         "character",
@@ -2397,7 +2017,7 @@
     },
     {
       "id": "maya-thinking",
-      "name": "Maya \u2013 Thinking",
+      "name": "Maya – Thinking",
       "category": "characters",
       "tags": [
         "character",
@@ -2432,7 +2052,7 @@
     },
     {
       "id": "maya-happy",
-      "name": "Maya \u2013 Happy",
+      "name": "Maya – Happy",
       "category": "characters",
       "tags": [
         "character",
@@ -2467,7 +2087,7 @@
     },
     {
       "id": "maya-working",
-      "name": "Maya \u2013 Working",
+      "name": "Maya – Working",
       "category": "characters",
       "tags": [
         "character",

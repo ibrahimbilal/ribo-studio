@@ -35,7 +35,6 @@ describe('storyflowCharacterCatalogGroups', () => {
 
   it('labels known and unknown groups', () => {
     assert.equal(characterCatalogGroupLabelFallback('open-peeps'), 'Open Peeps')
-    assert.equal(characterCatalogGroupLabelFallback('kenney-toon'), 'Kenney Toon')
     assert.equal(characterCatalogGroupLabelFallback('custom-pack'), 'Custom Pack')
     assert.equal(
       characterCatalogGroupLabel('humaaans', {
@@ -56,17 +55,17 @@ describe('storyflowCharacterCatalogGroups', () => {
       row({ id: 'z', group: 'zebra-pack' }),
       row({ id: 'n', group: 'notionists' }),
       row({ id: 'h', group: 'humaaans' }),
-      row({ id: 'k', group: 'kenney-toon' }),
+      row({ id: 'l', group: 'lorelei' }),
       row({ id: 'legacy', characterId: 'alex' }),
     ]
     const tabs = buildCharacterCatalogStyleTabs(items, [
       { id: 'notionists', name: 'Notionists', count: 1 },
       { id: 'humaaans', name: 'Humaaans', count: 1 },
-      { id: 'kenney-toon', name: 'Kenney Toon', count: 1 },
+      { id: 'lorelei', name: 'Lorelei', count: 1 },
     ])
     assert.deepEqual(
       tabs.map((tab) => tab.id),
-      ['notionists', 'humaaans', 'kenney-toon', 'zebra-pack'],
+      ['notionists', 'humaaans', 'lorelei', 'zebra-pack'],
     )
     assert.equal(tabs[0]!.label, 'Notionists')
   })
@@ -75,18 +74,18 @@ describe('storyflowCharacterCatalogGroups', () => {
     const items = [
       row({ id: 'l', group: 'lorelei' }),
       row({ id: 'h', group: 'humaaans' }),
-      row({ id: 'k', group: 'kenney-toon' }),
+      row({ id: 'o', group: 'open-peeps' }),
     ]
     assert.deepEqual(buildCharacterCatalogStyleTabs(items).map((tab) => tab.id), [
       'humaaans',
+      'open-peeps',
       'lorelei',
-      'kenney-toon',
     ])
   })
 
   it('compareCharacterCatalogStyleGroups ranks known before unknown', () => {
     assert.ok(compareCharacterCatalogStyleGroups('humaaans', 'notionists') < 0)
-    assert.ok(compareCharacterCatalogStyleGroups('notionists', 'kenney-toon') < 0)
+    assert.ok(compareCharacterCatalogStyleGroups('open-peeps', 'notionists') < 0)
     assert.ok(compareCharacterCatalogStyleGroups('humaaans', 'mystery') < 0)
   })
 
