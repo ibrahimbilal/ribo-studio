@@ -1,5 +1,9 @@
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
+import {
+  paintStoryflowTextForExport,
+  storyflowTextElementWrapperPaint,
+} from '@shared/storyflowTextExportPaint'
 import { drawImageContainedAligned, drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
 import {
   sceneBackgroundColor,
@@ -7,7 +11,6 @@ import {
   type StoryflowElement,
   type StoryflowScene,
   type StoryflowShapeElement,
-  type StoryflowTextElement,
   type StoryflowVideoElement,
 } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
@@ -309,9 +312,12 @@ function drawScene(
   const sorted = [...scene.elements].sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
   for (const element of sorted) {
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
-    const paint = exportElementPaint(state, element.opacity)
+    const paint =
+      element.kind === 'text'
+        ? storyflowTextElementWrapperPaint(element, state)
+        : exportElementPaint(state, element.opacity)
     if (paint.opacity <= 0.0001) continue
-    drawElement(ctx, element, paint, layoutScale, media, state, localTimeSec)
+    drawElement(ctx, element, paint, layoutScale, media, state, localTimeSec, scene.durationSec)
   }
 }
 
@@ -323,6 +329,7 @@ function drawElement(
   media: StoryflowExportMedia,
   visualState: ElementVisualState,
   localTimeSec: number,
+  sceneDurationSec: number,
 ): void {
   const width = element.width * layoutScale
   const height = element.height * layoutScale
@@ -346,7 +353,16 @@ function drawElement(
     const video = media.videos.get(element.assetId)
     if (video) drawImageContainedAligned(ctx, video, 0, 0, width, height, element.alignH, element.alignV)
   } else if (element.kind === 'text') {
-    drawTextElement(ctx, element, width, height, layoutScale)
+    paintStoryflowTextForExport(ctx, element, visualState, {
+      width,
+      height,
+      layoutScale,
+      sceneTimeSec: localTimeSec,
+      sceneDurationSec,
+      measure: {
+        measureWidth: (text) => ctx.measureText(text).width,
+      },
+    })
   } else if (element.kind === 'shape') {
     drawShapeElement(ctx, element, width, height, layoutScale)
   } else if (element.kind === 'icon') {
@@ -370,36 +386,6 @@ function drawElement(
     }
   }
 
-  ctx.restore()
-}
-
-function drawTextElement(
-  ctx: CanvasRenderingContext2D,
-  element: StoryflowTextElement,
-  width: number,
-  height: number,
-  layoutScale: number,
-): void {
-  const fontSize = Math.max(1, element.fontSize * layoutScale)
-  ctx.fillStyle = element.color
-  ctx.font = `${element.fontWeight} ${fontSize}px ${element.fontFamily}`
-  ctx.textBaseline = 'middle'
-  const align = element.textAlign
-  ctx.textAlign = align === 'center' ? 'center' : align === 'right' ? 'right' : 'left'
-  const padding = 4 * layoutScale
-  const textX = align === 'center' ? width / 2 : align === 'right' ? width - padding : padding
-  const lines = element.content.split(/\r?\n/)
-  const lineHeight = fontSize * 1.2
-  const blockHeight = lines.length * lineHeight
-  let textY = height / 2 - blockHeight / 2 + lineHeight / 2
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(0, 0, width, height)
-  ctx.clip()
-  for (const line of lines) {
-    ctx.fillText(line, textX, textY, Math.max(0, width - padding * 2))
-    textY += lineHeight
-  }
   ctx.restore()
 }
 

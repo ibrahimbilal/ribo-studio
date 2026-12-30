@@ -26,6 +26,19 @@ import {
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
 import { storyflowSceneSegments } from './storyflowTimeline'
+import type {
+  StoryflowTextAnimationConfig,
+  StoryflowTextShadow,
+  StoryflowTextStroke,
+} from './storyflowTextStyle'
+import {
+  defaultStoryflowTextAnimation,
+  defaultStoryflowTextShadow,
+  defaultStoryflowTextStroke,
+  parseStoryflowTextAnimation,
+  parseStoryflowTextShadow,
+  parseStoryflowTextStroke,
+} from './storyflowTextStyle'
 import {
   clampTransitionDuration,
   DEFAULT_TRANSITION_DURATION_SEC,
@@ -328,6 +341,24 @@ export interface StoryflowVideoElement extends StoryflowElementBase {
   alignV: StoryflowContentAlignV
 }
 
+export type {
+  StoryflowTextAnimationApplies,
+  StoryflowTextAnimationConfig,
+  StoryflowTextShadow,
+  StoryflowTextSplitBy,
+  StoryflowTextStaggerOrder,
+  StoryflowTextStroke,
+} from './storyflowTextStyle'
+
+export {
+  defaultStoryflowTextAnimation,
+  defaultStoryflowTextShadow,
+  defaultStoryflowTextStroke,
+  parseStoryflowTextAnimation,
+  parseStoryflowTextShadow,
+  parseStoryflowTextStroke,
+} from './storyflowTextStyle'
+
 export interface StoryflowTextElement extends StoryflowElementBase {
   kind: 'text'
   content: string
@@ -336,6 +367,9 @@ export interface StoryflowTextElement extends StoryflowElementBase {
   fontWeight: number
   color: string
   textAlign: StoryflowTextAlign
+  textAnimation?: StoryflowTextAnimationConfig
+  textShadow?: StoryflowTextShadow
+  textStroke?: StoryflowTextStroke
 }
 
 export interface StoryflowShapeElement extends StoryflowElementBase {
@@ -493,7 +527,7 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
     }
   }
   if (kind === 'text') {
-    return {
+    const el: StoryflowTextElement = {
       ...base,
       kind: 'text',
       content: typeof data.content === 'string' ? data.content : 'Text',
@@ -503,6 +537,16 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       color: typeof data.color === 'string' && data.color ? data.color : '#111827',
       textAlign: parseTextAlign(data.textAlign),
     }
+    if (data.textAnimation !== undefined) {
+      el.textAnimation = parseStoryflowTextAnimation(data.textAnimation)
+    }
+    if (data.textShadow !== undefined) {
+      el.textShadow = parseStoryflowTextShadow(data.textShadow)
+    }
+    if (data.textStroke !== undefined) {
+      el.textStroke = parseStoryflowTextStroke(data.textStroke)
+    }
+    return el
   }
   if (kind === 'shape') {
     return {
@@ -863,6 +907,9 @@ export function createDefaultTextElement(
     fontWeight: 600,
     color: '#111827',
     textAlign: 'center',
+    textAnimation: defaultStoryflowTextAnimation(),
+    textShadow: defaultStoryflowTextShadow(),
+    textStroke: defaultStoryflowTextStroke(),
   }
   return el
 }
