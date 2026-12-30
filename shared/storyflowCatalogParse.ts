@@ -192,6 +192,16 @@ function assertUniqueCharacterItemIds(items: StoryflowPhotyCharacterCatalogItem[
   }
 }
 
+function assertUniqueObjectItemIds(items: StoryflowPhotyObjectCatalogItem[]): void {
+  const seen = new Set<string>()
+  for (const item of items) {
+    if (seen.has(item.id)) {
+      throw new StoryflowCatalogManifestError(`Storyflow objects manifest: duplicate item id "${item.id}"`)
+    }
+    seen.add(item.id)
+  }
+}
+
 function parsePhotyPackHeader(data: Record<string, unknown>): {
   pack: string
   name: string
@@ -280,6 +290,7 @@ export function parseStoryflowObjectsManifest(raw: unknown): StoryflowPhotyObjec
       if (parsed) items.push(parsed)
     }
   }
+  assertUniqueObjectItemIds(items)
   return {
     ...header,
     category: 'objects',

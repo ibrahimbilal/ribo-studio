@@ -5,6 +5,7 @@ import {
   storyflowCatalogSoundFxFilePath,
   type StoryflowCatalogVisualListItem,
   type StoryflowPhotyCharactersManifest,
+  type StoryflowPhotyObjectsManifest,
   type StoryflowSoundFxKitItem,
 } from '../../shared/storyflowCatalog'
 import {
@@ -154,23 +155,78 @@ describe('storyflow bundled starter packs', () => {
     if (!invalid.ok) assert.equal(invalid.status, 400)
   })
 
-  it('bundled objects pack has 12 props with svg and png assets', async () => {
+  const OBJECT_GROUP_ORDER = ['farm', 'pets', 'wild', 'sea', 'birds', 'small'] as const
+
+  const OBJECT_GROUP_SAMPLE_IDS: Record<(typeof OBJECT_GROUP_ORDER)[number], string> = {
+    farm: 'animal-cow',
+    pets: 'animal-cat',
+    wild: 'animal-bear',
+    sea: 'animal-walrus',
+    birds: 'animal-owl',
+    small: 'animal-mouse',
+  }
+
+  const LEGACY_OBJECT_IDS = [
+    'laptop',
+    'smartphone',
+    'clock',
+  ] as const
+
+  it('bundled objects catalog has 42 CC0 animals across six groups with legacy props hidden', async () => {
     const list = await storyflowCatalogListResponse('objects')
     assert.equal(list.kind, 'objects')
     assert.ok(list.pack, 'objects pack metadata should load')
     assert.equal(list.license, 'CC0')
     assert.ok(typeof list.style === 'string', 'objects pack style should be a string')
-    assert.match(list.style, /explainer/i)
-    assert.equal(list.items.length, 12)
+    assert.match(list.style, /openclipart/i)
+    assert.equal(list.items.length, 42)
 
-    const pack = await loadStoryflowVisualPack('objects')
+    assert.ok(list.groups?.length, 'objects list should include groups')
+    assert.deepEqual(
+      list.groups!.map((group) => group.id),
+      [...OBJECT_GROUP_ORDER],
+    )
+    const groupCounts = Object.fromEntries(list.groups!.map((group) => [group.id, group.count]))
+    assert.equal(groupCounts.farm, 5)
+    assert.equal(groupCounts.pets, 4)
+    assert.equal(groupCounts.wild, 18)
+    assert.equal(groupCounts.sea, 5)
+    assert.equal(groupCounts.birds, 5)
+    assert.equal(groupCounts.small, 5)
+
+    const pack = (await loadStoryflowVisualPack('objects')) as StoryflowPhotyObjectsManifest | null
     assert.ok(pack)
     assert.equal(pack!.license, 'CC0')
-    assert.equal(pack!.items.length, 12)
+    assert.equal(pack!.items.length, 54, 'manifest retains legacy explainer props for file serving')
+    assert.equal(pack!.items.filter((row) => row.legacy).length, 12)
 
-    for (const item of pack!.items) {
+    for (const legacyId of LEGACY_OBJECT_IDS) {
+      assert.equal(
+        list.items.some((row) => row.id === legacyId),
+        false,
+        `${legacyId} should be hidden from catalog list`,
+      )
+      const legacySvg = await listStoryflowCatalogItemFile('objects', legacyId, { format: 'svg' })
+      const legacyPng = await listStoryflowCatalogItemFile('objects', legacyId, { format: 'png' })
+      assert.ok(legacySvg, `legacy svg for ${legacyId}`)
+      assert.ok(legacyPng, `legacy png for ${legacyId}`)
+    }
+
+    const listIds = new Set(list.items.map((row) => row.id))
+    for (const item of pack!.items.filter((row) => !row.legacy)) {
       assert.ok(item.svg, `${item.id} should declare svg`)
       assert.ok(item.png, `${item.id} should declare png`)
+      assert.ok(listIds.has(item.id), `list includes ${item.id}`)
+
+      const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
+      assert.ok(listRow, `list row for ${item.id}`)
+      assert.ok(listRow!.animalId, `${item.id} should include animalId`)
+      assert.ok(listRow!.animalName, `${item.id} should include animalName`)
+      assert.ok(listRow!.group, `${item.id} should include group`)
+      assert.ok(listRow!.groupName, `${item.id} should include groupName`)
+      assert.equal(listRow!.accentAttribute, undefined, `${item.id} should not expose accent recolor hooks`)
+      assert.equal(listRow.svgUrl, storyflowCatalogItemFilePath('objects', item.id, 'svg'))
+      assert.equal(listRow.pngUrl, storyflowCatalogItemFilePath('objects', item.id, 'png'))
 
       const svg = await listStoryflowCatalogItemFile('objects', item.id, { format: 'svg' })
       const png = await listStoryflowCatalogItemFile('objects', item.id, { format: 'png' })
@@ -178,11 +234,17 @@ describe('storyflow bundled starter packs', () => {
       assert.ok(png, `png file for ${item.id}`)
       assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
       assert.equal(png!.mimeType, mimeTypeForCatalogVisualFormat('png'))
+    }
 
-      const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
-      assert.ok(listRow)
-      assert.equal(listRow.svgUrl, storyflowCatalogItemFilePath('objects', item.id, 'svg'))
-      assert.equal(listRow.pngUrl, storyflowCatalogItemFilePath('objects', item.id, 'png'))
+    for (const groupId of OBJECT_GROUP_ORDER) {
+      const sampleId = OBJECT_GROUP_SAMPLE_IDS[groupId]
+      const sample: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === sampleId)
+      assert.ok(sample, `sample item ${sampleId} for group ${groupId}`)
+      assert.equal(sample!.group, groupId)
+      const svg = await listStoryflowCatalogItemFile('objects', sampleId, { format: 'svg' })
+      const png = await listStoryflowCatalogItemFile('objects', sampleId, { format: 'png' })
+      assert.ok(svg?.filePath.endsWith('.svg'), `svg for ${sampleId}`)
+      assert.ok(png?.filePath.endsWith('.png'), `png for ${sampleId}`)
     }
 
     const invalid = resolveCatalogFileFormatQuery('objects', 'jpg')
