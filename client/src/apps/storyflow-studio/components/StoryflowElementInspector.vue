@@ -15,6 +15,10 @@ import {
 import { isStoryflowAtmosphericEffectKind, STORYFLOW_EFFECT_COLOR_SWATCHES } from '@shared/storyflowEffectPresets'
 import { filterCharacterCatalogPickerItems } from '@shared/storyflowCharacterCatalogGroups'
 import type { StoryflowCatalogVisualListItem, StoryflowPhotyCharacterDefinition } from '@shared/storyflowCatalog'
+import {
+  storyflowCatalogItemSupportsAccentRecolor,
+  storyflowObjectAccentColorForCatalogItem,
+} from '@shared/storyflowCatalogAccent'
 import { computed, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
@@ -46,6 +50,7 @@ import {
   loadStoryflowCharacterVisual,
   objectOutlineActive,
   resolveCharacterCatalogItem,
+  resolveObjectCatalogItem,
 } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
 import StoryflowContentPositionFields from './StoryflowContentPositionFields.vue'
@@ -220,6 +225,26 @@ const characterAccent = computed({
   set: (value: string) => store.patchCharacterSelected({ accentColor: value }),
 })
 
+const selectedObjectCatalogItem = computed(() => {
+  if (el.value?.kind !== 'object' || !el.value.catalogId) return null
+  return resolveObjectCatalogItem(objectCatalogItems.value, el.value.catalogId)
+})
+
+const objectAccentRecolorSupported = computed(() =>
+  storyflowCatalogItemSupportsAccentRecolor(selectedObjectCatalogItem.value),
+)
+
+const objectAccent = computed({
+  get: () => {
+    if (el.value?.kind !== 'object') return '#3b82f6'
+    const resolved =
+      storyflowObjectAccentColorForCatalogItem(el.value.accentColor, selectedObjectCatalogItem.value) ??
+      el.value.accentColor
+    return resolved ?? '#3b82f6'
+  },
+  set: (value: string) => store.patchObjectSelected({ accentColor: value }),
+})
+
 const objectOutlineEnabled = computed({
   get: () => (el.value?.kind === 'object' ? objectOutlineActive(el.value.outlineColor) : false),
   set: (enabled: boolean) => {
@@ -359,7 +384,19 @@ function onCharacterSwitcherChange(characterId: string): void {
 }
 
 function switchObjectCatalog(catalogId: string): void {
-  store.patchObjectSelected({ catalogId, assetId: undefined })
+  const row = objectCatalogItems.value.find((item) => item.id === catalogId)
+  const patch: { catalogId: string; assetId?: undefined; accentColor?: string } = {
+    catalogId,
+    assetId: undefined,
+  }
+  if (row && storyflowCatalogItemSupportsAccentRecolor(row)) {
+    const accent = storyflowObjectAccentColorForCatalogItem(
+      el.value?.kind === 'object' ? el.value.accentColor : undefined,
+      row,
+    )
+    if (accent) patch.accentColor = accent
+  }
+  store.patchObjectSelected(patch)
 }
 </script>
 
@@ -810,6 +847,12 @@ function switchObjectCatalog(catalogId: string): void {
             @update:model-value="store.patchObjectSelected({ fit: $event as 'contain' | 'cover' })"
           />
         </label>
+        <ColorField
+          v-if="objectAccentRecolorSupported"
+          v-model="objectAccent"
+          :label="t('storyflow.characters.accentColor')"
+          :show-swatches="false"
+        />
         <label class="flex items-center justify-between gap-3">
           <span>{{ t('storyflow.objects.flipX') }}</span>
           <ToggleSwitch :model-value="el.flipX" @update:model-value="store.patchObjectSelected({ flipX: $event })" />

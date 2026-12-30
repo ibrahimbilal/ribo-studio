@@ -1,3 +1,4 @@
+import { storyflowObjectAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
 import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import type {
   StoryflowCharacterElement,
@@ -91,13 +92,16 @@ export function catalogVisualCacheKey(
   element: StoryflowCharacterElement | StoryflowObjectElement,
   itemId: string,
   sourceUrl: string,
+  item?: Pick<StoryflowCatalogVisualListItem, 'accentAttribute' | 'defaultAccent'> | null,
 ): string {
   if (kind === 'character') {
     const el = element as StoryflowCharacterElement
     return `character:${itemId}:${el.pose}:${el.accentColor}:${el.flipX}:${sourceUrl}`
   }
   const el = element as StoryflowObjectElement
-  return `object:${itemId}:${el.fit}:${el.flipX}:${el.flipY}:${el.outlineColor}:${sourceUrl}`
+  const accentPart =
+    storyflowObjectAccentColorForCatalogItem(el.accentColor, item ?? null) ?? 'native'
+  return `object:${itemId}:${el.fit}:${el.flipX}:${el.flipY}:${el.outlineColor}:${accentPart}:${sourceUrl}`
 }
 
 function shadowPaintColor(shadow: StoryflowElementShadow): string {
@@ -226,6 +230,16 @@ export async function loadCatalogVisualImage(
     }
   }
   if (item.svgUrl && kind === 'object') {
+    const objectEl = element as StoryflowObjectElement
+    const accent = storyflowObjectAccentColorForCatalogItem(objectEl.accentColor, item)
+    if (accent) {
+      try {
+        return await loadCharacterSvgImage(item.svgUrl, accent)
+      } catch {
+        if (item.pngUrl) return loadImageFromUrl(item.pngUrl)
+        return null
+      }
+    }
     return loadImageFromUrl(item.svgUrl)
   }
   return loadImageFromUrl(url)
@@ -324,7 +338,7 @@ export async function preloadCatalogVisualsForDocument(
       if (!item) return
       const kind = el.kind as 'character' | 'object'
       const sourceUrl = item.svgUrl ?? item.pngUrl ?? item.id
-      const key = catalogVisualCacheKey(kind, el, item.id, sourceUrl)
+      const key = catalogVisualCacheKey(kind, el, item.id, sourceUrl, item)
       try {
         const image = await loadCatalogVisualImage(kind, el, item)
         if (image) map.set(key, image)
