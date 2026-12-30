@@ -5,7 +5,7 @@ import {
   filterAnimalCatalogPickerItems,
 } from '@shared/storyflowAnimalCatalogGroups'
 import type { StoryflowCatalogVisualListItem, StoryflowCharactersCatalogGroup } from '@shared/storyflowCatalog'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/shadcn/button'
 import { Input } from '@/components/shadcn/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs'
@@ -27,6 +27,7 @@ import {
 } from '../../lib/storyflowAnimalCatalogStyleTabSession'
 import { fetchStoryflowCatalog } from '../../lib/storyflowCatalogApi'
 import {
+  scrollActiveStoryflowCatalogStyleTab,
   STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS,
   STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS,
 } from '../../lib/storyflowCatalogStyleTabUi'
@@ -45,7 +46,7 @@ const animalCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const objectCatalogLoaded = ref(false)
 const objectSearch = ref('')
 const styleGroupTab = ref('')
-const styleTabsListRef = ref<HTMLElement | null>(null)
+const styleTabsListRef = ref<unknown>(null)
 
 const pickerObjectItems = computed(() => filterAnimalCatalogPickerItems(objectItems.value))
 
@@ -86,12 +87,8 @@ function syncStyleGroupTab(): void {
   }
 }
 
-async function scrollActiveStyleTabIntoView(): Promise<void> {
-  await nextTick()
-  const list = styleTabsListRef.value
-  if (!list) return
-  const active = list.querySelector<HTMLElement>('[data-state="active"]')
-  active?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+function scrollActiveStyleTabIntoView(): void {
+  void scrollActiveStoryflowCatalogStyleTab(styleTabsListRef.value)
 }
 
 watch(animalStyleTabs, syncStyleGroupTab, { immediate: true })

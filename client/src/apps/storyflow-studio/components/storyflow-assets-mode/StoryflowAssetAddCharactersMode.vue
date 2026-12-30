@@ -11,7 +11,7 @@ import type {
   StoryflowPhotyCharacterDefinition,
 } from '@shared/storyflowCatalog'
 import type { StoryflowCharacterPose } from '@shared/storyflowProject'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/shadcn/button'
 import { Input } from '@/components/shadcn/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs'
@@ -29,6 +29,7 @@ import {
   setLastCharacterCatalogStyleTab,
 } from '../../lib/storyflowCharacterCatalogStyleTabSession'
 import {
+  scrollActiveStoryflowCatalogStyleTab,
   STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS,
   STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS,
 } from '../../lib/storyflowCatalogStyleTabUi'
@@ -48,7 +49,7 @@ const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const charactersCatalogLoaded = ref(false)
 const characterSearch = ref('')
 const styleGroupTab = ref('')
-const styleTabsListRef = ref<HTMLElement | null>(null)
+const styleTabsListRef = ref<unknown>(null)
 
 const pickerCharacterItems = computed(() => filterCharacterCatalogPickerItems(characterItems.value))
 
@@ -89,12 +90,8 @@ function syncStyleGroupTab(): void {
   }
 }
 
-async function scrollActiveStyleTabIntoView(): Promise<void> {
-  await nextTick()
-  const list = styleTabsListRef.value
-  if (!list) return
-  const active = list.querySelector<HTMLElement>('[data-state="active"]')
-  active?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+function scrollActiveStyleTabIntoView(): void {
+  void scrollActiveStoryflowCatalogStyleTab(styleTabsListRef.value)
 }
 
 watch(characterStyleTabs, syncStyleGroupTab, { immediate: true })
