@@ -130,6 +130,7 @@ function parseObjectCatalogItem(row: Record<string, unknown>): StoryflowPhotyObj
   if (!base) return null
   return {
     ...base,
+    ...(stringOr(row.accentAttribute) ? { accentAttribute: stringOr(row.accentAttribute) } : {}),
     ...(stringOr(row.animalId) ? { animalId: stringOr(row.animalId) } : {}),
     ...(stringOr(row.animalName) ? { animalName: stringOr(row.animalName) } : {}),
     ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
@@ -145,9 +146,10 @@ function parseCharactersCatalogGroup(raw: unknown): StoryflowCharactersCatalogGr
   const id = stringOr(row.id)
   if (!id) return null
   const count = Math.max(0, Math.round(numberOr(row.count, 0)))
+  const name = stringOr(row.name) || stringOr(row.label) || id
   return {
     id,
-    name: stringOr(row.name, id),
+    name,
     ...(typeof row.description === 'string' && row.description.trim()
       ? { description: row.description.trim() }
       : {}),

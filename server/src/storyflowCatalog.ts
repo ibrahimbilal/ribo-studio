@@ -217,6 +217,7 @@ function mapPhotyVisualListItem(
   }
   if (kind === 'objects') {
     const row = item as StoryflowPhotyObjectCatalogItem
+    if (row.accentAttribute) base.accentAttribute = row.accentAttribute
     if (row.animalId) base.animalId = row.animalId
     if (row.animalName) base.animalName = row.animalName
     if (row.pose) base.pose = row.pose
@@ -239,8 +240,8 @@ export function storyflowObjectCatalogListItems(
 }
 
 function buildCharactersCatalogGroups(
-  pack: Pick<StoryflowPhotyCharactersManifest, 'groups'>,
-  listItems: ReadonlyArray<Pick<StoryflowPhotyObjectCatalogItem, 'group'>>,
+  pack: { groups?: StoryflowCharactersCatalogGroup[] },
+  listItems: Array<{ group?: string }>,
 ): StoryflowCharactersCatalogGroup[] | undefined {
   if (!pack.groups?.length) return undefined
   const countByGroup = new Map<string, number>()
@@ -299,12 +300,13 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   const objectPack = kind === 'objects' && pack.category === 'objects' ? pack : null
   const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
   const listedObjectItems = objectPack ? storyflowObjectCatalogListItems(objectPack) : null
-  const listedItems = listedCharacterItems ?? listedObjectItems
   const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'objects' }> = {
     kind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
     categories: [],
-    items: (listedItems ?? pack.items).map((item) => mapPhotyVisualListItem(kind, item)),
+    items: (listedCharacterItems ?? listedObjectItems ?? pack.items).map((item) =>
+      mapPhotyVisualListItem(kind, item),
+    ),
   }
   if (pack.license !== undefined) response.license = pack.license
   if (pack.style !== undefined) response.style = pack.style
@@ -316,7 +318,7 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
     const groups = buildCharactersCatalogGroups(characterPack, listedCharacterItems!)
     if (groups?.length) response.groups = groups
   }
-  if (objectPack && listedObjectItems) {
+  if (objectPack?.groups?.length && listedObjectItems) {
     const groups = buildCharactersCatalogGroups(objectPack, listedObjectItems)
     if (groups?.length) response.groups = groups
   }

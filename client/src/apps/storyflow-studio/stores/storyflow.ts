@@ -78,7 +78,8 @@ import {
 } from '@shared/storyflowVoiceover'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowTimelineAudioClips } from '@shared/storyflowAudioTimeline'
-import { storyflowCatalogSoundFxFilePath } from '@shared/storyflowCatalog'
+import { storyflowCatalogSoundFxFilePath, type StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
+import { storyflowObjectAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
 import {
   atmosphericEffectPreset,
   isStoryflowAtmosphericEffectKind,
@@ -801,7 +802,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     if (newId) selectedElementId.value = newId
   }
 
-  function addObject(catalogId: string): void {
+  function addObject(catalogId: string, catalogRow?: StoryflowCatalogVisualListItem): void {
     let newId: string | null = null
     edit((draft) => {
       const s = draft.scenes.find((item) => item.id === draft.activeSceneId)
@@ -810,6 +811,10 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       const el = createStoryflowObjectElement(base, catalogId)
       if (!el) return
       el.outlineColor = '#000000'
+      const accent = catalogRow
+        ? storyflowObjectAccentColorForCatalogItem(el.accentColor, catalogRow)
+        : null
+      if (accent) el.accentColor = accent
       if (!addElement(s, el)) return
       newId = el.id
     })

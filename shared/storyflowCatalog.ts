@@ -76,6 +76,7 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
 
 /** Photy `objects/manifest.json` item row (animals catalog; element kind stays `object`). */
 export interface StoryflowPhotyObjectCatalogItem extends StoryflowPhotyVisualItemBase {
+  accentAttribute?: string
   animalId?: string
   animalName?: string
   pose?: string
