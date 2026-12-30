@@ -236,8 +236,8 @@ export interface StoryflowCharacterElement extends StoryflowElementBaseFields {
   shadow: StoryflowElementShadow
 }
 
-export interface StoryflowObjectElement extends StoryflowElementBaseFields {
-  kind: 'object'
+export interface StoryflowAnimalElement extends StoryflowElementBaseFields {
+  kind: 'animal'
   catalogId?: string
   assetId?: string
   flipX: boolean
@@ -250,11 +250,17 @@ export interface StoryflowObjectElement extends StoryflowElementBaseFields {
   outlineColor: string
 }
 
+/** @deprecated Use `StoryflowAnimalElement`. Legacy projects may still carry `kind: 'object'` until normalized. */
+export interface StoryflowObjectElement extends Omit<StoryflowAnimalElement, 'kind'> {
+  kind: 'object'
+}
+
 export type StoryflowExtendedElement =
   | StoryflowIconElement
   | StoryflowChartElement
   | StoryflowEffectElement
   | StoryflowCharacterElement
+  | StoryflowAnimalElement
   | StoryflowObjectElement
 
 export const DEFAULT_STORYFLOW_ICON_ID = 'star'
@@ -357,8 +363,8 @@ export function defaultCharacterElementSettings(): Pick<
   }
 }
 
-export function defaultObjectElementSettings(): Pick<
-  StoryflowObjectElement,
+export function defaultAnimalElementSettings(): Pick<
+  StoryflowAnimalElement,
   'flipX' | 'flipY' | 'fit' | 'accentColor' | 'alignH' | 'alignV' | 'shadow' | 'outlineColor'
 > {
   return {
@@ -372,6 +378,9 @@ export function defaultObjectElementSettings(): Pick<
     outlineColor: '#000000',
   }
 }
+
+/** @deprecated Use `defaultAnimalElementSettings`. */
+export const defaultObjectElementSettings = defaultAnimalElementSettings
 
 export function parseExtendedStoryflowElement(
   kind: string,
@@ -451,14 +460,14 @@ export function parseExtendedStoryflowElement(
       shadow: parseStoryflowElementShadow(data.shadow),
     }
   }
-  if (kind === 'object') {
+  if (kind === 'animal' || kind === 'object') {
     const catalogId = typeof data.catalogId === 'string' && data.catalogId.trim() ? data.catalogId.trim() : undefined
     const assetId = typeof data.assetId === 'string' && data.assetId.trim() ? data.assetId.trim() : undefined
     if (!catalogId && !assetId) return null
-    const defaults = defaultObjectElementSettings()
+    const defaults = defaultAnimalElementSettings()
     return {
       ...base,
-      kind: 'object',
+      kind: 'animal',
       ...(catalogId ? { catalogId } : {}),
       ...(assetId ? { assetId } : {}),
       flipX: data.flipX === true,
@@ -503,23 +512,34 @@ export function createStoryflowCharacterElement(
   }
 }
 
-export function createStoryflowObjectElement(
+export function createStoryflowAnimalElement(
   base: StoryflowElementGeometry & { id: string },
   catalogId?: string,
   assetId?: string,
-): StoryflowObjectElement | null {
+): StoryflowAnimalElement | null {
   if (!catalogId?.trim() && !assetId?.trim()) return null
   return {
-    kind: 'object',
+    kind: 'animal',
     ...base,
-    ...defaultObjectElementSettings(),
+    ...defaultAnimalElementSettings(),
     ...(catalogId?.trim() ? { catalogId: catalogId.trim() } : {}),
     ...(assetId?.trim() ? { assetId: assetId.trim() } : {}),
   }
 }
 
+/** @deprecated Use `createStoryflowAnimalElement`. */
+export function createStoryflowObjectElement(
+  base: StoryflowElementGeometry & { id: string },
+  catalogId?: string,
+  assetId?: string,
+): StoryflowObjectElement | null {
+  const animal = createStoryflowAnimalElement(base, catalogId, assetId)
+  if (!animal) return null
+  return { ...animal, kind: 'object' }
+}
+
 export function catalogMediaAssetIdsFromElement(el: StoryflowExtendedElement): string[] {
-  if (el.kind === 'character' || el.kind === 'object') {
+  if (el.kind === 'character' || el.kind === 'animal' || el.kind === 'object') {
     return el.assetId ? [el.assetId] : []
   }
   return []

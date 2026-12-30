@@ -9,7 +9,7 @@ import {
 function row(partial: Partial<StoryflowCatalogVisualListItem> & { id: string }): StoryflowCatalogVisualListItem {
   return {
     name: partial.name ?? partial.id,
-    category: 'objects',
+    category: 'animals',
     width: 1,
     height: 1,
     ...partial,

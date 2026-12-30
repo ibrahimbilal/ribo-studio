@@ -157,7 +157,7 @@ describe('storyflow extended schema', () => {
     const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
     assert.ok(parsed)
     const kinds = parsed!.scenes[0]!.elements.map((el) => el.kind).sort()
-    assert.deepEqual(kinds, ['character', 'chart', 'effect', 'icon', 'object', 'text'])
+    assert.deepEqual(kinds, ['animal', 'character', 'chart', 'effect', 'icon', 'text'])
     assert.equal(parsed!.soundFxClips?.length, 2)
     assert.deepEqual(assetIdsInDocument(parsed!).sort(), ['custom-upload-1'])
     assert.deepEqual(audioAssetIdsInDocument(parsed!).sort(), ['upload-sfx-1'])

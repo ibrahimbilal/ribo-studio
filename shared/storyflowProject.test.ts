@@ -7,7 +7,9 @@ import {
   addScene,
   assetIdsInDocument,
   createDefaultTextElement,
+  createStoryflowAnimalElement,
   createStoryflowDocument,
+  createStoryflowObjectElement,
   createImageElement,
   createVideoElement,
   deleteElement,
@@ -148,6 +150,39 @@ describe('storyflow document', () => {
     assert.equal(el!.endTime, 6)
     setSceneDuration(scene, 12)
     assert.equal(el!.endTime, 6)
+  })
+
+  it('migrates legacy object elements to animal on parse and normalize', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    const baseGeom = {
+      id: 'legacy-animal',
+      x: 40,
+      y: 40,
+      width: 200,
+      height: 200,
+      rotation: 0,
+      opacity: 1,
+      zIndex: 1,
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation: createDefaultTextElement(scene).animation,
+    }
+    const legacy = createStoryflowObjectElement(baseGeom, 'cow')
+    assert.ok(legacy)
+    assert.equal(legacy!.kind, 'object')
+    scene.elements.push(legacy!)
+    const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
+    assert.ok(parsed)
+    const animalEl = parsed!.scenes[0]!.elements.find((el) => el.id === 'legacy-animal')
+    assert.ok(animalEl)
+    assert.equal(animalEl!.kind, 'animal')
+    const created = createStoryflowAnimalElement({ ...baseGeom, id: 'new-animal', zIndex: 2 }, 'dog')
+    assert.ok(created)
+    assert.equal(created!.kind, 'animal')
+    scene.elements.push(legacy!)
+    normalizeStoryflowDocument(doc)
+    assert.equal(doc.scenes[0]!.elements.find((el) => el.id === 'legacy-animal')?.kind, 'animal')
   })
 })
 

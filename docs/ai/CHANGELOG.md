@@ -7,6 +7,8 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+- 2026-12-30 — StoryFlow animals rename (server + shared): catalog kind `animals` (`GET /api/storyflow/catalog/animals`, assets under `server/assets/storyflow/animals/`); legacy `objects` route/kind alias unchanged for clients. Document elements load as `kind: 'animal'` (legacy `object` migrated on parse/normalize). Deprecated shared aliases retained for client compile.
+
 - 2026-12-25 — StoryFlow extended schema (icon/chart/effect/character/object elements, `soundFxClips`, catalog types) in `shared/storyflow*.ts`; server `GET /api/storyflow/catalog/:kind` (+ `?format=svg|png` file route, Photy `manifest.json` + Soeffy `kit.json`); export merges catalog SFX via `storyflowExportAudio` (`normalize=0`, trim, `atempo` playback rate).
 
 Changes since the current `package.json` version. User-facing bullets also belong under **Unreleased** in root `CHANGELOG.md`. On release, the release-manager skill / `npm run release:*` promotes the root changelog; then summarize or clear this section as appropriate.

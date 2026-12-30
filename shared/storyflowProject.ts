@@ -52,14 +52,17 @@ export type {
   StoryflowEffectKind,
   StoryflowIconBadgeShape,
   StoryflowIconElement,
+  StoryflowAnimalElement,
   StoryflowObjectElement,
 } from './storyflowElements'
 export {
+  createStoryflowAnimalElement,
   createStoryflowCharacterElement,
   createStoryflowChartElement,
   createStoryflowEffectElement,
   createStoryflowIconElement,
   createStoryflowObjectElement,
+  defaultAnimalElementSettings,
   defaultCharacterElementSettings,
   defaultChartElementSettings,
   defaultEffectElementSettings,
@@ -94,6 +97,8 @@ export type {
   StoryflowPhotyCharacterCatalogItem,
   StoryflowPhotyCharacterDefinition,
   StoryflowPhotyCharactersManifest,
+  StoryflowPhotyAnimalCatalogItem,
+  StoryflowPhotyAnimalsManifest,
   StoryflowPhotyObjectCatalogItem,
   StoryflowPhotyObjectsManifest,
   StoryflowSoundFxKitManifest,
@@ -102,6 +107,7 @@ export type {
 export { storyflowCatalogItemFilePath, storyflowSoundFxCatalogAssetKey } from './storyflowCatalog'
 export { resolveStoryflowSoundFxGlobalStartSec } from './storyflowAudioTimeline'
 export {
+  parseStoryflowAnimalsManifest,
   parseStoryflowCharactersManifest,
   parseStoryflowObjectsManifest,
   parseStoryflowSoundFxKitManifest,
@@ -290,6 +296,7 @@ export type StoryflowElementKind =
   | 'chart'
   | 'effect'
   | 'character'
+  | 'animal'
   | 'object'
 
 export interface StoryflowElementBase {
@@ -517,6 +524,7 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
     kind === 'chart' ||
     kind === 'effect' ||
     kind === 'character' ||
+    kind === 'animal' ||
     kind === 'object'
   ) {
     return parseExtendedStoryflowElement(kind, data, base)
@@ -688,11 +696,21 @@ function parseIdList(raw: unknown): string[] {
   return ids
 }
 
+function migrateLegacyObjectElementsInPlace(document: StoryflowDocument): void {
+  for (const scene of document.scenes) {
+    for (const el of scene.elements) {
+      if (el.kind !== 'object') continue
+      ;(el as { kind: 'animal' | 'object' }).kind = 'animal'
+    }
+  }
+}
+
 export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
   if (!document.narrationClips) document.narrationClips = []
   document.narrationClips = narrationClipsSorted(document.narrationClips)
   if (!document.soundFxClips) document.soundFxClips = []
   document.soundFxClips = parseStoryflowSoundFxClips(document.soundFxClips)
+  migrateLegacyObjectElementsInPlace(document)
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
     if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
@@ -717,7 +735,7 @@ export function assetIdsInDocument(doc: StoryflowDocument): string[] {
     if (scene.backgroundAssetId) ids.push(scene.backgroundAssetId)
     for (const el of scene.elements) {
       if ((el.kind === 'image' || el.kind === 'video') && el.assetId) ids.push(el.assetId)
-      if (el.kind === 'character' || el.kind === 'object') {
+      if (el.kind === 'character' || el.kind === 'animal' || el.kind === 'object') {
         ids.push(...catalogMediaAssetIdsFromElement(el))
       }
     }

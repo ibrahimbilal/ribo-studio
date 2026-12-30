@@ -28,65 +28,82 @@ describe('storyflow catalog', () => {
 
   it('serves svg/png by format query for Photy visual items', async () => {
     clearStoryflowCatalogCaches()
-    const packRoot = storyflowCatalogPackRoot('objects')
+    const packRoot = storyflowCatalogPackRoot('animals')
     const manifestPath = path.join(packRoot, 'manifest.json')
-    const manifestBackup = await readFile(manifestPath, 'utf8').catch(() => null)
-    await mkdir(path.join(packRoot, 'assets'), { recursive: true })
+    const manifestBackup = await readFile(manifestPath, 'utf8')
     const svgPath = path.join(packRoot, 'assets', 'laptop.svg')
     const pngPath = path.join(packRoot, 'assets', 'laptop.png')
-    await writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
-    await writeFile(pngPath, 'PNG', 'utf8')
-    await writeFile(
-      manifestPath,
-      JSON.stringify({
-        pack: 'test-objects',
-        name: 'Test objects',
-        category: 'objects',
-        version: '1',
-        license: 'CC0',
-        style: 'outline',
-        items: [
-          {
-            id: 'laptop',
-            name: 'Laptop',
-            category: 'tech',
-            svg: 'assets/laptop.svg',
-            png: 'assets/laptop.png',
-            width: 100,
-            height: 80,
-            license: 'CC0',
-          },
-        ],
-      }),
-      'utf8',
-    )
-    const list = await storyflowCatalogListResponse('objects')
-    assert.equal(list.kind, 'objects')
-    assert.equal(list.license, 'CC0')
-    assert.equal(list.style, 'outline')
-    assert.equal(list.items[0]?.svgUrl, '/api/storyflow/catalog/objects/laptop/file?format=svg')
-    assert.equal(list.items[0]?.license, 'CC0')
+    try {
+      await mkdir(path.join(packRoot, 'assets'), { recursive: true })
+      await writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
+      await writeFile(pngPath, 'PNG', 'utf8')
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          pack: 'test-animals',
+          name: 'Test animals',
+          category: 'animals',
+          version: '1',
+          license: 'CC0',
+          style: 'outline',
+          items: [
+            {
+              id: 'laptop',
+              name: 'Laptop',
+              category: 'tech',
+              svg: 'assets/laptop.svg',
+              png: 'assets/laptop.png',
+              width: 100,
+              height: 80,
+              license: 'CC0',
+            },
+          ],
+        }),
+        'utf8',
+      )
+      clearStoryflowCatalogCaches()
+      const list = await storyflowCatalogListResponse('animals')
+      assert.equal(list.kind, 'animals')
+      assert.equal(list.license, 'CC0')
+      assert.equal(list.style, 'outline')
+      assert.equal(list.items[0]?.svgUrl, '/api/storyflow/catalog/animals/laptop/file?format=svg')
+      assert.equal(list.items[0]?.license, 'CC0')
 
-    const pngResolved = resolveCatalogFileFormatQuery('objects', 'PNG')
-    assert.equal(pngResolved.ok, true)
-    if (pngResolved.ok) {
-      const png = await listStoryflowCatalogItemFile('objects', 'laptop', { format: pngResolved.format })
-      assert.ok(png)
-      assert.equal(png!.filePath, pngPath)
-    }
+      const pngResolved = resolveCatalogFileFormatQuery('animals', 'PNG')
+      assert.equal(pngResolved.ok, true)
+      if (pngResolved.ok) {
+        const png = await listStoryflowCatalogItemFile('animals', 'laptop', { format: pngResolved.format })
+        assert.ok(png)
+        assert.equal(png!.filePath, pngPath)
+      }
 
-    const invalid = resolveCatalogFileFormatQuery('objects', 'gif')
-    assert.equal(invalid.ok, false)
-
-    clearStoryflowCatalogCaches()
-    if (manifestBackup !== null) {
+      const invalid = resolveCatalogFileFormatQuery('animals', 'gif')
+      assert.equal(invalid.ok, false)
+    } finally {
+      clearStoryflowCatalogCaches()
       await writeFile(manifestPath, manifestBackup, 'utf8')
-    } else {
-      await rm(manifestPath, { force: true })
+      await rm(svgPath, { force: true })
+      await rm(pngPath, { force: true })
     }
-    await rm(svgPath, { force: true })
-    await rm(pngPath, { force: true })
-    await rm(path.join(packRoot, 'assets'), { recursive: true, force: true })
+  })
+
+  it('objects catalog route is a backward-compatible alias with animals file URLs', async () => {
+    clearStoryflowCatalogCaches()
+    const packRoot = storyflowCatalogPackRoot('objects')
+    assert.equal(packRoot, storyflowCatalogPackRoot('animals'))
+    const animalsList = await storyflowCatalogListResponse('animals')
+    const objectsList = await storyflowCatalogListResponse('objects')
+    assert.equal(objectsList.kind, 'objects')
+    assert.equal(animalsList.kind, 'animals')
+    assert.equal(objectsList.items.length, animalsList.items.length)
+    assert.deepEqual(
+      objectsList.items.map((row) => row.svgUrl),
+      animalsList.items.map((row) => row.svgUrl),
+    )
+    assert.ok(objectsList.items[0]?.svgUrl?.includes('/catalog/animals/'))
+    const legacyFile = await listStoryflowCatalogItemFile('objects', objectsList.items[0]!.id, { format: 'svg' })
+    const canonicalFile = await listStoryflowCatalogItemFile('animals', animalsList.items[0]!.id, { format: 'svg' })
+    assert.equal(legacyFile?.filePath, canonicalFile?.filePath)
   })
 
   it('exposes soundFx kit defaults, item metadata, and file URLs', async () => {

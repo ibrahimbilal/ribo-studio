@@ -7,7 +7,7 @@ export function storyflowCatalogItemSupportsAccentRecolor(
   return Boolean(item?.accentAttribute?.trim())
 }
 
-export function storyflowObjectAccentColorForCatalogItem(
+export function storyflowAnimalAccentColorForCatalogItem(
   elementAccent: string | undefined,
   item: Pick<StoryflowCatalogVisualListItem, 'accentAttribute' | 'defaultAccent'> | null | undefined,
 ): string | null {
@@ -18,3 +18,6 @@ export function storyflowObjectAccentColorForCatalogItem(
   if (fromCatalog) return fromCatalog
   return '#3b82f6'
 }
+
+/** @deprecated Use `storyflowAnimalAccentColorForCatalogItem`. */
+export const storyflowObjectAccentColorForCatalogItem = storyflowAnimalAccentColorForCatalogItem

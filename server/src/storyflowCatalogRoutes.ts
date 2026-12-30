@@ -1,6 +1,6 @@
 import { createReadStream } from 'node:fs'
 import { Router, type Express } from 'express'
-import { isStoryflowCatalogKind } from '../../shared/storyflowCatalog'
+import { isStoryflowCatalogRouteKind } from '../../shared/storyflowCatalog'
 import {
   listStoryflowCatalogItemFile,
   resolveCatalogFileFormatQuery,
@@ -12,7 +12,7 @@ export function registerStoryflowCatalogRoutes(app: Express): void {
 
   router.get('/:kind', (req, res) => {
     const kind = String(req.params.kind ?? '')
-    if (!isStoryflowCatalogKind(kind)) {
+    if (!isStoryflowCatalogRouteKind(kind)) {
       res.status(404).json({ error: 'Unknown StoryFlow catalog kind.' })
       return
     }
@@ -24,7 +24,7 @@ export function registerStoryflowCatalogRoutes(app: Express): void {
   router.get('/:kind/:itemId/file', (req, res) => {
     const kind = String(req.params.kind ?? '')
     const itemId = String(req.params.itemId ?? '')
-    if (!isStoryflowCatalogKind(kind) || !itemId.trim()) {
+    if (!isStoryflowCatalogRouteKind(kind) || !itemId.trim()) {
       res.status(404).json({ error: 'Not found.' })
       return
     }

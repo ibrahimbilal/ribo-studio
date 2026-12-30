@@ -9,6 +9,7 @@ import {
 import {
   deriveStoryflowCharactersFromItems,
   parseStoryflowCharactersManifest,
+  parseStoryflowAnimalsManifest,
   parseStoryflowObjectsManifest,
   StoryflowCatalogManifestError,
 } from './storyflowCatalogParse'
@@ -75,11 +76,11 @@ describe('Photy visual catalog manifests', () => {
     assert.equal(manifest!.items[0]!.license, 'CC-BY-4.0')
   })
 
-  it('parses objects/manifest.json shape', () => {
-    const manifest = parseStoryflowObjectsManifest({
-      pack: 'ribo-objects-core',
-      name: 'Props',
-      category: 'objects',
+  it('parses animals/manifest.json shape', () => {
+    const manifest = parseStoryflowAnimalsManifest({
+      pack: 'ribo-animals-core',
+      name: 'Animals',
+      category: 'animals',
       version: '1.0.0',
       items: [
         {
@@ -201,17 +202,29 @@ describe('Photy visual catalog manifests', () => {
     )
   })
 
-  it('rejects duplicate object item ids', () => {
+  it('accepts legacy objects category in animals manifest', () => {
+    const manifest = parseStoryflowObjectsManifest({
+      pack: 'legacy-objects-pack',
+      name: 'Legacy',
+      category: 'objects',
+      version: '1',
+      items: [{ id: 'cow', name: 'Cow', category: 'farm', svg: 'cow.svg', width: 1, height: 1 }],
+    })
+    assert.ok(manifest)
+    assert.equal(manifest!.category, 'animals')
+  })
+
+  it('rejects duplicate animal item ids', () => {
     assert.throws(
       () =>
-        parseStoryflowObjectsManifest({
+        parseStoryflowAnimalsManifest({
           pack: 'dup',
           name: 'Dup',
-          category: 'objects',
+          category: 'animals',
           version: '1',
           items: [
-            { id: 'same', name: 'A', category: 'objects', svg: 'a.svg', width: 1, height: 1 },
-            { id: 'same', name: 'B', category: 'objects', svg: 'b.svg', width: 1, height: 1 },
+            { id: 'same', name: 'A', category: 'farm', svg: 'a.svg', width: 1, height: 1 },
+            { id: 'same', name: 'B', category: 'farm', svg: 'b.svg', width: 1, height: 1 },
           ],
         }),
       StoryflowCatalogManifestError,

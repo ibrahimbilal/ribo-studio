@@ -1,6 +1,8 @@
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import {
+  STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS,
+  canonicalStoryflowVisualCatalogKind,
   isStoryflowCatalogKind,
   parseCatalogVisualFormatQuery,
   pickStoryflowVisualItemAsset,
@@ -14,9 +16,9 @@ import {
   type StoryflowCatalogVisualFormat,
   type StoryflowCatalogVisualListItem,
   type StoryflowCharactersCatalogGroup,
+  type StoryflowPhotyAnimalCatalogItem,
+  type StoryflowPhotyAnimalsManifest,
   type StoryflowPhotyCharactersManifest,
-  type StoryflowPhotyObjectCatalogItem,
-  type StoryflowPhotyObjectsManifest,
   type StoryflowPhotyVisualManifest,
   type StoryflowSoundFxKitManifest,
 } from '../../shared/storyflowCatalog'
@@ -32,11 +34,15 @@ import { moduleDir } from './moduleDir'
 
 const storyflowCatalogRoot = path.resolve(moduleDir(import.meta.url), '../assets/storyflow')
 
-const visualPackCache = new Map<'characters' | 'objects', StoryflowPhotyVisualManifest | null>()
+type StoryflowVisualPackKind = 'characters' | 'animals'
+
+const visualPackCache = new Map<StoryflowVisualPackKind, StoryflowPhotyVisualManifest | null>()
 let soundFxKitCache: StoryflowSoundFxKitManifest | null | undefined
 
 export function storyflowCatalogPackRoot(kind: StoryflowCatalogKind): string {
-  return path.join(storyflowCatalogRoot, kind)
+  if (kind === 'soundFx') return path.join(storyflowCatalogRoot, 'soundFx')
+  const canonical = canonicalStoryflowVisualCatalogKind(kind)
+  return path.join(storyflowCatalogRoot, canonical)
 }
 
 export function resolveStoryflowCatalogRelativeFile(packRoot: string, relativeFile: string): string | null {
@@ -56,9 +62,10 @@ async function readJsonFile(filePath: string): Promise<unknown> {
 }
 
 export async function loadStoryflowVisualPack(
-  kind: 'characters' | 'objects',
+  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS>,
 ): Promise<StoryflowPhotyVisualManifest | null> {
-  if (visualPackCache.has(kind)) return visualPackCache.get(kind) ?? null
+  const canonical = canonicalStoryflowVisualCatalogKind(kind)
+  if (visualPackCache.has(canonical)) return visualPackCache.get(canonical) ?? null
   const packRoot = storyflowCatalogPackRoot(kind)
   const manifestPath = path.join(packRoot, 'manifest.json')
   let manifest: StoryflowPhotyVisualManifest | null = null
@@ -68,7 +75,7 @@ export async function loadStoryflowVisualPack(
     if (error instanceof StoryflowCatalogManifestError) throw error
     manifest = null
   }
-  visualPackCache.set(kind, manifest)
+  visualPackCache.set(canonical, manifest)
   return manifest
 }
 
@@ -190,7 +197,6 @@ export async function resolveStoryflowCatalogAudioForExport(
 }
 
 function mapPhotyVisualListItem(
-  kind: 'characters' | 'objects',
   item: StoryflowPhotyVisualManifest['items'][number],
 ): StoryflowCatalogVisualListItem {
   const base: StoryflowCatalogVisualListItem = {
@@ -204,26 +210,34 @@ function mapPhotyVisualListItem(
     license: item.license,
     settings: item.settings,
   }
-  if (item.svg) base.svgUrl = storyflowCatalogItemFilePath(kind, item.id, 'svg')
-  if (item.png) base.pngUrl = storyflowCatalogItemFilePath(kind, item.id, 'png')
-  if (kind === 'characters' && ('accentAttribute' in item || 'characterId' in item || 'group' in item)) {
-    const row = item as StoryflowPhotyCharactersManifest['items'][number]
-    base.accentAttribute = row.accentAttribute
-    base.characterId = row.characterId
-    base.characterName = row.characterName
-    base.pose = row.pose
-    if (row.group) base.group = row.group
-    if (row.groupName) base.groupName = row.groupName
-  }
-  if (kind === 'objects') {
-    const row = item as StoryflowPhotyObjectCatalogItem
-    if (row.accentAttribute) base.accentAttribute = row.accentAttribute
-    if (row.animalId) base.animalId = row.animalId
-    if (row.animalName) base.animalName = row.animalName
-    if (row.pose) base.pose = row.pose
-    if (row.group) base.group = row.group
-    if (row.groupName) base.groupName = row.groupName
-  }
+  if (item.svg) base.svgUrl = storyflowCatalogItemFilePath('animals', item.id, 'svg')
+  if (item.png) base.pngUrl = storyflowCatalogItemFilePath('animals', item.id, 'png')
+  return base
+}
+
+function mapPhotyCharacterListItem(
+  item: StoryflowPhotyCharactersManifest['items'][number],
+): StoryflowCatalogVisualListItem {
+  const base = mapPhotyVisualListItem(item)
+  if (item.svg) base.svgUrl = storyflowCatalogItemFilePath('characters', item.id, 'svg')
+  if (item.png) base.pngUrl = storyflowCatalogItemFilePath('characters', item.id, 'png')
+  base.accentAttribute = item.accentAttribute
+  base.characterId = item.characterId
+  base.characterName = item.characterName
+  base.pose = item.pose
+  if (item.group) base.group = item.group
+  if (item.groupName) base.groupName = item.groupName
+  return base
+}
+
+function mapPhotyAnimalListItem(item: StoryflowPhotyAnimalCatalogItem): StoryflowCatalogVisualListItem {
+  const base = mapPhotyVisualListItem(item)
+  if (item.accentAttribute) base.accentAttribute = item.accentAttribute
+  if (item.animalId) base.animalId = item.animalId
+  if (item.animalName) base.animalName = item.animalName
+  if (item.pose) base.pose = item.pose
+  if (item.group) base.group = item.group
+  if (item.groupName) base.groupName = item.groupName
   return base
 }
 
@@ -273,6 +287,14 @@ function mapSoundFxListItem(item: StoryflowSoundFxKitManifest['items'][number]):
   }
 }
 
+function listResponseKindForRoute(
+  kind: StoryflowCatalogKind,
+): 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS {
+  if (kind === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS) return STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
+  if (kind === 'animals') return 'animals'
+  return 'characters'
+}
+
 export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): Promise<StoryflowCatalogListResponse> {
   if (kind === 'soundFx') {
     const kit = await loadStoryflowSoundFxKit()
@@ -289,18 +311,18 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
     }
   }
   const pack = await loadStoryflowVisualPack(kind)
-  if (!pack) return { kind, pack: null, categories: [], items: [] }
-  const characterPack = kind === 'characters' && pack.category === 'characters' ? pack : null
-  const objectPack =
-    kind === 'objects' && pack.category === 'objects' ? (pack as StoryflowPhotyObjectsManifest) : null
+  const responseKind = listResponseKindForRoute(kind)
+  if (!pack) return { kind: responseKind, pack: null, categories: [], items: [] }
+  const characterPack = pack.category === 'characters' ? pack : null
+  const animalPack = pack.category === 'animals' ? (pack as StoryflowPhotyAnimalsManifest) : null
   const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
-  const listedObjectItems = objectPack ? objectPack.items.filter((item) => !item.legacy) : null
-  const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'objects' }> = {
-    kind,
+  const listedAnimalItems = animalPack ? animalPack.items.filter((item) => !item.legacy) : null
+  const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'animals' | 'objects' }> = {
+    kind: responseKind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
     categories: [],
-    items: (listedCharacterItems ?? listedObjectItems ?? pack.items).map((item) =>
-      mapPhotyVisualListItem(kind, item),
+    items: (listedCharacterItems ?? listedAnimalItems ?? pack.items).map((item) =>
+      characterPack ? mapPhotyCharacterListItem(item as StoryflowPhotyCharactersManifest['items'][number]) : mapPhotyAnimalListItem(item as StoryflowPhotyAnimalCatalogItem),
     ),
   }
   if (pack.license !== undefined) response.license = pack.license
@@ -313,8 +335,8 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
     const groups = buildCharactersCatalogGroups(characterPack, listedCharacterItems!)
     if (groups?.length) response.groups = groups
   }
-  if (objectPack?.groups?.length && listedObjectItems) {
-    const groups = buildCharactersCatalogGroups(objectPack, listedObjectItems)
+  if (animalPack?.groups?.length && listedAnimalItems) {
+    const groups = buildCharactersCatalogGroups(animalPack, listedAnimalItems)
     if (groups?.length) response.groups = groups
   }
   return response

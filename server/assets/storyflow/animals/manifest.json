@@ -1,7 +1,7 @@
 {
   "pack": "storyflow-objects-animals",
   "name": "StoryFlow CC0 Animals",
-  "category": "objects",
+  "category": "animals",
   "version": "2.0.0",
   "license": "CC0",
   "style": "CC0 rounded cartoon animals from Openclipart (lemmling, StudioFibonacci)",

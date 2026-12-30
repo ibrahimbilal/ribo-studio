@@ -1,6 +1,6 @@
-# StoryFlow Objects — CC0 Animals
+# StoryFlow Animals — CC0 Animals
 
-Bundled animal artwork for the StoryFlow **objects** catalog (element kind remains `object`).
+Bundled animal artwork for the StoryFlow **animals** catalog (`GET /api/storyflow/catalog/animals`; legacy route `objects` is an alias).
 
 ## License
 

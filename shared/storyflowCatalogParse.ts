@@ -1,18 +1,20 @@
-import type {
-  StoryflowCharactersCatalogGroup,
-  StoryflowPhotyCharacterCatalogItem,
-  StoryflowPhotyCharacterDefinition,
-  StoryflowPhotyCharactersManifest,
-  StoryflowPhotyObjectCatalogItem,
-  StoryflowPhotyObjectsManifest,
-  StoryflowPhotyVisualItemSettings,
-  StoryflowSoundFxAlign,
-  StoryflowSoundFxKitCategory,
-  StoryflowSoundFxKitItem,
-  StoryflowSoundFxKitManifest,
-  StoryflowCatalogLicense,
-  StoryflowCatalogStyle,
-  StoryflowVisualPackLicense,
+import {
+  canonicalStoryflowVisualCatalogKind,
+  type StoryflowCharactersCatalogGroup,
+  type StoryflowCatalogKind,
+  type StoryflowCatalogLicense,
+  type StoryflowCatalogStyle,
+  type StoryflowPhotyAnimalCatalogItem,
+  type StoryflowPhotyAnimalsManifest,
+  type StoryflowPhotyCharacterCatalogItem,
+  type StoryflowPhotyCharacterDefinition,
+  type StoryflowPhotyCharactersManifest,
+  type StoryflowPhotyVisualItemSettings,
+  type StoryflowSoundFxAlign,
+  type StoryflowSoundFxKitCategory,
+  type StoryflowSoundFxKitItem,
+  type StoryflowSoundFxKitManifest,
+  type StoryflowVisualPackLicense,
 } from './storyflowCatalog'
 
 export class StoryflowCatalogManifestError extends Error {
@@ -68,7 +70,7 @@ function parseVisualAssetPaths(row: Record<string, unknown>): { svg?: string; pn
   return {}
 }
 
-function parsePhotyVisualItemBase(row: Record<string, unknown>): StoryflowPhotyObjectCatalogItem | null {
+function parsePhotyVisualItemBase(row: Record<string, unknown>): StoryflowPhotyAnimalCatalogItem | null {
   const id = stringOr(row.id)
   if (!id) return null
   const assets = parseVisualAssetPaths(row)
@@ -125,7 +127,7 @@ function parseCharacterCatalogItem(row: Record<string, unknown>): StoryflowPhoty
   }
 }
 
-function parseObjectCatalogItem(row: Record<string, unknown>): StoryflowPhotyObjectCatalogItem | null {
+function parseAnimalCatalogItem(row: Record<string, unknown>): StoryflowPhotyAnimalCatalogItem | null {
   const base = parsePhotyVisualItemBase(row)
   if (!base) return null
   return {
@@ -194,11 +196,11 @@ function assertUniqueCharacterItemIds(items: StoryflowPhotyCharacterCatalogItem[
   }
 }
 
-function assertUniqueObjectItemIds(items: StoryflowPhotyObjectCatalogItem[]): void {
+function assertUniqueAnimalItemIds(items: StoryflowPhotyAnimalCatalogItem[]): void {
   const seen = new Set<string>()
   for (const item of items) {
     if (seen.has(item.id)) {
-      throw new StoryflowCatalogManifestError(`Storyflow objects manifest: duplicate item id "${item.id}"`)
+      throw new StoryflowCatalogManifestError(`Storyflow animals manifest: duplicate item id "${item.id}"`)
     }
     seen.add(item.id)
   }
@@ -270,13 +272,18 @@ export function parseStoryflowCharactersManifest(raw: unknown): StoryflowPhotyCh
   }
 }
 
-export function parseStoryflowObjectsManifest(raw: unknown): StoryflowPhotyObjectsManifest | null {
+function parseAnimalsManifestCategory(raw: unknown): 'animals' | null {
+  const category = stringOr(raw, 'animals')
+  if (category === 'animals' || category === 'objects') return 'animals'
+  return null
+}
+
+export function parseStoryflowAnimalsManifest(raw: unknown): StoryflowPhotyAnimalsManifest | null {
   if (!raw || typeof raw !== 'object') return null
   const data = raw as Record<string, unknown>
   const header = parsePhotyPackHeader(data)
   if (!header) return null
-  const category = stringOr(data.category, 'objects')
-  if (category !== 'objects') return null
+  if (parseAnimalsManifestCategory(data.category) !== 'animals') return null
   const groups: StoryflowCharactersCatalogGroup[] = []
   if (Array.isArray(data.groups)) {
     for (const entry of data.groups) {
@@ -284,28 +291,32 @@ export function parseStoryflowObjectsManifest(raw: unknown): StoryflowPhotyObjec
       if (parsed) groups.push(parsed)
     }
   }
-  const items: StoryflowPhotyObjectCatalogItem[] = []
+  const items: StoryflowPhotyAnimalCatalogItem[] = []
   if (Array.isArray(data.items)) {
     for (const entry of data.items) {
       if (!entry || typeof entry !== 'object') continue
-      const parsed = parseObjectCatalogItem(entry as Record<string, unknown>)
+      const parsed = parseAnimalCatalogItem(entry as Record<string, unknown>)
       if (parsed) items.push(parsed)
     }
   }
-  assertUniqueObjectItemIds(items)
+  assertUniqueAnimalItemIds(items)
   return {
     ...header,
-    category: 'objects',
+    category: 'animals',
     ...(groups.length > 0 ? { groups } : {}),
     items,
   }
 }
 
+/** @deprecated Use `parseStoryflowAnimalsManifest`. */
+export const parseStoryflowObjectsManifest = parseStoryflowAnimalsManifest
+
 export function parseStoryflowVisualPackManifest(
-  kind: 'characters' | 'objects',
+  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals' | 'objects'>,
   raw: unknown,
-): StoryflowPhotyCharactersManifest | StoryflowPhotyObjectsManifest | null {
-  return kind === 'characters' ? parseStoryflowCharactersManifest(raw) : parseStoryflowObjectsManifest(raw)
+): StoryflowPhotyCharactersManifest | StoryflowPhotyAnimalsManifest | null {
+  const canonical = canonicalStoryflowVisualCatalogKind(kind)
+  return canonical === 'characters' ? parseStoryflowCharactersManifest(raw) : parseStoryflowAnimalsManifest(raw)
 }
 
 function parseAlign(value: unknown): StoryflowSoundFxAlign {

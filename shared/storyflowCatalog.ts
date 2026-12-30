@@ -1,10 +1,42 @@
-/** Manifest shapes for StoryFlow server-side asset packs (characters, objects, sound FX). */
+/** Manifest shapes for StoryFlow server-side asset packs (characters, animals, sound FX). */
 
-export const STORYFLOW_CATALOG_KINDS = ['characters', 'objects', 'soundFx'] as const
-export type StoryflowCatalogKind = (typeof STORYFLOW_CATALOG_KINDS)[number]
+export const STORYFLOW_CATALOG_KINDS = ['characters', 'animals', 'soundFx'] as const
+/** @deprecated Use `animals`. Kept for backward-compatible catalog routes and client fetch until the client rename lands. */
+export const STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS = 'objects' as const
+
+export type StoryflowCatalogKind =
+  | (typeof STORYFLOW_CATALOG_KINDS)[number]
+  | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
+
+/** @deprecated Use `StoryflowCatalogKind`. */
+export type StoryflowCatalogRouteKind = StoryflowCatalogKind
+
+export function isStoryflowCatalogRouteKind(value: string): value is StoryflowCatalogKind {
+  return isStoryflowCatalogKind(value)
+}
 
 export function isStoryflowCatalogKind(value: string): value is StoryflowCatalogKind {
-  return (STORYFLOW_CATALOG_KINDS as readonly string[]).includes(value)
+  return (
+    (STORYFLOW_CATALOG_KINDS as readonly string[]).includes(value) ||
+    value === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
+  )
+}
+
+/** Canonical on-disk / primary API catalog kind for a route kind. */
+export function canonicalStoryflowVisualCatalogKind(
+  kind: StoryflowCatalogKind,
+): 'characters' | 'animals' {
+  if (kind === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS || kind === 'animals') return 'animals'
+  return 'characters'
+}
+
+/** Path segment for catalog file URLs (`/api/storyflow/catalog/<segment>/...`). */
+export function storyflowCatalogUrlSegmentForRouteKind(
+  kind: StoryflowCatalogKind,
+): 'characters' | 'animals' | 'objects' {
+  if (kind === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS) return 'objects'
+  if (kind === 'animals') return 'animals'
+  return 'characters'
 }
 
 export type StoryflowCatalogVisualFormat = 'svg' | 'png'
@@ -62,11 +94,11 @@ export interface StoryflowPhotyVisualItemBase {
   settings?: StoryflowPhotyVisualItemSettings
 }
 
-/** Photy `characters/manifest.json` item row. */
-export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisualItemBase {
+/** Photy `animals/manifest.json` item row. */
+export interface StoryflowPhotyAnimalCatalogItem extends StoryflowPhotyVisualItemBase {
   accentAttribute?: string
-  characterId?: string
-  characterName?: string
+  animalId?: string
+  animalName?: string
   pose?: string
   group?: string
   groupName?: string
@@ -74,11 +106,14 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   legacy?: boolean
 }
 
-/** Photy `objects/manifest.json` item row (animals catalog; element kind stays `object`). */
-export interface StoryflowPhotyObjectCatalogItem extends StoryflowPhotyVisualItemBase {
+/** @deprecated Use `StoryflowPhotyAnimalCatalogItem`. */
+export type StoryflowPhotyObjectCatalogItem = StoryflowPhotyAnimalCatalogItem
+
+/** Photy `characters/manifest.json` item row. */
+export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisualItemBase {
   accentAttribute?: string
-  animalId?: string
-  animalName?: string
+  characterId?: string
+  characterName?: string
   pose?: string
   group?: string
   groupName?: string
@@ -98,18 +133,21 @@ export interface StoryflowPhotyCharactersManifest {
   items: StoryflowPhotyCharacterCatalogItem[]
 }
 
-export interface StoryflowPhotyObjectsManifest {
+export interface StoryflowPhotyAnimalsManifest {
   pack: string
   name: string
-  category: 'objects'
+  category: 'animals'
   version: string
   license?: StoryflowCatalogLicense
   style?: StoryflowCatalogStyle
   groups?: StoryflowCharactersCatalogGroup[]
-  items: StoryflowPhotyObjectCatalogItem[]
+  items: StoryflowPhotyAnimalCatalogItem[]
 }
 
-export type StoryflowPhotyVisualManifest = StoryflowPhotyCharactersManifest | StoryflowPhotyObjectsManifest
+/** @deprecated Use `StoryflowPhotyAnimalsManifest`. */
+export type StoryflowPhotyObjectsManifest = StoryflowPhotyAnimalsManifest
+
+export type StoryflowPhotyVisualManifest = StoryflowPhotyCharactersManifest | StoryflowPhotyAnimalsManifest
 
 /** @deprecated Legacy visual pack types — use Photy manifest types above. */
 export interface StoryflowVisualPackCategory {
@@ -228,7 +266,7 @@ export type StoryflowCatalogListResponse =
       items: StoryflowCatalogSoundFxListItem[]
     }
   | {
-      kind: 'characters' | 'objects'
+      kind: 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
       pack: StoryflowCatalogPackSummary | null
       license?: StoryflowCatalogLicense
       style?: StoryflowCatalogStyle
@@ -248,13 +286,16 @@ export function storyflowSoundFxCatalogAssetKey(catalogId: string): string {
   return `storyflow-catalog-sfx:${catalogId.trim()}`
 }
 
+const ANIMALS_CATALOG_FILE_SEGMENT = 'animals'
+
 export function storyflowCatalogItemFilePath(
-  kind: 'characters' | 'objects',
+  kind: 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS,
   itemId: string,
   format: StoryflowCatalogVisualFormat,
 ): string {
   const id = encodeURIComponent(itemId.trim())
-  return `/api/storyflow/catalog/${kind}/${id}/file?format=${format}`
+  const segment = kind === 'characters' ? 'characters' : ANIMALS_CATALOG_FILE_SEGMENT
+  return `/api/storyflow/catalog/${segment}/${id}/file?format=${format}`
 }
 
 export function storyflowCatalogSoundFxFilePath(itemId: string): string {
