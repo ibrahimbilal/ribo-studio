@@ -5,7 +5,7 @@ import type {
   StoryflowIconElement,
   StoryflowAnimalElement,
 } from '@shared/storyflowElements'
-import type { StoryflowContentAlignCell } from '@shared/storyflowLayout'
+import { storyflowContentAlignFromCell, type StoryflowContentAlignCell } from '@shared/storyflowLayout'
 import AppContentPositionGrid from '../../../components/studio/AppContentPositionGrid.vue'
 import { useI18n, type MessageKey } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -33,6 +33,11 @@ function cellAriaLabel(cell: StoryflowContentAlignCell): string {
   return t(CELL_LABEL_KEYS[cell])
 }
 
+function onContentAlignCell(cell: StoryflowContentAlignCell): void {
+  const { alignH, alignV } = storyflowContentAlignFromCell(cell)
+  patchAlign(alignH, alignV)
+}
+
 function patchAlign(alignH: typeof props.element.alignH, alignV: typeof props.element.alignV): void {
   if (props.element.kind === 'icon') {
     store.patchIconSelected({ alignH, alignV })
@@ -56,7 +61,6 @@ function patchAlign(alignH: typeof props.element.alignH, alignV: typeof props.el
     :align-h="element.alignH"
     :align-v="element.alignV"
     :cell-aria-label="cellAriaLabel"
-    @update:align-h="patchAlign($event, element.alignV)"
-    @update:align-v="patchAlign(element.alignH, $event)"
+    @cell-select="onContentAlignCell"
   />
 </template>
