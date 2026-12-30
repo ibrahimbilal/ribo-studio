@@ -34,7 +34,7 @@ import {
   storyflowCatalogItemSupportsAccentRecolor,
   storyflowObjectAccentColorForCatalogItem,
 } from '@shared/storyflowCatalogAccent'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { Button } from '@/components/shadcn/button'
@@ -70,6 +70,7 @@ import {
 } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
 import {
+  scrollActiveStoryflowCatalogStyleTab,
   STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS,
   STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS,
 } from '../lib/storyflowCatalogStyleTabUi'
@@ -207,6 +208,16 @@ const objectCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const objectInspectorStyleGroup = ref('')
 const characterInspectorStyleGroup = ref('')
+const objectInspectorTabsListRef = ref<unknown>(null)
+const characterInspectorTabsListRef = ref<unknown>(null)
+
+function scrollObjectInspectorStyleTab(): void {
+  void scrollActiveStoryflowCatalogStyleTab(objectInspectorTabsListRef.value)
+}
+
+function scrollCharacterInspectorStyleTab(): void {
+  void scrollActiveStoryflowCatalogStyleTab(characterInspectorTabsListRef.value)
+}
 
 const characterPickerCatalogItems = computed(() => filterCharacterCatalogPickerItems(characterCatalogItems.value))
 
@@ -374,6 +385,29 @@ watch(
   () => syncCharacterInspectorStyleGroup(),
   { immediate: true },
 )
+
+watch(
+  [showObjectInspectorStyleTabs, objectInspectorStyleGroup, () => objectCatalogItems.value.length],
+  () => {
+    if (!showObjectInspectorStyleTabs.value) return
+    void scrollObjectInspectorStyleTab()
+  },
+  { flush: 'post' },
+)
+
+watch(
+  [showCharacterInspectorStyleTabs, characterInspectorStyleGroup, () => characterCatalogItems.value.length],
+  () => {
+    if (!showCharacterInspectorStyleTabs.value) return
+    void scrollCharacterInspectorStyleTab()
+  },
+  { flush: 'post' },
+)
+
+onMounted(() => {
+  void scrollObjectInspectorStyleTab()
+  void scrollCharacterInspectorStyleTab()
+})
 
 const characterSwitcherOptions = computed(() =>
   characterSwitcherEntries.value.map((entry) => ({
@@ -875,7 +909,11 @@ function switchObjectCatalog(catalogId: string): void {
         <div v-else-if="characterSwitcherEntries.length" class="mb-2 space-y-2">
           <div v-if="showCharacterInspectorStyleTabs" class="min-w-0 overflow-hidden">
             <Tabs v-model="characterInspectorStyleGroup" class="min-w-0 gap-0">
-              <TabsList variant="line" :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS">
+              <TabsList
+                ref="characterInspectorTabsListRef"
+                variant="line"
+                :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS"
+              >
                 <TabsTrigger
                   v-for="tab in characterStyleTabs"
                   :key="tab.id"
@@ -921,7 +959,11 @@ function switchObjectCatalog(catalogId: string): void {
         <div v-if="el.catalogId && objectSwapRows.length" class="mb-2 space-y-2">
           <div v-if="showObjectInspectorStyleTabs" class="min-w-0 overflow-hidden">
             <Tabs v-model="objectInspectorStyleGroup" class="min-w-0 gap-0">
-              <TabsList variant="line" :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS">
+              <TabsList
+                ref="objectInspectorTabsListRef"
+                variant="line"
+                :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS"
+              >
                 <TabsTrigger
                   v-for="tab in objectStyleTabs"
                   :key="tab.id"
