@@ -233,12 +233,6 @@ export function storyflowCharacterCatalogListItems(
   return pack.items.filter((item) => !item.legacy)
 }
 
-export function storyflowObjectCatalogListItems(
-  pack: StoryflowPhotyObjectsManifest,
-): StoryflowPhotyObjectsManifest['items'] {
-  return pack.items.filter((item) => !item.legacy)
-}
-
 function buildCharactersCatalogGroups(
   pack: { groups?: StoryflowCharactersCatalogGroup[] },
   listItems: Array<{ group?: string }>,
@@ -297,9 +291,10 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   const pack = await loadStoryflowVisualPack(kind)
   if (!pack) return { kind, pack: null, categories: [], items: [] }
   const characterPack = kind === 'characters' && pack.category === 'characters' ? pack : null
-  const objectPack = kind === 'objects' && pack.category === 'objects' ? pack : null
+  const objectPack =
+    kind === 'objects' && pack.category === 'objects' ? (pack as StoryflowPhotyObjectsManifest) : null
   const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
-  const listedObjectItems = objectPack ? storyflowObjectCatalogListItems(objectPack) : null
+  const listedObjectItems = objectPack ? objectPack.items.filter((item) => !item.legacy) : null
   const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'objects' }> = {
     kind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
