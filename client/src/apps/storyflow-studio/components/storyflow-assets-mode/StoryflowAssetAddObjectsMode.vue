@@ -135,7 +135,7 @@ watch(
 )
 
 function pickObjectCatalog(row: StoryflowCatalogVisualListItem): void {
-  store.addObject(row.id)
+  store.addObject(row.id, row)
   emit('close')
 }
 

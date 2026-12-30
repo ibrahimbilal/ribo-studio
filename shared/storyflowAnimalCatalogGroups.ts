@@ -18,7 +18,7 @@ export const STORYFLOW_ANIMAL_CATALOG_GROUP_ORDER_FALLBACK = [
   'wild',
   'sea',
   'birds',
-  'insects',
+  'small',
 ] as const
 
 const ANIMAL_GROUP_CONFIG = {
@@ -27,9 +27,9 @@ const ANIMAL_GROUP_CONFIG = {
     farm: 'Farm',
     pets: 'Pets',
     wild: 'Wild',
-    sea: 'Sea',
+    sea: 'Sea & Water',
     birds: 'Birds',
-    insects: 'Insects & Critters',
+    small: 'Insects & Small Animals',
   },
 } as const
 

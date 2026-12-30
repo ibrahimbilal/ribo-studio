@@ -130,6 +130,7 @@ function parseObjectCatalogItem(row: Record<string, unknown>): StoryflowPhotyObj
   if (!base) return null
   return {
     ...base,
+    ...(stringOr(row.accentAttribute) ? { accentAttribute: stringOr(row.accentAttribute) } : {}),
     ...(stringOr(row.animalId) ? { animalId: stringOr(row.animalId) } : {}),
     ...(stringOr(row.animalName) ? { animalName: stringOr(row.animalName) } : {}),
     ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
@@ -145,9 +146,10 @@ function parseCharactersCatalogGroup(raw: unknown): StoryflowCharactersCatalogGr
   const id = stringOr(row.id)
   if (!id) return null
   const count = Math.max(0, Math.round(numberOr(row.count, 0)))
+  const name = stringOr(row.name) || stringOr(row.label) || id
   return {
     id,
-    name: stringOr(row.name, id),
+    name,
     ...(typeof row.description === 'string' && row.description.trim()
       ? { description: row.description.trim() }
       : {}),
@@ -187,6 +189,16 @@ function assertUniqueCharacterItemIds(items: StoryflowPhotyCharacterCatalogItem[
   for (const item of items) {
     if (seen.has(item.id)) {
       throw new StoryflowCatalogManifestError(`Storyflow characters manifest: duplicate item id "${item.id}"`)
+    }
+    seen.add(item.id)
+  }
+}
+
+function assertUniqueObjectItemIds(items: StoryflowPhotyObjectCatalogItem[]): void {
+  const seen = new Set<string>()
+  for (const item of items) {
+    if (seen.has(item.id)) {
+      throw new StoryflowCatalogManifestError(`Storyflow objects manifest: duplicate item id "${item.id}"`)
     }
     seen.add(item.id)
   }
@@ -280,6 +292,7 @@ export function parseStoryflowObjectsManifest(raw: unknown): StoryflowPhotyObjec
       if (parsed) items.push(parsed)
     }
   }
+  assertUniqueObjectItemIds(items)
   return {
     ...header,
     category: 'objects',

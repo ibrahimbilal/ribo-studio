@@ -30,7 +30,8 @@ describe('storyflowAnimalCatalogGroups', () => {
 
   it('labels known and unknown groups', () => {
     assert.equal(animalCatalogGroupLabelFallback('farm'), 'Farm')
-    assert.equal(animalCatalogGroupLabelFallback('insects'), 'Insects & Critters')
+    assert.equal(animalCatalogGroupLabelFallback('small'), 'Insects & Small Animals')
+    assert.equal(animalCatalogGroupLabelFallback('sea'), 'Sea & Water')
     assert.equal(
       animalCatalogGroupLabel('sea', {
         serverGroups: [{ id: 'sea', name: 'Ocean Life', count: 1 }],
