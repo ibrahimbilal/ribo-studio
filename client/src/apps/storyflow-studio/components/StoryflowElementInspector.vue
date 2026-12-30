@@ -1,44 +1,25 @@
 <script setup lang="ts">
 import {
-  STORYFLOW_CHARACTER_POSES,
   STORYFLOW_CHART_KINDS,
   STORYFLOW_FONT_FAMILIES,
   STORYFLOW_ICON_BADGE_SHAPES,
   type StoryflowChartDatum,
   type StoryflowChartElement,
   type StoryflowChartKind,
-  type StoryflowCharacterPose,
   STORYFLOW_EFFECT_BLEND_MODES,
   type StoryflowEffectBlendMode,
   type StoryflowEffectKind,
 } from '@shared/storyflowProject'
 import { isStoryflowAtmosphericEffectKind, STORYFLOW_EFFECT_COLOR_SWATCHES } from '@shared/storyflowEffectPresets'
-import { buildAnimalCatalogStyleTabs } from '@shared/storyflowAnimalCatalogGroups'
-import {
-  buildCharacterCatalogStyleTabs,
-  filterCharacterCatalogPickerItems,
-} from '@shared/storyflowCharacterCatalogGroups'
-import type {
-  StoryflowCatalogVisualListItem,
-  StoryflowCharactersCatalogGroup,
-  StoryflowPhotyCharacterDefinition,
-} from '@shared/storyflowCatalog'
-import {
-  buildCharacterCatalogSwitcherEntries,
-  catalogInspectorSwapUsesStyleTabs,
-  defaultCatalogInspectorStyleTab,
-  filterCatalogInspectorSwapRows,
-  type StoryflowCharacterSwitcherEntry,
-} from '@shared/storyflowCatalogInspectorSwap'
+import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import {
   storyflowCatalogItemSupportsAccentRecolor,
   storyflowAnimalAccentColorForCatalogItem,
 } from '@shared/storyflowCatalogAccent'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import StudioInput from '../../../components/studio/StudioInput.vue'
 import ToggleSwitch from '../../../components/ToggleSwitch.vue'
 import { Button } from '@/components/shadcn/button'
-import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs'
 import {
   STORYFLOW_BUILTIN_ICONS,
   STORYFLOW_ICON_CATEGORY_IDS,
@@ -69,11 +50,6 @@ import {
   resolveAnimalCatalogItem,
 } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
-import {
-  scrollActiveStoryflowCatalogStyleTab,
-  STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS,
-  STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS,
-} from '../lib/storyflowCatalogStyleTabUi'
 import StoryflowContentPositionFields from './StoryflowContentPositionFields.vue'
 
 const store = useStoryflowStore()
@@ -201,63 +177,25 @@ function onEffectKindChange(kind: StoryflowEffectKind): void {
 }
 
 const characterCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
-const characterCatalogDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
 const characterCatalogUnavailable = ref(false)
 const animalCatalogItems = ref<StoryflowCatalogVisualListItem[]>([])
-const animalCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
-const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
-const animalInspectorStyleGroup = ref('')
-const characterInspectorStyleGroup = ref('')
-const animalInspectorTabsListRef = ref<unknown>(null)
-const characterInspectorTabsListRef = ref<unknown>(null)
-
-function scrollAnimalInspectorStyleTab(): void {
-  void scrollActiveStoryflowCatalogStyleTab(animalInspectorTabsListRef.value)
-}
-
-function scrollCharacterInspectorStyleTab(): void {
-  void scrollActiveStoryflowCatalogStyleTab(characterInspectorTabsListRef.value)
-}
-
-const characterPickerCatalogItems = computed(() => filterCharacterCatalogPickerItems(characterCatalogItems.value))
 
 watch(
   () => el.value?.kind,
   (kind) => {
     if (kind === 'character' && !characterCatalogItems.value.length) {
       void fetchStoryflowCatalog('characters').then((payload) => {
-        if (payload.kind === 'characters') {
-          characterCatalogItems.value = payload.items
-          characterCatalogDefs.value = payload.characters ?? []
-          characterCatalogGroups.value = payload.groups ?? []
-        }
+        if (payload.kind === 'characters') characterCatalogItems.value = payload.items
       })
     }
     if (kind === 'animal' && !animalCatalogItems.value.length) {
       void fetchStoryflowCatalog('animals').then((payload) => {
-        if (payload.kind === 'animals') {
-          animalCatalogItems.value = payload.items
-          animalCatalogGroups.value = payload.groups ?? []
-        }
+        if (payload.kind === 'animals') animalCatalogItems.value = payload.items
       })
     }
   },
   { immediate: true },
 )
-
-const characterPoseOptions = computed(() => {
-  if (el.value?.kind !== 'character' || !el.value.catalogId) {
-    return STORYFLOW_CHARACTER_POSES.map((pose) => ({ value: pose, label: t(`storyflow.characters.pose.${pose}`) }))
-  }
-  const item = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
-  const characterId = item?.characterId ?? item?.id
-  const def = characterCatalogDefs.value.find((row) => row.id === characterId)
-  const poses = def?.poses?.length ? def.poses : [...STORYFLOW_CHARACTER_POSES]
-  return poses.map((pose) => ({
-    value: pose as StoryflowCharacterPose,
-    label: t(`storyflow.characters.pose.${pose as StoryflowCharacterPose}`),
-  }))
-})
 
 const characterAccent = computed({
   get: () => (el.value?.kind === 'character' ? el.value.accentColor : '#3b82f6'),
@@ -302,126 +240,6 @@ const fitOptions = computed(() => [
   { value: 'cover', label: t('storyflow.animals.fit.cover') },
 ])
 
-const animalStyleTabs = computed(() =>
-  buildAnimalCatalogStyleTabs(animalCatalogItems.value, animalCatalogGroups.value),
-)
-
-const characterStyleTabs = computed(() =>
-  buildCharacterCatalogStyleTabs(characterCatalogItems.value, characterCatalogGroups.value),
-)
-
-const animalSwapRows = computed(() => {
-  const selected = selectedAnimalCatalogItem.value
-  if (!catalogInspectorSwapUsesStyleTabs(selected)) {
-    return animalCatalogItems.value
-  }
-  return filterCatalogInspectorSwapRows(
-    animalCatalogItems.value,
-    animalInspectorStyleGroup.value,
-  )
-})
-
-const showAnimalInspectorStyleTabs = computed(
-  () =>
-    catalogInspectorSwapUsesStyleTabs(selectedAnimalCatalogItem.value) && animalStyleTabs.value.length > 1,
-)
-
-const characterRowsForInspectorSwap = computed(() => {
-  const selected =
-    el.value?.kind === 'character'
-      ? resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
-      : null
-  if (!catalogInspectorSwapUsesStyleTabs(selected)) {
-    return characterPickerCatalogItems.value
-  }
-  return filterCatalogInspectorSwapRows(
-    characterCatalogItems.value,
-    characterInspectorStyleGroup.value,
-  )
-})
-
-const characterSwitcherEntries = computed((): StoryflowCharacterSwitcherEntry[] =>
-  buildCharacterCatalogSwitcherEntries(
-    characterRowsForInspectorSwap.value,
-    characterCatalogDefs.value,
-    STORYFLOW_CHARACTER_POSES,
-  ),
-)
-
-const showCharacterInspectorStyleTabs = computed(() => {
-  if (el.value?.kind !== 'character') return false
-  const selected = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
-  return catalogInspectorSwapUsesStyleTabs(selected) && characterStyleTabs.value.length > 1
-})
-
-function syncAnimalInspectorStyleGroup(): void {
-  if (el.value?.kind !== 'animal') return
-  const tab = defaultCatalogInspectorStyleTab(
-    selectedAnimalCatalogItem.value,
-    animalStyleTabs.value.map((row) => row.id),
-  )
-  if (tab) animalInspectorStyleGroup.value = tab
-}
-
-function syncCharacterInspectorStyleGroup(): void {
-  if (el.value?.kind !== 'character') return
-  const selected = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
-  const tab = defaultCatalogInspectorStyleTab(
-    selected,
-    characterStyleTabs.value.map((row) => row.id),
-  )
-  if (tab) characterInspectorStyleGroup.value = tab
-}
-
-watch([selectedAnimalCatalogItem, animalCatalogItems, animalStyleTabs], syncAnimalInspectorStyleGroup, {
-  immediate: true,
-})
-
-watch(
-  () =>
-    el.value?.kind === 'character'
-      ? [el.value.catalogId, characterCatalogItems.value.length, characterStyleTabs.value.length]
-      : null,
-  () => syncCharacterInspectorStyleGroup(),
-  { immediate: true },
-)
-
-watch(
-  [showAnimalInspectorStyleTabs, animalInspectorStyleGroup, () => animalCatalogItems.value.length],
-  () => {
-    if (!showAnimalInspectorStyleTabs.value) return
-    void scrollAnimalInspectorStyleTab()
-  },
-  { flush: 'post' },
-)
-
-watch(
-  [showCharacterInspectorStyleTabs, characterInspectorStyleGroup, () => characterCatalogItems.value.length],
-  () => {
-    if (!showCharacterInspectorStyleTabs.value) return
-    void scrollCharacterInspectorStyleTab()
-  },
-  { flush: 'post' },
-)
-
-onMounted(() => {
-  void scrollAnimalInspectorStyleTab()
-  void scrollCharacterInspectorStyleTab()
-})
-
-const characterSwitcherOptions = computed(() =>
-  characterSwitcherEntries.value.map((entry) => ({
-    value: entry.characterId,
-    label: entry.name,
-  })),
-)
-
-function selectedCharacterId(): string | null {
-  if (el.value?.kind !== 'character' || !el.value.catalogId) return null
-  const item = resolveCharacterCatalogItem(characterCatalogItems.value, el.value)
-  return item?.characterId ?? item?.id ?? null
-}
-
 watch(
   () => {
     const current = el.value
@@ -452,65 +270,6 @@ watch(
   },
   { immediate: true },
 )
-
-function catalogRowForCharacter(characterId: string, pose: StoryflowCharacterPose): StoryflowCatalogVisualListItem | undefined {
-  return characterPickerCatalogItems.value.find(
-    (row) =>
-      (row.characterId ?? row.id) === characterId &&
-      (row.pose === pose || (!row.pose && pose === 'neutral')),
-  )
-}
-
-function onCharacterPoseChange(pose: StoryflowCharacterPose): void {
-  if (el.value?.kind !== 'character') return
-  const characterId = selectedCharacterId()
-  const row = characterId ? catalogRowForCharacter(characterId, pose) : undefined
-  store.patchCharacterSelected({
-    pose,
-    ...(row ? { catalogId: row.id } : {}),
-  })
-}
-
-function switchCharacterEntry(entry: StoryflowCharacterSwitcherEntry): void {
-  if (el.value?.kind !== 'character') return
-  const poses = entry.poses
-  let nextPose: StoryflowCharacterPose = el.value.pose
-  if (!poses.includes(nextPose)) {
-    nextPose = poses.includes('neutral')
-      ? 'neutral'
-      : ((poses[0] ?? 'neutral') as StoryflowCharacterPose)
-  }
-  const row = catalogRowForCharacter(entry.characterId, nextPose) ?? characterPickerCatalogItems.value.find(
-    (item) => (item.characterId ?? item.id) === entry.characterId,
-  )
-  if (!row) return
-  store.patchCharacterSelected({
-    catalogId: row.id,
-    pose: nextPose,
-    accentColor: entry.defaultAccent,
-  })
-}
-
-function onCharacterSwitcherChange(characterId: string): void {
-  const entry = characterSwitcherEntries.value.find((row) => row.characterId === characterId)
-  if (entry) switchCharacterEntry(entry)
-}
-
-function switchAnimalCatalog(catalogId: string): void {
-  const row = animalCatalogItems.value.find((item) => item.id === catalogId)
-  const patch: { catalogId: string; assetId?: undefined; accentColor?: string } = {
-    catalogId,
-    assetId: undefined,
-  }
-  if (row && storyflowCatalogItemSupportsAccentRecolor(row)) {
-    const accent = storyflowAnimalAccentColorForCatalogItem(
-      el.value?.kind === 'animal' ? el.value.accentColor : undefined,
-      row,
-    )
-    if (accent) patch.accentColor = accent
-  }
-  store.patchAnimalSelected(patch)
-}
 </script>
 
 <template>
@@ -906,41 +665,6 @@ function switchAnimalCatalog(catalogId: string): void {
         <p v-if="characterCatalogUnavailable" class="mb-2 text-xs text-amber-500/90">
           {{ t('storyflow.characters.missingCatalog') }}
         </p>
-        <div v-else-if="characterSwitcherEntries.length" class="mb-2 space-y-2">
-          <div v-if="showCharacterInspectorStyleTabs" class="min-w-0 overflow-hidden">
-            <Tabs v-model="characterInspectorStyleGroup" class="min-w-0 gap-0">
-              <TabsList
-                ref="characterInspectorTabsListRef"
-                variant="line"
-                :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS"
-              >
-                <TabsTrigger
-                  v-for="tab in characterStyleTabs"
-                  :key="tab.id"
-                  :value="tab.id"
-                  :class="STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS"
-                >
-                  {{ tab.label }}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-          <StudioSelect
-            :model-value="selectedCharacterId() ?? ''"
-            :options="characterSwitcherOptions"
-            trigger-class="field w-full"
-            @update:model-value="onCharacterSwitcherChange"
-          />
-        </div>
-        <label class="block">
-          <span class="section-label mb-1 block">{{ t('storyflow.characters.poseLabel') }}</span>
-          <StudioSelect
-            :model-value="el.pose"
-            :options="characterPoseOptions"
-            trigger-class="field w-full"
-            @update:model-value="onCharacterPoseChange($event as StoryflowCharacterPose)"
-          />
-        </label>
         <label class="flex items-center justify-between gap-3">
           <span>{{ t('storyflow.characters.flipX') }}</span>
           <ToggleSwitch :model-value="el.flipX" @update:model-value="store.patchCharacterSelected({ flipX: $event })" />
@@ -956,39 +680,6 @@ function switchAnimalCatalog(catalogId: string): void {
       </SettingsAccordion>
 
       <SettingsAccordion v-else-if="el.kind === 'animal'" :title="t('storyflow.inspector.animalSection')" :open="true">
-        <div v-if="el.catalogId && animalSwapRows.length" class="mb-2 space-y-2">
-          <div v-if="showAnimalInspectorStyleTabs" class="min-w-0 overflow-hidden">
-            <Tabs v-model="animalInspectorStyleGroup" class="min-w-0 gap-0">
-              <TabsList
-                ref="animalInspectorTabsListRef"
-                variant="line"
-                :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS"
-              >
-                <TabsTrigger
-                  v-for="tab in animalStyleTabs"
-                  :key="tab.id"
-                  :value="tab.id"
-                  :class="STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS"
-                >
-                  {{ tab.label }}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-          <div class="max-h-36 space-y-1 overflow-y-auto">
-            <Button
-              v-for="row in animalSwapRows"
-              :key="row.id"
-              type="button"
-              size="sm"
-              :variant="el.catalogId === row.id ? 'default' : 'ghost'"
-              class="w-full justify-start truncate"
-              @click="switchAnimalCatalog(row.id)"
-            >
-              {{ row.animalName ?? row.name }}
-            </Button>
-          </div>
-        </div>
         <label class="block">
           <span class="section-label mb-1 block">{{ t('storyflow.animals.fitLabel') }}</span>
           <StudioSelect

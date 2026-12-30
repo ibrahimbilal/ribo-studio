@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { Clapperboard, Mic, MonitorPlay, Music2, PanelsTopLeft, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from 'vue'
-import { Button } from '@/components/shadcn/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
 import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
@@ -24,7 +30,11 @@ import {
   installStoryflowContextMenuDismissListener,
   storyflowContextMenuDismissKey,
 } from './lib/storyflowContextMenuDismiss'
-import { STORYFLOW_ASPECT_RATIOS, storyflowAspectRatioFromExport } from '@shared/storyflowProject'
+import {
+  STORYFLOW_ASPECT_RATIOS,
+  storyflowAspectRatioFromExport,
+  type StoryflowAspectRatioId,
+} from '@shared/storyflowProject'
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
@@ -42,6 +52,9 @@ const inspector = usePersistedSettingsTab('storyflow', STORYFLOW_INSPECTOR_TABS,
 const hasBackgroundMusic = computed(() => Boolean(store.doc.backgroundMusic))
 const exportAspectRatio = computed(() => storyflowAspectRatioFromExport(store.doc.export))
 const aspectRatioOptions = STORYFLOW_ASPECT_RATIOS
+const currentAspectOption = computed(
+  () => aspectRatioOptions.find((option) => option.id === exportAspectRatio.value) ?? aspectRatioOptions[0]!,
+)
 
 const inspectorTabs = computed(() => {
   const items: Array<{ id: StoryflowInspectorTab; label: string; icon: Component }> = [
@@ -107,10 +120,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
-      <AppMobileTabs v-model="tab" :items="tabs" />
+  <div class="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+    <AppMobileTabs v-model="tab" :items="tabs" />
 
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:min-h-0 lg:flex-row">
       <aside
         class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
         :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
@@ -126,25 +139,32 @@ onBeforeUnmount(() => {
                 @update:model-value="store.setName(String($event))"
               />
             </label>
-            <div>
+            <label class="block">
               <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
-              <div class="grid grid-cols-5 gap-1">
-                <Button
-                  v-for="option in aspectRatioOptions"
-                  :key="option.id"
-                  type="button"
-                  class="h-auto min-h-0 flex flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none"
-                  :variant="exportAspectRatio === option.id ? 'default' : 'ghost'"
-                  :aria-pressed="exportAspectRatio === option.id"
-                  :aria-label="option.id"
-                  :title="option.id"
-                  @click="store.setExportAspectRatio(option.id)"
-                >
-                  <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
-                  <span>{{ option.id }}</span>
-                </Button>
-              </div>
-            </div>
+              <Select
+                :model-value="exportAspectRatio"
+                @update:model-value="store.setExportAspectRatio($event as StoryflowAspectRatioId)"
+              >
+                <SelectTrigger class="field w-full min-w-0" :aria-label="t('storyflow.aspectRatio.label')">
+                  <span class="flex min-w-0 items-center gap-2 truncate">
+                    <StoryflowAspectRatioIcon
+                      class="shrink-0"
+                      :width="currentAspectOption.hd.width"
+                      :height="currentAspectOption.hd.height"
+                    />
+                    <SelectValue />
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="option in aspectRatioOptions" :key="option.id" :value="option.id">
+                    <span class="flex items-center gap-2">
+                      <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
+                      <span>{{ option.id }}</span>
+                    </span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </label>
           </div>
           <StoryflowAssetPanel />
           <StoryflowSceneList />
@@ -155,13 +175,10 @@ onBeforeUnmount(() => {
       </aside>
 
       <div
-        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+        class="studio-stage flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
         :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
       >
-        <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
-          <StoryflowEditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
-        </div>
-        <StoryflowTimeline class="min-h-0 shrink-0" />
+        <StoryflowEditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
       </div>
 
       <aside
@@ -186,6 +203,11 @@ onBeforeUnmount(() => {
         <StoryflowSceneSettingsPanel v-show="inspector === 'scene'" class="min-h-0 flex-1 overflow-y-auto" />
       </aside>
     </div>
+
+    <StoryflowTimeline
+      class="min-h-0 w-full shrink-0 border-t border-line"
+      :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
+    />
 
     <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="rail" />
 

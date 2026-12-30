@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select'
 import { Button } from '@/components/shadcn/button'
 import { inject, ref } from 'vue'
 import { isVideoAsset } from '../lib/assetStore'
@@ -13,6 +20,8 @@ import StoryflowAssetAddDialog from './StoryflowAssetAddDialog.vue'
 
 type FocusInspectorTab = 'music' | 'voiceover'
 
+const ASSET_SELECT_PLACEHOLDER = '__storyflow_add_asset__'
+
 const store = useStoryflowStore()
 const { t } = useI18n()
 const focusInspector = inject<(tab: FocusInspectorTab) => void>('storyflowFocusInspector')
@@ -20,13 +29,14 @@ const focusInspector = inject<(tab: FocusInspectorTab) => void>('storyflowFocusI
 const addDialogOpen = ref(false)
 const addDialogMode = ref<StoryflowAssetAddMode | null>(null)
 const assetTypeGrid = STORYFLOW_ASSET_TYPE_GRID
+const assetSelectKey = ref(ASSET_SELECT_PLACEHOLDER)
 
 function openAddDialog(mode: StoryflowAssetAddMode): void {
   addDialogMode.value = mode
   addDialogOpen.value = true
 }
 
-function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
+function runAssetAction(entry: StoryflowAssetGridEntry): void {
   if (entry.kind !== 'button') return
   if (entry.action === 'focusVoiceover') {
     focusInspector?.('voiceover')
@@ -42,24 +52,32 @@ function onAssetTypeClick(entry: StoryflowAssetGridEntry): void {
   }
   openAddDialog(entry.mode)
 }
+
+function onAssetSelectChange(value: unknown): void {
+  const id = String(value ?? '')
+  if (!id || id === ASSET_SELECT_PLACEHOLDER) return
+  const entry = assetTypeGrid.find((row) => row.kind === 'button' && row.mode === id)
+  assetSelectKey.value = ASSET_SELECT_PLACEHOLDER
+  if (entry) runAssetAction(entry)
+}
 </script>
 
 <template>
   <div class="space-y-3 border-b border-line p-4">
     <span class="section-label block">{{ t('storyflow.assets.section') }}</span>
-    <div class="grid grid-cols-4 gap-1">
-      <template v-for="entry in assetTypeGrid" :key="entry.mode">
-        <Button
-          variant="ghost"
-          class="h-auto min-h-0 flex flex-col items-center gap-1 py-2.5 text-center"
-          type="button"
-          @click="onAssetTypeClick(entry)"
-        >
-          <component :is="entry.icon" class="size-5 shrink-0" aria-hidden="true" />
-          <span class="text-[10px] font-medium leading-tight">{{ t(entry.labelKey) }}</span>
-        </Button>
-      </template>
-    </div>
+    <Select :model-value="assetSelectKey" @update:model-value="onAssetSelectChange">
+      <SelectTrigger class="field w-full min-w-0" :aria-label="t('storyflow.assets.section')">
+        <SelectValue :placeholder="t('storyflow.assets.addAssetPlaceholder')" />
+      </SelectTrigger>
+      <SelectContent class="max-h-[min(24rem,70vh)]">
+        <SelectItem v-for="entry in assetTypeGrid" :key="entry.mode" :value="entry.mode">
+          <span class="flex items-center gap-2">
+            <component :is="entry.icon" class="size-4 shrink-0" aria-hidden="true" />
+            <span>{{ t(entry.labelKey) }}</span>
+          </span>
+        </SelectItem>
+      </SelectContent>
+    </Select>
     <template v-if="store.projectMediaAssets.length">
       <span class="section-label block">{{ t('storyflow.assets.uploaded') }}</span>
       <ul class="grid grid-cols-2 gap-2">
