@@ -23,7 +23,10 @@ export function catalogStyleGroupLabelFallback(group: string, config: CatalogSty
     .join(' ')
 }
 
-export function catalogItemInPicker(item: Pick<StoryflowCatalogVisualListItem, 'group'>): boolean {
+export function catalogItemInPicker(
+  item: Pick<StoryflowCatalogVisualListItem, 'group' | 'legacy'>,
+): boolean {
+  if (item.legacy === true) return false
   return Boolean(item.group?.trim())
 }
 

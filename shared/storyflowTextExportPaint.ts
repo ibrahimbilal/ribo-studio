@@ -2,6 +2,7 @@ import type { ElementVisualState } from './storyflowAnimationTimeline'
 import { exportElementPaint } from './storyflowExportPaint'
 import type { StoryflowTextElement } from './storyflowProject'
 import {
+  storyflowTextIsRtl,
   storyflowTextShadowPaintColor,
   storyflowTextUsesSplitAnimation,
 } from './storyflowTextStyle'
@@ -13,6 +14,19 @@ import {
 
 export type { StoryflowTextMeasure, StoryflowTextUnitPaint } from './storyflowTextUnits'
 export { computeStoryflowTextUnitStates, splitStoryflowTextUnits, storyflowSeededRandom } from './storyflowTextUnits'
+
+/** Horizontal anchor for a full line (matches legacy export `fillText` positions). */
+export function storyflowTextLineAnchorX(
+  element: StoryflowTextElement,
+  boxWidth: number,
+  layoutScale: number,
+): number {
+  const padding = 4 * layoutScale
+  const align = element.textAlign
+  if (align === 'center') return boxWidth / 2
+  if (align === 'right') return boxWidth - padding
+  return padding
+}
 
 export interface StoryflowTextExportPaintOptions {
   width: number
@@ -56,6 +70,21 @@ function clearTextShadow(ctx: CanvasRenderingContext2D): void {
   ctx.shadowOffsetY = 0
 }
 
+function unitTextWidth(ctx: CanvasRenderingContext2D, text: string): number {
+  return ctx.measureText(text).width
+}
+
+function unitMotionPivotX(
+  element: StoryflowTextElement,
+  unit: StoryflowTextUnitPaint,
+  ctx: CanvasRenderingContext2D,
+): number {
+  const w = unitTextWidth(ctx, unit.text)
+  if (element.textAlign === 'center') return unit.x + w / 2
+  if (element.textAlign === 'right') return unit.x + w
+  return unit.x
+}
+
 function drawUnitText(
   ctx: CanvasRenderingContext2D,
   element: StoryflowTextElement,
@@ -67,13 +96,13 @@ function drawUnitText(
 ): void {
   if (unit.hidden || unit.opacity <= 0.0001) return
   const stroke = element.textStroke
-  const fontSize = Math.max(1, element.fontSize * layoutScale)
 
   ctx.save()
+  ctx.textAlign = 'left'
   ctx.globalAlpha = unit.opacity * ctx.globalAlpha
   const w = boxWidth
   const h = boxHeight
-  const cx = unit.x + (element.textAlign === 'center' ? 0 : 0)
+  const cx = unitMotionPivotX(element, unit, ctx)
   const cy = unit.y
   ctx.translate(cx + unit.translateX * w, cy + unit.translateY * h)
   ctx.scale(unit.scale, unit.scale)
@@ -133,11 +162,6 @@ export function paintStoryflowTextForExport(
   ctx.clip()
 
   if (!usesSplit) {
-    const paint = exportElementPaint(visualState, element.opacity)
-    if (paint.opacity <= 0.0001) {
-      ctx.restore()
-      return
-    }
     const fontSize = Math.max(1, element.fontSize * layoutScale)
     const lineHeight = fontSize * 1.2
     const lines = element.content.split(/\r?\n/)
@@ -147,20 +171,12 @@ export function paintStoryflowTextForExport(
     const textX = align === 'center' ? width / 2 : align === 'right' ? width - padding : padding
     const maxTextWidth = Math.max(0, width - padding * 2)
     const direction = ctx.direction
+    if (storyflowTextIsRtl(element.content)) {
+      ctx.direction = 'rtl'
+    }
 
     for (const line of lines) {
-      const unit: StoryflowTextUnitPaint = {
-        text: line,
-        x: textX,
-        y: textY,
-        ...paint,
-        hidden: false,
-      }
       ctx.save()
-      ctx.globalAlpha = paint.opacity * ctx.globalAlpha
-      ctx.translate(width / 2 + paint.translateX * width, height / 2 + paint.translateY * height)
-      ctx.scale(paint.scale, paint.scale)
-      ctx.translate(-width / 2, -height / 2)
       if (element.textStroke?.enabled && element.textStroke.width > 0) {
         ctx.lineJoin = 'round'
         ctx.lineWidth = element.textStroke.width * layoutScale

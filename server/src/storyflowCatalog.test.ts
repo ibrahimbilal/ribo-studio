@@ -21,9 +21,11 @@ import {
 import { createStoryflowDocument } from '../../shared/storyflowProject'
 import { defaultStoryflowSoundFxClip } from '../../shared/storyflowSoundFx'
 import {
+  resolveStoryflowCatalogVisualListItem,
   storyflowSoundFxCatalogAssetKey,
   type StoryflowCatalogListResponse,
 } from '../../shared/storyflowCatalog'
+import { filterCatalogPickerItems } from '../../shared/storyflowCatalogStyleGroups'
 
 type StoryflowVisualCatalogListResponse = Extract<
   StoryflowCatalogListResponse,
@@ -198,5 +200,141 @@ describe('storyflow catalog', () => {
 
   it('uses correct mime type for svg assets', async () => {
     assert.equal(mimeTypeForCatalogVisualFormat('svg'), 'image/svg+xml')
+  })
+
+  it('includes legacy visual items in list with legacy:true for project resolution', async () => {
+    clearStoryflowCatalogCaches()
+    const packRoot = storyflowCatalogPackRoot('animals')
+    const manifestPath = path.join(packRoot, 'manifest.json')
+    const manifestBackup = await readFile(manifestPath, 'utf8')
+    const smartphoneSvg = path.join(packRoot, 'smartphone.svg')
+    const smartphonePng = path.join(packRoot, 'smartphone.png')
+    const modernSvg = path.join(packRoot, 'assets', 'modem.svg')
+    const modernPng = path.join(packRoot, 'assets', 'modem.png')
+    try {
+      await mkdir(path.join(packRoot, 'assets'), { recursive: true })
+      await writeFile(smartphoneSvg, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
+      await writeFile(smartphonePng, 'PNG', 'utf8')
+      await writeFile(modernSvg, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
+      await writeFile(modernPng, 'PNG', 'utf8')
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          pack: 'test-animals-legacy',
+          name: 'Test animals legacy',
+          category: 'animals',
+          version: '1',
+          groups: [
+            { id: 'farm', name: 'Farm', count: 1 },
+            { id: 'wild', name: 'Wild', count: 0 },
+          ],
+          items: [
+            {
+              id: 'smartphone',
+              name: 'Smartphone',
+              category: 'objects',
+              svg: 'smartphone.svg',
+              png: 'smartphone.png',
+              width: 100,
+              height: 80,
+              legacy: true,
+            },
+            {
+              id: 'animal-cow',
+              name: 'Cow',
+              category: 'farm',
+              svg: 'assets/modem.svg',
+              png: 'assets/modem.png',
+              width: 100,
+              height: 80,
+              group: 'farm',
+              groupName: 'Farm',
+            },
+          ],
+        }),
+        'utf8',
+      )
+      clearStoryflowCatalogCaches()
+      const list = (await storyflowCatalogListResponse('animals')) as StoryflowVisualCatalogListResponse
+      assert.equal(list.items.length, 2)
+      const legacy = resolveStoryflowCatalogVisualListItem(list.items, 'smartphone')
+      assert.ok(legacy)
+      assert.equal(legacy!.legacy, true)
+      assert.equal(legacy!.svgUrl, '/api/storyflow/catalog/animals/smartphone/file?format=svg')
+      assert.equal(legacy!.pngUrl, '/api/storyflow/catalog/animals/smartphone/file?format=png')
+      assert.equal(list.groups?.find((g) => g.id === 'farm')?.count, 1)
+      assert.equal(filterCatalogPickerItems(list.items).map((row) => row.id).join(','), 'animal-cow')
+    } finally {
+      clearStoryflowCatalogCaches()
+      await writeFile(manifestPath, manifestBackup, 'utf8')
+      await rm(smartphoneSvg, { force: true })
+      await rm(smartphonePng, { force: true })
+      await rm(modernSvg, { force: true })
+      await rm(modernPng, { force: true })
+    }
+  })
+
+  it('includes legacy characters in list and resolves alex-neutral urls', async () => {
+    clearStoryflowCatalogCaches()
+    const packRoot = storyflowCatalogPackRoot('characters')
+    const manifestPath = path.join(packRoot, 'manifest.json')
+    const manifestBackup = await readFile(manifestPath, 'utf8')
+    const alexSvg = path.join(packRoot, 'alex-neutral.svg')
+    const alexPng = path.join(packRoot, 'alex-neutral.png')
+    try {
+      await writeFile(alexSvg, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
+      await writeFile(alexPng, 'PNG', 'utf8')
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          pack: 'test-characters-legacy',
+          name: 'Test characters legacy',
+          category: 'characters',
+          version: '1',
+          groups: [{ id: 'humaaans', name: 'Humaaans', count: 1 }],
+          items: [
+            {
+              id: 'alex-neutral',
+              name: 'Alex neutral',
+              category: 'characters',
+              svg: 'alex-neutral.svg',
+              png: 'alex-neutral.png',
+              width: 100,
+              height: 80,
+              characterId: 'alex',
+              pose: 'neutral',
+              legacy: true,
+            },
+            {
+              id: 'maya-smiling',
+              name: 'Maya smiling',
+              category: 'characters',
+              svg: 'alex-neutral.svg',
+              png: 'alex-neutral.png',
+              width: 100,
+              height: 80,
+              characterId: 'maya',
+              pose: 'smiling',
+              group: 'humaaans',
+              groupName: 'Humaaans',
+            },
+          ],
+        }),
+        'utf8',
+      )
+      clearStoryflowCatalogCaches()
+      const list = (await storyflowCatalogListResponse('characters')) as StoryflowVisualCatalogListResponse
+      const alex = resolveStoryflowCatalogVisualListItem(list.items, 'alex-neutral')
+      assert.ok(alex)
+      assert.equal(alex!.legacy, true)
+      assert.equal(alex!.svgUrl, '/api/storyflow/catalog/characters/alex-neutral/file?format=svg')
+      assert.equal(list.groups?.find((g) => g.id === 'humaaans')?.count, 1)
+      assert.equal(filterCatalogPickerItems(list.items).length, 1)
+    } finally {
+      clearStoryflowCatalogCaches()
+      await writeFile(manifestPath, manifestBackup, 'utf8')
+      await rm(alexSvg, { force: true })
+      await rm(alexPng, { force: true })
+    }
   })
 })
