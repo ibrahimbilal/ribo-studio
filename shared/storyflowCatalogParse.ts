@@ -125,6 +125,20 @@ function parseCharacterCatalogItem(row: Record<string, unknown>): StoryflowPhoty
   }
 }
 
+function parseObjectCatalogItem(row: Record<string, unknown>): StoryflowPhotyObjectCatalogItem | null {
+  const base = parsePhotyVisualItemBase(row)
+  if (!base) return null
+  return {
+    ...base,
+    ...(stringOr(row.animalId) ? { animalId: stringOr(row.animalId) } : {}),
+    ...(stringOr(row.animalName) ? { animalName: stringOr(row.animalName) } : {}),
+    ...(stringOr(row.pose) ? { pose: stringOr(row.pose) } : {}),
+    ...(stringOr(row.group) ? { group: stringOr(row.group) } : {}),
+    ...(stringOr(row.groupName) ? { groupName: stringOr(row.groupName) } : {}),
+    ...(row.legacy === true ? { legacy: true } : {}),
+  }
+}
+
 function parseCharactersCatalogGroup(raw: unknown): StoryflowCharactersCatalogGroup | null {
   if (!raw || typeof raw !== 'object') return null
   const row = raw as Record<string, unknown>
@@ -251,17 +265,25 @@ export function parseStoryflowObjectsManifest(raw: unknown): StoryflowPhotyObjec
   if (!header) return null
   const category = stringOr(data.category, 'objects')
   if (category !== 'objects') return null
+  const groups: StoryflowCharactersCatalogGroup[] = []
+  if (Array.isArray(data.groups)) {
+    for (const entry of data.groups) {
+      const parsed = parseCharactersCatalogGroup(entry)
+      if (parsed) groups.push(parsed)
+    }
+  }
   const items: StoryflowPhotyObjectCatalogItem[] = []
   if (Array.isArray(data.items)) {
     for (const entry of data.items) {
       if (!entry || typeof entry !== 'object') continue
-      const parsed = parsePhotyVisualItemBase(entry as Record<string, unknown>)
+      const parsed = parseObjectCatalogItem(entry as Record<string, unknown>)
       if (parsed) items.push(parsed)
     }
   }
   return {
     ...header,
     category: 'objects',
+    ...(groups.length > 0 ? { groups } : {}),
     items,
   }
 }

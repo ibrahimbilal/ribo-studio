@@ -74,8 +74,16 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   legacy?: boolean
 }
 
-/** Photy `objects/manifest.json` item row. */
-export type StoryflowPhotyObjectCatalogItem = StoryflowPhotyVisualItemBase
+/** Photy `objects/manifest.json` item row (animals catalog; element kind stays `object`). */
+export interface StoryflowPhotyObjectCatalogItem extends StoryflowPhotyVisualItemBase {
+  animalId?: string
+  animalName?: string
+  pose?: string
+  group?: string
+  groupName?: string
+  /** When true, item is kept for file URLs but omitted from catalog list responses. */
+  legacy?: boolean
+}
 
 export interface StoryflowPhotyCharactersManifest {
   pack: string
@@ -96,6 +104,7 @@ export interface StoryflowPhotyObjectsManifest {
   version: string
   license?: StoryflowCatalogLicense
   style?: StoryflowCatalogStyle
+  groups?: StoryflowCharactersCatalogGroup[]
   items: StoryflowPhotyObjectCatalogItem[]
 }
 
@@ -181,6 +190,8 @@ export interface StoryflowCatalogVisualListItem {
   accentAttribute?: string
   characterId?: string
   characterName?: string
+  animalId?: string
+  animalName?: string
   pose?: string
   group?: string
   groupName?: string
