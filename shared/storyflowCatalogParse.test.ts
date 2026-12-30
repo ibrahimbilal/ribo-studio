@@ -10,7 +10,6 @@ import {
   deriveStoryflowCharactersFromItems,
   parseStoryflowCharactersManifest,
   parseStoryflowAnimalsManifest,
-  parseStoryflowObjectsManifest,
   StoryflowCatalogManifestError,
 } from './storyflowCatalogParse'
 
@@ -51,9 +50,9 @@ describe('Photy visual catalog manifests', () => {
   })
 
   it('accepts string license and style on visual manifests', () => {
-    const manifest = parseStoryflowObjectsManifest({
+    const manifest = parseStoryflowAnimalsManifest({
       pack: 'props',
-      name: 'Props',
+      name: 'Animals',
       category: 'objects',
       version: '1',
       license: 'CC0',
@@ -203,7 +202,7 @@ describe('Photy visual catalog manifests', () => {
   })
 
   it('accepts legacy objects category in animals manifest', () => {
-    const manifest = parseStoryflowObjectsManifest({
+    const manifest = parseStoryflowAnimalsManifest({
       pack: 'legacy-objects-pack',
       name: 'Legacy',
       category: 'objects',

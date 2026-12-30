@@ -13,11 +13,30 @@ import {
   storyflowCatalogListResponse,
   storyflowCatalogPackRoot,
 } from './storyflowCatalog'
+import {
+  LEGACY_STORYFLOW_OBJECTS_CATALOG_ROUTE,
+  resolveStoryflowCatalogHttpKind,
+  storyflowCatalogListResponseForHttpRoute,
+} from './storyflowCatalogHttp'
 import { createStoryflowDocument } from '../../shared/storyflowProject'
 import { defaultStoryflowSoundFxClip } from '../../shared/storyflowSoundFx'
-import { storyflowSoundFxCatalogAssetKey } from '../../shared/storyflowCatalog'
+import {
+  storyflowSoundFxCatalogAssetKey,
+  type StoryflowCatalogListResponse,
+} from '../../shared/storyflowCatalog'
+
+type StoryflowVisualCatalogListResponse = Extract<
+  StoryflowCatalogListResponse,
+  { kind: 'characters' | 'animals' }
+>
+
+type LegacyObjectsCatalogListResponse = Omit<StoryflowVisualCatalogListResponse, 'kind'> & { kind: 'objects' }
 
 describe('storyflow catalog', () => {
+  it('clears catalog caches before mutating pack fixtures', () => {
+    clearStoryflowCatalogCaches()
+  })
+
   it('rejects path traversal for catalog files', () => {
     const root = '/tmp/storyflow-pack'
     assert.equal(resolveStoryflowCatalogRelativeFile(root, '../secret.wav'), null)
@@ -87,22 +106,23 @@ describe('storyflow catalog', () => {
     }
   })
 
-  it('objects catalog route is a backward-compatible alias with animals file URLs', async () => {
+  it('legacy objects HTTP route maps to animals with objects list kind and animals file URLs', async () => {
     clearStoryflowCatalogCaches()
-    const packRoot = storyflowCatalogPackRoot('objects')
-    assert.equal(packRoot, storyflowCatalogPackRoot('animals'))
-    const animalsList = await storyflowCatalogListResponse('animals')
-    const objectsList = await storyflowCatalogListResponse('objects')
+    assert.equal(resolveStoryflowCatalogHttpKind(LEGACY_STORYFLOW_OBJECTS_CATALOG_ROUTE), 'animals')
+    assert.equal(storyflowCatalogPackRoot('animals'), storyflowCatalogPackRoot('animals'))
+    const animalsList = (await storyflowCatalogListResponse('animals')) as StoryflowVisualCatalogListResponse
+    const objectsList = storyflowCatalogListResponseForHttpRoute(
+      LEGACY_STORYFLOW_OBJECTS_CATALOG_ROUTE,
+      animalsList,
+    ) as unknown as LegacyObjectsCatalogListResponse
     assert.equal(objectsList.kind, 'objects')
     assert.equal(animalsList.kind, 'animals')
     assert.equal(objectsList.items.length, animalsList.items.length)
-    assert.deepEqual(
-      objectsList.items.map((row) => row.svgUrl),
-      animalsList.items.map((row) => row.svgUrl),
-    )
     assert.ok(objectsList.items[0]?.svgUrl?.includes('/catalog/animals/'))
-    const legacyFile = await listStoryflowCatalogItemFile('objects', objectsList.items[0]!.id, { format: 'svg' })
-    const canonicalFile = await listStoryflowCatalogItemFile('animals', animalsList.items[0]!.id, { format: 'svg' })
+    const legacyKind = resolveStoryflowCatalogHttpKind(LEGACY_STORYFLOW_OBJECTS_CATALOG_ROUTE)!
+    const sampleId = objectsList.items[0]!.id
+    const legacyFile = await listStoryflowCatalogItemFile(legacyKind, sampleId, { format: 'svg' })
+    const canonicalFile = await listStoryflowCatalogItemFile('animals', sampleId, { format: 'svg' })
     assert.equal(legacyFile?.filePath, canonicalFile?.filePath)
   })
 

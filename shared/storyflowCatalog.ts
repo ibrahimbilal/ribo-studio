@@ -1,42 +1,18 @@
 /** Manifest shapes for StoryFlow server-side asset packs (characters, animals, sound FX). */
 
 export const STORYFLOW_CATALOG_KINDS = ['characters', 'animals', 'soundFx'] as const
-/** @deprecated Use `animals`. Kept for backward-compatible catalog routes and client fetch until the client rename lands. */
-export const STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS = 'objects' as const
 
-export type StoryflowCatalogKind =
-  | (typeof STORYFLOW_CATALOG_KINDS)[number]
-  | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
-
-/** @deprecated Use `StoryflowCatalogKind`. */
-export type StoryflowCatalogRouteKind = StoryflowCatalogKind
-
-export function isStoryflowCatalogRouteKind(value: string): value is StoryflowCatalogKind {
-  return isStoryflowCatalogKind(value)
-}
+export type StoryflowCatalogKind = (typeof STORYFLOW_CATALOG_KINDS)[number]
 
 export function isStoryflowCatalogKind(value: string): value is StoryflowCatalogKind {
-  return (
-    (STORYFLOW_CATALOG_KINDS as readonly string[]).includes(value) ||
-    value === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
-  )
+  return (STORYFLOW_CATALOG_KINDS as readonly string[]).includes(value)
 }
 
-/** Canonical on-disk / primary API catalog kind for a route kind. */
+/** Canonical on-disk folder / pack id for a visual catalog kind. */
 export function canonicalStoryflowVisualCatalogKind(
-  kind: StoryflowCatalogKind,
+  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals'>,
 ): 'characters' | 'animals' {
-  if (kind === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS || kind === 'animals') return 'animals'
-  return 'characters'
-}
-
-/** Path segment for catalog file URLs (`/api/storyflow/catalog/<segment>/...`). */
-export function storyflowCatalogUrlSegmentForRouteKind(
-  kind: StoryflowCatalogKind,
-): 'characters' | 'animals' | 'objects' {
-  if (kind === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS) return 'objects'
-  if (kind === 'animals') return 'animals'
-  return 'characters'
+  return kind === 'characters' ? 'characters' : 'animals'
 }
 
 export type StoryflowCatalogVisualFormat = 'svg' | 'png'
@@ -106,9 +82,6 @@ export interface StoryflowPhotyAnimalCatalogItem extends StoryflowPhotyVisualIte
   legacy?: boolean
 }
 
-/** @deprecated Use `StoryflowPhotyAnimalCatalogItem`. */
-export type StoryflowPhotyObjectCatalogItem = StoryflowPhotyAnimalCatalogItem
-
 /** Photy `characters/manifest.json` item row. */
 export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisualItemBase {
   accentAttribute?: string
@@ -143,9 +116,6 @@ export interface StoryflowPhotyAnimalsManifest {
   groups?: StoryflowCharactersCatalogGroup[]
   items: StoryflowPhotyAnimalCatalogItem[]
 }
-
-/** @deprecated Use `StoryflowPhotyAnimalsManifest`. */
-export type StoryflowPhotyObjectsManifest = StoryflowPhotyAnimalsManifest
 
 export type StoryflowPhotyVisualManifest = StoryflowPhotyCharactersManifest | StoryflowPhotyAnimalsManifest
 
@@ -266,7 +236,7 @@ export type StoryflowCatalogListResponse =
       items: StoryflowCatalogSoundFxListItem[]
     }
   | {
-      kind: 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
+      kind: 'characters' | 'animals'
       pack: StoryflowCatalogPackSummary | null
       license?: StoryflowCatalogLicense
       style?: StoryflowCatalogStyle
@@ -289,7 +259,7 @@ export function storyflowSoundFxCatalogAssetKey(catalogId: string): string {
 const ANIMALS_CATALOG_FILE_SEGMENT = 'animals'
 
 export function storyflowCatalogItemFilePath(
-  kind: 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS,
+  kind: 'characters' | 'animals',
   itemId: string,
   format: StoryflowCatalogVisualFormat,
 ): string {

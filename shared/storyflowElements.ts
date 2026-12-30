@@ -250,18 +250,15 @@ export interface StoryflowAnimalElement extends StoryflowElementBaseFields {
   outlineColor: string
 }
 
-/** @deprecated Use `StoryflowAnimalElement`. Legacy projects may still carry `kind: 'object'` until normalized. */
-export interface StoryflowObjectElement extends Omit<StoryflowAnimalElement, 'kind'> {
-  kind: 'object'
-}
-
 export type StoryflowExtendedElement =
   | StoryflowIconElement
   | StoryflowChartElement
   | StoryflowEffectElement
   | StoryflowCharacterElement
   | StoryflowAnimalElement
-  | StoryflowObjectElement
+
+/** Legacy on-disk element discriminator (not part of the public element union). */
+export const STORYFLOW_LEGACY_OBJECT_ELEMENT_KIND = 'object' as const
 
 export const DEFAULT_STORYFLOW_ICON_ID = 'star'
 
@@ -379,9 +376,6 @@ export function defaultAnimalElementSettings(): Pick<
   }
 }
 
-/** @deprecated Use `defaultAnimalElementSettings`. */
-export const defaultObjectElementSettings = defaultAnimalElementSettings
-
 export function parseExtendedStoryflowElement(
   kind: string,
   data: Record<string, unknown>,
@@ -460,7 +454,7 @@ export function parseExtendedStoryflowElement(
       shadow: parseStoryflowElementShadow(data.shadow),
     }
   }
-  if (kind === 'animal' || kind === 'object') {
+  if (kind === 'animal' || kind === STORYFLOW_LEGACY_OBJECT_ELEMENT_KIND) {
     const catalogId = typeof data.catalogId === 'string' && data.catalogId.trim() ? data.catalogId.trim() : undefined
     const assetId = typeof data.assetId === 'string' && data.assetId.trim() ? data.assetId.trim() : undefined
     if (!catalogId && !assetId) return null
@@ -527,19 +521,8 @@ export function createStoryflowAnimalElement(
   }
 }
 
-/** @deprecated Use `createStoryflowAnimalElement`. */
-export function createStoryflowObjectElement(
-  base: StoryflowElementGeometry & { id: string },
-  catalogId?: string,
-  assetId?: string,
-): StoryflowObjectElement | null {
-  const animal = createStoryflowAnimalElement(base, catalogId, assetId)
-  if (!animal) return null
-  return { ...animal, kind: 'object' }
-}
-
 export function catalogMediaAssetIdsFromElement(el: StoryflowExtendedElement): string[] {
-  if (el.kind === 'character' || el.kind === 'animal' || el.kind === 'object') {
+  if (el.kind === 'character' || el.kind === 'animal') {
     return el.assetId ? [el.assetId] : []
   }
   return []

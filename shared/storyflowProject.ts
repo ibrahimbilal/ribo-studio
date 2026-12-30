@@ -35,6 +35,8 @@ import {
 import {
   catalogMediaAssetIdsFromElement,
   parseExtendedStoryflowElement,
+  STORYFLOW_LEGACY_OBJECT_ELEMENT_KIND,
+  type StoryflowAnimalElement,
   type StoryflowExtendedElement,
 } from './storyflowElements'
 import {
@@ -53,7 +55,6 @@ export type {
   StoryflowIconBadgeShape,
   StoryflowIconElement,
   StoryflowAnimalElement,
-  StoryflowObjectElement,
 } from './storyflowElements'
 export {
   createStoryflowAnimalElement,
@@ -61,13 +62,11 @@ export {
   createStoryflowChartElement,
   createStoryflowEffectElement,
   createStoryflowIconElement,
-  createStoryflowObjectElement,
   defaultAnimalElementSettings,
   defaultCharacterElementSettings,
   defaultChartElementSettings,
   defaultEffectElementSettings,
   defaultIconElementSettings,
-  defaultObjectElementSettings,
   STORYFLOW_CHART_KINDS,
   STORYFLOW_CHARACTER_POSES,
   STORYFLOW_ATMOSPHERIC_EFFECT_KINDS,
@@ -99,8 +98,6 @@ export type {
   StoryflowPhotyCharactersManifest,
   StoryflowPhotyAnimalCatalogItem,
   StoryflowPhotyAnimalsManifest,
-  StoryflowPhotyObjectCatalogItem,
-  StoryflowPhotyObjectsManifest,
   StoryflowSoundFxKitManifest,
   StoryflowSoundFxKitItem,
 } from './storyflowCatalog'
@@ -109,7 +106,6 @@ export { resolveStoryflowSoundFxGlobalStartSec } from './storyflowAudioTimeline'
 export {
   parseStoryflowAnimalsManifest,
   parseStoryflowCharactersManifest,
-  parseStoryflowObjectsManifest,
   parseStoryflowSoundFxKitManifest,
   parseStoryflowVisualPackManifest,
 } from './storyflowCatalogParse'
@@ -297,7 +293,6 @@ export type StoryflowElementKind =
   | 'effect'
   | 'character'
   | 'animal'
-  | 'object'
 
 export interface StoryflowElementBase {
   id: string
@@ -527,6 +522,7 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
     kind === 'animal' ||
     kind === 'object'
   ) {
+    // `object` is legacy on-disk only; parseExtendedStoryflowElement migrates to `animal`.
     return parseExtendedStoryflowElement(kind, data, base)
   }
   return null
@@ -699,8 +695,9 @@ function parseIdList(raw: unknown): string[] {
 function migrateLegacyObjectElementsInPlace(document: StoryflowDocument): void {
   for (const scene of document.scenes) {
     for (const el of scene.elements) {
-      if (el.kind !== 'object') continue
-      ;(el as { kind: 'animal' | 'object' }).kind = 'animal'
+      const rawKind = (el as { kind: string }).kind
+      if (rawKind !== STORYFLOW_LEGACY_OBJECT_ELEMENT_KIND) continue
+      ;(el as StoryflowAnimalElement).kind = 'animal'
     }
   }
 }
@@ -735,7 +732,7 @@ export function assetIdsInDocument(doc: StoryflowDocument): string[] {
     if (scene.backgroundAssetId) ids.push(scene.backgroundAssetId)
     for (const el of scene.elements) {
       if ((el.kind === 'image' || el.kind === 'video') && el.assetId) ids.push(el.assetId)
-      if (el.kind === 'character' || el.kind === 'animal' || el.kind === 'object') {
+      if (el.kind === 'character' || el.kind === 'animal') {
         ids.push(...catalogMediaAssetIdsFromElement(el))
       }
     }

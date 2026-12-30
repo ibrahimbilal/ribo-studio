@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   storyflowCatalogItemSupportsAccentRecolor,
-  storyflowObjectAccentColorForCatalogItem,
+  storyflowAnimalAccentColorForCatalogItem,
 } from './storyflowCatalogAccent'
 
 describe('storyflowCatalogAccent', () => {
@@ -15,12 +15,12 @@ describe('storyflowCatalogAccent', () => {
 
   it('ignores defaultAccent for animals without accent tags', () => {
     const animal = { defaultAccent: '#22c55e', animalId: 'cow' }
-    assert.equal(storyflowObjectAccentColorForCatalogItem('#111111', animal), null)
+    assert.equal(storyflowAnimalAccentColorForCatalogItem('#111111', animal), null)
   })
 
   it('uses element or catalog accent when recolor is supported', () => {
     const legacy = { accentAttribute: 'data-accent', defaultAccent: '#facc15' }
-    assert.equal(storyflowObjectAccentColorForCatalogItem('#111111', legacy), '#111111')
-    assert.equal(storyflowObjectAccentColorForCatalogItem(undefined, legacy), '#facc15')
+    assert.equal(storyflowAnimalAccentColorForCatalogItem('#111111', legacy), '#111111')
+    assert.equal(storyflowAnimalAccentColorForCatalogItem(undefined, legacy), '#facc15')
   })
 })

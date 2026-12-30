@@ -18,6 +18,3 @@ export function storyflowAnimalAccentColorForCatalogItem(
   if (fromCatalog) return fromCatalog
   return '#3b82f6'
 }
-
-/** @deprecated Use `storyflowAnimalAccentColorForCatalogItem`. */
-export const storyflowObjectAccentColorForCatalogItem = storyflowAnimalAccentColorForCatalogItem

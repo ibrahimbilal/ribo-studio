@@ -1,6 +1,10 @@
 import { createReadStream } from 'node:fs'
 import { Router, type Express } from 'express'
-import { isStoryflowCatalogRouteKind } from '../../shared/storyflowCatalog'
+import {
+  isStoryflowCatalogHttpKind,
+  resolveStoryflowCatalogHttpKind,
+  storyflowCatalogListResponseForHttpRoute,
+} from './storyflowCatalogHttp'
 import {
   listStoryflowCatalogItemFile,
   resolveCatalogFileFormatQuery,
@@ -11,29 +15,31 @@ export function registerStoryflowCatalogRoutes(app: Express): void {
   const router = Router()
 
   router.get('/:kind', (req, res) => {
-    const kind = String(req.params.kind ?? '')
-    if (!isStoryflowCatalogRouteKind(kind)) {
+    const routeKind = String(req.params.kind ?? '')
+    const catalogKind = resolveStoryflowCatalogHttpKind(routeKind)
+    if (!catalogKind) {
       res.status(404).json({ error: 'Unknown StoryFlow catalog kind.' })
       return
     }
-    void storyflowCatalogListResponse(kind)
-      .then((payload) => res.json(payload))
+    void storyflowCatalogListResponse(catalogKind)
+      .then((payload) => res.json(storyflowCatalogListResponseForHttpRoute(routeKind, payload)))
       .catch(() => res.status(500).json({ error: 'Could not read the StoryFlow catalog.' }))
   })
 
   router.get('/:kind/:itemId/file', (req, res) => {
-    const kind = String(req.params.kind ?? '')
+    const routeKind = String(req.params.kind ?? '')
     const itemId = String(req.params.itemId ?? '')
-    if (!isStoryflowCatalogRouteKind(kind) || !itemId.trim()) {
+    const catalogKind = resolveStoryflowCatalogHttpKind(routeKind)
+    if (!isStoryflowCatalogHttpKind(routeKind) || !catalogKind || !itemId.trim()) {
       res.status(404).json({ error: 'Not found.' })
       return
     }
-    const resolvedFormat = resolveCatalogFileFormatQuery(kind, req.query.format)
+    const resolvedFormat = resolveCatalogFileFormatQuery(catalogKind, req.query.format)
     if (!resolvedFormat.ok) {
       res.status(resolvedFormat.status).json({ error: resolvedFormat.error })
       return
     }
-    void listStoryflowCatalogItemFile(kind, itemId, { format: resolvedFormat.format })
+    void listStoryflowCatalogItemFile(catalogKind, itemId, { format: resolvedFormat.format })
       .then((resolved) => {
         if (!resolved) {
           res.status(404).json({ error: 'Catalog item file not found.' })

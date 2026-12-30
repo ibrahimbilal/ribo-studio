@@ -206,8 +206,8 @@ describe('storyflow bundled starter packs', () => {
         false,
         `${legacyId} should be hidden from catalog list`,
       )
-      const legacySvg = await listStoryflowCatalogItemFile('objects', legacyId, { format: 'svg' })
-      const legacyPng = await listStoryflowCatalogItemFile('objects', legacyId, { format: 'png' })
+      const legacySvg = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'svg' })
+      const legacyPng = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'png' })
       assert.ok(legacySvg, `legacy svg for ${legacyId}`)
       assert.ok(legacyPng, `legacy png for ${legacyId}`)
     }
@@ -228,8 +228,8 @@ describe('storyflow bundled starter packs', () => {
       assert.equal(listRow.svgUrl, storyflowCatalogItemFilePath('animals', item.id, 'svg'))
       assert.equal(listRow.pngUrl, storyflowCatalogItemFilePath('animals', item.id, 'png'))
 
-      const svg = await listStoryflowCatalogItemFile('objects', item.id, { format: 'svg' })
-      const png = await listStoryflowCatalogItemFile('objects', item.id, { format: 'png' })
+      const svg = await listStoryflowCatalogItemFile('animals', item.id, { format: 'svg' })
+      const png = await listStoryflowCatalogItemFile('animals', item.id, { format: 'png' })
       assert.ok(svg, `svg file for ${item.id}`)
       assert.ok(png, `png file for ${item.id}`)
       assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
@@ -241,13 +241,13 @@ describe('storyflow bundled starter packs', () => {
       const sample: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === sampleId)
       assert.ok(sample, `sample item ${sampleId} for group ${groupId}`)
       assert.equal(sample!.group, groupId)
-      const svg = await listStoryflowCatalogItemFile('objects', sampleId, { format: 'svg' })
-      const png = await listStoryflowCatalogItemFile('objects', sampleId, { format: 'png' })
+      const svg = await listStoryflowCatalogItemFile('animals', sampleId, { format: 'svg' })
+      const png = await listStoryflowCatalogItemFile('animals', sampleId, { format: 'png' })
       assert.ok(svg?.filePath.endsWith('.svg'), `svg for ${sampleId}`)
       assert.ok(png?.filePath.endsWith('.png'), `png for ${sampleId}`)
     }
 
-    const invalid = resolveCatalogFileFormatQuery('objects', 'jpg')
+    const invalid = resolveCatalogFileFormatQuery('animals', 'jpg')
     assert.equal(invalid.ok, false)
     if (!invalid.ok) assert.equal(invalid.status, 400)
   })

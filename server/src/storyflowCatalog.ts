@@ -1,7 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import {
-  STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS,
   canonicalStoryflowVisualCatalogKind,
   isStoryflowCatalogKind,
   parseCatalogVisualFormatQuery,
@@ -62,7 +61,7 @@ async function readJsonFile(filePath: string): Promise<unknown> {
 }
 
 export async function loadStoryflowVisualPack(
-  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS>,
+  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals'>,
 ): Promise<StoryflowPhotyVisualManifest | null> {
   const canonical = canonicalStoryflowVisualCatalogKind(kind)
   if (visualPackCache.has(canonical)) return visualPackCache.get(canonical) ?? null
@@ -287,14 +286,6 @@ function mapSoundFxListItem(item: StoryflowSoundFxKitManifest['items'][number]):
   }
 }
 
-function listResponseKindForRoute(
-  kind: StoryflowCatalogKind,
-): 'characters' | 'animals' | typeof STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS {
-  if (kind === STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS) return STORYFLOW_CATALOG_KIND_OBJECTS_ALIAS
-  if (kind === 'animals') return 'animals'
-  return 'characters'
-}
-
 export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): Promise<StoryflowCatalogListResponse> {
   if (kind === 'soundFx') {
     const kit = await loadStoryflowSoundFxKit()
@@ -311,14 +302,13 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
     }
   }
   const pack = await loadStoryflowVisualPack(kind)
-  const responseKind = listResponseKindForRoute(kind)
-  if (!pack) return { kind: responseKind, pack: null, categories: [], items: [] }
+  if (!pack) return { kind, pack: null, categories: [], items: [] }
   const characterPack = pack.category === 'characters' ? pack : null
   const animalPack = pack.category === 'animals' ? (pack as StoryflowPhotyAnimalsManifest) : null
   const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
   const listedAnimalItems = animalPack ? animalPack.items.filter((item) => !item.legacy) : null
-  const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'animals' | 'objects' }> = {
-    kind: responseKind,
+  const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'animals' }> = {
+    kind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
     categories: [],
     items: (listedCharacterItems ?? listedAnimalItems ?? pack.items).map((item) =>

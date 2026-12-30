@@ -1,5 +1,4 @@
 import {
-  canonicalStoryflowVisualCatalogKind,
   type StoryflowCharactersCatalogGroup,
   type StoryflowCatalogKind,
   type StoryflowCatalogLicense,
@@ -308,15 +307,11 @@ export function parseStoryflowAnimalsManifest(raw: unknown): StoryflowPhotyAnima
   }
 }
 
-/** @deprecated Use `parseStoryflowAnimalsManifest`. */
-export const parseStoryflowObjectsManifest = parseStoryflowAnimalsManifest
-
 export function parseStoryflowVisualPackManifest(
-  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals' | 'objects'>,
+  kind: Extract<StoryflowCatalogKind, 'characters' | 'animals'>,
   raw: unknown,
 ): StoryflowPhotyCharactersManifest | StoryflowPhotyAnimalsManifest | null {
-  const canonical = canonicalStoryflowVisualCatalogKind(kind)
-  return canonical === 'characters' ? parseStoryflowCharactersManifest(raw) : parseStoryflowAnimalsManifest(raw)
+  return kind === 'characters' ? parseStoryflowCharactersManifest(raw) : parseStoryflowAnimalsManifest(raw)
 }
 
 function parseAlign(value: unknown): StoryflowSoundFxAlign {

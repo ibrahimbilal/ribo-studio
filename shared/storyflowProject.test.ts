@@ -9,7 +9,6 @@ import {
   createDefaultTextElement,
   createStoryflowAnimalElement,
   createStoryflowDocument,
-  createStoryflowObjectElement,
   createImageElement,
   createVideoElement,
   deleteElement,
@@ -155,8 +154,10 @@ describe('storyflow document', () => {
   it('migrates legacy object elements to animal on parse and normalize', () => {
     const doc = createStoryflowDocument()
     const scene = activeSceneOf(doc)
-    const baseGeom = {
+    const animation = createDefaultTextElement(scene).animation
+    const legacyOnDisk = {
       id: 'legacy-animal',
+      kind: 'object',
       x: 40,
       y: 40,
       width: 200,
@@ -166,23 +167,33 @@ describe('storyflow document', () => {
       zIndex: 1,
       startTime: 0,
       endTime: scene.durationSec,
-      animation: createDefaultTextElement(scene).animation,
+      animation,
+      catalogId: 'cow',
+      flipX: false,
+      flipY: false,
+      fit: 'contain',
+      accentColor: '#3b82f6',
+      alignH: 'center',
+      alignV: 'center',
+      shadow: { enabled: false, blur: 8, offsetY: 4, color: '#00000040' },
+      outlineColor: '#000000',
     }
-    const legacy = createStoryflowObjectElement(baseGeom, 'cow')
-    assert.ok(legacy)
-    assert.equal(legacy!.kind, 'object')
-    scene.elements.push(legacy!)
-    const parsed = parseStoryflowDocument(JSON.parse(JSON.stringify(doc)))
-    assert.ok(parsed)
-    const animalEl = parsed!.scenes[0]!.elements.find((el) => el.id === 'legacy-animal')
-    assert.ok(animalEl)
-    assert.equal(animalEl!.kind, 'animal')
-    const created = createStoryflowAnimalElement({ ...baseGeom, id: 'new-animal', zIndex: 2 }, 'dog')
-    assert.ok(created)
-    assert.equal(created!.kind, 'animal')
-    scene.elements.push(legacy!)
-    normalizeStoryflowDocument(doc)
-    assert.equal(doc.scenes[0]!.elements.find((el) => el.id === 'legacy-animal')?.kind, 'animal')
+    const roundTrip = parseStoryflowDocument(
+      JSON.parse(
+        JSON.stringify({
+          ...doc,
+          scenes: [{ ...scene, elements: [legacyOnDisk] }],
+        }),
+      ),
+    )
+    assert.ok(roundTrip)
+    assert.equal(roundTrip!.scenes[0]!.elements[0]?.kind, 'animal')
+
+    const liveDoc = createStoryflowDocument()
+    const liveScene = activeSceneOf(liveDoc)
+    liveScene.elements.push({ ...legacyOnDisk, id: 'legacy-in-memory' } as never)
+    normalizeStoryflowDocument(liveDoc)
+    assert.equal(liveDoc.scenes[0]!.elements.find((el) => el.id === 'legacy-in-memory')?.kind, 'animal')
   })
 })
 
