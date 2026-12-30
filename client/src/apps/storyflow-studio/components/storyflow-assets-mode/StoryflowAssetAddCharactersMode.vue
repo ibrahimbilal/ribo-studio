@@ -1,20 +1,33 @@
 <script setup lang="ts">
+import {
+  buildCharacterCatalogStyleTabs,
+  filterCharacterCatalogItemsByStyleGroup,
+  filterCharacterCatalogPickerItems,
+} from '@shared/storyflowCharacterCatalogGroups'
+import { catalogCharacterPoseLabelFallback } from '@shared/storyflowCharacterCatalogSearch'
 import type {
   StoryflowCatalogVisualListItem,
+  StoryflowCharactersCatalogGroup,
   StoryflowPhotyCharacterDefinition,
 } from '@shared/storyflowCatalog'
 import type { StoryflowCharacterPose } from '@shared/storyflowProject'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/shadcn/button'
 import { Input } from '@/components/shadcn/input'
+import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs'
 import FileDropZone from '../../../../components/FileDropZone.vue'
-import { useI18n } from '../../../../i18n'
+import { useI18n, type MessageKey } from '../../../../i18n'
+import { applyDevCharacterStyleGroupTabFixture } from '../../lib/storyflowCharacterCatalogDevFixture'
 import { fetchStoryflowCatalog } from '../../lib/storyflowCatalogApi'
 import {
   characterPoseFromRow,
   characterPreviewUrl,
   groupCharacterCatalogRows,
 } from '../../lib/storyflowCharacterCatalogSearch'
+import {
+  getLastCharacterCatalogStyleTab,
+  setLastCharacterCatalogStyleTab,
+} from '../../lib/storyflowCharacterCatalogStyleTabSession'
 import { STORYFLOW_IMAGE_UPLOAD_ACCEPT } from '../../lib/storyflowAssetUploadAccept'
 import { useStoryflowStore } from '../../stores/storyflow'
 
@@ -27,22 +40,75 @@ const { t } = useI18n()
 const uploading = ref(false)
 const characterItems = ref<StoryflowCatalogVisualListItem[]>([])
 const characterDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
+const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const charactersCatalogLoaded = ref(false)
 const characterSearch = ref('')
+const styleGroupTab = ref('')
+const styleTabsListRef = ref<HTMLElement | null>(null)
 
-const groupedCharacterViews = computed(() =>
-  groupCharacterCatalogRows(characterItems.value, characterDefs.value, characterSearch.value, (pose) =>
-    t(`storyflow.characters.pose.${pose}`),
-  ),
+const pickerCharacterItems = computed(() => filterCharacterCatalogPickerItems(characterItems.value))
+
+const characterStyleTabs = computed(() =>
+  buildCharacterCatalogStyleTabs(characterItems.value, characterCatalogGroups.value),
 )
+
+const showStyleGroupTabs = computed(() => characterStyleTabs.value.length > 1)
+
+function catalogPoseLabel(pose: string): string {
+  const key = `storyflow.characters.pose.${pose}` as MessageKey
+  const label = t(key)
+  return label === key ? catalogCharacterPoseLabelFallback(pose) : label
+}
+
+const groupedCharacterViews = computed(() => {
+  const pool =
+    showStyleGroupTabs.value && styleGroupTab.value
+      ? filterCharacterCatalogItemsByStyleGroup(characterItems.value, styleGroupTab.value)
+      : pickerCharacterItems.value
+  return groupCharacterCatalogRows(pool, characterDefs.value, characterSearch.value, catalogPoseLabel)
+})
+
+function syncStyleGroupTab(): void {
+  const tabs = characterStyleTabs.value
+  const ids = tabs.map((tab) => tab.id)
+  if (!ids.length) {
+    styleGroupTab.value = ''
+    return
+  }
+  const remembered = getLastCharacterCatalogStyleTab()
+  if (remembered && ids.includes(remembered)) {
+    styleGroupTab.value = remembered
+    return
+  }
+  if (!ids.includes(styleGroupTab.value)) {
+    styleGroupTab.value = ids[0]!
+  }
+}
+
+async function scrollActiveStyleTabIntoView(): Promise<void> {
+  await nextTick()
+  const list = styleTabsListRef.value
+  if (!list) return
+  const active = list.querySelector<HTMLElement>('[data-state="active"]')
+  active?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+}
+
+watch(characterStyleTabs, syncStyleGroupTab, { immediate: true })
+
+watch(styleGroupTab, (group) => {
+  if (group) setLastCharacterCatalogStyleTab(group)
+  void scrollActiveStyleTabIntoView()
+})
 
 async function loadCharactersCatalog(): Promise<void> {
   const payload = await fetchStoryflowCatalog('characters')
   if (payload.kind === 'characters') {
-    characterItems.value = payload.items
+    characterItems.value = applyDevCharacterStyleGroupTabFixture(payload.items)
     characterDefs.value = payload.characters ?? []
+    characterCatalogGroups.value = payload.groups ?? []
   }
   charactersCatalogLoaded.value = true
+  syncStyleGroupTab()
 }
 
 watch(
@@ -53,9 +119,10 @@ watch(
   { immediate: true },
 )
 
-function pickCharacterCatalog(row: StoryflowCatalogVisualListItem, pose?: StoryflowCharacterPose): void {
+function pickCharacterCatalog(row: StoryflowCatalogVisualListItem, pose?: string): void {
   const accent = row.defaultAccent ?? '#3b82f6'
-  store.addCharacter(row.id, accent, characterPoseFromRow(row, pose))
+  const poseId = characterPoseFromRow(row, pose)
+  store.addCharacter(row.id, accent, poseId as StoryflowCharacterPose)
   emit('close')
 }
 
@@ -69,6 +136,10 @@ async function onCharacterUpload(files: File[]): Promise<void> {
   } finally {
     uploading.value = false
   }
+}
+
+function characterGroupListKey(group: (typeof groupedCharacterViews.value)[number]['group']): string {
+  return group.rows[0]?.characterId ?? group.def?.id ?? group.rows[0]?.id ?? 'character'
 }
 
 onMounted(() => {
@@ -86,13 +157,31 @@ onMounted(() => {
     @files="onCharacterUpload"
   />
   <Input v-model="characterSearch" class="mb-3" :placeholder="t('storyflow.characters.search')" />
-  <div class="max-h-64 space-y-2 overflow-y-auto">
+  <div v-if="showStyleGroupTabs" class="mb-2 shrink-0">
+    <Tabs v-model="styleGroupTab" class="gap-0">
+      <TabsList
+        ref="styleTabsListRef"
+        variant="line"
+        class="flex h-9 max-h-9 w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto overflow-y-hidden bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <TabsTrigger
+          v-for="tab in characterStyleTabs"
+          :key="tab.id"
+          :value="tab.id"
+          class="max-w-[9.5rem] shrink-0 truncate px-2 text-xs"
+        >
+          {{ tab.label }}
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
+  </div>
+  <div class="max-h-64 min-h-0 space-y-2 overflow-y-auto">
     <p v-if="charactersCatalogLoaded && !groupedCharacterViews.length" class="py-4 text-center text-sm text-zinc-500">
       {{ t('storyflow.characters.catalogEmpty') }}
     </p>
     <div
       v-for="{ group, tiles } in groupedCharacterViews"
-      :key="group.rows[0]?.characterId ?? group.def?.id ?? group.rows[0]?.id"
+      :key="characterGroupListKey(group)"
       class="border-b border-line/60 py-3 last:border-b-0"
     >
       <div class="mb-2 flex min-w-0 items-center gap-2">
@@ -106,10 +195,10 @@ onMounted(() => {
       <div class="grid grid-cols-4 gap-2">
         <Button
           v-for="tile in tiles"
-          :key="tile.pose"
+          :key="`${tile.row?.id ?? characterGroupListKey(group)}-${tile.pose}`"
           type="button"
           variant="ghost"
-          class="h-auto min-h-0 flex flex-col gap-1 pb-2 px-0 text-center text-xs"
+          class="h-auto min-h-0 flex flex-col gap-1 px-0 pb-2 text-center text-xs"
           :disabled="!tile.row"
           @click="tile.row && pickCharacterCatalog(tile.row, tile.pose)"
         >
@@ -118,6 +207,7 @@ onMounted(() => {
             :src="characterPreviewUrl(tile.row)"
             alt=""
             class="aspect-square w-full object-contain"
+            draggable="false"
           />
           <span
             v-else
@@ -126,7 +216,7 @@ onMounted(() => {
           >
             —
           </span>
-          <span class="truncate leading-tight text-zinc-400">{{ t(`storyflow.characters.pose.${tile.pose}`) }}</span>
+          <span class="truncate leading-tight text-zinc-400">{{ catalogPoseLabel(tile.pose) }}</span>
         </Button>
       </div>
     </div>

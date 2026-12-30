@@ -349,9 +349,10 @@ export const storyflow = {
     },
   },
   characters: {
-    search: 'Search by character or pose (e.g. Maya happy)',
+    search: 'Search by character or pose (e.g. happy pointing)',
     dropUpload: 'Upload a custom character image',
     catalogEmpty: 'No bundled characters are installed yet. Upload your own image above.',
+    missingCatalog: 'Missing character',
     posesAvailable: '{count} poses',
     poseLabel: 'Pose',
     flipX: 'Flip horizontal',

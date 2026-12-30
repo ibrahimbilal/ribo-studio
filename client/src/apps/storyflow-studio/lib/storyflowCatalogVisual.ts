@@ -170,6 +170,36 @@ async function loadCharacterSvgImage(
   return loadImageFromUrl(blobUrl)
 }
 
+/** Load a catalog character by list row or direct id (unlisted legacy assets still served by the API). */
+export async function loadStoryflowCharacterVisual(
+  element: StoryflowCharacterElement,
+  items: StoryflowCatalogVisualListItem[],
+): Promise<HTMLImageElement | null> {
+  if (element.assetId?.trim()) return null
+  const listed = resolveCharacterCatalogItem(items, element)
+  if (listed) {
+    try {
+      return await loadCatalogVisualImage('character', element, listed)
+    } catch {
+      return null
+    }
+  }
+  const catalogId = element.catalogId?.trim()
+  if (!catalogId) return null
+  const pose = element.pose
+  const svgUrl = storyflowCharacterCatalogFileUrl(catalogId, { pose, format: 'svg' })
+  try {
+    return await loadCharacterSvgImage(svgUrl, element.accentColor)
+  } catch {
+    /* try png */
+  }
+  try {
+    return await loadImageFromUrl(storyflowCharacterCatalogFileUrl(catalogId, { pose, format: 'png' }))
+  } catch {
+    return null
+  }
+}
+
 export async function loadCatalogVisualImage(
   kind: 'character' | 'object',
   element: StoryflowCharacterElement | StoryflowObjectElement,
@@ -304,4 +334,87 @@ export async function preloadCatalogVisualsForDocument(
     }),
   )
   return map
+}
+
+const MISSING_CHARACTER_FILL = 'rgba(24, 24, 27, 0.92)'
+const MISSING_CHARACTER_STROKE = 'rgba(161, 161, 170, 0.9)'
+const MISSING_CHARACTER_TEXT = 'rgba(212, 212, 216, 0.95)'
+
+/** Preview placeholder when a saved catalog character is no longer installed. */
+export function paintMissingStoryflowCharacter(
+  ctx: CanvasRenderingContext2D,
+  element: Pick<StoryflowCharacterElement, 'flipX'>,
+  boxW: number,
+  boxH: number,
+  layoutScale: number,
+  label: string,
+): void {
+  ctx.save()
+  if (element.flipX) {
+    ctx.translate(boxW, 0)
+    ctx.scale(-1, 1)
+  }
+  const pad = Math.max(6, layoutScale * 8)
+  const radius = Math.max(4, layoutScale * 6)
+  ctx.fillStyle = MISSING_CHARACTER_FILL
+  ctx.strokeStyle = MISSING_CHARACTER_STROKE
+  ctx.lineWidth = Math.max(1, layoutScale * 1.5)
+  roundRect(ctx, pad, pad, Math.max(0, boxW - pad * 2), Math.max(0, boxH - pad * 2), radius)
+  ctx.fill()
+  ctx.stroke()
+
+  const fontSize = Math.max(10, Math.min(14, boxW * 0.09) * layoutScale)
+  ctx.fillStyle = MISSING_CHARACTER_TEXT
+  ctx.font = `600 ${fontSize}px system-ui, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const lines = wrapPlaceholderLines(label, boxW - pad * 4, fontSize)
+  const lineHeight = fontSize * 1.25
+  const blockHeight = lines.length * lineHeight
+  let y = boxH / 2 - blockHeight / 2 + lineHeight / 2
+  for (const line of lines) {
+    ctx.fillText(line, boxW / 2, y, boxW - pad * 4)
+    y += lineHeight
+  }
+  ctx.restore()
+}
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const radius = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.lineTo(x + w - radius, y)
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius)
+  ctx.lineTo(x + w, y + h - radius)
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h)
+  ctx.lineTo(x + radius, y + h)
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius)
+  ctx.lineTo(x, y + radius)
+  ctx.quadraticCurveTo(x, y, x + radius, y)
+  ctx.closePath()
+}
+
+function wrapPlaceholderLines(label: string, maxWidth: number, fontSize: number): string[] {
+  const words = label.trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return ['?']
+  const lines: string[] = []
+  let current = words[0]!
+  for (const word of words.slice(1)) {
+    const candidate = `${current} ${word}`
+    if (candidate.length * fontSize * 0.52 > maxWidth && current.length > 0) {
+      lines.push(current)
+      current = word
+    } else {
+      current = candidate
+    }
+  }
+  lines.push(current)
+  return lines.slice(0, 3)
 }

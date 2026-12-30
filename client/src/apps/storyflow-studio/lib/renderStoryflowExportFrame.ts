@@ -21,7 +21,7 @@ import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import {
   loadCatalogVisualImage,
   paintStoryflowCharacterObject,
-  resolveCharacterCatalogItem,
+  loadStoryflowCharacterVisual,
   resolveObjectCatalogItem,
 } from './storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from './storyflowCatalogApi'
@@ -145,17 +145,23 @@ export async function preloadStoryflowCatalogElementMedia(
         (async () => {
           const kind = element.kind === 'character' ? 'characters' : 'objects'
           const items = await catalogItemsForKind(kind, catalogCache)
-          const item =
-            element.kind === 'character'
-              ? resolveCharacterCatalogItem(items, element)
-              : resolveObjectCatalogItem(items, element.catalogId)
+          if (element.kind === 'character') {
+            try {
+              const visual = await loadStoryflowCharacterVisual(element, items)
+              if (visual) media.catalogElementImages.set(element.id, visual)
+            } catch {
+              /* unresolvable catalog character — skip frame layer */
+            }
+            return
+          }
+          const item = resolveObjectCatalogItem(items, element.catalogId)
           if (!item) return
-          const visual = await loadCatalogVisualImage(
-            element.kind,
-            element as StoryflowCharacterElement | StoryflowObjectElement,
-            item,
-          )
-          if (visual) media.catalogElementImages.set(element.id, visual)
+          try {
+            const visual = await loadCatalogVisualImage('object', element, item)
+            if (visual) media.catalogElementImages.set(element.id, visual)
+          } catch {
+            /* skip */
+          }
         })(),
       )
     }

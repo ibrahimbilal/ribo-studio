@@ -11,12 +11,16 @@ import { subscribeStoryflowCloudSpritesReady } from '../lib/storyflowCloudPaint'
 import { paintStoryflowEffect } from '../lib/storyflowEffectPaint'
 import {
   loadCatalogVisualImage,
+  loadStoryflowCharacterVisual,
+  paintMissingStoryflowCharacter,
   paintStoryflowCharacterObject,
-  resolveCharacterCatalogItem,
   resolveObjectCatalogItem,
 } from '../lib/storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
+import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   kind: 'effect' | 'character' | 'object'
@@ -72,9 +76,7 @@ async function resolveImage(): Promise<CanvasImageSource | null> {
   }
   if (props.kind === 'character' && props.character?.catalogId) {
     await ensureCatalog('characters')
-    const item = resolveCharacterCatalogItem(catalogItems.value, props.character)
-    if (!item) return null
-    return loadCatalogVisualImage('character', props.character, item)
+    return loadStoryflowCharacterVisual(props.character, catalogItems.value)
   }
   if (props.kind === 'object' && props.object?.catalogId) {
     await ensureCatalog('objects')
@@ -107,10 +109,25 @@ async function paint(): Promise<void> {
   }
 
   const image = await resolveImage()
-  if (!image) return
   if (props.kind === 'character' && props.character) {
+    if (!image) {
+      if (props.character.catalogId?.trim() && !props.character.assetId?.trim()) {
+        paintMissingStoryflowCharacter(
+          ctx,
+          props.character,
+          cssW,
+          cssH,
+          props.layoutScale,
+          t('storyflow.characters.missingCatalog'),
+        )
+      }
+      return
+    }
     paintStoryflowCharacterObject(ctx, 'character', props.character, image, cssW, cssH, props.layoutScale)
-  } else if (props.kind === 'object' && props.object) {
+    return
+  }
+  if (!image) return
+  if (props.kind === 'object' && props.object) {
     paintStoryflowCharacterObject(ctx, 'object', props.object, image, cssW, cssH, props.layoutScale)
   }
 }
