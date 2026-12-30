@@ -28,7 +28,7 @@ function onOpenChange(open: boolean): void {
       <DialogHeader>
         <DialogTitle class="text-lg font-bold">{{ title }}</DialogTitle>
       </DialogHeader>
-      <div>
+      <div class="min-w-0 max-w-full">
         <slot />
       </div>
       <DialogFooter v-if="$slots.actions" class="gap-2 sm:justify-start">

@@ -15,6 +15,8 @@ import {
   type StoryflowCatalogVisualListItem,
   type StoryflowCharactersCatalogGroup,
   type StoryflowPhotyCharactersManifest,
+  type StoryflowPhotyObjectCatalogItem,
+  type StoryflowPhotyObjectsManifest,
   type StoryflowPhotyVisualManifest,
   type StoryflowSoundFxKitManifest,
 } from '../../shared/storyflowCatalog'
@@ -204,12 +206,21 @@ function mapPhotyVisualListItem(
   }
   if (item.svg) base.svgUrl = storyflowCatalogItemFilePath(kind, item.id, 'svg')
   if (item.png) base.pngUrl = storyflowCatalogItemFilePath(kind, item.id, 'png')
-  if ('accentAttribute' in item || 'characterId' in item || 'group' in item) {
+  if (kind === 'characters' && ('accentAttribute' in item || 'characterId' in item || 'group' in item)) {
     const row = item as StoryflowPhotyCharactersManifest['items'][number]
     base.accentAttribute = row.accentAttribute
     base.characterId = row.characterId
     base.characterName = row.characterName
     base.pose = row.pose
+    if (row.group) base.group = row.group
+    if (row.groupName) base.groupName = row.groupName
+  }
+  if (kind === 'objects') {
+    const row = item as StoryflowPhotyObjectCatalogItem
+    if (row.accentAttribute) base.accentAttribute = row.accentAttribute
+    if (row.animalId) base.animalId = row.animalId
+    if (row.animalName) base.animalName = row.animalName
+    if (row.pose) base.pose = row.pose
     if (row.group) base.group = row.group
     if (row.groupName) base.groupName = row.groupName
   }
@@ -223,8 +234,8 @@ export function storyflowCharacterCatalogListItems(
 }
 
 function buildCharactersCatalogGroups(
-  pack: StoryflowPhotyCharactersManifest,
-  listItems: StoryflowPhotyCharactersManifest['items'],
+  pack: { groups?: StoryflowCharactersCatalogGroup[] },
+  listItems: Array<{ group?: string }>,
 ): StoryflowCharactersCatalogGroup[] | undefined {
   if (!pack.groups?.length) return undefined
   const countByGroup = new Map<string, number>()
@@ -280,12 +291,17 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   const pack = await loadStoryflowVisualPack(kind)
   if (!pack) return { kind, pack: null, categories: [], items: [] }
   const characterPack = kind === 'characters' && pack.category === 'characters' ? pack : null
+  const objectPack =
+    kind === 'objects' && pack.category === 'objects' ? (pack as StoryflowPhotyObjectsManifest) : null
   const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
+  const listedObjectItems = objectPack ? objectPack.items.filter((item) => !item.legacy) : null
   const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'objects' }> = {
     kind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
     categories: [],
-    items: (listedCharacterItems ?? pack.items).map((item) => mapPhotyVisualListItem(kind, item)),
+    items: (listedCharacterItems ?? listedObjectItems ?? pack.items).map((item) =>
+      mapPhotyVisualListItem(kind, item),
+    ),
   }
   if (pack.license !== undefined) response.license = pack.license
   if (pack.style !== undefined) response.style = pack.style
@@ -295,6 +311,10 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
       response.characters = deriveStoryflowCharactersFromItems(listedCharacterItems!)
     }
     const groups = buildCharactersCatalogGroups(characterPack, listedCharacterItems!)
+    if (groups?.length) response.groups = groups
+  }
+  if (objectPack?.groups?.length && listedObjectItems) {
+    const groups = buildCharactersCatalogGroups(objectPack, listedObjectItems)
     if (groups?.length) response.groups = groups
   }
   return response

@@ -201,6 +201,23 @@ describe('Photy visual catalog manifests', () => {
     )
   })
 
+  it('rejects duplicate object item ids', () => {
+    assert.throws(
+      () =>
+        parseStoryflowObjectsManifest({
+          pack: 'dup',
+          name: 'Dup',
+          category: 'objects',
+          version: '1',
+          items: [
+            { id: 'same', name: 'A', category: 'objects', svg: 'a.svg', width: 1, height: 1 },
+            { id: 'same', name: 'B', category: 'objects', svg: 'b.svg', width: 1, height: 1 },
+          ],
+        }),
+      StoryflowCatalogManifestError,
+    )
+  })
+
   it('picks svg by default when both assets exist', () => {
     const item = { svg: 'a.svg', png: 'a.png' }
     assert.equal(pickStoryflowVisualItemAsset(item), 'svg')

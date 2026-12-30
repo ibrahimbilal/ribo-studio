@@ -243,6 +243,7 @@ export interface StoryflowObjectElement extends StoryflowElementBaseFields {
   flipX: boolean
   flipY: boolean
   fit: StoryflowMediaFit
+  accentColor: string
   alignH: StoryflowContentAlignH
   alignV: StoryflowContentAlignV
   shadow: StoryflowElementShadow
@@ -358,12 +359,13 @@ export function defaultCharacterElementSettings(): Pick<
 
 export function defaultObjectElementSettings(): Pick<
   StoryflowObjectElement,
-  'flipX' | 'flipY' | 'fit' | 'alignH' | 'alignV' | 'shadow' | 'outlineColor'
+  'flipX' | 'flipY' | 'fit' | 'accentColor' | 'alignH' | 'alignV' | 'shadow' | 'outlineColor'
 > {
   return {
     flipX: false,
     flipY: false,
     fit: 'contain',
+    accentColor: '#3b82f6',
     alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
     alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
     shadow: defaultStoryflowElementShadow(),
@@ -462,6 +464,7 @@ export function parseExtendedStoryflowElement(
       flipX: data.flipX === true,
       flipY: data.flipY === true,
       fit: parseStoryflowMediaFit(data.fit, defaults.fit),
+      accentColor: parseHexColor(data.accentColor, defaults.accentColor),
       alignH: parseStoryflowContentAlignH(data.alignH, defaults.alignH),
       alignV: parseStoryflowContentAlignV(data.alignV, defaults.alignV),
       shadow: parseStoryflowElementShadow(data.shadow),
