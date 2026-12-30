@@ -25,9 +25,9 @@ describe('storyflowCharacterCatalogSearch', () => {
 
   it('flattens catalog rows for the picker grid', () => {
     const items = [
-      row({ id: 'maya-a', characterId: 'maya', characterName: 'Maya', pose: 'smiling' }),
-      row({ id: 'maya-b', characterId: 'maya', characterName: 'Maya', pose: 'excited' }),
-      row({ id: 'solo', characterName: 'Lone', pose: 'idle' }),
+      row({ id: 'maya-a', characterId: 'maya', characterName: 'Maya', pose: 'smiling', group: 'lorelei' }),
+      row({ id: 'maya-b', characterId: 'maya', characterName: 'Maya', pose: 'excited', group: 'lorelei' }),
+      row({ id: 'solo', characterName: 'Lone', pose: 'idle', group: 'lorelei' }),
     ]
     assert.equal(filterCharacterCatalogPickerRows(items, '', (p) => p).length, 3)
     const pool = filterCharacterCatalogPickerRows(items, '', (p) => p)
@@ -37,8 +37,8 @@ describe('storyflowCharacterCatalogSearch', () => {
 
   it('includes free-form poses not in the legacy starter set', () => {
     const items = [
-      row({ id: 'p1', characterId: 'host', characterName: 'Host', pose: 'explaining' }),
-      row({ id: 'p2', characterId: 'host', characterName: 'Host', pose: 'waving' }),
+      row({ id: 'p1', characterId: 'host', characterName: 'Host', pose: 'explaining', group: 'humaaans' }),
+      row({ id: 'p2', characterId: 'host', characterName: 'Host', pose: 'waving', group: 'humaaans' }),
     ]
     assert.equal(filterCharacterCatalogPickerRows(items, 'explaining', (p) => p).length, 1)
   })

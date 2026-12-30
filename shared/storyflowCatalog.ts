@@ -78,7 +78,7 @@ export interface StoryflowPhotyAnimalCatalogItem extends StoryflowPhotyVisualIte
   pose?: string
   group?: string
   groupName?: string
-  /** When true, item is kept for file URLs but omitted from catalog list responses. */
+  /** When true, item is kept for file URLs and list resolution but excluded from asset pickers. */
   legacy?: boolean
 }
 
@@ -90,7 +90,7 @@ export interface StoryflowPhotyCharacterCatalogItem extends StoryflowPhotyVisual
   pose?: string
   group?: string
   groupName?: string
-  /** When true, item is kept for file URLs but omitted from catalog list responses. */
+  /** When true, item is kept for file URLs and list resolution but excluded from asset pickers. */
   legacy?: boolean
 }
 
@@ -184,6 +184,15 @@ export interface StoryflowCatalogPackSummary {
   version: string
 }
 
+export function resolveStoryflowCatalogVisualListItem(
+  items: readonly StoryflowCatalogVisualListItem[],
+  catalogId: string,
+): StoryflowCatalogVisualListItem | null {
+  const id = catalogId.trim()
+  if (!id) return null
+  return items.find((row) => row.id === id) ?? null
+}
+
 export interface StoryflowCatalogVisualListItem {
   id: string
   name: string
@@ -204,6 +213,8 @@ export interface StoryflowCatalogVisualListItem {
   pose?: string
   group?: string
   groupName?: string
+  /** Present for deprecated manifest rows; excluded from asset pickers but resolvable for existing projects. */
+  legacy?: boolean
 }
 
 export interface StoryflowCatalogSoundFxListItem {

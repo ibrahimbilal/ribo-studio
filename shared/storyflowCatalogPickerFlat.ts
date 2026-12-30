@@ -1,4 +1,5 @@
 import type { StoryflowCatalogVisualListItem } from './storyflowCatalog'
+import { catalogItemInPicker } from './storyflowCatalogStyleGroups'
 
 export type CatalogPickerKind = 'character' | 'animal'
 
@@ -69,7 +70,9 @@ export function filterCatalogPickerRows(
   kind: CatalogPickerKind,
 ): StoryflowCatalogVisualListItem[] {
   const tokens = catalogPickerSearchTokens(search)
-  return items.filter((row) => catalogPickerRowMatchesSearch(row, tokens, poseLabel, kind))
+  return items
+    .filter(catalogItemInPicker)
+    .filter((row) => catalogPickerRowMatchesSearch(row, tokens, poseLabel, kind))
 }
 
 export function catalogPickerShowsPoseInLabel(

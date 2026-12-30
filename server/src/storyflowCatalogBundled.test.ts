@@ -84,7 +84,7 @@ describe('storyflow bundled starter packs', () => {
     assert.equal(list.kind, 'characters')
     assert.ok(list.pack, 'characters pack metadata should load')
     assert.equal(list.license, 'CC0')
-    assert.equal(list.items.length, 56)
+    assert.equal(list.items.length, 66)
 
     assert.ok(list.groups?.length, 'characters list should include groups')
     assert.deepEqual(
@@ -104,15 +104,13 @@ describe('storyflow bundled starter packs', () => {
     assert.equal(pack!.items.filter((row) => row.legacy).length, 10)
 
     for (const legacyId of LEGACY_CHARACTER_IDS) {
-      assert.equal(
-        list.items.some((row) => row.id === legacyId),
-        false,
-        `${legacyId} should be hidden from catalog list`,
+      const legacyRow: StoryflowCatalogVisualListItem | undefined = list.items.find(
+        (row) => row.id === legacyId,
       )
-      const legacySvg = await listStoryflowCatalogItemFile('characters', legacyId, { format: 'svg' })
-      const legacyPng = await listStoryflowCatalogItemFile('characters', legacyId, { format: 'png' })
-      assert.ok(legacySvg, `legacy svg for ${legacyId}`)
-      assert.ok(legacyPng, `legacy png for ${legacyId}`)
+      assert.ok(legacyRow, `${legacyId} should be in catalog list for project resolution`)
+      assert.equal(legacyRow!.legacy, true, `${legacyId} should be flagged legacy`)
+      assert.equal(legacyRow!.svgUrl, storyflowCatalogItemFilePath('characters', legacyId, 'svg'))
+      assert.equal(legacyRow!.pngUrl, storyflowCatalogItemFilePath('characters', legacyId, 'png'))
     }
 
     const listIds = new Set(list.items.map((row) => row.id))
@@ -179,7 +177,7 @@ describe('storyflow bundled starter packs', () => {
     assert.equal(list.license, 'CC0')
     assert.ok(typeof list.style === 'string', 'animals pack style should be a string')
     assert.match(list.style, /openclipart/i)
-    assert.equal(list.items.length, 42)
+    assert.equal(list.items.length, 54)
 
     assert.ok(list.groups?.length, 'animals list should include groups')
     assert.deepEqual(
@@ -201,15 +199,13 @@ describe('storyflow bundled starter packs', () => {
     assert.equal(pack!.items.filter((row) => row.legacy).length, 12)
 
     for (const legacyId of LEGACY_OBJECT_IDS) {
-      assert.equal(
-        list.items.some((row) => row.id === legacyId),
-        false,
-        `${legacyId} should be hidden from catalog list`,
+      const legacyRow: StoryflowCatalogVisualListItem | undefined = list.items.find(
+        (row) => row.id === legacyId,
       )
-      const legacySvg = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'svg' })
-      const legacyPng = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'png' })
-      assert.ok(legacySvg, `legacy svg for ${legacyId}`)
-      assert.ok(legacyPng, `legacy png for ${legacyId}`)
+      assert.ok(legacyRow, `${legacyId} should be in catalog list for project resolution`)
+      assert.equal(legacyRow!.legacy, true, `${legacyId} should be flagged legacy`)
+      assert.equal(legacyRow!.svgUrl, storyflowCatalogItemFilePath('animals', legacyId, 'svg'))
+      assert.equal(legacyRow!.pngUrl, storyflowCatalogItemFilePath('animals', legacyId, 'png'))
     }
 
     const listIds = new Set(list.items.map((row) => row.id))
