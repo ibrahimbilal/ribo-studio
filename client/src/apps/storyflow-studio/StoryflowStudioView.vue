@@ -35,6 +35,7 @@ import {
   storyflowAspectRatioFromExport,
   type StoryflowAspectRatioId,
 } from '@shared/storyflowProject'
+import { storyflowSourcePanelSectionLabelClass } from './lib/storyflowSourcePanelSectionLabel'
 import { useStoryflowStore } from './stores/storyflow'
 
 const STORYFLOW_INSPECTOR_TABS = ['scene', 'element', 'voiceover', 'music'] as const
@@ -141,7 +142,7 @@ onBeforeUnmount(() => {
               />
             </label>
             <label class="block">
-              <span class="section-label mb-1 block">{{ t('storyflow.aspectRatio.label') }}</span>
+              <span :class="storyflowSourcePanelSectionLabelClass">{{ t('storyflow.aspectRatio.label') }}</span>
               <Select
                 :model-value="exportAspectRatio"
                 @update:model-value="store.setExportAspectRatio($event as StoryflowAspectRatioId)"
