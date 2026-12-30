@@ -2,13 +2,14 @@
 import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { storyflowContentObjectPosition } from '@shared/storyflowLayout'
-import { sceneBackgroundColor, type StoryflowElement } from '@shared/storyflowProject'
+import { sceneBackgroundColor, type StoryflowElement, type StoryflowTextElement } from '@shared/storyflowProject'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Textarea } from '@/components/shadcn/textarea'
 import { Sparkles } from '@/lib/riboIcons'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
+import { storyflowTextAnimationPresentation } from '../lib/storyflowTextPreviewPresentation'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
 import { storyflowEffectCssBlendMode } from '../lib/storyflowEffectKinds'
 import { useStoryflowStore } from '../stores/storyflow'
@@ -18,6 +19,7 @@ import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
 import StoryflowChartGraphic from './StoryflowChartGraphic.vue'
 import StoryflowIconChartGraphic from './StoryflowIconChartGraphic.vue'
 import StoryflowExtendedGraphic from './StoryflowExtendedGraphic.vue'
+import StoryflowTextGraphic from './StoryflowTextGraphic.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -120,7 +122,58 @@ function hoverVisualState(el: StoryflowElement): ElementVisualState | null {
   }
 }
 
+function textAnimPresentationFor(sceneDuration: number, localTimeSec: number, el: StoryflowTextElement) {
+  if (!previewActive.value) {
+    const hoverState = hoverVisualState(el)
+    if (hoverState) {
+      return storyflowTextAnimationPresentation(el, hoverState, reducedMotion.value)
+    }
+    return storyflowTextAnimationPresentation(
+      el,
+      {
+        lifecycle: 'hold',
+        activeSlot: 'none',
+        presetId: null,
+        durationSec: 0,
+        easing: 'ease',
+        localSec: 0,
+        opacityMultiplier: el.opacity,
+        hidden: false,
+        entranceComplete: true,
+      },
+      reducedMotion.value,
+    )
+  }
+  if (store.playback.isolateElementId && store.playback.isolateElementId !== el.id) {
+    return storyflowTextAnimationPresentation(
+      el,
+      {
+        lifecycle: 'hidden',
+        activeSlot: 'none',
+        presetId: null,
+        durationSec: 0,
+        easing: 'ease',
+        localSec: 0,
+        opacityMultiplier: 0,
+        hidden: true,
+        entranceComplete: false,
+      },
+      reducedMotion.value,
+    )
+  }
+  const state = elementVisualStateAt(localTimeSec, sceneDuration, el)
+  return storyflowTextAnimationPresentation(el, state, reducedMotion.value)
+}
+
+function textHoverState(el: StoryflowTextElement): ElementVisualState | null {
+  if (!previewActive.value) return hoverVisualState(el)
+  return null
+}
+
 function animPresentationFor(sceneDuration: number, localTimeSec: number, el: StoryflowElement) {
+  if (el.kind === 'text') {
+    return textAnimPresentationFor(sceneDuration, localTimeSec, el)
+  }
   if (!previewActive.value) {
     const hoverState = hoverVisualState(el)
     if (hoverState) {
@@ -538,12 +591,17 @@ watch([exportW, exportH], () => {
           />
           <div
             v-else-if="el.kind === 'text'"
-            class="flex h-full w-full items-center overflow-hidden px-1 leading-tight"
-            :class="el.textAlign === 'center' ? 'justify-center text-center' : el.textAlign === 'right' ? 'justify-end text-right' : 'justify-start text-left'"
-            :style="textStyle(el)"
+            class="h-full w-full"
             @dblclick.stop="(e) => onTextDblClick(e, el)"
           >
-            {{ el.content }}
+            <StoryflowTextGraphic
+              :element="el"
+              :layout-scale="scale"
+              :scene-duration-sec="store.scene.durationSec"
+              :scene-local-time-sec="store.sceneLocalTimeSec"
+              :preview-active="previewActive"
+              :hover-state="textHoverState(el)"
+            />
           </div>
           <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
           <StoryflowIconChartGraphic
@@ -661,14 +719,15 @@ watch([exportW, exportH], () => {
               :source-duration-sec="el.sourceDurationSec"
               :playing="store.playbackPlaying"
             />
-            <div
+            <StoryflowTextGraphic
               v-else-if="el.kind === 'text'"
-              class="flex h-full w-full items-center overflow-hidden px-1 leading-tight"
-              :class="el.textAlign === 'center' ? 'justify-center text-center' : el.textAlign === 'right' ? 'justify-end text-right' : 'justify-start text-left'"
-              :style="textStyle(el)"
-            >
-              {{ el.content }}
-            </div>
+              :element="el"
+              :layout-scale="scale"
+              :scene-duration-sec="blendScene?.durationSec ?? 0"
+              :scene-local-time-sec="store.blendSceneLocalTimeSec"
+              :preview-active="true"
+              :hover-state="null"
+            />
             <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
             <StoryflowIconChartGraphic
               v-else-if="el.kind === 'icon'"

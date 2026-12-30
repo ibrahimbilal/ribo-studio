@@ -6,8 +6,10 @@ import { previewScaleForBox, storyflowContentObjectPosition } from '@shared/stor
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
 import { computed } from 'vue'
 import { presentationForElement } from '@shared/storyflowPresentation'
+import { storyflowTextAnimationPresentation } from '../lib/storyflowTextPreviewPresentation'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
 import StoryflowShapeGraphic from './StoryflowShapeGraphic.vue'
+import StoryflowTextGraphic from './StoryflowTextGraphic.vue'
 
 const props = defineProps<{
   doc: StoryflowDocument
@@ -40,6 +42,9 @@ function sceneElements(sceneId: string, localTimeSec: number) {
 
 function elementPresentation(localTimeSec: number, durationSec: number, el: StoryflowElement) {
   const state = elementVisualStateAt(localTimeSec, durationSec, el)
+  if (el.kind === 'text') {
+    return storyflowTextAnimationPresentation(el, state, false)
+  }
   return presentationForElement(state, false, false)
 }
 
@@ -92,16 +97,6 @@ function elementStyle(el: StoryflowElement): Record<string, string> {
   }
 }
 
-function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, string> {
-  return {
-    fontFamily: el.fontFamily,
-    fontSize: `${scalePx(el.fontSize)}px`,
-    fontWeight: String(el.fontWeight),
-    color: el.color,
-    textAlign: el.textAlign,
-  }
-}
-
 function mediaContentStyle(el: StoryflowElement & { kind: 'image' | 'video' }): Record<string, string> {
   return { objectPosition: storyflowContentObjectPosition(el.alignH, el.alignV) }
 }
@@ -144,14 +139,15 @@ function mediaContentStyle(el: StoryflowElement & { kind: 'image' | 'video' }): 
             :end-time="el.endTime"
             :source-duration-sec="el.sourceDurationSec"
           />
-          <div
+          <StoryflowTextGraphic
             v-else-if="el.kind === 'text'"
-            class="flex h-full w-full items-center overflow-hidden px-1"
-            :class="el.textAlign === 'center' ? 'justify-center text-center' : el.textAlign === 'right' ? 'justify-end text-right' : ''"
-            :style="textStyle(el)"
-          >
-            {{ el.content }}
-          </div>
+            :element="el"
+            :layout-scale="layoutScale"
+            :scene-duration-sec="primaryScene.durationSec"
+            :scene-local-time-sec="transition?.primaryLocalTimeSec ?? 0"
+            :preview-active="true"
+            :hover-state="null"
+          />
           <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
         </div>
       </div>
@@ -192,14 +188,15 @@ function mediaContentStyle(el: StoryflowElement & { kind: 'image' | 'video' }): 
             :end-time="el.endTime"
             :source-duration-sec="el.sourceDurationSec"
           />
-          <div
-            v-else-if="el.kind === 'text'"
-            class="flex h-full w-full items-center overflow-hidden px-1"
-            :class="el.textAlign === 'center' ? 'justify-center text-center' : el.textAlign === 'right' ? 'justify-end text-right' : ''"
-            :style="textStyle(el)"
-          >
-            {{ el.content }}
-          </div>
+          <StoryflowTextGraphic
+            v-else-if="el.kind === 'text' && blendScene"
+            :element="el"
+            :layout-scale="layoutScale"
+            :scene-duration-sec="blendScene.durationSec"
+            :scene-local-time-sec="transition?.blendLocalTimeSec ?? 0"
+            :preview-active="true"
+            :hover-state="null"
+          />
           <StoryflowShapeGraphic v-else-if="el.kind === 'shape'" :el="el" />
         </div>
       </div>

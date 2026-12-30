@@ -51,6 +51,7 @@ import {
 } from '../lib/storyflowCatalogVisual'
 import StoryflowAnimationFields from './StoryflowAnimationFields.vue'
 import StoryflowContentPositionFields from './StoryflowContentPositionFields.vue'
+import StoryflowTextStyleFields from './StoryflowTextStyleFields.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -355,6 +356,8 @@ watch(
         </label>
         <ColorField v-model="textColor" :label="t('storyflow.inspector.color')" :show-swatches="false" />
       </SettingsAccordion>
+
+      <StoryflowTextStyleFields v-if="el.kind === 'text'" />
 
       <SettingsAccordion v-else-if="el.kind === 'shape'" :title="t('storyflow.timeline.shapeClip')" :open="true">
         <ColorField v-model="shapeFill" :label="t('storyflow.inspector.fill')" :show-swatches="false" />
