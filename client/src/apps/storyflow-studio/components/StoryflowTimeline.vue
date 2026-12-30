@@ -11,7 +11,7 @@ import {
   Music2,
   ShapeCollection,
   Sparkles,
-  Stone,
+  PawPrint,
   Type,
   Users,
   Video,
@@ -229,7 +229,7 @@ const elementKindGroups = computed((): ElementKindGroup[] => {
     group('chart', ChartAnalysis, 'storyflow.timeline.track.charts', 'storyflow.timeline.noCharts', 'chart'),
     group('effect', Sparkles, 'storyflow.timeline.track.effects', 'storyflow.timeline.noEffects', 'effect'),
     group('character', Users, 'storyflow.timeline.track.characters', 'storyflow.timeline.noCharacters', 'character'),
-    group('object', Stone, 'storyflow.timeline.track.objects', 'storyflow.timeline.noObjects', 'object'),
+    group('object', PawPrint, 'storyflow.timeline.track.objects', 'storyflow.timeline.noObjects', 'object'),
   ]
   return [...groups].sort((a, b) => {
     const aEmpty = a.clips.length === 0
