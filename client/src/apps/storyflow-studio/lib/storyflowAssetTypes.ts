@@ -5,7 +5,7 @@ import {
   Crown03,
   Image as ImageIcon,
   Mic,
-  Stone,
+  PawPrint,
   Music2,
   ShapeCollection,
   Sparkles,
@@ -60,7 +60,7 @@ export const STORYFLOW_ASSET_TYPE_GRID: StoryflowAssetGridEntry[] = [
   { kind: 'button', mode: 'characters', icon: Users, labelKey: 'storyflow.assets.typeCharacters', action: 'dialog' },
   { kind: 'button', mode: 'soundFx', icon: AudioWaveform, labelKey: 'storyflow.assets.typeSoundFx', action: 'dialog' },
   { kind: 'button', mode: 'charts', icon: ChartAnalysis, labelKey: 'storyflow.assets.typeCharts', action: 'dialog' },
-  { kind: 'button', mode: 'objects', icon: Stone, labelKey: 'storyflow.assets.typeObjects', action: 'dialog' },
+  { kind: 'button', mode: 'objects', icon: PawPrint, labelKey: 'storyflow.assets.typeObjects', action: 'dialog' },
   { kind: 'button', mode: 'effects', icon: Sparkles, labelKey: 'storyflow.assets.typeEffects', action: 'dialog' },
 ]
 
