@@ -69,7 +69,7 @@ function onAssetSelectChange(value: unknown): void {
       <SelectTrigger class="field w-full min-w-0" :aria-label="t('storyflow.assets.section')">
         <SelectValue :placeholder="t('storyflow.assets.addAssetPlaceholder')" />
       </SelectTrigger>
-      <SelectContent class="max-h-[min(24rem,70vh)]">
+      <SelectContent solid class="max-h-[min(24rem,70vh)]">
         <SelectItem v-for="entry in assetTypeGrid" :key="entry.mode" :value="entry.mode">
           <span class="flex items-center gap-2">
             <component :is="entry.icon" class="size-4 shrink-0" aria-hidden="true" />

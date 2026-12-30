@@ -123,9 +123,10 @@ onBeforeUnmount(() => {
   <div class="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
     <AppMobileTabs v-model="tab" :items="tabs" />
 
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:min-h-0 lg:flex-row">
+    <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden lg:min-h-0">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:min-h-0 lg:flex-row">
       <aside
-        class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
+        class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:min-h-0 lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
         :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
       >
         <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
@@ -155,8 +156,13 @@ onBeforeUnmount(() => {
                     <SelectValue />
                   </span>
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="option in aspectRatioOptions" :key="option.id" :value="option.id">
+                <SelectContent solid>
+                  <SelectItem
+                    v-for="option in aspectRatioOptions"
+                    :key="option.id"
+                    :value="option.id"
+                    :text-value="option.id"
+                  >
                     <span class="flex items-center gap-2">
                       <StoryflowAspectRatioIcon :width="option.hd.width" :height="option.hd.height" />
                       <span>{{ option.id }}</span>
@@ -202,14 +208,15 @@ onBeforeUnmount(() => {
         />
         <StoryflowSceneSettingsPanel v-show="inspector === 'scene'" class="min-h-0 flex-1 overflow-y-auto" />
       </aside>
+      </div>
+
+      <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="rail" />
     </div>
 
     <StoryflowTimeline
       class="min-h-0 w-full shrink-0 border-t border-line"
       :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
     />
-
-    <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="rail" />
 
     <StoryflowExportDialog v-model:open="exportOpen" />
 

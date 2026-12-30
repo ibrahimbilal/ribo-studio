@@ -42,6 +42,10 @@ const props = defineProps<{
   cellAriaLabel?: (cell: StoryflowContentAlignCell) => string
 }>()
 
+const emit = defineEmits<{
+  cellSelect: [StoryflowContentAlignCell]
+}>()
+
 const activeCell = computed(() => storyflowContentAlignToCell(alignH.value, alignV.value))
 
 const cells = STORYFLOW_CONTENT_ALIGN_GRID.map((id) => ({
@@ -51,6 +55,7 @@ const cells = STORYFLOW_CONTENT_ALIGN_GRID.map((id) => ({
 
 function selectCell(cell: StoryflowContentAlignCell): void {
   const next = storyflowContentAlignFromCell(cell)
+  emit('cellSelect', cell)
   alignH.value = next.alignH
   alignV.value = next.alignV
 }
