@@ -15,6 +15,7 @@ import {
   type StoryflowAssetGridEntry,
 } from '../lib/storyflowAssetTypes'
 import { useI18n } from '../../../i18n'
+import { storyflowSourcePanelSectionLabelClass } from '../lib/storyflowSourcePanelSectionLabel'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowAssetAddDialog from './StoryflowAssetAddDialog.vue'
 
@@ -64,7 +65,7 @@ function onAssetSelectChange(value: unknown): void {
 
 <template>
   <div class="space-y-3 border-b border-line px-4 pb-4 pt-2">
-    <span class="section-label block">{{ t('storyflow.assets.section') }}</span>
+    <span :class="storyflowSourcePanelSectionLabelClass">{{ t('storyflow.assets.section') }}</span>
     <Select :model-value="assetSelectKey" @update:model-value="onAssetSelectChange">
       <SelectTrigger class="field w-full min-w-0" :aria-label="t('storyflow.assets.section')">
         <SelectValue :placeholder="t('storyflow.assets.addAssetPlaceholder')" />
