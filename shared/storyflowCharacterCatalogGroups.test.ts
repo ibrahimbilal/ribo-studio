@@ -30,7 +30,12 @@ describe('storyflowCharacterCatalogGroups', () => {
     assert.equal(characterCatalogItemInPicker({}), false)
     assert.equal(characterCatalogItemInPicker({ group: '  ' }), false)
     assert.equal(characterCatalogItemInPicker({ group: 'humaaans' }), true)
+    assert.equal(characterCatalogItemInPicker({ group: 'humaaans', legacy: true }), false)
     assert.equal(filterCharacterCatalogPickerItems([row({ id: 'a' }), row({ id: 'b', group: 'lorelei' })]).length, 1)
+    assert.equal(
+      filterCharacterCatalogPickerItems([row({ id: 'legacy', group: 'humaaans', legacy: true })]).length,
+      0,
+    )
   })
 
   it('labels known and unknown groups', () => {

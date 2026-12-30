@@ -226,6 +226,7 @@ function mapPhotyCharacterListItem(
   base.pose = item.pose
   if (item.group) base.group = item.group
   if (item.groupName) base.groupName = item.groupName
+  if (item.legacy) base.legacy = true
   return base
 }
 
@@ -237,12 +238,20 @@ function mapPhotyAnimalListItem(item: StoryflowPhotyAnimalCatalogItem): Storyflo
   if (item.pose) base.pose = item.pose
   if (item.group) base.group = item.group
   if (item.groupName) base.groupName = item.groupName
+  if (item.legacy) base.legacy = true
   return base
 }
 
+/** Non-legacy items only (picker pools and group counts). */
 export function storyflowCharacterCatalogListItems(
   pack: StoryflowPhotyCharactersManifest,
 ): StoryflowPhotyCharactersManifest['items'] {
+  return pack.items.filter((item) => !item.legacy)
+}
+
+function storyflowAnimalCatalogPickerItems(
+  pack: StoryflowPhotyAnimalsManifest,
+): StoryflowPhotyAnimalCatalogItem[] {
   return pack.items.filter((item) => !item.legacy)
 }
 
@@ -305,28 +314,31 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   if (!pack) return { kind, pack: null, categories: [], items: [] }
   const characterPack = pack.category === 'characters' ? pack : null
   const animalPack = pack.category === 'animals' ? (pack as StoryflowPhotyAnimalsManifest) : null
-  const listedCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
-  const listedAnimalItems = animalPack ? animalPack.items.filter((item) => !item.legacy) : null
+  const pickerCharacterItems = characterPack ? storyflowCharacterCatalogListItems(characterPack) : null
+  const pickerAnimalItems = animalPack ? storyflowAnimalCatalogPickerItems(animalPack) : null
+  const allVisualItems = characterPack?.items ?? animalPack?.items ?? pack.items
   const response: Extract<StoryflowCatalogListResponse, { kind: 'characters' | 'animals' }> = {
     kind,
     pack: { id: pack.pack, name: pack.name, version: pack.version },
     categories: [],
-    items: (listedCharacterItems ?? listedAnimalItems ?? pack.items).map((item) =>
-      characterPack ? mapPhotyCharacterListItem(item as StoryflowPhotyCharactersManifest['items'][number]) : mapPhotyAnimalListItem(item as StoryflowPhotyAnimalCatalogItem),
+    items: allVisualItems.map((item) =>
+      characterPack
+        ? mapPhotyCharacterListItem(item as StoryflowPhotyCharactersManifest['items'][number])
+        : mapPhotyAnimalListItem(item as StoryflowPhotyAnimalCatalogItem),
     ),
   }
   if (pack.license !== undefined) response.license = pack.license
   if (pack.style !== undefined) response.style = pack.style
   if (characterPack) {
     if (characterPack.characters?.length) response.characters = characterPack.characters
-    else if (listedCharacterItems!.length > 0) {
-      response.characters = deriveStoryflowCharactersFromItems(listedCharacterItems!)
+    else if (pickerCharacterItems!.length > 0) {
+      response.characters = deriveStoryflowCharactersFromItems(pickerCharacterItems!)
     }
-    const groups = buildCharactersCatalogGroups(characterPack, listedCharacterItems!)
+    const groups = buildCharactersCatalogGroups(characterPack, pickerCharacterItems!)
     if (groups?.length) response.groups = groups
   }
-  if (animalPack?.groups?.length && listedAnimalItems) {
-    const groups = buildCharactersCatalogGroups(animalPack, listedAnimalItems)
+  if (animalPack?.groups?.length && pickerAnimalItems) {
+    const groups = buildCharactersCatalogGroups(animalPack, pickerAnimalItems)
     if (groups?.length) response.groups = groups
   }
   return response

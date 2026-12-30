@@ -17,11 +17,20 @@ function row(partial: Partial<StoryflowCatalogVisualListItem> & { id: string }):
 }
 
 describe('storyflowCatalogPickerFlat', () => {
+  it('excludes legacy rows from picker search results', () => {
+    const items = [
+      row({ id: 'legacy-phone', legacy: true, group: 'pets', animalName: 'Phone' }),
+      row({ id: 'dog', group: 'pets', animalName: 'Dog' }),
+    ]
+    assert.equal(filterCatalogPickerRows(items, '', (p) => p, 'animal').length, 1)
+    assert.equal(filterCatalogPickerRows(items, '', (p) => p, 'animal')[0]!.id, 'dog')
+  })
+
   it('returns one flat row per catalog item in order', () => {
     const items = [
       row({ id: 'a', characterId: 'maya', characterName: 'Maya', pose: 'smiling', group: 'lorelei' }),
       row({ id: 'b', characterId: 'maya', characterName: 'Maya', pose: 'excited', group: 'lorelei' }),
-      row({ id: 'c', characterName: 'Lone', group: 'lorelei' }),
+      row({ id: 'c', characterName: 'Lone', group: 'lorelei', pose: 'idle' }),
     ]
     assert.equal(filterCatalogPickerRows(items, '', (p) => p, 'character').length, 3)
   })
