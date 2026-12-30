@@ -16,10 +16,10 @@ import {
   devAnimalCatalogGroupsFixture,
 } from '../../lib/storyflowAnimalCatalogDevFixture'
 import {
-  animalCatalogGroupKey,
+  animalCatalogPickerTileLabel,
   animalPreviewUrl,
   catalogAnimalPoseLabelFallback,
-  groupAnimalCatalogRows,
+  filterAnimalCatalogPickerRows,
 } from '../../lib/storyflowAnimalCatalogSearch'
 import {
   getLastAnimalCatalogStyleTab,
@@ -62,13 +62,20 @@ function catalogPoseLabel(pose: string): string {
   return label === key ? catalogAnimalPoseLabelFallback(pose) : label
 }
 
-const groupedAnimalViews = computed(() => {
-  const pool =
-    showStyleGroupTabs.value && styleGroupTab.value
-      ? filterAnimalCatalogItemsByStyleGroup(objectItems.value, styleGroupTab.value)
-      : pickerObjectItems.value
-  return groupAnimalCatalogRows(pool, objectSearch.value, catalogPoseLabel)
+const styleGroupPool = computed(() => {
+  if (showStyleGroupTabs.value && styleGroupTab.value) {
+    return filterAnimalCatalogItemsByStyleGroup(objectItems.value, styleGroupTab.value)
+  }
+  return pickerObjectItems.value
 })
+
+const animalPickerTiles = computed(() =>
+  filterAnimalCatalogPickerRows(styleGroupPool.value, objectSearch.value, catalogPoseLabel),
+)
+
+function pickerTileLabel(row: StoryflowCatalogVisualListItem): string {
+  return animalCatalogPickerTileLabel(row, animalPickerTiles.value, catalogPoseLabel)
+}
 
 function syncStyleGroupTab(): void {
   const tabs = animalStyleTabs.value
@@ -137,10 +144,6 @@ async function onObjectUpload(files: File[]): Promise<void> {
   }
 }
 
-function animalGroupListKey(group: (typeof groupedAnimalViews.value)[number]['group']): string {
-  return group.rows[0] ? animalCatalogGroupKey(group.rows[0]) : 'animal'
-}
-
 onMounted(() => {
   if (props.active && !objectCatalogLoaded.value) void loadObjectsCatalog()
 })
@@ -170,45 +173,35 @@ onMounted(() => {
       </TabsList>
     </Tabs>
   </div>
-  <div class="max-h-64 min-h-0 space-y-2 overflow-y-auto">
-    <p v-if="objectCatalogLoaded && !groupedAnimalViews.length" class="py-4 text-center text-sm text-zinc-500">
+  <div class="max-h-64 min-h-0 overflow-y-auto">
+    <p v-if="objectCatalogLoaded && !animalPickerTiles.length" class="py-4 text-center text-sm text-zinc-500">
       {{ t('storyflow.objects.catalogEmpty') }}
     </p>
-    <div
-      v-for="{ group, tiles } in groupedAnimalViews"
-      :key="animalGroupListKey(group)"
-      class="border-b border-line/60 py-3 last:border-b-0"
-    >
-      <div class="mb-2 min-w-0 truncate font-medium">
-        {{ group.rows[0]?.animalName ?? group.rows[0]?.name }}
-      </div>
-      <div class="grid grid-cols-4 gap-2">
-        <Button
-          v-for="tile in tiles"
-          :key="`${tile.row?.id ?? animalGroupListKey(group)}-${tile.pose}`"
-          type="button"
-          variant="ghost"
-          class="h-auto min-h-0 flex flex-col gap-1 px-0 pb-2 text-center text-xs"
-          :disabled="!tile.row"
-          @click="tile.row && pickObjectCatalog(tile.row)"
+    <div class="grid grid-cols-4 gap-2">
+      <Button
+        v-for="row in animalPickerTiles"
+        :key="row.id"
+        type="button"
+        variant="ghost"
+        class="h-auto min-h-0 flex flex-col gap-1 px-0 pb-2 text-center text-xs"
+        @click="pickObjectCatalog(row)"
+      >
+        <img
+          v-if="animalPreviewUrl(row)"
+          :src="animalPreviewUrl(row)"
+          alt=""
+          class="aspect-square w-full object-contain"
+          draggable="false"
+        />
+        <span
+          v-else
+          class="flex aspect-square w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
+          aria-hidden="true"
         >
-          <img
-            v-if="tile.row && animalPreviewUrl(tile.row)"
-            :src="animalPreviewUrl(tile.row)"
-            alt=""
-            class="aspect-square w-full object-contain"
-            draggable="false"
-          />
-          <span
-            v-else
-            class="flex aspect-square w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
-            aria-hidden="true"
-          >
-            —
-          </span>
-          <span class="truncate leading-tight text-zinc-400">{{ catalogPoseLabel(tile.pose) }}</span>
-        </Button>
-      </div>
+          —
+        </span>
+        <span class="truncate leading-tight text-zinc-400">{{ pickerTileLabel(row) }}</span>
+      </Button>
     </div>
   </div>
 </template>

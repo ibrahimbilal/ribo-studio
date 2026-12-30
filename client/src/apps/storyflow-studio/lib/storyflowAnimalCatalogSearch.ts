@@ -1,11 +1,6 @@
 export {
-  animalCatalogGroupKey,
-  animalGroupMatchesSearch,
-  animalPoseTiles,
-  animalPosesForGroup,
+  animalCatalogPickerTileLabel,
   animalPreviewUrl,
   catalogAnimalPoseLabelFallback,
-  groupAnimalCatalogRows,
-  type AnimalCatalogGroup,
-  type AnimalPoseTile,
+  filterAnimalCatalogPickerRows,
 } from '@shared/storyflowAnimalCatalogSearch'

@@ -4,11 +4,9 @@ import {
   filterCharacterCatalogItemsByStyleGroup,
   filterCharacterCatalogPickerItems,
 } from '@shared/storyflowCharacterCatalogGroups'
-import { catalogCharacterPoseLabelFallback } from '@shared/storyflowCharacterCatalogSearch'
 import type {
   StoryflowCatalogVisualListItem,
   StoryflowCharactersCatalogGroup,
-  StoryflowPhotyCharacterDefinition,
 } from '@shared/storyflowCatalog'
 import type { StoryflowCharacterPose } from '@shared/storyflowProject'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -20,9 +18,11 @@ import { useI18n, type MessageKey } from '../../../../i18n'
 import { applyDevCharacterStyleGroupTabFixture } from '../../lib/storyflowCharacterCatalogDevFixture'
 import { fetchStoryflowCatalog } from '../../lib/storyflowCatalogApi'
 import {
+  characterCatalogPickerTileLabel,
   characterPoseFromRow,
   characterPreviewUrl,
-  groupCharacterCatalogRows,
+  catalogCharacterPoseLabelFallback,
+  filterCharacterCatalogPickerRows,
 } from '../../lib/storyflowCharacterCatalogSearch'
 import {
   getLastCharacterCatalogStyleTab,
@@ -44,7 +44,6 @@ const { t } = useI18n()
 
 const uploading = ref(false)
 const characterItems = ref<StoryflowCatalogVisualListItem[]>([])
-const characterDefs = ref<StoryflowPhotyCharacterDefinition[]>([])
 const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const charactersCatalogLoaded = ref(false)
 const characterSearch = ref('')
@@ -65,13 +64,20 @@ function catalogPoseLabel(pose: string): string {
   return label === key ? catalogCharacterPoseLabelFallback(pose) : label
 }
 
-const groupedCharacterViews = computed(() => {
-  const pool =
-    showStyleGroupTabs.value && styleGroupTab.value
-      ? filterCharacterCatalogItemsByStyleGroup(characterItems.value, styleGroupTab.value)
-      : pickerCharacterItems.value
-  return groupCharacterCatalogRows(pool, characterDefs.value, characterSearch.value, catalogPoseLabel)
+const styleGroupPool = computed(() => {
+  if (showStyleGroupTabs.value && styleGroupTab.value) {
+    return filterCharacterCatalogItemsByStyleGroup(characterItems.value, styleGroupTab.value)
+  }
+  return pickerCharacterItems.value
 })
+
+const characterPickerTiles = computed(() =>
+  filterCharacterCatalogPickerRows(styleGroupPool.value, characterSearch.value, catalogPoseLabel),
+)
+
+function pickerTileLabel(row: StoryflowCatalogVisualListItem): string {
+  return characterCatalogPickerTileLabel(row, characterPickerTiles.value, catalogPoseLabel)
+}
 
 function syncStyleGroupTab(): void {
   const tabs = characterStyleTabs.value
@@ -105,7 +111,6 @@ async function loadCharactersCatalog(): Promise<void> {
   const payload = await fetchStoryflowCatalog('characters')
   if (payload.kind === 'characters') {
     characterItems.value = applyDevCharacterStyleGroupTabFixture(payload.items)
-    characterDefs.value = payload.characters ?? []
     characterCatalogGroups.value = payload.groups ?? []
   }
   charactersCatalogLoaded.value = true
@@ -120,9 +125,9 @@ watch(
   { immediate: true },
 )
 
-function pickCharacterCatalog(row: StoryflowCatalogVisualListItem, pose?: string): void {
+function pickCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
   const accent = row.defaultAccent ?? '#3b82f6'
-  const poseId = characterPoseFromRow(row, pose)
+  const poseId = characterPoseFromRow(row)
   store.addCharacter(row.id, accent, poseId as StoryflowCharacterPose)
   emit('close')
 }
@@ -137,10 +142,6 @@ async function onCharacterUpload(files: File[]): Promise<void> {
   } finally {
     uploading.value = false
   }
-}
-
-function characterGroupListKey(group: (typeof groupedCharacterViews.value)[number]['group']): string {
-  return group.rows[0]?.characterId ?? group.def?.id ?? group.rows[0]?.id ?? 'character'
 }
 
 onMounted(() => {
@@ -172,50 +173,35 @@ onMounted(() => {
       </TabsList>
     </Tabs>
   </div>
-  <div class="max-h-64 min-h-0 space-y-2 overflow-y-auto">
-    <p v-if="charactersCatalogLoaded && !groupedCharacterViews.length" class="py-4 text-center text-sm text-zinc-500">
+  <div class="max-h-64 min-h-0 overflow-y-auto">
+    <p v-if="charactersCatalogLoaded && !characterPickerTiles.length" class="py-4 text-center text-sm text-zinc-500">
       {{ t('storyflow.characters.catalogEmpty') }}
     </p>
-    <div
-      v-for="{ group, tiles } in groupedCharacterViews"
-      :key="characterGroupListKey(group)"
-      class="border-b border-line/60 py-3 last:border-b-0"
-    >
-      <div class="mb-2 flex min-w-0 items-center gap-2">
-        <span class="truncate font-medium">{{ group.def?.name ?? group.rows[0]?.characterName ?? group.rows[0]?.name }}</span>
-        <span
-          v-if="group.def?.defaultAccent || group.rows[0]?.defaultAccent"
-          class="size-3 shrink-0 rounded-full"
-          :style="{ backgroundColor: group.def?.defaultAccent ?? group.rows[0]?.defaultAccent }"
+    <div class="grid grid-cols-4 gap-2">
+      <Button
+        v-for="row in characterPickerTiles"
+        :key="row.id"
+        type="button"
+        variant="ghost"
+        class="h-auto min-h-0 flex flex-col gap-1 px-0 pb-2 text-center text-xs"
+        @click="pickCharacterCatalog(row)"
+      >
+        <img
+          v-if="characterPreviewUrl(row)"
+          :src="characterPreviewUrl(row)"
+          alt=""
+          class="aspect-square w-full object-contain"
+          draggable="false"
         />
-      </div>
-      <div class="grid grid-cols-4 gap-2">
-        <Button
-          v-for="tile in tiles"
-          :key="`${tile.row?.id ?? characterGroupListKey(group)}-${tile.pose}`"
-          type="button"
-          variant="ghost"
-          class="h-auto min-h-0 flex flex-col gap-1 px-0 pb-2 text-center text-xs"
-          :disabled="!tile.row"
-          @click="tile.row && pickCharacterCatalog(tile.row, tile.pose)"
+        <span
+          v-else
+          class="flex aspect-square w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
+          aria-hidden="true"
         >
-          <img
-            v-if="tile.row && characterPreviewUrl(tile.row)"
-            :src="characterPreviewUrl(tile.row)"
-            alt=""
-            class="aspect-square w-full object-contain"
-            draggable="false"
-          />
-          <span
-            v-else
-            class="flex aspect-square w-full items-center justify-center rounded bg-zinc-800/80 text-zinc-600"
-            aria-hidden="true"
-          >
-            —
-          </span>
-          <span class="truncate leading-tight text-zinc-400">{{ catalogPoseLabel(tile.pose) }}</span>
-        </Button>
-      </div>
+          —
+        </span>
+        <span class="truncate leading-tight text-zinc-400">{{ pickerTileLabel(row) }}</span>
+      </Button>
     </div>
   </div>
 </template>
