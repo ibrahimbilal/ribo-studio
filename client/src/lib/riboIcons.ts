@@ -78,6 +78,7 @@ import {
   PanelsTopLeftIcon,
   PaletteIcon,
   PauseIcon,
+  PawPrintIcon,
   PencilEdit01Icon,
   PlayIcon,
   Plug01Icon,
@@ -217,6 +218,7 @@ export const Paintbrush = createHugeicon(PaintBrushIcon, 'Paintbrush')
 export const PanelsTopLeft = createHugeicon(PanelsTopLeftIcon, 'PanelsTopLeft')
 export const Palette = createHugeicon(PaletteIcon, 'Palette')
 export const Pause = createHugeicon(PauseIcon, 'Pause')
+export const PawPrint = createHugeicon(PawPrintIcon, 'PawPrint')
 export const Pencil = createHugeicon(PencilEdit01Icon, 'Pencil')
 export const Play = createHugeicon(PlayIcon, 'Play')
 export const Plug = createHugeicon(Plug01Icon, 'Plug')
