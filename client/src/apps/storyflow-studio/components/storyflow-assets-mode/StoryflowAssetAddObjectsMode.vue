@@ -26,6 +26,10 @@ import {
   setLastAnimalCatalogStyleTab,
 } from '../../lib/storyflowAnimalCatalogStyleTabSession'
 import { fetchStoryflowCatalog } from '../../lib/storyflowCatalogApi'
+import {
+  STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS,
+  STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS,
+} from '../../lib/storyflowCatalogStyleTabUi'
 import { STORYFLOW_IMAGE_UPLOAD_ACCEPT } from '../../lib/storyflowAssetUploadAccept'
 import { useStoryflowStore } from '../../stores/storyflow'
 
@@ -155,18 +159,14 @@ onMounted(() => {
     @files="onObjectUpload"
   />
   <Input v-model="objectSearch" class="mb-3" :placeholder="t('storyflow.objects.search')" />
-  <div v-if="showStyleGroupTabs" class="mb-2 shrink-0">
-    <Tabs v-model="styleGroupTab" class="gap-0">
-      <TabsList
-        ref="styleTabsListRef"
-        variant="line"
-        class="flex flex-wrap items-start justify-start !h-auto w-full gap-1 overflow-x-auto overflow-y-hidden bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
+  <div v-if="showStyleGroupTabs" class="mb-2 min-w-0 shrink-0 overflow-hidden">
+    <Tabs v-model="styleGroupTab" class="min-w-0 gap-0">
+      <TabsList ref="styleTabsListRef" variant="line" :class="STORYFLOW_CATALOG_STYLE_TABS_LIST_CLASS">
         <TabsTrigger
           v-for="tab in animalStyleTabs"
           :key="tab.id"
           :value="tab.id"
-          class="shrink-1 basis-auto grow-0 px-2 text-xs cursor-pointer"
+          :class="STORYFLOW_CATALOG_STYLE_TABS_TRIGGER_CLASS"
         >
           {{ tab.label }}
         </TabsTrigger>
