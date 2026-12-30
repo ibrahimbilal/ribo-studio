@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
         :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
       >
         <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <div class="shrink-0 space-y-3 border-b border-line p-4">
+          <div class="shrink-0 space-y-3 px-4 pb-1 pt-4">
             <label class="block">
               <span class="section-label mb-1 block">{{ t('common.project') }}</span>
               <StudioInput
