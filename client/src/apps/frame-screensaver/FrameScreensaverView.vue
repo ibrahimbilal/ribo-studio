@@ -3,6 +3,7 @@ import { Button } from '@/components/shadcn/button'
 import { FileOutput, Image as ImageIcon, ImagePlay, Layers, MonitorPlay, Paintbrush, SlidersHorizontal, Volume2 } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioAppLayout from '../../components/studio/StudioAppLayout.vue'
 import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
@@ -79,27 +80,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="relative flex h-full min-h-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
-    <AppMobileTabs v-model="tab" :items="tabs" />
-
-    <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
-      :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
+    <StudioAppLayout
+      :left-class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
+      :center-class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
+      :right-class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-line p-4">
-        <label class="block">
-          <span class="section-label mb-1 block">{{ t(S('project.label')) }}</span>
-          <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
-        </label>
-        <ScreensaverMediaPanel />
-      </div>
-      <ScreensaverProjectList />
-    </aside>
+      <template #mobile-tabs>
+        <AppMobileTabs v-model="tab" :items="tabs" />
+      </template>
 
-    <div
-      class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-      :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
-    >
+      <template #left>
+        <div class="shrink-0 space-y-3 border-b border-line p-4">
+          <label class="block">
+            <span class="section-label mb-1 block">{{ t(S('project.label')) }}</span>
+            <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
+          </label>
+          <ScreensaverMediaPanel />
+        </div>
+        <ScreensaverProjectList />
+      </template>
+
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
         <EditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
         <ScreensaverPreviewAudio />
@@ -124,21 +124,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </template>
         <ScreensaverExportBar />
       </AppStudioExportBar>
-    </div>
 
-    <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s"
-      :class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
-    >
-      <ScreensaverSettingsPanel
-        v-model:custom-minutes="customMinutes"
-        :inspector-tabs="inspectorTabs"
-        class="min-h-0 flex-1"
-      />
-    </aside>
+      <template #right>
+        <ScreensaverSettingsPanel
+          v-model:custom-minutes="customMinutes"
+          :inspector-tabs="inspectorTabs"
+          class="min-h-0 flex-1"
+        />
+      </template>
 
-    </div>
-    <AppSettingsTabs v-model="settingsInspector" :items="inspectorTabs" variant="rail" />
+      <template #settings>
+        <AppSettingsTabs v-model="settingsInspector" :items="inspectorTabs" variant="rail" />
+      </template>
+    </StudioAppLayout>
 
     <div v-if="!store.hydrated" class="scrim">
       {{ t(S('restoring')) }}

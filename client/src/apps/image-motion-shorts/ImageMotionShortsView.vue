@@ -2,6 +2,7 @@
 import { Image as ImageIcon, MonitorPlay, SlidersHorizontal } from '@/lib/riboIcons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioAppLayout from '../../components/studio/StudioAppLayout.vue'
 import type { Component } from 'vue'
 import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import ImageMediaLibrary from './components/ImageMediaLibrary.vue'
@@ -68,29 +69,34 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-    <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
+    <StudioAppLayout
+      mode="grid"
+      desktop-from="xl"
+      grid-row-wrapper-class="flex min-h-0 min-w-0 flex-1 overflow-hidden"
+      :left-class="tab === 'source' ? 'flex border-white/5 xl:border-e' : 'hidden'"
+      :center-class="tab === 'preview' ? 'flex' : 'hidden xl:flex'"
+      :right-class="tab === 'settings' ? 'flex' : 'hidden'"
+    >
+      <template #mobile-tabs>
+        <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
+      </template>
 
-    <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-      <div class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
-        <div class="studio-panel min-h-0 overflow-hidden xl:flex border-white/5 xl:border-e" :class="tab === 'source' ? 'flex' : 'hidden'">
-          <ImageMediaLibrary class="h-full w-full" />
-        </div>
+      <template #left>
+        <ImageMediaLibrary class="h-full w-full" />
+      </template>
 
-        <div class="flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e" :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'">
-          <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
-            <ImageMotionPreview class="h-full w-full" />
-          </div>
-          <ImageMotionTimeline />
-          <AppStudioExportBar :status="exportStatus" :error="store.exportState.phase === 'error'">
-            <ImageMotionExportAction />
-          </AppStudioExportBar>
-        </div>
-
-        <div class="studio-panel flex min-h-0 flex-col overflow-hidden xl:flex" :class="tab === 'settings' ? 'flex' : 'hidden'">
-          <ImageMotionSettings v-model="inspector" :inspector-tabs="inspectorTabs" class="min-h-0 flex-1" />
-        </div>
+      <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
+        <ImageMotionPreview class="h-full w-full" />
       </div>
-    </div>
+      <ImageMotionTimeline />
+      <AppStudioExportBar :status="exportStatus" :error="store.exportState.phase === 'error'">
+        <ImageMotionExportAction />
+      </AppStudioExportBar>
+
+      <template #right>
+        <ImageMotionSettings v-model="inspector" :inspector-tabs="inspectorTabs" class="min-h-0 flex-1" />
+      </template>
+    </StudioAppLayout>
 
     <div v-if="!store.hydrated" class="scrim">
       {{ t('imageMotion.restoringProject') }}

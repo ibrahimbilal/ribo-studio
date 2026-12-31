@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../i18n'
 import AppAlertDialog from '../../components/studio/AppAlertDialog.vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioAppLayout from '../../components/studio/StudioAppLayout.vue'
 import ImageBatchList from './components/ImageBatchList.vue'
 import ImageComparison from './components/ImageComparison.vue'
 import ImagePreview from './components/ImagePreview.vue'
@@ -35,27 +36,30 @@ watch(hasImages, (has) => {
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
-    <AppMobileTabs v-model="tab" :items="tabs" />
-
-    <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
-      :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
+    <StudioAppLayout
+      :wrap-center="false"
+      :left-class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
+      :right-class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
     >
-      <div class="shrink-0 space-y-3 border-b border-line p-4">
-        <label class="block">
-          <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-          <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
-        </label>
-        <ImageUploader />
-      </div>
-      <ImageBatchList />
-    </aside>
+      <template #mobile-tabs>
+        <AppMobileTabs v-model="tab" :items="tabs" />
+      </template>
 
-    <section
-      class="studio-stage flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
-      :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
-    >
+      <template #left>
+        <div class="shrink-0 space-y-3 border-b border-line p-4">
+          <label class="block">
+            <span class="section-label mb-1 block">{{ t('common.project') }}</span>
+            <StudioInput v-model="store.name" class="w-full min-w-0 font-semibold" maxlength="80" />
+          </label>
+          <ImageUploader />
+        </div>
+        <ImageBatchList />
+      </template>
+
+      <section
+        class="studio-stage flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
+        :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
+      >
       <div class="flex items-center justify-between gap-3">
         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
           {{ showComparison ? t('upscaler.beforeAfter') : t('common.preview') }}
@@ -92,34 +96,33 @@ watch(hasImages, (has) => {
           <MonitorPlay :size="18" aria-hidden="true" />
         </Button>
       </div>
-    </section>
+      </section>
 
-    <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s"
-      :class="tab === 'settings' ? 'max-h-none flex-1' : 'hidden lg:flex'"
-    >
-      <div class="shrink-0 border-b border-line pb-0 lg:border-b-0">
-        <h2 class="px-4 pb-3 pt-4 text-sm font-bold text-ink">{{ t('upscaler.settingsTitle') }}</h2>
-        <UpscaleEngineRail variant="bar" />
-      </div>
-      <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        <UpscaleSettings />
-      </div>
-      <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-line p-4">
-        <Button class="py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
-          <Sparkles :size="16" />
-          {{ t('upscaler.upscaleImages') }}
-        </Button>
-        <Button v-if="store.processing" variant="destructive" class="px-2 !bg-transparent" type="button" @click="store.cancel()">{{ t('common.cancel') }}</Button>
-      </div>
-    </aside>
-    </div>
+      <template #right>
+        <div class="shrink-0 border-b border-line pb-0 lg:border-b-0">
+          <h2 class="px-4 pb-3 pt-4 text-sm font-bold text-ink">{{ t('upscaler.settingsTitle') }}</h2>
+          <UpscaleEngineRail variant="bar" />
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <UpscaleSettings />
+        </div>
+        <div class="mt-auto flex shrink-0 flex-col gap-2 border-t border-line p-4">
+          <Button class="py-3" type="button" :disabled="store.items.length === 0 || store.processing" @click="store.upscale()">
+            <Sparkles :size="16" />
+            {{ t('upscaler.upscaleImages') }}
+          </Button>
+          <Button v-if="store.processing" variant="destructive" class="px-2 !bg-transparent" type="button" @click="store.cancel()">{{ t('common.cancel') }}</Button>
+        </div>
+      </template>
 
-    <aside
-      class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell lg:flex"
-    >
-      <UpscaleEngineRail variant="rail" />
-    </aside>
+      <template #settings>
+        <aside
+          class="relative z-30 hidden h-full shrink-0 flex-col overflow-visible border-s border-white/5 studio-shell lg:flex"
+        >
+          <UpscaleEngineRail variant="rail" />
+        </aside>
+      </template>
+    </StudioAppLayout>
 
     <AppAlertDialog
       :open="Boolean(store.confirmSendId)"
