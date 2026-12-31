@@ -11,6 +11,7 @@ import {
 } from '@/lib/riboIcons'
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioAppLayout from '../../components/studio/StudioAppLayout.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import AppStudioExportBar from '../../components/studio/AppStudioExportBar.vue'
 import AppEmptyState from '../../components/studio/AppEmptyState.vue'
@@ -110,58 +111,56 @@ onBeforeUnmount(() => {
         class="min-h-0 flex-1"
       />
       <template v-else>
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
-    <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
+    <StudioAppLayout
+      mode="grid"
+      desktop-from="xl"
+      band-class="gap-2 overflow-hidden"
+      :left-class="tab === 'clips' ? 'flex' : 'hidden'"
+      :center-class="tab === 'preview' ? 'flex' : 'hidden xl:flex'"
+      :right-class="tab === 'edit' ? 'flex' : 'hidden'"
+    >
+      <template #mobile-tabs>
+        <AppMobileTabs v-model="tab" :items="tabs" hide-from="xl" />
+      </template>
 
-    <div class="flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
-      <div
-        class="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[320px_minmax(0,1fr)_320px]"
-      >
-        <div class="studio-panel min-h-0 overflow-hidden xl:flex" :class="tab === 'clips' ? 'flex' : 'hidden'">
-          <ClipSidebar class="h-full w-full" />
-        </div>
+      <template #left>
+        <ClipSidebar class="h-full w-full" />
+      </template>
 
-        <div
-          class="flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e"
-          :class="tab === 'preview' ? 'flex' : 'hidden xl:flex'"
-        >
-          <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
-            <PreviewStage class="h-full w-full" />
-          </div>
-          <AppStudioExportBar :status="exportStatus" :error="store.exportState.phase === 'error'">
-            <ExportActionButton />
-          </AppStudioExportBar>
-        </div>
-
-        <div class="studio-panel flex min-h-0 flex-col overflow-hidden xl:flex" :class="tab === 'edit' ? 'flex' : 'hidden'">
-          <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
-            <h2 class="text-sm font-bold text-ink">{{ t('ranking.settingsTitle') }}</h2>
-            <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
-          </div>
-          <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
-            <Transition name="settings-pane" mode="out-in">
-              <div v-if="inspector === 'clip'" key="clip" class="w-full">
-                <SelectedClipPanel class="h-full w-full" />
-                <AppEmptyState
-                  v-if="!store.selectedClip"
-                  class="px-4 pb-4 pt-2"
-                  :title="t('ranking.selectClipTitle')"
-                  :text="t('ranking.selectClipDescription')"
-                >
-                  <template #icon><ListVideo :size="16" /></template>
-                </AppEmptyState>
-              </div>
-              <StylePanel
-                v-else
-                :key="inspector"
-                :focus="styleFocus()"
-              />
-            </Transition>
-          </div>
-        </div>
+      <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
+        <PreviewStage class="h-full w-full" />
       </div>
-    </div>
-    </div>
+      <AppStudioExportBar :status="exportStatus" :error="store.exportState.phase === 'error'">
+        <ExportActionButton />
+      </AppStudioExportBar>
+
+      <template #right>
+        <div class="shrink-0 border-b border-line px-4 pb-0 pt-4 xl:border-b-0 xl:pb-3">
+          <h2 class="text-sm font-bold text-ink">{{ t('ranking.settingsTitle') }}</h2>
+          <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="bar" />
+        </div>
+        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <Transition name="settings-pane" mode="out-in">
+            <div v-if="inspector === 'clip'" key="clip" class="w-full">
+              <SelectedClipPanel class="h-full w-full" />
+              <AppEmptyState
+                v-if="!store.selectedClip"
+                class="px-4 pb-4 pt-2"
+                :title="t('ranking.selectClipTitle')"
+                :text="t('ranking.selectClipDescription')"
+              >
+                <template #icon><ListVideo :size="16" /></template>
+              </AppEmptyState>
+            </div>
+            <StylePanel
+              v-else
+              :key="inspector"
+              :focus="styleFocus()"
+            />
+          </Transition>
+        </div>
+      </template>
+    </StudioAppLayout>
 
     <div v-if="!store.hydrated" class="scrim">
       {{ t('ranking.restoringProject') }}

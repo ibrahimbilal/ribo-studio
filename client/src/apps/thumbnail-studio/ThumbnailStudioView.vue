@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
 import AppDialog from '../../components/studio/AppDialog.vue'
 import AppMobileTabs from '../../components/studio/AppMobileTabs.vue'
+import StudioAppLayout from '../../components/studio/StudioAppLayout.vue'
 import StudioInput from '../../components/studio/StudioInput.vue'
 import AppSettingsTabs from '../../components/studio/AppSettingsTabs.vue'
 import { usePersistedSettingsTab } from '../../composables/usePersistedSettingsTab'
@@ -56,43 +57,47 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="relative flex h-full min-h-0 min-w-0 overflow-hidden">
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex-row">
-    <AppMobileTabs v-model="tab" :items="tabs" />
-
-    <aside
-      class="studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e"
-      :class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
+    <StudioAppLayout
+      :left-class="tab === 'source' ? 'max-h-none flex-1' : 'hidden lg:flex'"
+      :center-class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
+      :wrap-right="false"
     >
-      <div class="shrink-0 space-y-3 border-b border-line p-4">
-        <label class="block">
-          <span class="section-label mb-1 block">{{ t('common.project') }}</span>
-          <StudioInput
-            :model-value="store.doc.name"
-            class="w-full min-w-0 font-semibold"
-            maxlength="80"
-            @update:model-value="store.setName(String($event))"
-          />
-        </label>
-        <ThumbnailMediaPanel />
-      </div>
-      <ThumbnailProjectList />
-    </aside>
+      <template #mobile-tabs>
+        <AppMobileTabs v-model="tab" :items="tabs" />
+      </template>
 
-    <div
-      class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-      :class="tab === 'preview' ? 'flex' : 'hidden lg:flex'"
-    >
+      <template #left>
+        <div class="shrink-0 space-y-3 border-b border-line p-4">
+          <label class="block">
+            <span class="section-label mb-1 block">{{ t('common.project') }}</span>
+            <StudioInput
+              :model-value="store.doc.name"
+              class="w-full min-w-0 font-semibold"
+              maxlength="80"
+              @update:model-value="store.setName(String($event))"
+            />
+          </label>
+          <ThumbnailMediaPanel />
+        </div>
+        <ThumbnailProjectList />
+      </template>
+
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden p-3">
         <ThumbnailEditorCanvas class="flex min-h-0 w-full min-w-0 flex-1 flex-col" />
       </div>
-    </div>
-    <ThumbnailControls
-      v-model="inspector"
-      :inspector-tabs="inspectorTabs"
-      :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
-    />
-    </div>
-    <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="rail" />
+
+      <template #right>
+        <ThumbnailControls
+          v-model="inspector"
+          :inspector-tabs="inspectorTabs"
+          :class="tab === 'settings' ? 'flex max-h-none min-h-0 flex-1' : 'hidden min-h-0 flex-1 lg:flex'"
+        />
+      </template>
+
+      <template #settings>
+        <AppSettingsTabs v-model="inspector" :items="inspectorTabs" variant="rail" />
+      </template>
+    </StudioAppLayout>
     <div v-if="!store.hydrated" class="scrim">
       {{ t('thumbnail.restoring') }}
     </div>
