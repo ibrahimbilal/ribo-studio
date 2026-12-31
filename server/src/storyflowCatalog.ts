@@ -31,7 +31,22 @@ import type { StoryflowDocument } from '../../shared/storyflowProject'
 import { soundFxClipAudioKey } from '../../shared/storyflowSoundFx'
 import { moduleDir } from './moduleDir'
 
-const storyflowCatalogRoot = path.resolve(moduleDir(import.meta.url), '../assets/storyflow')
+const defaultStoryflowCatalogRoot = path.resolve(moduleDir(import.meta.url), '../assets/storyflow')
+
+let storyflowCatalogRootOverride: string | null = null
+
+function resolveStoryflowCatalogRoot(): string {
+  if (storyflowCatalogRootOverride !== null) return storyflowCatalogRootOverride
+  const fromEnv = process.env.STORYFLOW_CATALOG_ROOT?.trim()
+  if (fromEnv) return path.resolve(fromEnv)
+  return defaultStoryflowCatalogRoot
+}
+
+/** Point catalog loading at a directory (tests only). Pass `null` to restore production root. */
+export function setStoryflowCatalogRootForTests(dir: string | null): void {
+  storyflowCatalogRootOverride = dir === null ? null : path.resolve(dir)
+  clearStoryflowCatalogCaches()
+}
 
 type StoryflowVisualPackKind = 'characters' | 'animals'
 
@@ -39,6 +54,7 @@ const visualPackCache = new Map<StoryflowVisualPackKind, StoryflowPhotyVisualMan
 let soundFxKitCache: StoryflowSoundFxKitManifest | null | undefined
 
 export function storyflowCatalogPackRoot(kind: StoryflowCatalogKind): string {
+  const storyflowCatalogRoot = resolveStoryflowCatalogRoot()
   if (kind === 'soundFx') return path.join(storyflowCatalogRoot, 'soundFx')
   const canonical = canonicalStoryflowVisualCatalogKind(kind)
   return path.join(storyflowCatalogRoot, canonical)
