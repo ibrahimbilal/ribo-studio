@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { MAX_DURATION_SECONDS, MIN_DURATION_SECONDS } from '@shared/screensaver'
 import { Button } from '@/components/shadcn/button'
-import { AudioLines, Download, FileOutput, FolderOutput, Info, MonitorPlay, RotateCcw, SixteenthNotes, Trash2 } from '@/lib/riboIcons'
+import { AudioLines, Download, Info, MonitorPlay, RotateCcw, SixteenthNotes, Trash2 } from '@/lib/riboIcons'
+import AppBulkActionsMenu from '../../../components/studio/AppBulkActionsMenu.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import { formatBytes, formatClock } from '../../../lib/format'
@@ -471,31 +472,22 @@ function contextDeselectAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t(S('projects.title')) }}</h3>
-      <div class="flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="lg"
-          class="px-2 py-1 disabled:cursor-not-allowed"
-          type="button"
-          :disabled="approxExportableCount === 0 || exportingAll"
-          :title="exportingAll ? t(S('projects.submitting')) : t(S('projects.exportAllTitle'))"
-          @click="openExportAll"
-        >
-          <FolderOutput  :size="14" />
-          {{ t(S('projects.exportAll')) }}
-        </Button>
-        <Button
-          variant="destructive"
-          size="lg"
-          class="px-2 !bg-transparent"
-          type="button"
-          :disabled="store.projects.length === 0"
-          @click="deleteAllOpen = true"
-        >
-          <Trash2 :size="14" />
-          {{ t('common.deleteAll') }}
-        </Button>
-      </div>
+      <AppBulkActionsMenu
+        :has-projects="store.projects.length > 0"
+        :download="{
+          label: t(S('projects.downloadAll')),
+          disabled: downloadableCount === 0 || downloadingAll,
+        }"
+        :export-action="{
+          label: t(S('projects.exportAll')),
+          disabled: approxExportableCount === 0 || exportingAll,
+          title: exportingAll ? t(S('projects.submitting')) : t(S('projects.exportAllTitle')),
+        }"
+        :delete-action="{ label: t('common.deleteAll') }"
+        @download="downloadAll"
+        @export="openExportAll"
+        @delete="deleteAllOpen = true"
+      />
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
@@ -647,19 +639,6 @@ function contextDeselectAll() {
           </Button>
         </div>
       </article>
-    </div>
-
-    <div class="shrink-0 border-t border-line p-3">
-      <Button
-        variant="ghost"
-        class="w-full disabled:cursor-not-allowed"
-        type="button"
-        :disabled="downloadableCount === 0 || downloadingAll"
-        @click="downloadAll"
-      >
-        <Download :size="16" />
-        {{ t(S('projects.downloadAll')) }}
-      </Button>
     </div>
 
     <ScreensaverProjectContextMenu
