@@ -12,6 +12,10 @@ import { presentationForElement } from '../lib/storyflowAnimationStyle'
 import { storyflowTextAnimationPresentation } from '../lib/storyflowTextPreviewPresentation'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
 import { storyflowEffectCssBlendMode } from '../lib/storyflowEffectKinds'
+import {
+  elementContentBoxSize,
+  fitStoryflowPreviewFrame,
+} from '../lib/storyflowPreviewAspectFit'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
 import StoryflowCanvasVideo from './StoryflowCanvasVideo.vue'
@@ -252,23 +256,17 @@ function onKeyDown(event: KeyboardEvent): void {
   store.deleteSelected()
 }
 
+function applyPreviewFit(boxWidth: number, boxHeight: number): void {
+  const fit = fitStoryflowPreviewFrame(boxWidth, boxHeight, exportW.value, exportH.value)
+  if (!fit) return
+  frameSize.value = { width: fit.width, height: fit.height }
+  scale.value = fit.scale
+}
+
 function resize(): void {
   if (!shell.value) return
-  const boxW = shell.value.clientWidth
-  const boxH = shell.value.clientHeight
-  if (boxW < 8 || boxH < 8) return
-  const aspect = exportW.value / Math.max(1, exportH.value)
-  let frameW = boxW
-  let frameH = frameW / aspect
-  if (frameH > boxH) {
-    frameH = boxH
-    frameW = frameH * aspect
-  }
-  frameSize.value = {
-    width: Math.max(1, Math.round(frameW)),
-    height: Math.max(1, Math.round(frameH)),
-  }
-  scale.value = frameW / exportW.value
+  const { width, height } = elementContentBoxSize(shell.value)
+  applyPreviewFit(width, height)
 }
 
 function isFullScreenEffect(el: StoryflowElement): boolean {
@@ -442,7 +440,14 @@ function onPointerUp(): void {
 onMounted(() => {
   reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   resize()
-  resizeObserver = new ResizeObserver(() => resize())
+  resizeObserver = new ResizeObserver((entries) => {
+    const rect = entries[0]?.contentRect
+    if (rect && rect.width >= 8 && rect.height >= 8) {
+      applyPreviewFit(rect.width, rect.height)
+      return
+    }
+    resize()
+  })
   if (shell.value) resizeObserver.observe(shell.value)
   requestAnimationFrame(() => resize())
   window.addEventListener('pointermove', onPointerMove)
