@@ -59,7 +59,7 @@ const leftShellClass = computed(() => {
       .join(' ')
   }
   return [
-    'studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 lg:border-e',
+    'studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-e',
     extra,
     visibility,
   ]
@@ -81,7 +81,7 @@ const rightShellClass = computed(() => {
       .join(' ')
   }
   return [
-    'studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 lg:border-s',
+    'studio-panel flex min-h-0 w-full shrink-0 flex-col overflow-hidden lg:h-full lg:w-[320px] lg:max-w-[320px] lg:flex-none border-white/5 xl:border-s',
     extra,
     visibility,
   ]
@@ -114,19 +114,11 @@ const gridLeftShellClass = computed(() => {
   return ['studio-panel min-h-0 overflow-hidden lg:flex', props.leftClass].filter(Boolean).join(' ')
 })
 
-const gridCenterShellClass = computed(() => {
-  if (isXl.value) {
-    return [
-      'flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e',
-      props.centerClass,
-    ]
-      .filter(Boolean)
-      .join(' ')
-  }
-  return ['flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 lg:border-e', props.centerClass]
+const gridCenterShellClass = computed(() =>
+  ['flex min-h-0 min-w-0 flex-col overflow-hidden border-white/5 xl:border-e', props.centerClass]
     .filter(Boolean)
-    .join(' ')
-})
+    .join(' '),
+)
 
 const gridRightShellClass = computed(() => {
   if (isXl.value) {
