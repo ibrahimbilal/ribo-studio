@@ -139,16 +139,22 @@ const gridRightShellClass = computed(() =>
       <slot name="mobile-tabs" />
 
       <div v-if="mode === 'grid'" :class="gridRowWrapperClass">
-        <div :class="panelsRowClass">
-          <div :class="gridLeftShellClass">
-            <slot name="left" />
+        <div
+          class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
+          :class="hasTimeline ? 'grid-rows-[1fr_auto]' : 'grid-rows-1'"
+        >
+          <div :class="panelsRowClass">
+            <div :class="gridLeftShellClass">
+              <slot name="left" />
+            </div>
+            <div :class="gridCenterShellClass">
+              <slot />
+            </div>
+            <div :class="gridRightShellClass">
+              <slot name="right" />
+            </div>
           </div>
-          <div :class="gridCenterShellClass">
-            <slot />
-          </div>
-          <div :class="gridRightShellClass">
-            <slot name="right" />
-          </div>
+          <slot v-if="hasTimeline" name="timeline" />
         </div>
       </div>
 

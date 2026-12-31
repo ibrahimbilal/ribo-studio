@@ -88,10 +88,13 @@ onBeforeUnmount(() => {
       <div class="studio-stage flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden">
         <ImageMotionPreview class="h-full w-full" />
       </div>
-      <ImageMotionTimeline />
       <AppStudioExportBar :status="exportStatus" :error="store.exportState.phase === 'error'">
         <ImageMotionExportAction />
       </AppStudioExportBar>
+
+      <template #timeline>
+        <ImageMotionTimeline />
+      </template>
 
       <template #right>
         <ImageMotionSettings v-model="inspector" :inspector-tabs="inspectorTabs" class="min-h-0 flex-1" />
