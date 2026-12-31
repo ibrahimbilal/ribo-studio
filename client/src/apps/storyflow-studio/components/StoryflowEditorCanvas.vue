@@ -3,7 +3,7 @@ import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { storyflowContentObjectPosition } from '@shared/storyflowLayout'
 import { sceneBackgroundColor, type StoryflowElement, type StoryflowTextElement } from '@shared/storyflowProject'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type CSSProperties } from 'vue'
 import { Textarea } from '@/components/shadcn/textarea'
 import { Sparkles } from '@/lib/riboIcons'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
@@ -24,6 +24,7 @@ import StoryflowChartGraphic from './StoryflowChartGraphic.vue'
 import StoryflowIconChartGraphic from './StoryflowIconChartGraphic.vue'
 import StoryflowExtendedGraphic from './StoryflowExtendedGraphic.vue'
 import StoryflowTextGraphic from './StoryflowTextGraphic.vue'
+import StoryflowPreviewControls from './StoryflowPreviewControls.vue'
 
 const store = useStoryflowStore()
 const { t } = useI18n()
@@ -276,7 +277,7 @@ function isFullScreenEffect(el: StoryflowElement): boolean {
   return el.x <= 1 && el.y <= 1 && el.width >= w - 2 && el.height >= h - 2
 }
 
-function elementStyle(el: StoryflowElement): Record<string, string> {
+function elementStyle(el: StoryflowElement): CSSProperties {
   const s = scale.value
   return {
     left: `${el.x * s}px`,
@@ -284,9 +285,25 @@ function elementStyle(el: StoryflowElement): Record<string, string> {
     width: `${el.width * s}px`,
     height: `${el.height * s}px`,
     transform: `rotate(${el.rotation}deg)`,
-    opacity: previewActive.value ? '1' : String(el.opacity),
-    zIndex: String(el.zIndex),
+    opacity: previewActive.value ? 1 : el.opacity,
+    zIndex: el.zIndex,
   }
+}
+
+function elementLayerStyle(el: StoryflowElement): CSSProperties {
+  const style: CSSProperties = {
+    ...elementStyle(el),
+    cursor:
+      el.kind === 'effect'
+        ? 'default'
+        : canEditCanvas() && editingTextId.value !== el.id
+          ? 'move'
+          : 'default',
+  }
+  if (el.kind === 'effect') {
+    style.mixBlendMode = storyflowEffectCssBlendMode(el.blendMode) as CSSProperties['mixBlendMode']
+  }
+  return style
 }
 
 function textStyle(el: StoryflowElement & { kind: 'text' }): Record<string, string> {
@@ -501,7 +518,7 @@ watch([exportW, exportH], () => {
       class="preview-well-container absolute inset-0 opacity-40 pointer-events-none bg-size-[32px_32px] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,var(--background)_100%)]"
     />
     <div
-      class="preview-well relative z-[1] shrink-0 max-w-full max-h-full overflow-hidden rounded shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)] transition-[aspect-ratio,width,height] duration-[250ms]"
+      class="preview-well group/preview relative z-[1] shrink-0 max-w-full max-h-full overflow-hidden rounded shadow-[0_18px_55px_color-mix(in_oklch,var(--background)_75%,transparent),0_0_0_1px_color-mix(in_oklch,var(--foreground)_8%,transparent)] transition-[aspect-ratio,width,height] duration-[250ms]"
       :style="{
         width: `${frameSize.width}px`,
         height: `${frameSize.height}px`,
@@ -545,16 +562,7 @@ watch([exportW, exportH], () => {
           el.id === store.selectedElementId && canEditCanvas() ? 'ring-2 ring-brand' : '',
           el.kind === 'effect' ? 'pointer-events-none' : '',
         ]"
-        :style="{
-          ...elementStyle(el),
-          ...(el.kind === 'effect' ? { mixBlendMode: storyflowEffectCssBlendMode(el.blendMode) } : {}),
-          cursor:
-            el.kind === 'effect'
-              ? 'default'
-              : canEditCanvas() && editingTextId !== el.id
-                ? 'move'
-                : 'default',
-        }"
+        :style="elementLayerStyle(el)"
         @pointerdown="(e) => (el.kind === 'effect' ? undefined : onElementPointerDown(e, el))"
         @contextmenu="(e) => (el.kind === 'effect' ? undefined : onElementContextMenu(e, el))"
       >
@@ -793,6 +801,17 @@ watch([exportW, exportH], () => {
           opacity: transitionOverlay.overlayOpacity,
         }"
       />
+      </div>
+
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-20 opacity-0 transition-[opacity,transform] duration-300 ease-out translate-y-full group-hover/preview:pointer-events-auto group-hover/preview:opacity-100 group-hover/preview:translate-y-0 focus-within:pointer-events-auto focus-within:opacity-100 focus-within:translate-y-0"
+        :class="reducedMotion ? 'duration-0' : ''"
+      >
+        <div
+          class="pointer-events-auto w-full bg-linear-to-t from-black/70 to-transparent px-3 pt-2 pb-1 [&_.text-ink]:text-zinc-100 [&_span.text-zinc-400]:text-zinc-300"
+        >
+          <StoryflowPreviewControls />
+        </div>
       </div>
     </div>
 

@@ -36,7 +36,8 @@ import {
   createStoryflowEffectElement,
   createStoryflowIconElement,
   createStoryflowAnimalElement,
-  nextZIndex,
+  nextZIndexBelowEffects,
+  nextZIndexForEffect,
   resolveStoryflowSoundFxGlobalStartSec,
   type StoryflowChartElement,
   type StoryflowChartKind,
@@ -668,7 +669,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       height: size,
       rotation: 0,
       opacity: 1,
-      zIndex: nextZIndex(scene),
+      zIndex: nextZIndexBelowEffects(scene),
       startTime: 0,
       endTime: scene.durationSec,
       animation: defaultElementAnimation(),
@@ -737,8 +738,6 @@ export const useStoryflowStore = defineStore('storyflow', () => {
       if (!s) return
       const w = draft.export.width
       const h = draft.export.height
-      const behindZ =
-        s.elements.length > 0 ? Math.min(...s.elements.map((item) => item.zIndex)) - 1 : 0
       const el = createStoryflowEffectElement({
         id: crypto.randomUUID(),
         x: 0,
@@ -747,7 +746,7 @@ export const useStoryflowStore = defineStore('storyflow', () => {
         height: h,
         rotation: 0,
         opacity: 1,
-        zIndex: behindZ,
+        zIndex: nextZIndexForEffect(s),
         startTime: 0,
         endTime: s.durationSec,
         animation: defaultElementAnimation(),

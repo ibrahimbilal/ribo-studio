@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { defaultElementAnimation } from './storyflowAnimation'
+import { createStoryflowEffectElement } from './storyflowElements'
 import { moveAssetRefs, syncAssetRefs } from './storyflowAssets'
 import { alignElementCenterHorizontal, clampElementGeometry } from './storyflowLayout'
 import {
@@ -18,6 +20,7 @@ import {
   duplicateElement,
   duplicateScene,
   moveElementLayer,
+  nextZIndexForEffect,
   parseStoryflowDocument,
   reorderScenes,
   setSceneDuration,
@@ -108,6 +111,60 @@ describe('storyflow document', () => {
     for (const el of scene.elements) {
       assert.equal(el.endTime, 12)
     }
+  })
+
+  it('keeps effects above newly added content by default', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    const effect = createStoryflowEffectElement({
+      id: 'fx-1',
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 720,
+      rotation: 0,
+      opacity: 1,
+      zIndex: nextZIndexForEffect(scene),
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation: defaultElementAnimation(),
+    })
+    addElement(scene, effect)
+    const text = createDefaultTextElement(scene)
+    const image = createImageElement(scene, 'asset-1', 800, 600)
+    addElement(scene, text)
+    addElement(scene, image!)
+    assert.ok(effect.zIndex > text.zIndex)
+    assert.ok(effect.zIndex > image!.zIndex)
+    assert.ok(text.zIndex >= 0)
+    assert.ok(image!.zIndex >= 0)
+  })
+
+  it('repairs negative z-index from older effect stacking on normalize', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    const effect = createStoryflowEffectElement({
+      id: 'fx-1',
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 720,
+      rotation: 0,
+      opacity: 1,
+      zIndex: 0,
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation: defaultElementAnimation(),
+    })
+    const text = createDefaultTextElement(scene)
+    text.zIndex = -1
+    addElement(scene, effect)
+    addElement(scene, text)
+    normalizeStoryflowDocument(doc)
+    assert.ok(scene.elements.every((el) => el.zIndex >= 0))
+    const fx = scene.elements.find((el) => el.id === effect.id)!
+    const copy = scene.elements.find((el) => el.id === text.id)!
+    assert.ok(fx.zIndex > copy.zIndex)
   })
 
   it('scene cap', () => {

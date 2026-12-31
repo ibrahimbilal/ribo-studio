@@ -21,10 +21,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { MessageKey } from '../../../i18n'
 import { useI18n } from '../../../i18n'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
-import { storyflowEffectPaintKind } from '../lib/storyflowEffectKinds'
+import { storyflowEffectLabelKind } from '../lib/storyflowEffectKinds'
 import { useStoryflowStore } from '../stores/storyflow'
 import StoryflowElementContextMenu from './StoryflowElementContextMenu.vue'
-import StoryflowPreviewControls from './StoryflowPreviewControls.vue'
 import StoryflowSceneContextMenu from './StoryflowSceneContextMenu.vue'
 import type { StoryflowTimelineAudioClip as AudioTimelineClip } from '@shared/storyflowAudioTimeline'
 import type { StoryflowBackgroundMusic } from '@shared/storyflowProject'
@@ -843,7 +842,10 @@ function elementLabel(el: StoryflowElement): string {
   if (el.kind === 'shape') return t(`storyflow.assets.shape.${el.shapeKind}`)
   if (el.kind === 'icon') return t('storyflow.timeline.iconClip')
   if (el.kind === 'chart') return t('storyflow.timeline.chartClip')
-  if (el.kind === 'effect') return t(`storyflow.effects.kind.${storyflowEffectPaintKind(el.effectKind)}`)
+  if (el.kind === 'effect') {
+    const key = `storyflow.effects.kind.${storyflowEffectLabelKind(el.effectKind)}` as MessageKey
+    return t(key)
+  }
   if (el.kind === 'character') return t('storyflow.timeline.characterClip')
   if (el.kind === 'animal') return t('storyflow.timeline.animalClip')
   return t('storyflow.timeline.imageClip')
@@ -924,12 +926,8 @@ function onAudioClipContextMenu(clip: AudioTimelineClip, event: MouseEvent): voi
 
 <template>
   <div
-    class="flex h-[clamp(200px,26vh,260px)] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated"
+    class="flex h-[clamp(200px,20vh,260px)] shrink-0 flex-col overflow-hidden border-t border-line bg-elevated"
   >
-    <div class="shrink-0 border-b border-line px-4 py-2">
-      <StoryflowPreviewControls />
-    </div>
-
     <div class="flex min-h-0 flex-1 overflow-hidden">
       <div
         ref="leftRailRef"

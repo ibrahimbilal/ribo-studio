@@ -133,6 +133,8 @@ export type {
 export type { StoryflowSceneTransition } from './storyflowTransition'
 
 export const STORYFLOW_DOCUMENT_VERSION = 2
+/** Non-effect layers use z-index below this; effects default at or above (preview canvas hides negative z). */
+export const STORYFLOW_EFFECT_Z_BASE = 10_000
 export const STORYFLOW_CANVAS_COLOR = '#ffffff'
 
 export function sceneBackgroundColor(scene: Pick<StoryflowScene, 'backgroundColor'>): string {
@@ -746,6 +748,15 @@ function migrateLegacyObjectElementsInPlace(document: StoryflowDocument): void {
   }
 }
 
+/** Raise layers that used negative z-index so they are not hidden behind the editor background plane. */
+function repairNegativeElementZIndex(scene: StoryflowScene): void {
+  if (scene.elements.length === 0) return
+  const minZ = Math.min(...scene.elements.map((e) => e.zIndex))
+  if (minZ >= 0) return
+  const shift = -minZ
+  for (const el of scene.elements) el.zIndex += shift
+}
+
 export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
   if (!document.narrationClips) document.narrationClips = []
   document.narrationClips = narrationClipsSorted(document.narrationClips)
@@ -753,6 +764,7 @@ export function normalizeStoryflowDocument(document: StoryflowDocument): Storyfl
   document.soundFxClips = parseStoryflowSoundFxClips(document.soundFxClips)
   migrateLegacyObjectElementsInPlace(document)
   for (const scene of document.scenes) {
+    repairNegativeElementZIndex(scene)
     ensureSceneVoiceovers(scene.id, scene)
     if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
     scene.backgroundColor = sceneBackgroundColor(scene)
@@ -791,6 +803,28 @@ export function activeScene(doc: StoryflowDocument): StoryflowScene {
 export function nextZIndex(scene: StoryflowScene): number {
   if (scene.elements.length === 0) return 0
   return Math.max(...scene.elements.map((e) => e.zIndex)) + 1
+}
+
+/** Default z-index for new non-effect layers: stays below the effect band unless the user reorders. */
+export function nextZIndexBelowEffects(scene: StoryflowScene): number {
+  const nonEffects = scene.elements.filter((e) => e.kind !== 'effect')
+  if (nonEffects.length === 0) return 0
+  const next = Math.max(...nonEffects.map((e) => e.zIndex)) + 1
+  if (next >= STORYFLOW_EFFECT_Z_BASE) return STORYFLOW_EFFECT_Z_BASE - 1
+  const effects = scene.elements.filter((e) => e.kind === 'effect')
+  if (effects.length === 0) return next
+  const minEffectZ = Math.min(...effects.map((e) => e.zIndex))
+  return next < minEffectZ ? next : STORYFLOW_EFFECT_Z_BASE - 1
+}
+
+/** Default z-index for new effects: top of the stack, above the content band. */
+export function nextZIndexForEffect(scene: StoryflowScene): number {
+  const effects = scene.elements.filter((e) => e.kind === 'effect')
+  const nonEffects = scene.elements.filter((e) => e.kind !== 'effect')
+  const maxNon = nonEffects.length ? Math.max(...nonEffects.map((e) => e.zIndex)) : -1
+  const floor = Math.max(STORYFLOW_EFFECT_Z_BASE, maxNon + 1)
+  if (effects.length === 0) return floor
+  return Math.max(floor, Math.max(...effects.map((e) => e.zIndex)) + 1)
 }
 
 function touchSceneTiming(el: StoryflowElement, durationSec: number): void {
@@ -897,7 +931,7 @@ export function createDefaultTextElement(
     height: h,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: scene.durationSec,
     animation: defaultElementAnimation(),
@@ -946,7 +980,7 @@ export function createDefaultShapeElement(
     height: h,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: scene.durationSec,
     animation: defaultElementAnimation(),
@@ -981,7 +1015,7 @@ export function createImageElement(
     height,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: scene.durationSec,
     animation: defaultElementAnimation(),
@@ -1028,7 +1062,7 @@ export function createVideoElement(
     height,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: videoElementClipEndTime(scene.durationSec, sourceDurationSec, 0),
     animation: defaultElementAnimation(),
@@ -1064,7 +1098,7 @@ export function duplicateElement(scene: StoryflowScene, elementId: string): Stor
     id: newId(),
     x: source.x + 24,
     y: source.y + 24,
-    zIndex: nextZIndex(scene),
+    zIndex: source.kind === 'effect' ? nextZIndexForEffect(scene) : nextZIndexBelowEffects(scene),
   }
   touchSceneTiming(copy, scene.durationSec)
   scene.elements.push(copy)
