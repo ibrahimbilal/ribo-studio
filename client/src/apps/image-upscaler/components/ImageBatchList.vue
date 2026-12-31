@@ -2,6 +2,7 @@
 import { formatBytes } from '@shared/imageUpscaler'
 import { Button } from '@/components/shadcn/button'
 import { Download, ImageUpscale, Info, Trash2 } from '@/lib/riboIcons'
+import AppBulkActionsMenu from '../../../components/studio/AppBulkActionsMenu.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import AppCheckbox from '../../../components/studio/AppCheckbox.vue'
@@ -264,17 +265,19 @@ async function confirmDeleteAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('upscaler.batch.section') }}</h3>
-      <Button
-        variant="destructive"
-        class="px-2 !bg-transparent"
-        size="lg"
-        type="button"
-        :disabled="store.items.length === 0 || store.processing"
-        @click="deleteAllOpen = true"
-      >
-        <Trash2 :size="14" />
-        {{ t('common.deleteAll') }}
-      </Button>
+      <AppBulkActionsMenu
+        :has-projects="store.items.length > 0"
+        :download="{
+          label: t('upscaler.batch.downloadAll'),
+          disabled: store.downloadableCount === 0,
+        }"
+        :delete-action="{
+          label: t('common.deleteAll'),
+          disabled: store.processing,
+        }"
+        @download="store.downloadZip"
+        @delete="deleteAllOpen = true"
+      />
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
@@ -368,19 +371,6 @@ async function confirmDeleteAll() {
           </Button>
         </div>
       </article>
-    </div>
-
-    <div class="shrink-0 border-t border-line p-3">
-      <Button
-        variant="ghost"
-        class="w-full disabled:opacity-40"
-        type="button"
-        :disabled="store.downloadableCount === 0"
-        @click="store.downloadZip()"
-      >
-        <Download :size="16" />
-        {{ t('upscaler.batch.downloadAll') }}
-      </Button>
     </div>
 
     <ImageBatchContextMenu

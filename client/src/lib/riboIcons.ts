@@ -71,6 +71,7 @@ import {
   MonitorPlayIcon,
   Moon01Icon,
   Moon02Icon,
+  MoreHorizontalIcon,
   MoreVerticalIcon,
   Music02Icon,
   MusicNote01Icon,
@@ -175,6 +176,7 @@ export const Crop = createHugeicon(CropIcon, 'Crop')
 export const Database = createHugeicon(Database01Icon, 'Database')
 export const Download = createHugeicon(Download01Icon, 'Download')
 export const EllipsisVertical = createHugeicon(MoreVerticalIcon, 'EllipsisVertical')
+export const MoreHorizontal = createHugeicon(MoreHorizontalIcon, 'MoreHorizontal')
 export const Expand = createHugeicon(ArrowExpandIcon, 'Expand')
 export const ExternalLink = createHugeicon(ExternalLinkIcon, 'ExternalLink')
 export const Eye = createHugeicon(EyeIcon, 'Eye')

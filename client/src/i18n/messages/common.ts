@@ -6,6 +6,7 @@ export const common = {
   confirm: 'Confirm',
   delete: 'Delete',
   deleteAll: 'Delete all',
+  bulkActions: 'Bulk actions',
   duplicate: 'Duplicate',
   download: 'Download',
   rename: 'Rename',
