@@ -222,12 +222,17 @@ export async function loadCatalogVisualImage(
       : item.svgUrl ?? item.pngUrl ?? ''
   if (!url) return null
   if (kind === 'character' && preferSvg) {
-    try {
-      return await loadCharacterSvgImage(url, (element as StoryflowCharacterElement).accentColor)
-    } catch {
-      if (item.pngUrl) return loadImageFromUrl(item.pngUrl)
-      return null
+    const charEl = element as StoryflowCharacterElement
+    const accent = storyflowAnimalAccentColorForCatalogItem(charEl.accentColor, item)
+    if (accent) {
+      try {
+        return await loadCharacterSvgImage(url, accent)
+      } catch {
+        if (item.pngUrl) return loadImageFromUrl(item.pngUrl)
+        return null
+      }
     }
+    return loadImageFromUrl(item.svgUrl)
   }
   if (item.svgUrl && kind === 'animal') {
     const animalEl = element as StoryflowAnimalElement
