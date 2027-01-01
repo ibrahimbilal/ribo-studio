@@ -1,9 +1,10 @@
 # StoryFlow character catalog — attribution
 
-The character picker ships **Open Peeps** (colored for StoryFlow), **CC0** (public domain).
+The character picker ships colored **Open Peeps** artwork (CC0, public domain).
 
 | Group | License | Source |
 | --- | --- | --- |
-| Open Peeps (colored) | CC0 | [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley — colored vector assets prepared for StoryFlow |
+| Characters (`open-peeps-characters`) | CC0 | [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley — named characters with multiple poses, colored for StoryFlow |
+| People (`open-peeps`) | CC0 | [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley — one pose per figure, colored for StoryFlow |
 
-SVG and PNG assets are served from this directory via `GET /api/storyflow/catalog/characters`.
+Per-asset license metadata is in each pack folder’s `licenses.json`. SVG and PNG assets are served via `GET /api/storyflow/catalog/characters`.

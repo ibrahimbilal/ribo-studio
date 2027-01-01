@@ -12,12 +12,16 @@ import {
 } from './storyflowCatalogStyleGroups'
 
 /** Stable tab order when the catalog response omits `groups`. */
-export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK = ['open-peeps'] as const
+export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK = [
+  'open-peeps-characters',
+  'open-peeps',
+] as const
 
 const CHARACTER_GROUP_CONFIG = {
   fallbackOrder: STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK,
   fallbackLabels: {
-    'open-peeps': 'Open Peeps',
+    'open-peeps-characters': 'Characters',
+    'open-peeps': 'People',
   },
 } as const
 

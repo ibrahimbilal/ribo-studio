@@ -1,0 +1,2090 @@
+[
+  {
+    "id": "open-peeps-char-maya-standing",
+    "name": "Open Peeps – Maya (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Long-Curly",
+        "file": "source/official-fullbody/peep-standing-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-maya-walking",
+    "name": "Open Peeps – Maya (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Long-Curly",
+        "file": "source/official-fullbody/peep-standing-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-maya-sitting",
+    "name": "Open Peeps – Maya (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Long-Curly",
+        "file": "source/official-fullbody/peep-standing-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-maya-pointing",
+    "name": "Open Peeps – Maya (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Long-Curly",
+        "file": "source/official-fullbody/peep-standing-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-maya-gesturing",
+    "name": "Open Peeps – Maya (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Long-Curly",
+        "file": "source/official-fullbody/peep-standing-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-maya-arms-crossed",
+    "name": "Open Peeps – Maya (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Long-Curly",
+        "file": "source/official-fullbody/peep-standing-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-omar-standing",
+    "name": "Open Peeps – Omar (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Long-Afro",
+        "file": "source/official-fullbody/peep-standing-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-omar-walking",
+    "name": "Open Peeps – Omar (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Long-Afro",
+        "file": "source/official-fullbody/peep-standing-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-omar-sitting",
+    "name": "Open Peeps – Omar (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Long-Afro",
+        "file": "source/official-fullbody/peep-standing-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-omar-pointing",
+    "name": "Open Peeps – Omar (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Long-Afro",
+        "file": "source/official-fullbody/peep-standing-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-omar-gesturing",
+    "name": "Open Peeps – Omar (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Long-Afro",
+        "file": "source/official-fullbody/peep-standing-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-omar-arms-crossed",
+    "name": "Open Peeps – Omar (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Long-Afro",
+        "file": "source/official-fullbody/peep-standing-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-layla-standing",
+    "name": "Open Peeps – Layla (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Hijab",
+        "file": "source/official-fullbody/peep-standing-5.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-layla-walking",
+    "name": "Open Peeps – Layla (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Hijab",
+        "file": "source/official-fullbody/peep-standing-5.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-layla-sitting",
+    "name": "Open Peeps – Layla (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Hijab",
+        "file": "source/official-fullbody/peep-standing-5.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-layla-pointing",
+    "name": "Open Peeps – Layla (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Hijab",
+        "file": "source/official-fullbody/peep-standing-5.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-layla-gesturing",
+    "name": "Open Peeps – Layla (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Hijab",
+        "file": "source/official-fullbody/peep-standing-5.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-layla-arms-crossed",
+    "name": "Open Peeps – Layla (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Hijab",
+        "file": "source/official-fullbody/peep-standing-5.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sofia-standing",
+    "name": "Open Peeps – Sofia (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Buns",
+        "file": "source/official-fullbody/peep-standing-7.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sofia-walking",
+    "name": "Open Peeps – Sofia (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Buns",
+        "file": "source/official-fullbody/peep-standing-7.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sofia-sitting",
+    "name": "Open Peeps – Sofia (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Buns",
+        "file": "source/official-fullbody/peep-standing-7.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sofia-pointing",
+    "name": "Open Peeps – Sofia (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Buns",
+        "file": "source/official-fullbody/peep-standing-7.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sofia-gesturing",
+    "name": "Open Peeps – Sofia (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Buns",
+        "file": "source/official-fullbody/peep-standing-7.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sofia-arms-crossed",
+    "name": "Open Peeps – Sofia (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Buns",
+        "file": "source/official-fullbody/peep-standing-7.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-noah-standing",
+    "name": "Open Peeps – Noah (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Cornrows",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-noah-walking",
+    "name": "Open Peeps – Noah (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Cornrows",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-noah-sitting",
+    "name": "Open Peeps – Noah (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Cornrows",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-noah-pointing",
+    "name": "Open Peeps – Noah (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Cornrows",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-noah-gesturing",
+    "name": "Open Peeps – Noah (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Cornrows",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-noah-arms-crossed",
+    "name": "Open Peeps – Noah (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Cornrows",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-emma-standing",
+    "name": "Open Peeps – Emma (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Bun",
+        "file": "source/official-fullbody/peep-standing-12.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361abc992503993ce737e_peep-standing-12.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-emma-walking",
+    "name": "Open Peeps – Emma (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Bun",
+        "file": "source/official-fullbody/peep-standing-12.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361abc992503993ce737e_peep-standing-12.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-emma-sitting",
+    "name": "Open Peeps – Emma (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Bun",
+        "file": "source/official-fullbody/peep-standing-12.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361abc992503993ce737e_peep-standing-12.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-emma-pointing",
+    "name": "Open Peeps – Emma (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Bun",
+        "file": "source/official-fullbody/peep-standing-12.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361abc992503993ce737e_peep-standing-12.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-emma-gesturing",
+    "name": "Open Peeps – Emma (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Bun",
+        "file": "source/official-fullbody/peep-standing-12.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361abc992503993ce737e_peep-standing-12.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-emma-arms-crossed",
+    "name": "Open Peeps – Emma (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Bun",
+        "file": "source/official-fullbody/peep-standing-12.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361abc992503993ce737e_peep-standing-12.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-yuki-standing",
+    "name": "Open Peeps – Yuki (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Medium-Bangs",
+        "file": "source/official-fullbody/peep-standing-6.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-yuki-walking",
+    "name": "Open Peeps – Yuki (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Medium-Bangs",
+        "file": "source/official-fullbody/peep-standing-6.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-yuki-sitting",
+    "name": "Open Peeps – Yuki (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Medium-Bangs",
+        "file": "source/official-fullbody/peep-standing-6.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-yuki-pointing",
+    "name": "Open Peeps – Yuki (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Medium-Bangs",
+        "file": "source/official-fullbody/peep-standing-6.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-yuki-gesturing",
+    "name": "Open Peeps – Yuki (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Medium-Bangs",
+        "file": "source/official-fullbody/peep-standing-6.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-yuki-arms-crossed",
+    "name": "Open Peeps – Yuki (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Medium-Bangs",
+        "file": "source/official-fullbody/peep-standing-6.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-zara-standing",
+    "name": "Open Peeps – Zara (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Twists",
+        "file": "source/official-fullbody/peep-standing-18.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-zara-walking",
+    "name": "Open Peeps – Zara (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Twists",
+        "file": "source/official-fullbody/peep-standing-18.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-zara-sitting",
+    "name": "Open Peeps – Zara (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Twists",
+        "file": "source/official-fullbody/peep-standing-18.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-zara-pointing",
+    "name": "Open Peeps – Zara (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Twists",
+        "file": "source/official-fullbody/peep-standing-18.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-zara-gesturing",
+    "name": "Open Peeps – Zara (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Twists",
+        "file": "source/official-fullbody/peep-standing-18.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-zara-arms-crossed",
+    "name": "Open Peeps – Zara (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Twists",
+        "file": "source/official-fullbody/peep-standing-18.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-leo-standing",
+    "name": "Open Peeps – Leo (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top-Long",
+        "file": "source/official-fullbody/peep-standing-20.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-leo-walking",
+    "name": "Open Peeps – Leo (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top-Long",
+        "file": "source/official-fullbody/peep-standing-20.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-leo-sitting",
+    "name": "Open Peeps – Leo (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top-Long",
+        "file": "source/official-fullbody/peep-standing-20.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-leo-pointing",
+    "name": "Open Peeps – Leo (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top-Long",
+        "file": "source/official-fullbody/peep-standing-20.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-leo-gesturing",
+    "name": "Open Peeps – Leo (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top-Long",
+        "file": "source/official-fullbody/peep-standing-20.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-leo-arms-crossed",
+    "name": "Open Peeps – Leo (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top-Long",
+        "file": "source/official-fullbody/peep-standing-20.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-aisha-standing",
+    "name": "Open Peeps – Aisha (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Afro",
+        "file": "source/official-fullbody/peep-sitting-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-aisha-walking",
+    "name": "Open Peeps – Aisha (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Afro",
+        "file": "source/official-fullbody/peep-sitting-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-aisha-sitting",
+    "name": "Open Peeps – Aisha (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Afro",
+        "file": "source/official-fullbody/peep-sitting-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-aisha-pointing",
+    "name": "Open Peeps – Aisha (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Afro",
+        "file": "source/official-fullbody/peep-sitting-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-aisha-gesturing",
+    "name": "Open Peeps – Aisha (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Afro",
+        "file": "source/official-fullbody/peep-sitting-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-aisha-arms-crossed",
+    "name": "Open Peeps – Aisha (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Afro",
+        "file": "source/official-fullbody/peep-sitting-1.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-ben-standing",
+    "name": "Open Peeps – Ben (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top",
+        "file": "source/official-fullbody/peep-standing-28.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-ben-walking",
+    "name": "Open Peeps – Ben (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top",
+        "file": "source/official-fullbody/peep-standing-28.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-ben-sitting",
+    "name": "Open Peeps – Ben (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top",
+        "file": "source/official-fullbody/peep-standing-28.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-ben-pointing",
+    "name": "Open Peeps – Ben (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top",
+        "file": "source/official-fullbody/peep-standing-28.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-ben-gesturing",
+    "name": "Open Peeps – Ben (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top",
+        "file": "source/official-fullbody/peep-standing-28.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-ben-arms-crossed",
+    "name": "Open Peeps – Ben (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Flat-Top",
+        "file": "source/official-fullbody/peep-standing-28.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sam-standing",
+    "name": "Open Peeps – Sam (standing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/easing-1",
+        "file": "source/official-fullbody/peep-standing-13.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg"
+      },
+      "head": {
+        "component": "head/Short-2",
+        "file": "source/official-fullbody/peep-standing-29.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sam-walking",
+    "name": "Open Peeps – Sam (walking)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/walking-1",
+        "file": "source/official-fullbody/peep-standing-27.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg"
+      },
+      "head": {
+        "component": "head/Short-2",
+        "file": "source/official-fullbody/peep-standing-29.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sam-sitting",
+    "name": "Open Peeps – Sam (sitting)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/sitting/closed_legs-1",
+        "file": "source/official-fullbody/peep-sitting-2.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg"
+      },
+      "head": {
+        "component": "head/Short-2",
+        "file": "source/official-fullbody/peep-standing-29.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sam-pointing",
+    "name": "Open Peeps – Sam (pointing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/pointing_finger-1",
+        "file": "source/official-fullbody/peep-standing-16.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg"
+      },
+      "head": {
+        "component": "head/Short-2",
+        "file": "source/official-fullbody/peep-standing-29.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sam-gesturing",
+    "name": "Open Peeps – Sam (gesturing)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/robot_dance-3",
+        "file": "source/official-fullbody/peep-standing-23.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg"
+      },
+      "head": {
+        "component": "head/Short-2",
+        "file": "source/official-fullbody/peep-standing-29.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  },
+  {
+    "id": "open-peeps-char-sam-arms-crossed",
+    "name": "Open Peeps – Sam (arms-crossed)",
+    "artist": "Pablo Stanley",
+    "source": "https://www.openpeeps.com/",
+    "download": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseStatement": "https://www.openpeeps.com/ states: \"The library is in the public domain under the CC0 License.\"",
+    "attributionRequired": false,
+    "components": {
+      "pose": {
+        "component": "pose/standing/crossed_arms-1",
+        "file": "source/official-fullbody/peep-standing-10.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg"
+      },
+      "head": {
+        "component": "head/Short-2",
+        "file": "source/official-fullbody/peep-standing-29.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg"
+      },
+      "face": {
+        "component": "face/Smile",
+        "file": "source/official-fullbody/peep-standing-9.svg",
+        "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg"
+      }
+    },
+    "modifications": "Composed from official Open Peeps components contained in the official full-body SVGs: the pose (body) group of the pose file plus the Head group of the head file, with the official face/Smile. Head groups were moved unchanged within the same family; a head from a sitting file placed on a standing body (or vice versa) was scaled uniformly by the ratio between the two families (1.05647277). Facial hair and accessories of the source head were left out. Colored by filling the existing closed regions bounded by the original ink lines (skin, clothing, shoes), with color fills underneath the original ink paths, which are unchanged; original white backing fills set to fill=\"none\". data-accent=\"primary\" marks the main clothing fill and data-accent=\"primary-shade\" a secondary clothing fill. viewBox tightened to the artwork."
+  }
+]

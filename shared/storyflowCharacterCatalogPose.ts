@@ -9,6 +9,7 @@ export const STORYFLOW_CHARACTER_POSE_TAB_ORDER = [
   'walking',
   'sitting',
   'pointing',
+  'gesturing',
   'arms-crossed',
   'dancing',
 ] as const

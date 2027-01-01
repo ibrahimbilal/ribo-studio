@@ -1,0 +1,28 @@
+Open Peeps Characters pack for StoryFlow
+
+Artwork: Open Peeps by Pablo Stanley
+Source: https://www.openpeeps.com/
+Official download: https://pablostanley.gumroad.com/l/openpeeps
+License: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The Open Peeps site states: "Free for commercial and personal use under CC0 License."
+and "The library is in the public domain under the CC0 License. This means you can copy,
+modify, distribute, remix, burn, and use the work, even for commercial purposes, without
+asking permission." The Gumroad page lists the license as CC0.
+
+The source files in source/official-fullbody/ are the official ready-made full-body
+standing and sitting SVGs linked from openpeeps.com. Their named layers are the official
+Open Peeps components (pose/..., head/..., face/...). Each character here is composed by
+placing one official Head group, with the official face/Smile, onto each official pose
+part. No new artwork was drawn.
+
+Color fills were added inside the existing shapes, using the same palette and method as
+the colored single-pose pack. The original black ink lines are unchanged. No attribution
+is required.
+
+react-peeps (https://github.com/CeamKrier/react-peeps) was inspected as a possible source.
+Its wrapper is MIT, and its art is the Open Peeps art. It was not used; the official
+full-body SVGs were used directly.
+
+Per-file sources are listed in licenses.json and source/official-fullbody/official_urls.json.

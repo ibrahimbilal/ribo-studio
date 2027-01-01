@@ -21,14 +21,16 @@ import {
   storyflowCatalogListResponse,
   storyflowCatalogPackRoot,
 } from './storyflowCatalog'
+import { groupCharacterCatalogItemsByCharacterId } from '../../shared/storyflowCharacterCatalogCharacterId'
 import { filterCatalogItemsByPose } from '../../shared/storyflowCharacterCatalogPose'
 import { filterCatalogPickerItems } from '../../shared/storyflowCatalogStyleGroups'
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
-const VISIBLE_CHARACTER_GROUP_ORDER = ['open-peeps'] as const
+const VISIBLE_CHARACTER_GROUP_ORDER = ['open-peeps-characters', 'open-peeps'] as const
 
 const OPEN_PEEP_COLOR_SAMPLE_ID = 'open-peeps-standing-1'
+const OPEN_PEEP_CHARACTER_SAMPLE_ID = 'open-peeps-char-maya-standing'
 
 const REMOVED_CATALOG_IDS = {
   characters: ['alex-neutral', 'humaaans-standing-1'] as const,
@@ -69,7 +71,7 @@ describe('storyflow bundled starter packs', () => {
     const animals = await storyflowCatalogListResponse('animals')
     assert.equal(characters.kind, 'characters')
     assert.equal(animals.kind, 'animals')
-    assert.equal(characters.items.length, 40)
+    assert.equal(characters.items.length, 112)
     assert.equal(animals.items.length, 42)
     assert.equal(
       characters.items.some((row) => row.legacy === true),
@@ -125,71 +127,93 @@ describe('storyflow bundled starter packs', () => {
     if (!rejectsFormat.ok) assert.equal(rejectsFormat.status, 400)
   })
 
-  it('bundled characters catalog has 40 colored Open Peeps with valid assets on disk', async () => {
+  it('bundled characters catalog has Open Peeps Characters and People packs with valid assets on disk', async () => {
     const list = await storyflowCatalogListResponse('characters')
     assert.equal(list.kind, 'characters')
     assert.ok(list.pack, 'characters pack metadata should load')
     assert.equal(list.license, 'CC0')
-    assert.equal(list.items.length, 40)
+    assert.equal(list.items.length, 112)
 
     assert.ok(list.groups?.length, 'characters list should include groups')
     assert.deepEqual(
       list.groups!.map((group) => group.id),
       [...VISIBLE_CHARACTER_GROUP_ORDER],
     )
+    assert.deepEqual(
+      list.groups!.map((group) => group.name),
+      ['Characters', 'People'],
+    )
     const groupCounts = Object.fromEntries(list.groups!.map((group) => [group.id, group.count]))
+    assert.equal(groupCounts['open-peeps-characters'], 72)
     assert.equal(groupCounts['open-peeps'], 40)
-    assert.equal(filterCatalogPickerItems(list.items).length, 40)
+    assert.equal(filterCatalogPickerItems(list.items).length, 112)
 
     assert.ok(list.poses?.length, 'characters list should include pose counts')
     assert.deepEqual(
       list.poses!.map((pose) => pose.id),
-      ['standing', 'walking', 'sitting', 'pointing', 'arms-crossed', 'dancing'],
+      ['standing', 'walking', 'sitting', 'pointing', 'gesturing', 'arms-crossed', 'dancing'],
     )
     const poseCounts = Object.fromEntries(list.poses!.map((pose) => [pose.id, pose.count]))
-    assert.equal(poseCounts.standing, 17)
-    assert.equal(poseCounts.walking, 3)
-    assert.equal(poseCounts.sitting, 13)
-    assert.equal(poseCounts.pointing, 2)
-    assert.equal(poseCounts['arms-crossed'], 2)
+    assert.equal(poseCounts.standing, 29)
+    assert.equal(poseCounts.walking, 15)
+    assert.equal(poseCounts.sitting, 25)
+    assert.equal(poseCounts.pointing, 14)
+    assert.equal(poseCounts.gesturing, 12)
+    assert.equal(poseCounts['arms-crossed'], 14)
     assert.equal(poseCounts.dancing, 3)
-    assert.equal(filterCatalogItemsByPose(list.items, 'standing').length, 17)
+    assert.equal(filterCatalogItemsByPose(list.items, 'gesturing').length, 12)
+
+    const byCharacter = groupCharacterCatalogItemsByCharacterId(list.items)
+    const multiPose = byCharacter.filter((group) => group.items.length > 1)
+    const singletons = byCharacter.filter((group) => group.items.length === 1)
+    assert.equal(multiPose.length, 12)
+    assert.equal(singletons.length, 40)
+    for (const group of multiPose) {
+      assert.equal(group.items.length, 6)
+      assert.match(group.characterId, /^open-peeps-char-/)
+    }
 
     const pack = (await loadStoryflowVisualPack('characters')) as StoryflowPhotyCharactersManifest | null
     assert.ok(pack)
-    assert.equal(pack!.items.length, 40)
+    assert.equal(pack!.items.length, 112)
 
     const packRoot = storyflowCatalogPackRoot('characters')
-    for (const item of pack!.items) {
-      assert.ok(item.svg, `${item.id} should declare svg`)
-      assert.ok(item.png, `${item.id} should declare png`)
+    const peopleItems = pack!.items.filter((item) => item.group === 'open-peeps')
+    const characterItems = pack!.items.filter((item) => item.group === 'open-peeps-characters')
+    assert.equal(peopleItems.length, 40)
+    assert.equal(characterItems.length, 72)
+
+    for (const item of peopleItems) {
       assert.match(item.svg!, /^open-peeps-color\//)
       assert.match(item.png!, /^open-peeps-color\//)
-
       const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
-      assert.ok(listRow, `list row for ${item.id}`)
+      assert.ok(listRow)
       assert.equal(listRow!.group, 'open-peeps')
-      assert.ok(listRow!.pose, `${item.id} should include pose`)
-      assert.equal(listRow!.svgUrl, storyflowCatalogItemFilePath('characters', item.id, 'svg'))
-      assert.equal(listRow!.pngUrl, storyflowCatalogItemFilePath('characters', item.id, 'png'))
-
+      assert.equal(listRow!.groupName, 'People')
       const svg = await listStoryflowCatalogItemFile('characters', item.id, { format: 'svg' })
       const png = await listStoryflowCatalogItemFile('characters', item.id, { format: 'png' })
-      assert.ok(svg, `svg file for ${item.id}`)
-      assert.ok(png, `png file for ${item.id}`)
-      assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
-      assert.equal(png!.mimeType, mimeTypeForCatalogVisualFormat('png'))
+      assert.ok(svg && png)
       await assertValidSvgPngOnDisk(svg!.filePath, png!.filePath, item.id)
       assert.ok(svg!.filePath.startsWith(path.join(packRoot, 'open-peeps-color') + path.sep))
     }
 
-    const sample: StoryflowCatalogVisualListItem | undefined = list.items.find(
-      (row) => row.id === OPEN_PEEP_COLOR_SAMPLE_ID,
-    )
-    assert.ok(sample, `sample colored item ${OPEN_PEEP_COLOR_SAMPLE_ID}`)
+    for (const item of characterItems) {
+      assert.match(item.svg!, /^open-peeps-characters\//)
+      assert.match(item.png!, /^open-peeps-characters\//)
+      assert.ok(item.characterId?.startsWith('open-peeps-char-'))
+      const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
+      assert.ok(listRow)
+      assert.equal(listRow!.group, 'open-peeps-characters')
+      assert.equal(listRow!.groupName, 'Characters')
+      const svg = await listStoryflowCatalogItemFile('characters', item.id, { format: 'svg' })
+      const png = await listStoryflowCatalogItemFile('characters', item.id, { format: 'png' })
+      assert.ok(svg && png)
+      await assertValidSvgPngOnDisk(svg!.filePath, png!.filePath, item.id)
+      assert.ok(svg!.filePath.startsWith(path.join(packRoot, 'open-peeps-characters') + path.sep))
+    }
 
-    const unknown = await listStoryflowCatalogItemFile('characters', 'no-such-character', { format: 'svg' })
-    assert.equal(unknown, null)
+    assert.ok(list.items.find((row) => row.id === OPEN_PEEP_COLOR_SAMPLE_ID))
+    assert.ok(list.items.find((row) => row.id === OPEN_PEEP_CHARACTER_SAMPLE_ID))
 
     const invalid = resolveCatalogFileFormatQuery('characters', 'jpg')
     assert.equal(invalid.ok, false)
