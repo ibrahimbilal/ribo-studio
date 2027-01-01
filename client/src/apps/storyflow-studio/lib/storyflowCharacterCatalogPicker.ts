@@ -1,5 +1,5 @@
 import type { StoryflowCatalogVisualListItem } from '../../../../../shared/storyflowCatalog'
-import { STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK } from '../../../../../shared/storyflowCharacterCatalogGroups'
+import { STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID } from '../../../../../shared/storyflowCharacterCatalogGroups'
 import {
   buildStoryflowCharacterCatalogPoseCounts,
   compareStoryflowCharacterPoseIds,
@@ -9,11 +9,11 @@ import { sortCharacterCatalogListItems } from '../../../../../shared/storyflowCh
 import { filterCharacterCatalogPickerRows } from '../../../../../shared/storyflowCharacterCatalogSearch'
 import { catalogItemInPicker } from '../../../../../shared/storyflowCatalogStyleGroups'
 
-/** Open Peeps one-pose People tab — numeric display-name order from shared sort. */
-export const STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID =
-  STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK[1]
-
-export { buildStoryflowCharacterCatalogPoseCounts, filterCatalogItemsByPose }
+export {
+  STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID,
+  buildStoryflowCharacterCatalogPoseCounts,
+  filterCatalogItemsByPose,
+}
 
 function pickerCharacterId(row: StoryflowCatalogVisualListItem): string {
   return row.characterId?.trim() || row.id

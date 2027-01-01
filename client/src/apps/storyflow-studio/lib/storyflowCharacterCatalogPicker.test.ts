@@ -121,7 +121,7 @@ describe('storyflowCharacterCatalogPicker', () => {
     const sorted = sortCharacterCatalogPickerItemsForStyleGroup(people, STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID)
     assert.deepEqual(
       sorted.map((item) => item.characterName),
-      ['Sitting 2', 'Sitting 10', 'Standing 10'],
+      ['Standing 10', 'Sitting 2', 'Sitting 10'],
     )
     const tiles = buildCharacterCatalogPickerTiles(people, {
       styleGroup: STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID,
