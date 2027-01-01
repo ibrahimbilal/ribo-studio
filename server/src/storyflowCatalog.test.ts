@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import {
@@ -10,6 +11,7 @@ import {
   resolveCatalogFileFormatQuery,
   resolveStoryflowCatalogAudioForExport,
   resolveStoryflowCatalogRelativeFile,
+  setStoryflowCatalogRootForTests,
   storyflowCatalogListResponse,
   storyflowCatalogPackRoot,
 } from './storyflowCatalog'
@@ -34,11 +36,22 @@ type StoryflowVisualCatalogListResponse = Extract<
 
 type LegacyObjectsCatalogListResponse = Omit<StoryflowVisualCatalogListResponse, 'kind'> & { kind: 'objects' }
 
-describe('storyflow catalog', () => {
-  it('clears catalog caches before mutating pack fixtures', () => {
+async function withIsolatedCatalogRoot<T>(run: (tempRoot: string) => Promise<T>): Promise<T> {
+  const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'storyflow-catalog-test-'))
+  await mkdir(path.join(tempRoot, 'animals'), { recursive: true })
+  await mkdir(path.join(tempRoot, 'characters'), { recursive: true })
+  await mkdir(path.join(tempRoot, 'soundFx'), { recursive: true })
+  setStoryflowCatalogRootForTests(tempRoot)
+  try {
+    return await run(tempRoot)
+  } finally {
+    setStoryflowCatalogRootForTests(null)
     clearStoryflowCatalogCaches()
-  })
+    await rm(tempRoot, { recursive: true, force: true })
+  }
+}
 
+describe('storyflow catalog', () => {
   it('rejects path traversal for catalog files', () => {
     const root = '/tmp/storyflow-pack'
     assert.equal(resolveStoryflowCatalogRelativeFile(root, '../secret.wav'), null)
@@ -48,13 +61,11 @@ describe('storyflow catalog', () => {
   })
 
   it('serves svg/png by format query for Photy visual items', async () => {
-    clearStoryflowCatalogCaches()
-    const packRoot = storyflowCatalogPackRoot('animals')
-    const manifestPath = path.join(packRoot, 'manifest.json')
-    const manifestBackup = await readFile(manifestPath, 'utf8')
-    const svgPath = path.join(packRoot, 'assets', 'laptop.svg')
-    const pngPath = path.join(packRoot, 'assets', 'laptop.png')
-    try {
+    await withIsolatedCatalogRoot(async () => {
+      const packRoot = storyflowCatalogPackRoot('animals')
+      const manifestPath = path.join(packRoot, 'manifest.json')
+      const svgPath = path.join(packRoot, 'assets', 'laptop.svg')
+      const pngPath = path.join(packRoot, 'assets', 'laptop.png')
       await mkdir(path.join(packRoot, 'assets'), { recursive: true })
       await writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
       await writeFile(pngPath, 'PNG', 'utf8')
@@ -100,12 +111,7 @@ describe('storyflow catalog', () => {
 
       const invalid = resolveCatalogFileFormatQuery('animals', 'gif')
       assert.equal(invalid.ok, false)
-    } finally {
-      clearStoryflowCatalogCaches()
-      await writeFile(manifestPath, manifestBackup, 'utf8')
-      await rm(svgPath, { force: true })
-      await rm(pngPath, { force: true })
-    }
+    })
   })
 
   it('legacy objects HTTP route maps to animals with objects list kind and animals file URLs', async () => {
@@ -129,73 +135,65 @@ describe('storyflow catalog', () => {
   })
 
   it('exposes soundFx kit defaults, item metadata, and file URLs', async () => {
-    clearStoryflowCatalogCaches()
-    const packRoot = storyflowCatalogPackRoot('soundFx')
-    const kitPath = path.join(packRoot, 'kit.json')
-    const kitBackup = await readFile(kitPath, 'utf8').catch(() => null)
-    await mkdir(path.join(packRoot, 'sfx'), { recursive: true })
-    const wavPath = path.join(packRoot, 'sfx', 'pop-test.wav')
-    await writeFile(wavPath, 'RIFF')
-    await writeFile(
-      kitPath,
-      JSON.stringify({
-        schemaVersion: 1,
-        id: 'test-kit',
-        name: 'Test kit',
-        version: '0.1.0',
-        format: 'wav',
-        defaultVolume: 0.45,
-        defaultGainDb: -7,
-        categories: [],
-        items: [
-          {
-            id: 'pop-test',
-            name: 'Pop test',
-            category: 'ui',
-            file: 'sfx/pop-test.wav',
-            mimeType: 'audio/wav',
-            fileSize: 4,
-            durationSec: 0.33,
-            sampleRate: 48000,
-            channels: 2,
-            align: 'peak',
-            peakOffsetSec: 0.08,
-            levelHintDb: -6,
-            peakDbfs: -3.1,
-          },
-        ],
-      }),
-      'utf8',
-    )
-    const list = await storyflowCatalogListResponse('soundFx')
-    assert.equal(list.kind, 'soundFx')
-    assert.equal(list.defaultVolume, 0.45)
-    assert.equal(list.defaultGainDb, -7)
-    const item = list.items[0]
-    assert.ok(item)
-    assert.equal(item!.align, 'peak')
-    assert.equal(item!.peakOffsetSec, 0.08)
-    assert.equal(item!.levelHintDb, -6)
-    assert.equal(item!.fileUrl, '/api/storyflow/catalog/soundFx/pop-test/file')
-    assert.equal(item!.audioUrl, item!.fileUrl)
+    await withIsolatedCatalogRoot(async () => {
+      const packRoot = storyflowCatalogPackRoot('soundFx')
+      const kitPath = path.join(packRoot, 'kit.json')
+      await mkdir(path.join(packRoot, 'sfx'), { recursive: true })
+      const wavPath = path.join(packRoot, 'sfx', 'pop-test.wav')
+      await writeFile(wavPath, 'RIFF')
+      await writeFile(
+        kitPath,
+        JSON.stringify({
+          schemaVersion: 1,
+          id: 'test-kit',
+          name: 'Test kit',
+          version: '0.1.0',
+          format: 'wav',
+          defaultVolume: 0.45,
+          defaultGainDb: -7,
+          categories: [],
+          items: [
+            {
+              id: 'pop-test',
+              name: 'Pop test',
+              category: 'ui',
+              file: 'sfx/pop-test.wav',
+              mimeType: 'audio/wav',
+              fileSize: 4,
+              durationSec: 0.33,
+              sampleRate: 48000,
+              channels: 2,
+              align: 'peak',
+              peakOffsetSec: 0.08,
+              levelHintDb: -6,
+              peakDbfs: -3.1,
+            },
+          ],
+        }),
+        'utf8',
+      )
+      clearStoryflowCatalogCaches()
+      const list = await storyflowCatalogListResponse('soundFx')
+      assert.equal(list.kind, 'soundFx')
+      assert.equal(list.defaultVolume, 0.45)
+      assert.equal(list.defaultGainDb, -7)
+      const item = list.items[0]
+      assert.ok(item)
+      assert.equal(item!.align, 'peak')
+      assert.equal(item!.peakOffsetSec, 0.08)
+      assert.equal(item!.levelHintDb, -6)
+      assert.equal(item!.fileUrl, '/api/storyflow/catalog/soundFx/pop-test/file')
+      assert.equal(item!.audioUrl, item!.fileUrl)
 
-    const kit = await loadStoryflowSoundFxKit()
-    assert.ok(kit)
-    const doc = createStoryflowDocument()
-    doc.soundFxClips = [{ ...defaultStoryflowSoundFxClip('pop-test'), source: 'catalog', catalogId: 'pop-test' }]
-    const resolved = await resolveStoryflowCatalogAudioForExport(doc)
-    const key = storyflowSoundFxCatalogAssetKey('pop-test')
-    assert.equal(resolved.audioPaths[key], wavPath)
-    assert.equal(resolved.audioDurations[key], 0.33)
-    clearStoryflowCatalogCaches()
-    if (kitBackup !== null) {
-      await writeFile(kitPath, kitBackup, 'utf8')
-    } else {
-      await rm(kitPath, { force: true })
-    }
-    if (await stat(wavPath).then(() => true).catch(() => false)) {
-      await rm(wavPath, { force: true })
-    }
+      const kit = await loadStoryflowSoundFxKit()
+      assert.ok(kit)
+      const doc = createStoryflowDocument()
+      doc.soundFxClips = [{ ...defaultStoryflowSoundFxClip('pop-test'), source: 'catalog', catalogId: 'pop-test' }]
+      const resolved = await resolveStoryflowCatalogAudioForExport(doc)
+      const key = storyflowSoundFxCatalogAssetKey('pop-test')
+      assert.equal(resolved.audioPaths[key], wavPath)
+      assert.equal(resolved.audioDurations[key], 0.33)
+    })
   })
 
   it('uses correct mime type for svg assets', async () => {
@@ -203,15 +201,13 @@ describe('storyflow catalog', () => {
   })
 
   it('includes legacy visual items in list with legacy:true for project resolution', async () => {
-    clearStoryflowCatalogCaches()
-    const packRoot = storyflowCatalogPackRoot('animals')
-    const manifestPath = path.join(packRoot, 'manifest.json')
-    const manifestBackup = await readFile(manifestPath, 'utf8')
-    const smartphoneSvg = path.join(packRoot, 'smartphone.svg')
-    const smartphonePng = path.join(packRoot, 'smartphone.png')
-    const modernSvg = path.join(packRoot, 'assets', 'modem.svg')
-    const modernPng = path.join(packRoot, 'assets', 'modem.png')
-    try {
+    await withIsolatedCatalogRoot(async () => {
+      const packRoot = storyflowCatalogPackRoot('animals')
+      const manifestPath = path.join(packRoot, 'manifest.json')
+      const smartphoneSvg = path.join(packRoot, 'smartphone.svg')
+      const smartphonePng = path.join(packRoot, 'smartphone.png')
+      const modernSvg = path.join(packRoot, 'assets', 'modem.svg')
+      const modernPng = path.join(packRoot, 'assets', 'modem.png')
       await mkdir(path.join(packRoot, 'assets'), { recursive: true })
       await writeFile(smartphoneSvg, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
       await writeFile(smartphonePng, 'PNG', 'utf8')
@@ -264,24 +260,15 @@ describe('storyflow catalog', () => {
       assert.equal(legacy!.pngUrl, '/api/storyflow/catalog/animals/smartphone/file?format=png')
       assert.equal(list.groups?.find((g) => g.id === 'farm')?.count, 1)
       assert.equal(filterCatalogPickerItems(list.items).map((row) => row.id).join(','), 'animal-cow')
-    } finally {
-      clearStoryflowCatalogCaches()
-      await writeFile(manifestPath, manifestBackup, 'utf8')
-      await rm(smartphoneSvg, { force: true })
-      await rm(smartphonePng, { force: true })
-      await rm(modernSvg, { force: true })
-      await rm(modernPng, { force: true })
-    }
+    })
   })
 
   it('includes legacy characters in list and resolves alex-neutral urls', async () => {
-    clearStoryflowCatalogCaches()
-    const packRoot = storyflowCatalogPackRoot('characters')
-    const manifestPath = path.join(packRoot, 'manifest.json')
-    const manifestBackup = await readFile(manifestPath, 'utf8')
-    const alexSvg = path.join(packRoot, 'alex-neutral.svg')
-    const alexPng = path.join(packRoot, 'alex-neutral.png')
-    try {
+    await withIsolatedCatalogRoot(async () => {
+      const packRoot = storyflowCatalogPackRoot('characters')
+      const manifestPath = path.join(packRoot, 'manifest.json')
+      const alexSvg = path.join(packRoot, 'alex-neutral.svg')
+      const alexPng = path.join(packRoot, 'alex-neutral.png')
       await writeFile(alexSvg, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
       await writeFile(alexPng, 'PNG', 'utf8')
       await writeFile(
@@ -330,11 +317,6 @@ describe('storyflow catalog', () => {
       assert.equal(alex!.svgUrl, '/api/storyflow/catalog/characters/alex-neutral/file?format=svg')
       assert.equal(list.groups?.find((g) => g.id === 'humaaans')?.count, 1)
       assert.equal(filterCatalogPickerItems(list.items).length, 1)
-    } finally {
-      clearStoryflowCatalogCaches()
-      await writeFile(manifestPath, manifestBackup, 'utf8')
-      await rm(alexSvg, { force: true })
-      await rm(alexPng, { force: true })
-    }
+    })
   })
 })

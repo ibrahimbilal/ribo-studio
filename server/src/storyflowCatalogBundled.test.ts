@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFile, stat } from 'node:fs/promises'
+import path from 'node:path'
 import { describe, it, before } from 'node:test'
 import {
   storyflowCatalogItemFilePath,
@@ -16,7 +18,36 @@ import {
   mimeTypeForCatalogVisualFormat,
   resolveCatalogFileFormatQuery,
   storyflowCatalogListResponse,
+  storyflowCatalogPackRoot,
 } from './storyflowCatalog'
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+const BUNDLED_LEGACY_VISUAL_FILES: Array<{ kind: 'animals' | 'characters'; baseName: string }> = [
+  { kind: 'animals', baseName: 'smartphone' },
+  { kind: 'animals', baseName: 'laptop' },
+  { kind: 'characters', baseName: 'alex-neutral' },
+]
+
+async function assertBundledLegacyVisualFile(
+  kind: 'animals' | 'characters',
+  ext: 'svg' | 'png',
+  baseName: string,
+): Promise<void> {
+  const filePath = path.join(storyflowCatalogPackRoot(kind), `${baseName}.${ext}`)
+  const fileStat = await stat(filePath)
+  assert.ok(fileStat.isFile(), `${filePath} should exist`)
+  if (ext === 'png') {
+    assert.ok(fileStat.size > 100, `${filePath} should be a non-trivial PNG`)
+    const head = await readFile(filePath, { encoding: null, flag: 'r' }).then((buf) => buf.subarray(0, 8))
+    assert.ok(head.equals(PNG_SIGNATURE), `${filePath} should have PNG signature`)
+    return
+  }
+  const text = await readFile(filePath, 'utf8')
+  const trimmed = text.trimStart()
+  assert.ok(trimmed.startsWith('<svg') || trimmed.startsWith('<?xml'), `${filePath} should be SVG markup`)
+  assert.ok(text.length > 200, `${filePath} should be a non-trivial SVG`)
+}
 
 const CHARACTER_GROUP_ORDER = [
   'humaaans',
@@ -42,6 +73,23 @@ const LEGACY_CHARACTER_IDS = [
 describe('storyflow bundled starter packs', () => {
   before(() => {
     clearStoryflowCatalogCaches()
+  })
+
+  it('bundled legacy visual assets on disk are intact (smartphone, laptop, alex-neutral)', async () => {
+    for (const { kind, baseName } of BUNDLED_LEGACY_VISUAL_FILES) {
+      await assertBundledLegacyVisualFile(kind, 'svg', baseName)
+      await assertBundledLegacyVisualFile(kind, 'png', baseName)
+    }
+    for (const legacyId of ['smartphone', 'laptop'] as const) {
+      const svg = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'svg' })
+      const png = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'png' })
+      assert.ok(svg, `bundled svg for animals/${legacyId}`)
+      assert.ok(png, `bundled png for animals/${legacyId}`)
+    }
+    const alexSvg = await listStoryflowCatalogItemFile('characters', 'alex-neutral', { format: 'svg' })
+    const alexPng = await listStoryflowCatalogItemFile('characters', 'alex-neutral', { format: 'png' })
+    assert.ok(alexSvg, 'bundled svg for characters/alex-neutral')
+    assert.ok(alexPng, 'bundled png for characters/alex-neutral')
   })
 
   it('bundled soundFx kit has 35 items in 7 categories with resolvable wav files', async () => {
