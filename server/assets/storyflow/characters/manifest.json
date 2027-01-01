@@ -26,7 +26,7 @@
   "items": [
     {
       "id": "open-peeps-standing-1",
-      "name": "Open Peeps – Standing 1 (standing)",
+      "name": "Open Peeps – Standing 1",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -47,9 +47,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#3B82F6",
@@ -58,7 +57,7 @@
     },
     {
       "id": "open-peeps-standing-2",
-      "name": "Open Peeps – Standing 2 (standing)",
+      "name": "Open Peeps – Standing 2",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -79,9 +78,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#EF767A",
@@ -90,7 +88,7 @@
     },
     {
       "id": "open-peeps-standing-3",
-      "name": "Open Peeps – Standing 3 (standing)",
+      "name": "Open Peeps – Standing 3",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -111,9 +109,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#2A9D8F",
@@ -122,7 +119,7 @@
     },
     {
       "id": "open-peeps-standing-4",
-      "name": "Open Peeps – Standing 4 (standing)",
+      "name": "Open Peeps – Standing 4",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -143,9 +140,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#E9B44C",
@@ -154,7 +150,7 @@
     },
     {
       "id": "open-peeps-standing-5",
-      "name": "Open Peeps – Standing 5 (standing)",
+      "name": "Open Peeps – Standing 5",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -175,9 +171,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#8B7FD6",
@@ -186,7 +181,7 @@
     },
     {
       "id": "open-peeps-standing-6",
-      "name": "Open Peeps – Standing 6 (standing)",
+      "name": "Open Peeps – Standing 6",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -207,9 +202,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#6BA368",
@@ -218,7 +212,7 @@
     },
     {
       "id": "open-peeps-standing-7",
-      "name": "Open Peeps – Standing 7 (standing)",
+      "name": "Open Peeps – Standing 7",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -239,9 +233,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#F29E4C",
@@ -250,7 +243,7 @@
     },
     {
       "id": "open-peeps-standing-8",
-      "name": "Open Peeps – Standing 8 (standing)",
+      "name": "Open Peeps – Standing 8",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -271,9 +264,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#D96C8A",
@@ -282,7 +274,7 @@
     },
     {
       "id": "open-peeps-standing-9",
-      "name": "Open Peeps – Standing 9 (standing)",
+      "name": "Open Peeps – Standing 9",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -303,9 +295,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#6FB1E0",
@@ -314,12 +305,12 @@
     },
     {
       "id": "open-peeps-standing-10",
-      "name": "Open Peeps – Standing 10 (arms-crossed)",
+      "name": "Open Peeps – Arms crossed 1",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-10",
-      "characterName": "Standing 10",
+      "characterName": "Arms crossed 1",
       "pose": "arms-crossed",
       "svg": "open-peeps-color/open-peeps-standing-10.svg",
       "png": "open-peeps-color/open-peeps-standing-10.png",
@@ -335,9 +326,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "arms-crossed",
-        "explainer"
+        "explainer",
+        "arms-crossed"
       ],
       "settings": {
         "accentColor": "#D9534F",
@@ -346,12 +336,12 @@
     },
     {
       "id": "open-peeps-standing-11",
-      "name": "Open Peeps – Standing 11 (arms-crossed)",
+      "name": "Open Peeps – Arms crossed 2",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-11",
-      "characterName": "Standing 11",
+      "characterName": "Arms crossed 2",
       "pose": "arms-crossed",
       "svg": "open-peeps-color/open-peeps-standing-11.svg",
       "png": "open-peeps-color/open-peeps-standing-11.png",
@@ -367,9 +357,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "arms-crossed",
-        "explainer"
+        "explainer",
+        "arms-crossed"
       ],
       "settings": {
         "accentColor": "#3B82F6",
@@ -378,12 +367,12 @@
     },
     {
       "id": "open-peeps-standing-13",
-      "name": "Open Peeps – Standing 13 (standing)",
+      "name": "Open Peeps – Standing 10",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-13",
-      "characterName": "Standing 13",
+      "characterName": "Standing 10",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-13.svg",
       "png": "open-peeps-color/open-peeps-standing-13.png",
@@ -399,9 +388,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#EF767A",
@@ -410,12 +398,12 @@
     },
     {
       "id": "open-peeps-standing-14",
-      "name": "Open Peeps – Standing 14 (standing)",
+      "name": "Open Peeps – Standing 11",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-14",
-      "characterName": "Standing 14",
+      "characterName": "Standing 11",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-14.svg",
       "png": "open-peeps-color/open-peeps-standing-14.png",
@@ -431,9 +419,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#2A9D8F",
@@ -442,12 +429,12 @@
     },
     {
       "id": "open-peeps-standing-16",
-      "name": "Open Peeps – Standing 16 (pointing)",
+      "name": "Open Peeps – Pointing 1",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-16",
-      "characterName": "Standing 16",
+      "characterName": "Pointing 1",
       "pose": "pointing",
       "svg": "open-peeps-color/open-peeps-standing-16.svg",
       "png": "open-peeps-color/open-peeps-standing-16.png",
@@ -463,9 +450,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "pointing",
-        "explainer"
+        "explainer",
+        "pointing"
       ],
       "settings": {
         "accentColor": "#E9B44C",
@@ -474,12 +460,12 @@
     },
     {
       "id": "open-peeps-standing-17",
-      "name": "Open Peeps – Standing 17 (pointing)",
+      "name": "Open Peeps – Pointing 2",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-17",
-      "characterName": "Standing 17",
+      "characterName": "Pointing 2",
       "pose": "pointing",
       "svg": "open-peeps-color/open-peeps-standing-17.svg",
       "png": "open-peeps-color/open-peeps-standing-17.png",
@@ -495,9 +481,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "pointing",
-        "explainer"
+        "explainer",
+        "pointing"
       ],
       "settings": {
         "accentColor": "#8B7FD6",
@@ -506,12 +491,12 @@
     },
     {
       "id": "open-peeps-standing-18",
-      "name": "Open Peeps – Standing 18 (standing)",
+      "name": "Open Peeps – Standing 12",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-18",
-      "characterName": "Standing 18",
+      "characterName": "Standing 12",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-18.svg",
       "png": "open-peeps-color/open-peeps-standing-18.png",
@@ -527,9 +512,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#6BA368",
@@ -538,12 +522,12 @@
     },
     {
       "id": "open-peeps-standing-19",
-      "name": "Open Peeps – Standing 19 (standing)",
+      "name": "Open Peeps – Standing 13",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-19",
-      "characterName": "Standing 19",
+      "characterName": "Standing 13",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-19.svg",
       "png": "open-peeps-color/open-peeps-standing-19.png",
@@ -559,9 +543,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#F29E4C",
@@ -570,12 +553,12 @@
     },
     {
       "id": "open-peeps-standing-20",
-      "name": "Open Peeps – Standing 20 (standing)",
+      "name": "Open Peeps – Standing 14",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-20",
-      "characterName": "Standing 20",
+      "characterName": "Standing 14",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-20.svg",
       "png": "open-peeps-color/open-peeps-standing-20.png",
@@ -591,9 +574,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#D96C8A",
@@ -602,12 +584,12 @@
     },
     {
       "id": "open-peeps-standing-22",
-      "name": "Open Peeps – Standing 22 (dancing)",
+      "name": "Open Peeps – Dancing 1",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-22",
-      "characterName": "Standing 22",
+      "characterName": "Dancing 1",
       "pose": "dancing",
       "svg": "open-peeps-color/open-peeps-standing-22.svg",
       "png": "open-peeps-color/open-peeps-standing-22.png",
@@ -623,9 +605,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "dancing",
-        "explainer"
+        "explainer",
+        "dancing"
       ],
       "settings": {
         "accentColor": "#6FB1E0",
@@ -634,12 +615,12 @@
     },
     {
       "id": "open-peeps-standing-23",
-      "name": "Open Peeps – Standing 23 (dancing)",
+      "name": "Open Peeps – Dancing 2",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-23",
-      "characterName": "Standing 23",
+      "characterName": "Dancing 2",
       "pose": "dancing",
       "svg": "open-peeps-color/open-peeps-standing-23.svg",
       "png": "open-peeps-color/open-peeps-standing-23.png",
@@ -655,9 +636,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "dancing",
-        "explainer"
+        "explainer",
+        "dancing"
       ],
       "settings": {
         "accentColor": "#D9534F",
@@ -666,12 +646,12 @@
     },
     {
       "id": "open-peeps-standing-24",
-      "name": "Open Peeps – Standing 24 (dancing)",
+      "name": "Open Peeps – Dancing 3",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-24",
-      "characterName": "Standing 24",
+      "characterName": "Dancing 3",
       "pose": "dancing",
       "svg": "open-peeps-color/open-peeps-standing-24.svg",
       "png": "open-peeps-color/open-peeps-standing-24.png",
@@ -687,9 +667,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "dancing",
-        "explainer"
+        "explainer",
+        "dancing"
       ],
       "settings": {
         "accentColor": "#3B82F6",
@@ -698,12 +677,12 @@
     },
     {
       "id": "open-peeps-standing-25",
-      "name": "Open Peeps – Standing 25 (walking)",
+      "name": "Open Peeps – Walking 1",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-25",
-      "characterName": "Standing 25",
+      "characterName": "Walking 1",
       "pose": "walking",
       "svg": "open-peeps-color/open-peeps-standing-25.svg",
       "png": "open-peeps-color/open-peeps-standing-25.png",
@@ -719,9 +698,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "walking",
-        "explainer"
+        "explainer",
+        "walking"
       ],
       "settings": {
         "accentColor": "#EF767A",
@@ -730,12 +708,12 @@
     },
     {
       "id": "open-peeps-standing-26",
-      "name": "Open Peeps – Standing 26 (walking)",
+      "name": "Open Peeps – Walking 2",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-26",
-      "characterName": "Standing 26",
+      "characterName": "Walking 2",
       "pose": "walking",
       "svg": "open-peeps-color/open-peeps-standing-26.svg",
       "png": "open-peeps-color/open-peeps-standing-26.png",
@@ -751,9 +729,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "walking",
-        "explainer"
+        "explainer",
+        "walking"
       ],
       "settings": {
         "accentColor": "#2A9D8F",
@@ -762,12 +739,12 @@
     },
     {
       "id": "open-peeps-standing-27",
-      "name": "Open Peeps – Standing 27 (walking)",
+      "name": "Open Peeps – Walking 3",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-27",
-      "characterName": "Standing 27",
+      "characterName": "Walking 3",
       "pose": "walking",
       "svg": "open-peeps-color/open-peeps-standing-27.svg",
       "png": "open-peeps-color/open-peeps-standing-27.png",
@@ -783,9 +760,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "walking",
-        "explainer"
+        "explainer",
+        "walking"
       ],
       "settings": {
         "accentColor": "#E9B44C",
@@ -794,12 +770,12 @@
     },
     {
       "id": "open-peeps-standing-28",
-      "name": "Open Peeps – Standing 28 (standing)",
+      "name": "Open Peeps – Standing 15",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-28",
-      "characterName": "Standing 28",
+      "characterName": "Standing 15",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-28.svg",
       "png": "open-peeps-color/open-peeps-standing-28.png",
@@ -815,9 +791,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#8B7FD6",
@@ -826,12 +801,12 @@
     },
     {
       "id": "open-peeps-standing-29",
-      "name": "Open Peeps – Standing 29 (standing)",
+      "name": "Open Peeps – Standing 16",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-29",
-      "characterName": "Standing 29",
+      "characterName": "Standing 16",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-29.svg",
       "png": "open-peeps-color/open-peeps-standing-29.png",
@@ -847,9 +822,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#6BA368",
@@ -858,12 +832,12 @@
     },
     {
       "id": "open-peeps-standing-30",
-      "name": "Open Peeps – Standing 30 (standing)",
+      "name": "Open Peeps – Standing 17",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-standing-30",
-      "characterName": "Standing 30",
+      "characterName": "Standing 17",
       "pose": "standing",
       "svg": "open-peeps-color/open-peeps-standing-30.svg",
       "png": "open-peeps-color/open-peeps-standing-30.png",
@@ -879,9 +853,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "standing",
-        "standing",
-        "explainer"
+        "explainer",
+        "standing"
       ],
       "settings": {
         "accentColor": "#F29E4C",
@@ -890,7 +863,7 @@
     },
     {
       "id": "open-peeps-sitting-1",
-      "name": "Open Peeps – Sitting 1 (sitting)",
+      "name": "Open Peeps – Sitting 1",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -911,9 +884,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#D96C8A",
@@ -922,7 +894,7 @@
     },
     {
       "id": "open-peeps-sitting-2",
-      "name": "Open Peeps – Sitting 2 (sitting)",
+      "name": "Open Peeps – Sitting 2",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
@@ -943,9 +915,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#6FB1E0",
@@ -954,12 +925,12 @@
     },
     {
       "id": "open-peeps-sitting-4",
-      "name": "Open Peeps – Sitting 4 (sitting)",
+      "name": "Open Peeps – Sitting 3",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-4",
-      "characterName": "Sitting 4",
+      "characterName": "Sitting 3",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-4.svg",
       "png": "open-peeps-color/open-peeps-sitting-4.png",
@@ -975,9 +946,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#D9534F",
@@ -986,12 +956,12 @@
     },
     {
       "id": "open-peeps-sitting-5",
-      "name": "Open Peeps – Sitting 5 (sitting)",
+      "name": "Open Peeps – Sitting 4",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-5",
-      "characterName": "Sitting 5",
+      "characterName": "Sitting 4",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-5.svg",
       "png": "open-peeps-color/open-peeps-sitting-5.png",
@@ -1007,9 +977,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#3B82F6",
@@ -1018,12 +987,12 @@
     },
     {
       "id": "open-peeps-sitting-6",
-      "name": "Open Peeps – Sitting 6 (sitting)",
+      "name": "Open Peeps – Sitting 5",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-6",
-      "characterName": "Sitting 6",
+      "characterName": "Sitting 5",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-6.svg",
       "png": "open-peeps-color/open-peeps-sitting-6.png",
@@ -1039,9 +1008,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#EF767A",
@@ -1050,12 +1018,12 @@
     },
     {
       "id": "open-peeps-sitting-7",
-      "name": "Open Peeps – Sitting 7 (sitting)",
+      "name": "Open Peeps – Sitting 6",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-7",
-      "characterName": "Sitting 7",
+      "characterName": "Sitting 6",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-7.svg",
       "png": "open-peeps-color/open-peeps-sitting-7.png",
@@ -1071,9 +1039,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#2A9D8F",
@@ -1082,12 +1049,12 @@
     },
     {
       "id": "open-peeps-sitting-9",
-      "name": "Open Peeps – Sitting 9 (sitting)",
+      "name": "Open Peeps – Sitting 7",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-9",
-      "characterName": "Sitting 9",
+      "characterName": "Sitting 7",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-9.svg",
       "png": "open-peeps-color/open-peeps-sitting-9.png",
@@ -1103,9 +1070,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#E9B44C",
@@ -1114,12 +1080,12 @@
     },
     {
       "id": "open-peeps-sitting-10",
-      "name": "Open Peeps – Sitting 10 (sitting)",
+      "name": "Open Peeps – Sitting 8",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-10",
-      "characterName": "Sitting 10",
+      "characterName": "Sitting 8",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-10.svg",
       "png": "open-peeps-color/open-peeps-sitting-10.png",
@@ -1135,9 +1101,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#8B7FD6",
@@ -1146,12 +1111,12 @@
     },
     {
       "id": "open-peeps-sitting-11",
-      "name": "Open Peeps – Sitting 11 (sitting)",
+      "name": "Open Peeps – Sitting 9",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-11",
-      "characterName": "Sitting 11",
+      "characterName": "Sitting 9",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-11.svg",
       "png": "open-peeps-color/open-peeps-sitting-11.png",
@@ -1167,9 +1132,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#6BA368",
@@ -1178,12 +1142,12 @@
     },
     {
       "id": "open-peeps-sitting-12",
-      "name": "Open Peeps – Sitting 12 (sitting)",
+      "name": "Open Peeps – Sitting 10",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-12",
-      "characterName": "Sitting 12",
+      "characterName": "Sitting 10",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-12.svg",
       "png": "open-peeps-color/open-peeps-sitting-12.png",
@@ -1199,9 +1163,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#F29E4C",
@@ -1210,12 +1173,12 @@
     },
     {
       "id": "open-peeps-sitting-14",
-      "name": "Open Peeps – Sitting 14 (sitting)",
+      "name": "Open Peeps – Sitting 11",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-14",
-      "characterName": "Sitting 14",
+      "characterName": "Sitting 11",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-14.svg",
       "png": "open-peeps-color/open-peeps-sitting-14.png",
@@ -1231,9 +1194,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#D96C8A",
@@ -1242,12 +1204,12 @@
     },
     {
       "id": "open-peeps-sitting-15",
-      "name": "Open Peeps – Sitting 15 (sitting)",
+      "name": "Open Peeps – Sitting 12",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-15",
-      "characterName": "Sitting 15",
+      "characterName": "Sitting 12",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-15.svg",
       "png": "open-peeps-color/open-peeps-sitting-15.png",
@@ -1263,9 +1225,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#6FB1E0",
@@ -1274,12 +1235,12 @@
     },
     {
       "id": "open-peeps-sitting-17",
-      "name": "Open Peeps – Sitting 17 (sitting)",
+      "name": "Open Peeps – Sitting 13",
       "category": "characters",
       "group": "open-peeps",
       "groupName": "People",
       "characterId": "open-peeps-sitting-17",
-      "characterName": "Sitting 17",
+      "characterName": "Sitting 13",
       "pose": "sitting",
       "svg": "open-peeps-color/open-peeps-sitting-17.svg",
       "png": "open-peeps-color/open-peeps-sitting-17.png",
@@ -1295,9 +1256,8 @@
         "hand-drawn",
         "colored",
         "full-body",
-        "sitting",
-        "sitting",
-        "explainer"
+        "explainer",
+        "sitting"
       ],
       "settings": {
         "accentColor": "#D9534F",

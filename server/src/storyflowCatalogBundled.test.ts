@@ -23,6 +23,10 @@ import {
 } from './storyflowCatalog'
 import { groupCharacterCatalogItemsByCharacterId } from '../../shared/storyflowCharacterCatalogCharacterId'
 import { filterCatalogItemsByPose } from '../../shared/storyflowCharacterCatalogPose'
+import {
+  sortCharacterCatalogListItems,
+  storyflowPeoplePoseDisplayLabel,
+} from '../../shared/storyflowCharacterCatalogSort'
 import { filterCatalogPickerItems } from '../../shared/storyflowCatalogStyleGroups'
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -184,6 +188,13 @@ describe('storyflow bundled starter packs', () => {
     assert.equal(characterItems.length, 72)
 
     for (const item of peopleItems) {
+      const pose = item.pose?.trim()
+      assert.ok(pose, `${item.id} should declare pose`)
+      const poseLabel = storyflowPeoplePoseDisplayLabel(pose!)
+      assert.ok(
+        item.characterName?.startsWith(`${poseLabel} `),
+        `${item.id} characterName ${item.characterName} should start with ${poseLabel}`,
+      )
       assert.match(item.svg!, /^open-peeps-color\//)
       assert.match(item.png!, /^open-peeps-color\//)
       const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
@@ -214,6 +225,14 @@ describe('storyflow bundled starter packs', () => {
 
     assert.ok(list.items.find((row) => row.id === OPEN_PEEP_COLOR_SAMPLE_ID))
     assert.ok(list.items.find((row) => row.id === OPEN_PEEP_CHARACTER_SAMPLE_ID))
+
+    const sittingNames = sortCharacterCatalogListItems(list.items)
+      .filter((row) => row.group === 'open-peeps' && row.pose === 'sitting')
+      .map((row) => row.characterName)
+    const sittingIdx2 = sittingNames.indexOf('Sitting 2')
+    const sittingIdx10 = sittingNames.indexOf('Sitting 10')
+    assert.ok(sittingIdx2 >= 0 && sittingIdx10 >= 0)
+    assert.ok(sittingIdx2 < sittingIdx10)
 
     const invalid = resolveCatalogFileFormatQuery('characters', 'jpg')
     assert.equal(invalid.ok, false)
