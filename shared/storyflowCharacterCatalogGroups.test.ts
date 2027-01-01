@@ -82,8 +82,8 @@ describe('storyflowCharacterCatalogGroups', () => {
       row({ id: 'o', group: 'open-peeps' }),
     ]
     assert.deepEqual(buildCharacterCatalogStyleTabs(items).map((tab) => tab.id), [
-      'humaaans',
       'open-peeps',
+      'humaaans',
       'lorelei',
     ])
   })

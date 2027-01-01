@@ -52,6 +52,12 @@ export interface StoryflowCharactersCatalogGroup {
   count: number
 }
 
+/** Pose filter chip for the character catalog list (picker-visible rows only). */
+export interface StoryflowCharacterCatalogPoseCount {
+  id: string
+  count: number
+}
+
 export interface StoryflowPhotyVisualItemSettings {
   [key: string]: unknown
 }
@@ -253,6 +259,8 @@ export type StoryflowCatalogListResponse =
       style?: StoryflowCatalogStyle
       characters?: StoryflowPhotyCharacterDefinition[]
       groups?: StoryflowCharactersCatalogGroup[]
+      /** Present for `kind: 'characters'` when picker-visible rows declare poses. */
+      poses?: StoryflowCharacterCatalogPoseCount[]
       categories: []
       items: StoryflowCatalogVisualListItem[]
     }
