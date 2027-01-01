@@ -1,5 +1,8 @@
 import type { StoryflowCatalogVisualListItem } from './storyflowCatalog'
-import { compareCharacterCatalogStyleGroups } from './storyflowCharacterCatalogGroups'
+import {
+  compareCharacterCatalogStyleGroups,
+  STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID,
+} from './storyflowCharacterCatalogGroups'
 import { compareStoryflowCharacterPoseIds } from './storyflowCharacterCatalogPose'
 
 const POSE_NAME_TAGS = new Set([
@@ -47,15 +50,16 @@ function pickerDisplayName(row: StoryflowCatalogVisualListItem): string {
   return row.characterName?.trim() || row.name.trim()
 }
 
-/** Picker/catalog row order: style group, character id, display name, pose. */
-export function compareCharacterCatalogListRows(
+function characterCatalogListRowsSameGroup(
   a: StoryflowCatalogVisualListItem,
   b: StoryflowCatalogVisualListItem,
+  group: string,
 ): number {
-  const ga = a.group?.trim() ?? ''
-  const gb = b.group?.trim() ?? ''
-  const groupCmp = compareCharacterCatalogStyleGroups(ga, gb)
-  if (groupCmp !== 0) return groupCmp
+  if (group === STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID) {
+    const poseCmp = compareStoryflowCharacterPoseIds(a.pose?.trim() ?? '', b.pose?.trim() ?? '')
+    if (poseCmp !== 0) return poseCmp
+    return compareStoryflowCatalogNaturalStrings(pickerDisplayName(a), pickerDisplayName(b))
+  }
 
   const charCmp = compareStoryflowCatalogNaturalStrings(pickerCharacterId(a), pickerCharacterId(b))
   if (charCmp !== 0) return charCmp
@@ -66,10 +70,40 @@ export function compareCharacterCatalogListRows(
   return compareStoryflowCharacterPoseIds(a.pose?.trim() ?? '', b.pose?.trim() ?? '')
 }
 
+/** Picker/catalog row order: style group, then per-group character or pose rules. */
+export function compareCharacterCatalogListRows(
+  a: StoryflowCatalogVisualListItem,
+  b: StoryflowCatalogVisualListItem,
+): number {
+  const ga = a.group?.trim() ?? ''
+  const gb = b.group?.trim() ?? ''
+  const groupCmp = compareCharacterCatalogStyleGroups(ga, gb)
+  if (groupCmp !== 0) return groupCmp
+
+  return characterCatalogListRowsSameGroup(a, b, ga)
+}
+
 export function sortCharacterCatalogListItems(
   items: readonly StoryflowCatalogVisualListItem[],
 ): StoryflowCatalogVisualListItem[] {
   return [...items].sort(compareCharacterCatalogListRows)
+}
+
+/** Golden People (`open-peeps`) display-name order with “All poses” selected. */
+export function expectedOpenPeepsPeopleCharacterNames(): string[] {
+  const slices: Array<[string, number]> = [
+    ['Standing', 17],
+    ['Walking', 3],
+    ['Sitting', 13],
+    ['Pointing', 2],
+    ['Arms crossed', 2],
+    ['Dancing', 3],
+  ]
+  const names: string[] = []
+  for (const [label, count] of slices) {
+    for (let n = 1; n <= count; n += 1) names.push(`${label} ${n}`)
+  }
+  return names
 }
 
 export function fixOpenPeepsPeopleCatalogItemTags(

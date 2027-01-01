@@ -24,10 +24,12 @@ import {
 import { groupCharacterCatalogItemsByCharacterId } from '../../shared/storyflowCharacterCatalogCharacterId'
 import { filterCatalogItemsByPose } from '../../shared/storyflowCharacterCatalogPose'
 import {
+  expectedOpenPeepsPeopleCharacterNames,
   sortCharacterCatalogListItems,
   storyflowPeoplePoseDisplayLabel,
 } from '../../shared/storyflowCharacterCatalogSort'
 import { filterCatalogPickerItems } from '../../shared/storyflowCatalogStyleGroups'
+import { compareCharacterCatalogPickerRows } from '../../client/src/apps/storyflow-studio/lib/storyflowCharacterCatalogPicker'
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
@@ -226,13 +228,22 @@ describe('storyflow bundled starter packs', () => {
     assert.ok(list.items.find((row) => row.id === OPEN_PEEP_COLOR_SAMPLE_ID))
     assert.ok(list.items.find((row) => row.id === OPEN_PEEP_CHARACTER_SAMPLE_ID))
 
-    const sittingNames = sortCharacterCatalogListItems(list.items)
-      .filter((row) => row.group === 'open-peeps' && row.pose === 'sitting')
+    const peopleNames = list.items
+      .filter((row) => row.group === 'open-peeps')
       .map((row) => row.characterName)
-    const sittingIdx2 = sittingNames.indexOf('Sitting 2')
-    const sittingIdx10 = sittingNames.indexOf('Sitting 10')
-    assert.ok(sittingIdx2 >= 0 && sittingIdx10 >= 0)
-    assert.ok(sittingIdx2 < sittingIdx10)
+    assert.deepEqual(peopleNames, expectedOpenPeepsPeopleCharacterNames())
+
+    const sortedPeopleNames = sortCharacterCatalogListItems(list.items)
+      .filter((row) => row.group === 'open-peeps')
+      .map((row) => row.characterName)
+    assert.deepEqual(sortedPeopleNames, expectedOpenPeepsPeopleCharacterNames())
+
+    const characterRows = list.items.filter((row) => row.group === 'open-peeps-characters')
+    const characterIdsFromList = characterRows.map((row) => row.id)
+    const characterIdsPickerOrder = [...characterRows]
+      .sort(compareCharacterCatalogPickerRows)
+      .map((row) => row.id)
+    assert.deepEqual(characterIdsFromList, characterIdsPickerOrder)
 
     const invalid = resolveCatalogFileFormatQuery('characters', 'jpg')
     assert.equal(invalid.ok, false)
