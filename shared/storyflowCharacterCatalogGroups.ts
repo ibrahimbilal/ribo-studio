@@ -18,10 +18,6 @@ const CHARACTER_GROUP_CONFIG = {
   fallbackOrder: STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK,
   fallbackLabels: {
     'open-peeps': 'Open Peeps',
-    humaaans: 'Humaaans',
-    'open-doodles': 'Open Doodles',
-    lorelei: 'Lorelei',
-    notionists: 'Notionists',
   },
 } as const
 

@@ -27,7 +27,3 @@ Bundled animal artwork for the StoryFlow **animals** catalog (`GET /api/storyflo
 | `small` | Insects & Small Animals | 5 |
 
 Per-asset metadata, Openclipart detail URLs, and artist attribution live in `licenses.json` and `manifest.json`.
-
-## Legacy props
-
-Twelve flat explainer props (`smartphone`, `laptop`, etc.) remain on disk with `legacy: true` so older projects keep resolving file URLs; they are omitted from catalog list responses.

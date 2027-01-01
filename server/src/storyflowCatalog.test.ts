@@ -263,60 +263,14 @@ describe('storyflow catalog', () => {
     })
   })
 
-  it('includes legacy characters in list and resolves alex-neutral urls', async () => {
-    await withIsolatedCatalogRoot(async () => {
-      const packRoot = storyflowCatalogPackRoot('characters')
-      const manifestPath = path.join(packRoot, 'manifest.json')
-      const alexSvg = path.join(packRoot, 'alex-neutral.svg')
-      const alexPng = path.join(packRoot, 'alex-neutral.png')
-      await writeFile(alexSvg, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8')
-      await writeFile(alexPng, 'PNG', 'utf8')
-      await writeFile(
-        manifestPath,
-        JSON.stringify({
-          pack: 'test-characters-legacy',
-          name: 'Test characters legacy',
-          category: 'characters',
-          version: '1',
-          groups: [{ id: 'humaaans', name: 'Humaaans', count: 1 }],
-          items: [
-            {
-              id: 'alex-neutral',
-              name: 'Alex neutral',
-              category: 'characters',
-              svg: 'alex-neutral.svg',
-              png: 'alex-neutral.png',
-              width: 100,
-              height: 80,
-              characterId: 'alex',
-              pose: 'neutral',
-              legacy: true,
-            },
-            {
-              id: 'maya-smiling',
-              name: 'Maya smiling',
-              category: 'characters',
-              svg: 'alex-neutral.svg',
-              png: 'alex-neutral.png',
-              width: 100,
-              height: 80,
-              characterId: 'maya',
-              pose: 'smiling',
-              group: 'humaaans',
-              groupName: 'Humaaans',
-            },
-          ],
-        }),
-        'utf8',
-      )
-      clearStoryflowCatalogCaches()
-      const list = (await storyflowCatalogListResponse('characters')) as StoryflowVisualCatalogListResponse
-      const alex = resolveStoryflowCatalogVisualListItem(list.items, 'alex-neutral')
-      assert.ok(alex)
-      assert.equal(alex!.legacy, true)
-      assert.equal(alex!.svgUrl, '/api/storyflow/catalog/characters/alex-neutral/file?format=svg')
-      assert.equal(list.groups?.find((g) => g.id === 'humaaans')?.count, 1)
-      assert.equal(filterCatalogPickerItems(list.items).length, 1)
-    })
+  it('production bundled catalog omits removed character and animal ids', async () => {
+    clearStoryflowCatalogCaches()
+    const characters = (await storyflowCatalogListResponse('characters')) as StoryflowVisualCatalogListResponse
+    const animals = (await storyflowCatalogListResponse('animals')) as StoryflowVisualCatalogListResponse
+    assert.equal(resolveStoryflowCatalogVisualListItem(characters.items, 'alex-neutral'), null)
+    assert.equal(resolveStoryflowCatalogVisualListItem(characters.items, 'humaaans-standing-1'), null)
+    assert.equal(resolveStoryflowCatalogVisualListItem(animals.items, 'smartphone'), null)
+    assert.equal(await listStoryflowCatalogItemFile('characters', 'alex-neutral', { format: 'svg' }), null)
+    assert.equal(await listStoryflowCatalogItemFile('animals', 'smartphone', { format: 'svg' }), null)
   })
 })
