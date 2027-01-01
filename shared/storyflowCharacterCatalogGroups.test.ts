@@ -39,7 +39,8 @@ describe('storyflowCharacterCatalogGroups', () => {
   })
 
   it('labels known and unknown groups', () => {
-    assert.equal(characterCatalogGroupLabelFallback('open-peeps'), 'Open Peeps')
+    assert.equal(characterCatalogGroupLabelFallback('open-peeps-characters'), 'Characters')
+    assert.equal(characterCatalogGroupLabelFallback('open-peeps'), 'People')
     assert.equal(characterCatalogGroupLabelFallback('custom-pack'), 'Custom Pack')
     assert.equal(
       characterCatalogGroupLabel('humaaans', {
@@ -82,10 +83,17 @@ describe('storyflowCharacterCatalogGroups', () => {
       row({ id: 'o', group: 'open-peeps' }),
     ]
     assert.deepEqual(buildCharacterCatalogStyleTabs(items).map((tab) => tab.id), [
-      'humaaans',
       'open-peeps',
+      'humaaans',
       'lorelei',
     ])
+    assert.deepEqual(
+      buildCharacterCatalogStyleTabs([
+        row({ id: 'p', group: 'open-peeps' }),
+        row({ id: 'c', group: 'open-peeps-characters' }),
+      ]).map((tab) => tab.id),
+      ['open-peeps-characters', 'open-peeps'],
+    )
   })
 
   it('compareCharacterCatalogStyleGroups ranks known before unknown', () => {

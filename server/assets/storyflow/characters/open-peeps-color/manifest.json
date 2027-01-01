@@ -1,0 +1,1262 @@
+{
+  "name": "StoryFlow Open Peeps Colored Character Pack",
+  "version": "3.0.0",
+  "license": "CC0",
+  "format": {
+    "svg": "clean vector SVG, transparent",
+    "png": "1024x1024 RGBA, transparent"
+  },
+  "groups": [
+    {
+      "id": "open-peeps",
+      "name": "Open Peeps",
+      "description": "Colored hand-drawn ink-outline full-body Open Peeps, standing and sitting poses",
+      "license": "CC0",
+      "source": "https://www.openpeeps.com/",
+      "count": 40
+    }
+  ],
+  "count": 40,
+  "items": [
+    {
+      "id": "open-peeps-standing-1",
+      "name": "Open Peeps – Standing 1",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-1",
+      "characterName": "Standing 1",
+      "pose": "standing",
+      "svg": "open-peeps-standing-1.svg",
+      "png": "open-peeps-standing-1.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3B82F6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536061519705b96fa8d804_peep-standing-1.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#3B82F6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-2",
+      "name": "Open Peeps – Standing 2",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-2",
+      "characterName": "Standing 2",
+      "pose": "standing",
+      "svg": "open-peeps-standing-2.svg",
+      "png": "open-peeps-standing-2.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#EF767A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53607bc67e7906ad99cf5a_peep-standing-2.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#EF767A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-3",
+      "name": "Open Peeps – Standing 3",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-3",
+      "characterName": "Standing 3",
+      "pose": "standing",
+      "svg": "open-peeps-standing-3.svg",
+      "png": "open-peeps-standing-3.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#2A9D8F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536097c6b24990d02eef77_peep-standing-3.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#2A9D8F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-4",
+      "name": "Open Peeps – Standing 4",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-4",
+      "characterName": "Standing 4",
+      "pose": "standing",
+      "svg": "open-peeps-standing-4.svg",
+      "png": "open-peeps-standing-4.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#E9B44C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ba550b761a0bfabd32_peep-standing-4.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#E9B44C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-5",
+      "name": "Open Peeps – Standing 5",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-5",
+      "characterName": "Standing 5",
+      "pose": "standing",
+      "svg": "open-peeps-standing-5.svg",
+      "png": "open-peeps-standing-5.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#8B7FD6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360d39b55b049be5795a1_peep-standing-5.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#8B7FD6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-6",
+      "name": "Open Peeps – Standing 6",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-6",
+      "characterName": "Standing 6",
+      "pose": "standing",
+      "svg": "open-peeps-standing-6.svg",
+      "png": "open-peeps-standing-6.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6BA368",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5360ee67293aa268617c67_peep-standing-6.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#6BA368",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-7",
+      "name": "Open Peeps – Standing 7",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-7",
+      "characterName": "Standing 7",
+      "pose": "standing",
+      "svg": "open-peeps-standing-7.svg",
+      "png": "open-peeps-standing-7.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#F29E4C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53610ed3992333c259150c_peep-standing-7.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#F29E4C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-8",
+      "name": "Open Peeps – Standing 8",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-8",
+      "characterName": "Standing 8",
+      "pose": "standing",
+      "svg": "open-peeps-standing-8.svg",
+      "png": "open-peeps-standing-8.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D96C8A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53612767293a6c4f619687_peep-standing-8.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#D96C8A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-9",
+      "name": "Open Peeps – Standing 9",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-9",
+      "characterName": "Standing 9",
+      "pose": "standing",
+      "svg": "open-peeps-standing-9.svg",
+      "png": "open-peeps-standing-9.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6FB1E0",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361568e2493c0fa0ae191_peep-standing-9.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#6FB1E0",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-10",
+      "name": "Open Peeps – Arms crossed 1",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-10",
+      "characterName": "Arms crossed 1",
+      "pose": "arms-crossed",
+      "svg": "open-peeps-standing-10.svg",
+      "png": "open-peeps-standing-10.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D9534F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53613f9b55b0a5a457c452_peep-standing-10.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "arms-crossed"
+      ],
+      "settings": {
+        "accentColor": "#D9534F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-11",
+      "name": "Open Peeps – Arms crossed 2",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-11",
+      "characterName": "Arms crossed 2",
+      "pose": "arms-crossed",
+      "svg": "open-peeps-standing-11.svg",
+      "png": "open-peeps-standing-11.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3B82F6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361909b55b0502657e357_peep-standing-11.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "arms-crossed"
+      ],
+      "settings": {
+        "accentColor": "#3B82F6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-13",
+      "name": "Open Peeps – Standing 10",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-13",
+      "characterName": "Standing 10",
+      "pose": "standing",
+      "svg": "open-peeps-standing-13.svg",
+      "png": "open-peeps-standing-13.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#EF767A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361ccd3992383f7595afc_peep-standing-13.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#EF767A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-14",
+      "name": "Open Peeps – Standing 11",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-14",
+      "characterName": "Standing 11",
+      "pose": "standing",
+      "svg": "open-peeps-standing-14.svg",
+      "png": "open-peeps-standing-14.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#2A9D8F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5361e9f3aa4be48230418f_peep-standing-14.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#2A9D8F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-16",
+      "name": "Open Peeps – Pointing 1",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-16",
+      "characterName": "Pointing 1",
+      "pose": "pointing",
+      "svg": "open-peeps-standing-16.svg",
+      "png": "open-peeps-standing-16.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#E9B44C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53622ec67e7957fc9b32e0_peep-standing-16.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "pointing"
+      ],
+      "settings": {
+        "accentColor": "#E9B44C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-17",
+      "name": "Open Peeps – Pointing 2",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-17",
+      "characterName": "Pointing 2",
+      "pose": "pointing",
+      "svg": "open-peeps-standing-17.svg",
+      "png": "open-peeps-standing-17.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#8B7FD6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53624b9b55b0127f5851cf_peep-standing-17.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "pointing"
+      ],
+      "settings": {
+        "accentColor": "#8B7FD6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-18",
+      "name": "Open Peeps – Standing 12",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-18",
+      "characterName": "Standing 12",
+      "pose": "standing",
+      "svg": "open-peeps-standing-18.svg",
+      "png": "open-peeps-standing-18.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6BA368",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536266c99250fe47cebfc0_peep-standing-18.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#6BA368",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-19",
+      "name": "Open Peeps – Standing 13",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-19",
+      "characterName": "Standing 13",
+      "pose": "standing",
+      "svg": "open-peeps-standing-19.svg",
+      "png": "open-peeps-standing-19.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#F29E4C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536281c992503d98cecdc1_peep-standing-19.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#F29E4C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-20",
+      "name": "Open Peeps – Standing 14",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-20",
+      "characterName": "Standing 14",
+      "pose": "standing",
+      "svg": "open-peeps-standing-20.svg",
+      "png": "open-peeps-standing-20.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D96C8A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362a27488c217864c784d_peep-standing-20.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#D96C8A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-22",
+      "name": "Open Peeps – Dancing 1",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-22",
+      "characterName": "Dancing 1",
+      "pose": "dancing",
+      "svg": "open-peeps-standing-22.svg",
+      "png": "open-peeps-standing-22.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6FB1E0",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362e2f5fa1aefa7ffe47c_peep-standing-22.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "dancing"
+      ],
+      "settings": {
+        "accentColor": "#6FB1E0",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-23",
+      "name": "Open Peeps – Dancing 2",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-23",
+      "characterName": "Dancing 2",
+      "pose": "dancing",
+      "svg": "open-peeps-standing-23.svg",
+      "png": "open-peeps-standing-23.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D9534F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5362fa8becbf1d50570b23_peep-standing-23.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "dancing"
+      ],
+      "settings": {
+        "accentColor": "#D9534F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-24",
+      "name": "Open Peeps – Dancing 3",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-24",
+      "characterName": "Dancing 3",
+      "pose": "dancing",
+      "svg": "open-peeps-standing-24.svg",
+      "png": "open-peeps-standing-24.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3B82F6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5363188becbffe8c57172c_peep-standing-24.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "dancing"
+      ],
+      "settings": {
+        "accentColor": "#3B82F6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-25",
+      "name": "Open Peeps – Walking 1",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-25",
+      "characterName": "Walking 1",
+      "pose": "walking",
+      "svg": "open-peeps-standing-25.svg",
+      "png": "open-peeps-standing-25.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#EF767A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53633a7371bbe22da4c986_peep-standing-25.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "walking"
+      ],
+      "settings": {
+        "accentColor": "#EF767A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-26",
+      "name": "Open Peeps – Walking 2",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-26",
+      "characterName": "Walking 2",
+      "pose": "walking",
+      "svg": "open-peeps-standing-26.svg",
+      "png": "open-peeps-standing-26.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#2A9D8F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e5365e367293a5eb7630824_peep-standing-26.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "walking"
+      ],
+      "settings": {
+        "accentColor": "#2A9D8F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-27",
+      "name": "Open Peeps – Walking 3",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-27",
+      "characterName": "Walking 3",
+      "pose": "walking",
+      "svg": "open-peeps-standing-27.svg",
+      "png": "open-peeps-standing-27.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#E9B44C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536601c67e7916da9d1aa5_peep-standing-27.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "walking"
+      ],
+      "settings": {
+        "accentColor": "#E9B44C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-28",
+      "name": "Open Peeps – Standing 15",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-28",
+      "characterName": "Standing 15",
+      "pose": "standing",
+      "svg": "open-peeps-standing-28.svg",
+      "png": "open-peeps-standing-28.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#8B7FD6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e536624f5fa1ac60201cc6b_peep-standing-28.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#8B7FD6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-29",
+      "name": "Open Peeps – Standing 16",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-29",
+      "characterName": "Standing 16",
+      "pose": "standing",
+      "svg": "open-peeps-standing-29.svg",
+      "png": "open-peeps-standing-29.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6BA368",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53663e7488c27c5e4d068c_peep-standing-29.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#6BA368",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-standing-30",
+      "name": "Open Peeps – Standing 17",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-standing-30",
+      "characterName": "Standing 17",
+      "pose": "standing",
+      "svg": "open-peeps-standing-30.svg",
+      "png": "open-peeps-standing-30.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#F29E4C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53665cc67e79756a9d2d1a_peep-standing-30.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "standing"
+      ],
+      "settings": {
+        "accentColor": "#F29E4C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-1",
+      "name": "Open Peeps – Sitting 1",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-1",
+      "characterName": "Sitting 1",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-1.svg",
+      "png": "open-peeps-sitting-1.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D96C8A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e532c65d871315ee7fcae9e_peep-sitting-1.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#D96C8A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-2",
+      "name": "Open Peeps – Sitting 2",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-2",
+      "characterName": "Sitting 2",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-2.svg",
+      "png": "open-peeps-sitting-2.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6FB1E0",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e2ce35d38156a694f11_peep-sitting-2.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#6FB1E0",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-4",
+      "name": "Open Peeps – Sitting 3",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-4",
+      "characterName": "Sitting 3",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-4.svg",
+      "png": "open-peeps-sitting-4.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D9534F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e658e24935b1b096148_peep-sitting-4.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#D9534F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-5",
+      "name": "Open Peeps – Sitting 4",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-5",
+      "characterName": "Sitting 4",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-5.svg",
+      "png": "open-peeps-sitting-5.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#3B82F6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e838e249316920983c3_peep-sitting-5.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#3B82F6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-6",
+      "name": "Open Peeps – Sitting 5",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-6",
+      "characterName": "Sitting 5",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-6.svg",
+      "png": "open-peeps-sitting-6.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#EF767A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e9fc992502f35cd7902_peep-sitting-6.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#EF767A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-7",
+      "name": "Open Peeps – Sitting 6",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-7",
+      "characterName": "Sitting 6",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-7.svg",
+      "png": "open-peeps-sitting-7.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#2A9D8F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535eb7550b76782df9e820_peep-sitting-7.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#2A9D8F",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-9",
+      "name": "Open Peeps – Sitting 7",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-9",
+      "characterName": "Sitting 7",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-9.svg",
+      "png": "open-peeps-sitting-9.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#E9B44C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535ef19b55b0b01256c383_peep-sitting-9.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#E9B44C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-10",
+      "name": "Open Peeps – Sitting 8",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-10",
+      "characterName": "Sitting 8",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-10.svg",
+      "png": "open-peeps-sitting-10.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#8B7FD6",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535f0d9b55b01d2056cf00_peep-sitting-10.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#8B7FD6",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-11",
+      "name": "Open Peeps – Sitting 9",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-11",
+      "characterName": "Sitting 9",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-11.svg",
+      "png": "open-peeps-sitting-11.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6BA368",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535f2ad39923f7d558435b_peep-sitting-11.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#6BA368",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-12",
+      "name": "Open Peeps – Sitting 10",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-12",
+      "characterName": "Sitting 10",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-12.svg",
+      "png": "open-peeps-sitting-12.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#F29E4C",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535f438becbf2fab5619bb_peep-sitting-12.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#F29E4C",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-14",
+      "name": "Open Peeps – Sitting 11",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-14",
+      "characterName": "Sitting 11",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-14.svg",
+      "png": "open-peeps-sitting-14.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D96C8A",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535f7d9b55b097be57089f_peep-sitting-14.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#D96C8A",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-15",
+      "name": "Open Peeps – Sitting 12",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-15",
+      "characterName": "Sitting 12",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-15.svg",
+      "png": "open-peeps-sitting-15.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#6FB1E0",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535f96c67e7961f5994532_peep-sitting-15.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#6FB1E0",
+        "flipHorizontal": false
+      }
+    },
+    {
+      "id": "open-peeps-sitting-17",
+      "name": "Open Peeps – Sitting 13",
+      "category": "characters",
+      "group": "open-peeps",
+      "groupName": "Open Peeps",
+      "characterId": "open-peeps-sitting-17",
+      "characterName": "Sitting 13",
+      "pose": "sitting",
+      "svg": "open-peeps-sitting-17.svg",
+      "png": "open-peeps-sitting-17.png",
+      "width": 1024,
+      "height": 1024,
+      "defaultAccent": "#D9534F",
+      "accentAttribute": "data-accent=\"primary\"",
+      "license": "CC0",
+      "source": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535fd95197054606a88bd2_peep-sitting-17.svg",
+      "tags": [
+        "character",
+        "open-peeps",
+        "hand-drawn",
+        "colored",
+        "full-body",
+        "explainer",
+        "sitting"
+      ],
+      "settings": {
+        "accentColor": "#D9534F",
+        "flipHorizontal": false
+      }
+    }
+  ]
+}

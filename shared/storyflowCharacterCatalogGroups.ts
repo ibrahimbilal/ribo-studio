@@ -13,21 +13,15 @@ import {
 
 /** Stable tab order when the catalog response omits `groups`. */
 export const STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK = [
-  'humaaans',
+  'open-peeps-characters',
   'open-peeps',
-  'open-doodles',
-  'lorelei',
-  'notionists',
 ] as const
 
 const CHARACTER_GROUP_CONFIG = {
   fallbackOrder: STORYFLOW_CHARACTER_CATALOG_GROUP_ORDER_FALLBACK,
   fallbackLabels: {
-    humaaans: 'Humaaans',
-    'open-peeps': 'Open Peeps',
-    'open-doodles': 'Open Doodles',
-    lorelei: 'Lorelei',
-    notionists: 'Notionists',
+    'open-peeps-characters': 'Characters',
+    'open-peeps': 'People',
   },
 } as const
 

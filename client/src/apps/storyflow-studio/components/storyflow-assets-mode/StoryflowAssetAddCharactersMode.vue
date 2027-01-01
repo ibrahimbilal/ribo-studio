@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { storyflowAnimalAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
 import {
   buildCharacterCatalogStyleTabs,
   filterCharacterCatalogItemsByStyleGroup,
@@ -13,16 +14,21 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/shadcn/button'
 import { Input } from '@/components/shadcn/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs'
+import StudioSelect from '@/components/studio/StudioSelect.vue'
 import FileDropZone from '../../../../components/FileDropZone.vue'
 import { useI18n, type MessageKey } from '../../../../i18n'
 import { applyDevCharacterStyleGroupTabFixture } from '../../lib/storyflowCharacterCatalogDevFixture'
+import {
+  buildCharacterCatalogPickerTiles,
+  buildStoryflowCharacterCatalogPoseCounts,
+  normalizeCharacterCatalogPoseFilter,
+} from '../../lib/storyflowCharacterCatalogPicker'
 import { fetchStoryflowCatalog } from '../../lib/storyflowCatalogApi'
 import {
   characterCatalogPickerTileLabel,
   characterPoseFromRow,
   characterPreviewUrl,
   catalogCharacterPoseLabelFallback,
-  filterCharacterCatalogPickerRows,
 } from '../../lib/storyflowCharacterCatalogSearch'
 import {
   getLastCharacterCatalogStyleTab,
@@ -54,6 +60,7 @@ const characterItems = ref<StoryflowCatalogVisualListItem[]>([])
 const characterCatalogGroups = ref<StoryflowCharactersCatalogGroup[]>([])
 const charactersCatalogLoaded = ref(false)
 const characterSearch = ref('')
+const poseFilter = ref('')
 const styleGroupTab = ref('')
 const styleTabsListRef = ref<unknown>(null)
 
@@ -78,9 +85,46 @@ const styleGroupPool = computed(() => {
   return pickerCharacterItems.value
 })
 
+const activeTabPoseCounts = computed(() => buildStoryflowCharacterCatalogPoseCounts(styleGroupPool.value))
+
+const showPoseFilter = computed(() => activeTabPoseCounts.value.length > 0)
+
+const poseFilterOptions = computed(() => {
+  const options = [
+    {
+      value: '',
+      label: t('storyflow.characters.poseFilterAll'),
+    },
+  ]
+  for (const entry of activeTabPoseCounts.value) {
+    const poseLabel = catalogPoseLabel(entry.id)
+    options.push({
+      value: entry.id,
+      label: `${poseLabel} (${entry.count})`,
+    })
+  }
+  return options
+})
+
 const characterPickerTiles = computed(() =>
-  filterCharacterCatalogPickerRows(styleGroupPool.value, characterSearch.value, catalogPoseLabel),
+  buildCharacterCatalogPickerTiles(styleGroupPool.value, {
+    styleGroup: styleGroupTab.value,
+    poseFilter: poseFilter.value,
+    search: characterSearch.value,
+    poseLabel: catalogPoseLabel,
+  }),
 )
+
+const characterPickerEmptyMessage = computed(() => {
+  if (!charactersCatalogLoaded.value) return ''
+  const hasCatalogRows = pickerCharacterItems.value.length > 0
+  if (!hasCatalogRows) return t('storyflow.characters.catalogEmpty')
+  const hasFilters = Boolean(poseFilter.value.trim() || characterSearch.value.trim())
+  if (hasFilters && !characterPickerTiles.value.length) {
+    return t('storyflow.characters.filterEmpty')
+  }
+  return t('storyflow.characters.catalogEmpty')
+})
 
 function pickerTileLabel(row: StoryflowCatalogVisualListItem): string {
   return characterCatalogPickerTileLabel(row, characterPickerTiles.value, catalogPoseLabel)
@@ -111,7 +155,12 @@ watch(characterStyleTabs, syncStyleGroupTab, { immediate: true })
 
 watch(styleGroupTab, (group) => {
   if (group) setLastCharacterCatalogStyleTab(group)
+  poseFilter.value = normalizeCharacterCatalogPoseFilter(poseFilter.value, styleGroupPool.value)
   void scrollActiveStyleTabIntoView()
+})
+
+watch(activeTabPoseCounts, () => {
+  poseFilter.value = normalizeCharacterCatalogPoseFilter(poseFilter.value, styleGroupPool.value)
 })
 
 async function loadCharactersCatalog(): Promise<void> {
@@ -133,9 +182,9 @@ watch(
 )
 
 function pickCharacterCatalog(row: StoryflowCatalogVisualListItem): void {
-  const accent = row.defaultAccent ?? '#3b82f6'
+  const accent = storyflowAnimalAccentColorForCatalogItem(undefined, row)
   const poseId = characterPoseFromRow(row)
-  store.addCharacter(row.id, accent, poseId as StoryflowCharacterPose)
+  store.addCharacter(row.id, accent ?? undefined, poseId as StoryflowCharacterPose)
   emit('close')
 }
 
@@ -185,9 +234,21 @@ onMounted(() => {
       </TabsList>
     </Tabs>
   </div>
+  <StudioSelect
+    v-if="showPoseFilter"
+    :key="styleGroupTab"
+    v-model="poseFilter"
+    class="mb-2 min-w-0 shrink-0"
+    trigger-class="field w-full min-w-0"
+    :options="poseFilterOptions"
+    :aria-label="t('storyflow.characters.poseFilterLabel')"
+  />
   <div :class="STORYFLOW_CATALOG_PICKER_TILE_SCROLL_CLASS">
-    <p v-if="charactersCatalogLoaded && !characterPickerTiles.length" class="py-4 text-center text-sm text-zinc-500">
-      {{ t('storyflow.characters.catalogEmpty') }}
+    <p
+      v-if="charactersCatalogLoaded && !characterPickerTiles.length"
+      class="py-4 text-center text-sm text-zinc-500"
+    >
+      {{ characterPickerEmptyMessage }}
     </p>
     <div :class="STORYFLOW_CATALOG_PICKER_GRID_CLASS">
       <Button
@@ -196,6 +257,7 @@ onMounted(() => {
         type="button"
         variant="ghost"
         :class="STORYFLOW_CATALOG_PICKER_TILE_BUTTON_CLASS"
+        :title="pickerTileLabel(row)"
         @click="pickCharacterCatalog(row)"
       >
         <img

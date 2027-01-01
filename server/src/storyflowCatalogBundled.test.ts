@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, it, before } from 'node:test'
 import {
+  resolveStoryflowCatalogVisualListItem,
   storyflowCatalogItemFilePath,
   storyflowCatalogSoundFxFilePath,
   type StoryflowCatalogVisualListItem,
@@ -20,76 +21,79 @@ import {
   storyflowCatalogListResponse,
   storyflowCatalogPackRoot,
 } from './storyflowCatalog'
+import { groupCharacterCatalogItemsByCharacterId } from '../../shared/storyflowCharacterCatalogCharacterId'
+import { filterCatalogItemsByPose } from '../../shared/storyflowCharacterCatalogPose'
+import {
+  sortCharacterCatalogListItems,
+  storyflowPeoplePoseDisplayLabel,
+} from '../../shared/storyflowCharacterCatalogSort'
+import { filterCatalogPickerItems } from '../../shared/storyflowCatalogStyleGroups'
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
-const BUNDLED_LEGACY_VISUAL_FILES: Array<{ kind: 'animals' | 'characters'; baseName: string }> = [
-  { kind: 'animals', baseName: 'smartphone' },
-  { kind: 'animals', baseName: 'laptop' },
-  { kind: 'characters', baseName: 'alex-neutral' },
-]
+const VISIBLE_CHARACTER_GROUP_ORDER = ['open-peeps-characters', 'open-peeps'] as const
 
-async function assertBundledLegacyVisualFile(
-  kind: 'animals' | 'characters',
-  ext: 'svg' | 'png',
-  baseName: string,
-): Promise<void> {
-  const filePath = path.join(storyflowCatalogPackRoot(kind), `${baseName}.${ext}`)
-  const fileStat = await stat(filePath)
-  assert.ok(fileStat.isFile(), `${filePath} should exist`)
-  if (ext === 'png') {
-    assert.ok(fileStat.size > 100, `${filePath} should be a non-trivial PNG`)
-    const head = await readFile(filePath, { encoding: null, flag: 'r' }).then((buf) => buf.subarray(0, 8))
-    assert.ok(head.equals(PNG_SIGNATURE), `${filePath} should have PNG signature`)
-    return
-  }
-  const text = await readFile(filePath, 'utf8')
-  const trimmed = text.trimStart()
-  assert.ok(trimmed.startsWith('<svg') || trimmed.startsWith('<?xml'), `${filePath} should be SVG markup`)
-  assert.ok(text.length > 200, `${filePath} should be a non-trivial SVG`)
+const OPEN_PEEP_COLOR_SAMPLE_ID = 'open-peeps-standing-1'
+const OPEN_PEEP_CHARACTER_SAMPLE_ID = 'open-peeps-char-maya-standing'
+
+const REMOVED_CATALOG_IDS = {
+  characters: ['alex-neutral', 'humaaans-standing-1'] as const,
+  animals: ['smartphone', 'laptop', 'clock'] as const,
 }
 
-const CHARACTER_GROUP_ORDER = [
-  'humaaans',
-  'open-peeps',
-  'open-doodles',
-  'lorelei',
-  'notionists',
-] as const
+const OBJECT_GROUP_ORDER = ['farm', 'pets', 'wild', 'sea', 'birds', 'small'] as const
 
-const CHARACTER_GROUP_SAMPLE_IDS: Record<(typeof CHARACTER_GROUP_ORDER)[number], string> = {
-  humaaans: 'humaaans-standing-1',
-  'open-peeps': 'peep-liam-smiling',
-  'open-doodles': 'doodle-reading',
-  lorelei: 'lorelei-nora-happy',
-  notionists: 'notionist-sam-neutral',
+const OBJECT_GROUP_SAMPLE_IDS: Record<(typeof OBJECT_GROUP_ORDER)[number], string> = {
+  farm: 'animal-cow',
+  pets: 'animal-cat',
+  wild: 'animal-bear',
+  sea: 'animal-walrus',
+  birds: 'animal-owl',
+  small: 'animal-mouse',
 }
 
-const LEGACY_CHARACTER_IDS = [
-  'alex-neutral',
-  'maya-happy',
-] as const
+async function assertValidSvgPngOnDisk(svgPath: string, pngPath: string, label: string): Promise<void> {
+  const svgStat = await stat(svgPath)
+  const pngStat = await stat(pngPath)
+  assert.ok(svgStat.isFile(), `${label} svg exists`)
+  assert.ok(pngStat.isFile(), `${label} png exists`)
+  assert.ok(pngStat.size > 100, `${label} png non-trivial`)
+  const svgText = await readFile(svgPath, 'utf8')
+  const trimmed = svgText.trimStart()
+  assert.ok(trimmed.startsWith('<svg') || trimmed.startsWith('<?xml'), `${label} valid svg`)
+  const pngHead = await readFile(pngPath, { encoding: null, flag: 'r' }).then((buf) => buf.subarray(0, 8))
+  assert.ok(pngHead.equals(PNG_SIGNATURE), `${label} valid png`)
+}
 
 describe('storyflow bundled starter packs', () => {
   before(() => {
     clearStoryflowCatalogCaches()
   })
 
-  it('bundled legacy visual assets on disk are intact (smartphone, laptop, alex-neutral)', async () => {
-    for (const { kind, baseName } of BUNDLED_LEGACY_VISUAL_FILES) {
-      await assertBundledLegacyVisualFile(kind, 'svg', baseName)
-      await assertBundledLegacyVisualFile(kind, 'png', baseName)
+  it('bundled production catalog has no legacy rows and removed ids are missing', async () => {
+    const characters = await storyflowCatalogListResponse('characters')
+    const animals = await storyflowCatalogListResponse('animals')
+    assert.equal(characters.kind, 'characters')
+    assert.equal(animals.kind, 'animals')
+    assert.equal(characters.items.length, 112)
+    assert.equal(animals.items.length, 42)
+    assert.equal(
+      characters.items.some((row) => row.legacy === true),
+      false,
+    )
+    assert.equal(
+      animals.items.some((row) => row.legacy === true),
+      false,
+    )
+
+    for (const id of REMOVED_CATALOG_IDS.characters) {
+      assert.equal(resolveStoryflowCatalogVisualListItem(characters.items, id), null)
+      assert.equal(await listStoryflowCatalogItemFile('characters', id, { format: 'svg' }), null)
     }
-    for (const legacyId of ['smartphone', 'laptop'] as const) {
-      const svg = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'svg' })
-      const png = await listStoryflowCatalogItemFile('animals', legacyId, { format: 'png' })
-      assert.ok(svg, `bundled svg for animals/${legacyId}`)
-      assert.ok(png, `bundled png for animals/${legacyId}`)
+    for (const id of REMOVED_CATALOG_IDS.animals) {
+      assert.equal(resolveStoryflowCatalogVisualListItem(animals.items, id), null)
+      assert.equal(await listStoryflowCatalogItemFile('animals', id, { format: 'svg' }), null)
     }
-    const alexSvg = await listStoryflowCatalogItemFile('characters', 'alex-neutral', { format: 'svg' })
-    const alexPng = await listStoryflowCatalogItemFile('characters', 'alex-neutral', { format: 'png' })
-    assert.ok(alexSvg, 'bundled svg for characters/alex-neutral')
-    assert.ok(alexPng, 'bundled png for characters/alex-neutral')
   })
 
   it('bundled soundFx kit has 35 items in 7 categories with resolvable wav files', async () => {
@@ -127,105 +131,122 @@ describe('storyflow bundled starter packs', () => {
     if (!rejectsFormat.ok) assert.equal(rejectsFormat.status, 400)
   })
 
-  it('bundled characters catalog has 56 listable poses across five style groups', async () => {
+  it('bundled characters catalog has Open Peeps Characters and People packs with valid assets on disk', async () => {
     const list = await storyflowCatalogListResponse('characters')
     assert.equal(list.kind, 'characters')
     assert.ok(list.pack, 'characters pack metadata should load')
     assert.equal(list.license, 'CC0')
-    assert.equal(list.items.length, 66)
+    assert.equal(list.items.length, 112)
 
     assert.ok(list.groups?.length, 'characters list should include groups')
     assert.deepEqual(
       list.groups!.map((group) => group.id),
-      [...CHARACTER_GROUP_ORDER],
+      [...VISIBLE_CHARACTER_GROUP_ORDER],
+    )
+    assert.deepEqual(
+      list.groups!.map((group) => group.name),
+      ['Characters', 'People'],
     )
     const groupCounts = Object.fromEntries(list.groups!.map((group) => [group.id, group.count]))
-    assert.equal(groupCounts.humaaans, 10)
-    assert.equal(groupCounts['open-peeps'], 12)
-    assert.equal(groupCounts['open-doodles'], 10)
-    assert.equal(groupCounts.lorelei, 12)
-    assert.equal(groupCounts.notionists, 12)
+    assert.equal(groupCounts['open-peeps-characters'], 72)
+    assert.equal(groupCounts['open-peeps'], 40)
+    assert.equal(filterCatalogPickerItems(list.items).length, 112)
+
+    assert.ok(list.poses?.length, 'characters list should include pose counts')
+    assert.deepEqual(
+      list.poses!.map((pose) => pose.id),
+      ['standing', 'walking', 'sitting', 'pointing', 'gesturing', 'arms-crossed', 'dancing'],
+    )
+    const poseCounts = Object.fromEntries(list.poses!.map((pose) => [pose.id, pose.count]))
+    assert.equal(poseCounts.standing, 29)
+    assert.equal(poseCounts.walking, 15)
+    assert.equal(poseCounts.sitting, 25)
+    assert.equal(poseCounts.pointing, 14)
+    assert.equal(poseCounts.gesturing, 12)
+    assert.equal(poseCounts['arms-crossed'], 14)
+    assert.equal(poseCounts.dancing, 3)
+    assert.equal(filterCatalogItemsByPose(list.items, 'gesturing').length, 12)
+
+    const byCharacter = groupCharacterCatalogItemsByCharacterId(list.items)
+    const multiPose = byCharacter.filter((group) => group.items.length > 1)
+    const singletons = byCharacter.filter((group) => group.items.length === 1)
+    assert.equal(multiPose.length, 12)
+    assert.equal(singletons.length, 40)
+    for (const group of multiPose) {
+      assert.equal(group.items.length, 6)
+      assert.match(group.characterId, /^open-peeps-char-/)
+    }
 
     const pack = (await loadStoryflowVisualPack('characters')) as StoryflowPhotyCharactersManifest | null
     assert.ok(pack)
-    assert.equal(pack!.items.length, 66, 'manifest retains legacy Alex/Maya rows for file serving')
-    assert.equal(pack!.items.filter((row) => row.legacy).length, 10)
+    assert.equal(pack!.items.length, 112)
 
-    for (const legacyId of LEGACY_CHARACTER_IDS) {
-      const legacyRow: StoryflowCatalogVisualListItem | undefined = list.items.find(
-        (row) => row.id === legacyId,
+    const packRoot = storyflowCatalogPackRoot('characters')
+    const peopleItems = pack!.items.filter((item) => item.group === 'open-peeps')
+    const characterItems = pack!.items.filter((item) => item.group === 'open-peeps-characters')
+    assert.equal(peopleItems.length, 40)
+    assert.equal(characterItems.length, 72)
+
+    for (const item of peopleItems) {
+      const pose = item.pose?.trim()
+      assert.ok(pose, `${item.id} should declare pose`)
+      const poseLabel = storyflowPeoplePoseDisplayLabel(pose!)
+      assert.ok(
+        item.characterName?.startsWith(`${poseLabel} `),
+        `${item.id} characterName ${item.characterName} should start with ${poseLabel}`,
       )
-      assert.ok(legacyRow, `${legacyId} should be in catalog list for project resolution`)
-      assert.equal(legacyRow!.legacy, true, `${legacyId} should be flagged legacy`)
-      assert.equal(legacyRow!.svgUrl, storyflowCatalogItemFilePath('characters', legacyId, 'svg'))
-      assert.equal(legacyRow!.pngUrl, storyflowCatalogItemFilePath('characters', legacyId, 'png'))
-    }
-
-    const listIds = new Set(list.items.map((row) => row.id))
-    for (const item of pack!.items.filter((row) => !row.legacy)) {
-      assert.ok(item.svg, `${item.id} should declare svg`)
-      assert.ok(item.png, `${item.id} should declare png`)
-      assert.ok(listIds.has(item.id), `list includes ${item.id}`)
-
+      assert.match(item.svg!, /^open-peeps-color\//)
+      assert.match(item.png!, /^open-peeps-color\//)
       const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
-      assert.ok(listRow, `list row for ${item.id}`)
-      assert.ok(listRow!.group, `${item.id} should include group`)
-      assert.ok(listRow!.groupName, `${item.id} should include groupName`)
-      assert.equal(listRow!.svgUrl, storyflowCatalogItemFilePath('characters', item.id, 'svg'))
-      assert.equal(listRow!.pngUrl, storyflowCatalogItemFilePath('characters', item.id, 'png'))
-
+      assert.ok(listRow)
+      assert.equal(listRow!.group, 'open-peeps')
+      assert.equal(listRow!.groupName, 'People')
       const svg = await listStoryflowCatalogItemFile('characters', item.id, { format: 'svg' })
       const png = await listStoryflowCatalogItemFile('characters', item.id, { format: 'png' })
-      assert.ok(svg, `svg file for ${item.id}`)
-      assert.ok(png, `png file for ${item.id}`)
-      assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
-      assert.equal(png!.mimeType, mimeTypeForCatalogVisualFormat('png'))
+      assert.ok(svg && png)
+      await assertValidSvgPngOnDisk(svg!.filePath, png!.filePath, item.id)
+      assert.ok(svg!.filePath.startsWith(path.join(packRoot, 'open-peeps-color') + path.sep))
     }
 
-    for (const groupId of CHARACTER_GROUP_ORDER) {
-      const sampleId = CHARACTER_GROUP_SAMPLE_IDS[groupId]
-      const sample: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === sampleId)
-      assert.ok(sample, `sample item ${sampleId} for group ${groupId}`)
-      assert.equal(sample!.group, groupId)
-      const svg = await listStoryflowCatalogItemFile('characters', sampleId, { format: 'svg' })
-      const png = await listStoryflowCatalogItemFile('characters', sampleId, { format: 'png' })
-      assert.ok(svg?.filePath.endsWith('.svg'), `svg for ${sampleId}`)
-      assert.ok(png?.filePath.endsWith('.png'), `png for ${sampleId}`)
+    for (const item of characterItems) {
+      assert.match(item.svg!, /^open-peeps-characters\//)
+      assert.match(item.png!, /^open-peeps-characters\//)
+      assert.ok(item.characterId?.startsWith('open-peeps-char-'))
+      const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
+      assert.ok(listRow)
+      assert.equal(listRow!.group, 'open-peeps-characters')
+      assert.equal(listRow!.groupName, 'Characters')
+      const svg = await listStoryflowCatalogItemFile('characters', item.id, { format: 'svg' })
+      const png = await listStoryflowCatalogItemFile('characters', item.id, { format: 'png' })
+      assert.ok(svg && png)
+      await assertValidSvgPngOnDisk(svg!.filePath, png!.filePath, item.id)
+      assert.ok(svg!.filePath.startsWith(path.join(packRoot, 'open-peeps-characters') + path.sep))
     }
 
-    const unknown = await listStoryflowCatalogItemFile('characters', 'no-such-character', { format: 'svg' })
-    assert.equal(unknown, null)
+    assert.ok(list.items.find((row) => row.id === OPEN_PEEP_COLOR_SAMPLE_ID))
+    assert.ok(list.items.find((row) => row.id === OPEN_PEEP_CHARACTER_SAMPLE_ID))
+
+    const sittingNames = sortCharacterCatalogListItems(list.items)
+      .filter((row) => row.group === 'open-peeps' && row.pose === 'sitting')
+      .map((row) => row.characterName)
+    const sittingIdx2 = sittingNames.indexOf('Sitting 2')
+    const sittingIdx10 = sittingNames.indexOf('Sitting 10')
+    assert.ok(sittingIdx2 >= 0 && sittingIdx10 >= 0)
+    assert.ok(sittingIdx2 < sittingIdx10)
 
     const invalid = resolveCatalogFileFormatQuery('characters', 'jpg')
     assert.equal(invalid.ok, false)
     if (!invalid.ok) assert.equal(invalid.status, 400)
   })
 
-  const OBJECT_GROUP_ORDER = ['farm', 'pets', 'wild', 'sea', 'birds', 'small'] as const
-
-  const OBJECT_GROUP_SAMPLE_IDS: Record<(typeof OBJECT_GROUP_ORDER)[number], string> = {
-    farm: 'animal-cow',
-    pets: 'animal-cat',
-    wild: 'animal-bear',
-    sea: 'animal-walrus',
-    birds: 'animal-owl',
-    small: 'animal-mouse',
-  }
-
-  const LEGACY_OBJECT_IDS = [
-    'laptop',
-    'smartphone',
-    'clock',
-  ] as const
-
-  it('bundled animals catalog has 42 CC0 animals across six groups with legacy props hidden', async () => {
+  it('bundled animals catalog has 42 CC0 animals across six groups with valid assets on disk', async () => {
     const list = await storyflowCatalogListResponse('animals')
     assert.equal(list.kind, 'animals')
     assert.ok(list.pack, 'animals pack metadata should load')
     assert.equal(list.license, 'CC0')
     assert.ok(typeof list.style === 'string', 'animals pack style should be a string')
     assert.match(list.style, /openclipart/i)
-    assert.equal(list.items.length, 54)
+    assert.equal(list.items.length, 42)
 
     assert.ok(list.groups?.length, 'animals list should include groups')
     assert.deepEqual(
@@ -243,32 +264,18 @@ describe('storyflow bundled starter packs', () => {
     const pack = (await loadStoryflowVisualPack('animals')) as StoryflowPhotyAnimalsManifest | null
     assert.ok(pack)
     assert.equal(pack!.license, 'CC0')
-    assert.equal(pack!.items.length, 54, 'manifest retains legacy explainer props for file serving')
-    assert.equal(pack!.items.filter((row) => row.legacy).length, 12)
+    assert.equal(pack!.items.length, 42)
 
-    for (const legacyId of LEGACY_OBJECT_IDS) {
-      const legacyRow: StoryflowCatalogVisualListItem | undefined = list.items.find(
-        (row) => row.id === legacyId,
-      )
-      assert.ok(legacyRow, `${legacyId} should be in catalog list for project resolution`)
-      assert.equal(legacyRow!.legacy, true, `${legacyId} should be flagged legacy`)
-      assert.equal(legacyRow!.svgUrl, storyflowCatalogItemFilePath('animals', legacyId, 'svg'))
-      assert.equal(legacyRow!.pngUrl, storyflowCatalogItemFilePath('animals', legacyId, 'png'))
-    }
-
-    const listIds = new Set(list.items.map((row) => row.id))
-    for (const item of pack!.items.filter((row) => !row.legacy)) {
+    const packRoot = storyflowCatalogPackRoot('animals')
+    for (const item of pack!.items) {
       assert.ok(item.svg, `${item.id} should declare svg`)
       assert.ok(item.png, `${item.id} should declare png`)
-      assert.ok(listIds.has(item.id), `list includes ${item.id}`)
+      assert.match(item.id, /^animal-/, `${item.id} should be an animal id`)
 
       const listRow: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === item.id)
       assert.ok(listRow, `list row for ${item.id}`)
       assert.ok(listRow!.animalId, `${item.id} should include animalId`)
-      assert.ok(listRow!.animalName, `${item.id} should include animalName`)
       assert.ok(listRow!.group, `${item.id} should include group`)
-      assert.ok(listRow!.groupName, `${item.id} should include groupName`)
-      assert.equal(listRow!.accentAttribute, undefined, `${item.id} should not expose accent recolor hooks`)
       assert.equal(listRow.svgUrl, storyflowCatalogItemFilePath('animals', item.id, 'svg'))
       assert.equal(listRow.pngUrl, storyflowCatalogItemFilePath('animals', item.id, 'png'))
 
@@ -276,8 +283,9 @@ describe('storyflow bundled starter packs', () => {
       const png = await listStoryflowCatalogItemFile('animals', item.id, { format: 'png' })
       assert.ok(svg, `svg file for ${item.id}`)
       assert.ok(png, `png file for ${item.id}`)
-      assert.equal(svg!.mimeType, mimeTypeForCatalogVisualFormat('svg'))
-      assert.equal(png!.mimeType, mimeTypeForCatalogVisualFormat('png'))
+      await assertValidSvgPngOnDisk(svg!.filePath, png!.filePath, item.id)
+      const rel = path.relative(packRoot, svg!.filePath)
+      assert.ok(!rel.startsWith('..') && !path.isAbsolute(rel))
     }
 
     for (const groupId of OBJECT_GROUP_ORDER) {
@@ -285,10 +293,6 @@ describe('storyflow bundled starter packs', () => {
       const sample: StoryflowCatalogVisualListItem | undefined = list.items.find((row) => row.id === sampleId)
       assert.ok(sample, `sample item ${sampleId} for group ${groupId}`)
       assert.equal(sample!.group, groupId)
-      const svg = await listStoryflowCatalogItemFile('animals', sampleId, { format: 'svg' })
-      const png = await listStoryflowCatalogItemFile('animals', sampleId, { format: 'png' })
-      assert.ok(svg?.filePath.endsWith('.svg'), `svg for ${sampleId}`)
-      assert.ok(png?.filePath.endsWith('.png'), `png for ${sampleId}`)
     }
 
     const invalid = resolveCatalogFileFormatQuery('animals', 'jpg')

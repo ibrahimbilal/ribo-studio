@@ -26,6 +26,7 @@ import {
   loadStoryflowCharacterVisual,
   paintStoryflowCharacterAnimal,
   resolveAnimalCatalogItem,
+  shouldSkipCatalogVisualFetch,
 } from './storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from './storyflowCatalogApi'
 import { paintStoryflowEffect } from './storyflowEffectPaint'
@@ -157,6 +158,7 @@ export async function preloadStoryflowCatalogElementMedia(
             }
             return
           }
+          if (shouldSkipCatalogVisualFetch('animal', items, element.catalogId)) return
           const item = resolveAnimalCatalogItem(items, element.catalogId)
           if (!item) return
           try {

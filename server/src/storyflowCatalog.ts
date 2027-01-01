@@ -27,6 +27,8 @@ import {
   parseStoryflowSoundFxKitManifest,
   parseStoryflowVisualPackManifest,
 } from '../../shared/storyflowCatalogParse'
+import { buildStoryflowCharacterCatalogPoseCounts } from '../../shared/storyflowCharacterCatalogPose'
+import { sortCharacterCatalogListItems } from '../../shared/storyflowCharacterCatalogSort'
 import type { StoryflowDocument } from '../../shared/storyflowProject'
 import { soundFxClipAudioKey } from '../../shared/storyflowSoundFx'
 import { moduleDir } from './moduleDir'
@@ -346,12 +348,15 @@ export async function storyflowCatalogListResponse(kind: StoryflowCatalogKind): 
   if (pack.license !== undefined) response.license = pack.license
   if (pack.style !== undefined) response.style = pack.style
   if (characterPack) {
+    response.items = sortCharacterCatalogListItems(response.items)
     if (characterPack.characters?.length) response.characters = characterPack.characters
     else if (pickerCharacterItems!.length > 0) {
       response.characters = deriveStoryflowCharactersFromItems(pickerCharacterItems!)
     }
     const groups = buildCharactersCatalogGroups(characterPack, pickerCharacterItems!)
     if (groups?.length) response.groups = groups
+    const poses = buildStoryflowCharacterCatalogPoseCounts(response.items)
+    if (poses.length > 0) response.poses = poses
   }
   if (animalPack?.groups?.length && pickerAnimalItems) {
     const groups = buildCharactersCatalogGroups(animalPack, pickerAnimalItems)

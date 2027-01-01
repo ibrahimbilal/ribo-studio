@@ -12,15 +12,13 @@ import { paintStoryflowEffect } from '../lib/storyflowEffectPaint'
 import {
   loadCatalogVisualImage,
   loadStoryflowCharacterVisual,
-  paintMissingStoryflowCharacter,
   paintStoryflowCharacterAnimal,
   resolveAnimalCatalogItem,
+  resolveCharacterCatalogItem,
+  shouldSkipCatalogVisualFetch,
 } from '../lib/storyflowCatalogVisual'
 import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
-import { useI18n } from '../../../i18n'
 import { useStoryflowStore } from '../stores/storyflow'
-
-const { t } = useI18n()
 
 const props = defineProps<{
   kind: 'effect' | 'character' | 'animal'
@@ -76,10 +74,18 @@ async function resolveImage(): Promise<CanvasImageSource | null> {
   }
   if (props.kind === 'character' && props.character?.catalogId) {
     await ensureCatalog('characters')
-    return loadStoryflowCharacterVisual(props.character, catalogItems.value)
+    if (shouldSkipCatalogVisualFetch('character', catalogItems.value, props.character.catalogId)) {
+      return null
+    }
+    const item = resolveCharacterCatalogItem(catalogItems.value, props.character)
+    if (!item) return null
+    return loadCatalogVisualImage('character', props.character, item)
   }
   if (props.kind === 'animal' && props.animal?.catalogId) {
     await ensureCatalog('animals')
+    if (shouldSkipCatalogVisualFetch('animal', catalogItems.value, props.animal.catalogId)) {
+      return null
+    }
     const item = resolveAnimalCatalogItem(catalogItems.value, props.animal.catalogId)
     if (!item) return null
     return loadCatalogVisualImage('animal', props.animal, item)
@@ -110,19 +116,7 @@ async function paint(): Promise<void> {
 
   const image = await resolveImage()
   if (props.kind === 'character' && props.character) {
-    if (!image) {
-      if (props.character.catalogId?.trim() && !props.character.assetId?.trim()) {
-        paintMissingStoryflowCharacter(
-          ctx,
-          props.character,
-          cssW,
-          cssH,
-          props.layoutScale,
-          t('storyflow.characters.missingCatalog'),
-        )
-      }
-      return
-    }
+    if (!image) return
     paintStoryflowCharacterAnimal(ctx, 'character', props.character, image, cssW, cssH, props.layoutScale)
     return
   }

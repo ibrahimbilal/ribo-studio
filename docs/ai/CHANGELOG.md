@@ -7,6 +7,7 @@ Releases: `.cursor/rules/versioning.mdc` + `.cursor/skills/release-manager/`.
 
 ## Unreleased
 
+- 2026-01-01 — StoryFlow characters: **People** (`open-peeps`, 40) + **Characters** (`open-peeps-characters`, 72, 12×6 poses); pose tab adds `gesturing`; legacy character/animal catalog assets removed.
 - 2026-12-30 — StoryFlow catalog list API includes `legacy: true` rows (Alex/Maya, explainer props) for project resolution; pickers filter via `catalogItemInPicker` / `filterCatalogPickerRows`; group counts unchanged.
 - 2026-12-30 — StoryFlow text split animation, shadow, and stroke (shared + export): optional `textAnimation` / `textShadow` / `textStroke` on text elements; `computeStoryflowTextUnitStates` + `paintStoryflowTextForExport`; Arabic/joining-script `letter` split falls back to words with RTL stagger order. Client preview/inspector to follow.
 - 2026-12-30 — StoryFlow animals rename (server + shared): catalog kind `animals` (`GET /api/storyflow/catalog/animals`, assets under `server/assets/storyflow/animals/`); legacy `objects` route/kind alias unchanged for clients. Document elements load as `kind: 'animal'` (legacy `object` migrated on parse/normalize). Deprecated shared aliases retained for client compile.
