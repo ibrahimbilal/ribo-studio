@@ -6,6 +6,8 @@ import {
   compareCharacterCatalogPickerRows,
   normalizeCharacterCatalogPoseFilter,
   sortCharacterCatalogPickerItems,
+  sortCharacterCatalogPickerItemsForStyleGroup,
+  STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID,
 } from './storyflowCharacterCatalogPicker'
 
 function row(
@@ -94,6 +96,7 @@ describe('storyflowCharacterCatalogPicker', () => {
       }),
     ]
     const sittingOnly = buildCharacterCatalogPickerTiles(pool, {
+      styleGroup: 'open-peeps-characters',
       poseFilter: 'sitting',
       search: 'bravo',
       poseLabel: (p) => p,
@@ -101,6 +104,34 @@ describe('storyflowCharacterCatalogPicker', () => {
     assert.deepEqual(
       sittingOnly.map((item) => item.id),
       ['b-sit'],
+    )
+  })
+
+  it('sorts People tab rows with numeric natural order after filter', () => {
+    const people = [
+      row({ id: 'b', group: STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID, characterName: 'Sitting 10', pose: 'sitting' }),
+      row({ id: 'a', group: STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID, characterName: 'Sitting 2', pose: 'sitting' }),
+      row({
+        id: 'c',
+        group: STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID,
+        characterName: 'Standing 10',
+        pose: 'standing',
+      }),
+    ]
+    const sorted = sortCharacterCatalogPickerItemsForStyleGroup(people, STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID)
+    assert.deepEqual(
+      sorted.map((item) => item.characterName),
+      ['Sitting 2', 'Sitting 10', 'Standing 10'],
+    )
+    const tiles = buildCharacterCatalogPickerTiles(people, {
+      styleGroup: STORYFLOW_CHARACTER_CATALOG_PEOPLE_GROUP_ID,
+      poseFilter: 'sitting',
+      search: '',
+      poseLabel: (p) => p,
+    })
+    assert.deepEqual(
+      tiles.map((item) => item.characterName),
+      ['Sitting 2', 'Sitting 10'],
     )
   })
 })

@@ -108,6 +108,7 @@ const poseFilterOptions = computed(() => {
 
 const characterPickerTiles = computed(() =>
   buildCharacterCatalogPickerTiles(styleGroupPool.value, {
+    styleGroup: styleGroupTab.value,
     poseFilter: poseFilter.value,
     search: characterSearch.value,
     poseLabel: catalogPoseLabel,
@@ -256,6 +257,7 @@ onMounted(() => {
         type="button"
         variant="ghost"
         :class="STORYFLOW_CATALOG_PICKER_TILE_BUTTON_CLASS"
+        :title="pickerTileLabel(row)"
         @click="pickCharacterCatalog(row)"
       >
         <img

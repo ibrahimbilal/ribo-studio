@@ -1,4 +1,11 @@
 import { storyflowAnimalAccentColorForCatalogItem } from '@shared/storyflowCatalogAccent'
+import { shouldSkipCatalogVisualFetch } from './storyflowCatalogVisualFetchGuard'
+
+export {
+  shouldSkipCatalogVisualFetch,
+  storyflowAnimalCatalogListsId,
+  storyflowCharacterCatalogListsId,
+} from './storyflowCatalogVisualFetchGuard'
 import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
 import type {
   StoryflowAnimalElement,
@@ -180,25 +187,12 @@ export async function loadStoryflowCharacterVisual(
   items: StoryflowCatalogVisualListItem[],
 ): Promise<HTMLImageElement | null> {
   if (element.assetId?.trim()) return null
-  const listed = resolveCharacterCatalogItem(items, element)
-  if (listed) {
-    try {
-      return await loadCatalogVisualImage('character', element, listed)
-    } catch {
-      return null
-    }
-  }
   const catalogId = element.catalogId?.trim()
-  if (!catalogId) return null
-  const pose = element.pose
-  const svgUrl = storyflowCharacterCatalogFileUrl(catalogId, { pose, format: 'svg' })
+  if (!catalogId || shouldSkipCatalogVisualFetch('character', items, catalogId)) return null
+  const listed = resolveCharacterCatalogItem(items, element)
+  if (!listed) return null
   try {
-    return await loadCharacterSvgImage(svgUrl, element.accentColor)
-  } catch {
-    /* try png */
-  }
-  try {
-    return await loadImageFromUrl(storyflowCharacterCatalogFileUrl(catalogId, { pose, format: 'png' }))
+    return await loadCatalogVisualImage('character', element, listed)
   } catch {
     return null
   }
@@ -232,7 +226,7 @@ export async function loadCatalogVisualImage(
         return null
       }
     }
-    return loadImageFromUrl(item.svgUrl)
+    return loadImageFromUrl(url)
   }
   if (item.svgUrl && kind === 'animal') {
     const animalEl = element as StoryflowAnimalElement
