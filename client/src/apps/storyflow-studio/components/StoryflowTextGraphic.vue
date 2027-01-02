@@ -8,6 +8,7 @@ import {
   elementVisualStateForTextSettingsPreview,
   elementWithHoverAnimation,
   sceneTimeSecForHoverPreview,
+  storyflowTextEditorRestingSceneTimeSec,
   textAnimationPreviewKind,
   textHoverPreviewDurationSec,
 } from '../lib/storyflowTextHoverPreview'
@@ -19,6 +20,8 @@ const props = defineProps<{
   sceneDurationSec: number
   sceneLocalTimeSec: number
   previewActive: boolean
+  /** When false (default export preview), editor paints resting text unless hover/live preview runs. */
+  pinSceneTimeToPlayhead?: boolean
   hoverState: ElementVisualState | null
 }>()
 
@@ -44,27 +47,37 @@ function canvasPreviewState(): ElementVisualState | null {
   return props.hoverState ?? livePreviewState()
 }
 
+const editHoldVisualState = (): ElementVisualState => ({
+  lifecycle: 'hold',
+  activeSlot: 'none',
+  presetId: null,
+  durationSec: 0,
+  easing: 'ease',
+  localSec: 0,
+  opacityMultiplier: props.element.opacity,
+  hidden: false,
+  entranceComplete: true,
+})
+
+function usePlayheadTimeline(): boolean {
+  if (canvasPreviewState()) return false
+  return props.pinSceneTimeToPlayhead !== false
+}
+
 function resolveVisualState(): ElementVisualState {
   const canvasPreview = canvasPreviewState()
   if (canvasPreview) return canvasPreview
-  if (!props.previewActive) {
-    return {
-      lifecycle: 'hold',
-      activeSlot: 'none',
-      presetId: null,
-      durationSec: 0,
-      easing: 'ease',
-      localSec: 0,
-      opacityMultiplier: props.element.opacity,
-      hidden: false,
-      entranceComplete: true,
-    }
+  if (!usePlayheadTimeline()) {
+    return editHoldVisualState()
   }
   return elementVisualStateAt(props.sceneLocalTimeSec, props.sceneDurationSec, props.element)
 }
 
 function paintSceneTimeSec(): number {
   const preview = canvasPreviewState()
+  if (!preview && !usePlayheadTimeline()) {
+    return storyflowTextEditorRestingSceneTimeSec(props.element)
+  }
   if (!preview || !usesSplit.value) return props.sceneLocalTimeSec
   let paintElement = props.element
   if (props.hoverState) {

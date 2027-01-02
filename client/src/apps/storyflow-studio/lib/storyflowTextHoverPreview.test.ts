@@ -5,6 +5,8 @@ import {
   elementWithHoverAnimation,
   entranceBeginSec,
   sceneTimeSecForHoverPreview,
+  shouldUseStoryflowTextPlayheadTime,
+  storyflowTextEditorRestingSceneTimeSec,
   textHoverPreviewDurationSec,
 } from './storyflowTextHoverPreview'
 
@@ -60,6 +62,33 @@ describe('storyflowTextHoverPreview', () => {
     }
     assert.equal(entranceBeginSec(el), 1.5)
     assert.ok(Math.abs(sceneTimeSecForHoverPreview(el, hoverState, 0.4) - 1.9) < 0.0001)
+  })
+
+  it('does not follow playhead time when playback is paused', () => {
+    assert.equal(shouldUseStoryflowTextPlayheadTime(false), false)
+    assert.equal(shouldUseStoryflowTextPlayheadTime(true), true)
+  })
+
+  it('resting scene time is after entrance and stagger at playhead zero', () => {
+    const scene = sceneStub()
+    const el = createDefaultTextElement(scene, 1920, 1080)
+    el.startTime = 0
+    el.endTime = 5
+    el.content = 'abcd'
+    el.animation.entrance.enabled = true
+    el.animation.entrance.startSec = 0
+    el.animation.entrance.delaySec = 0
+    el.animation.entrance.durationSec = 0.5
+    el.animation.entrance.presetId = 'animate__fadeIn'
+    el.textAnimation = {
+      splitBy: 'letter',
+      staggerMs: 100,
+      order: 'forward',
+      appliesTo: 'entrance',
+    }
+    const resting = storyflowTextEditorRestingSceneTimeSec(el)
+    assert.ok(resting > 0.5 + 3 * 0.1)
+    assert.ok(resting <= el.endTime)
   })
 
   it('includes stagger in one-shot preview duration', () => {

@@ -93,6 +93,33 @@ export function elementVisualStateForTextSettingsPreview(
   }
 }
 
+/** True when the editor should scrub text with the playhead (playback running). */
+export function shouldUseStoryflowTextPlayheadTime(playbackPlaying: boolean): boolean {
+  return playbackPlaying
+}
+
+/**
+ * Scene time that paints text fully revealed (after entrance + stagger), for edit/paused canvas.
+ */
+export function storyflowTextEditorRestingSceneTimeSec(element: StoryflowTextElement): number {
+  const { entrance, exit } = element.animation
+  const entranceBegin = entrance.enabled ? entrance.startSec + entrance.delaySec : element.startTime
+  let holdSec = entrance.enabled ? entranceBegin + entrance.durationSec : element.startTime
+  if (entrance.enabled && element.textAnimation && storyflowTextUsesSplitAnimation(element.textAnimation)) {
+    const anim = element.textAnimation
+    const staggerSec = anim.staggerMs / 1000
+    const unitCount = animatedUnitCount(element)
+    const lastUnitFinish = entranceBegin + (unitCount - 1) * staggerSec + entrance.durationSec
+    holdSec = Math.max(holdSec, lastUnitFinish)
+  }
+  const exitBegin = exit.enabled ? exit.startSec : element.endTime + 1
+  const insideClip = Math.min(Math.max(holdSec + 0.001, element.startTime), element.endTime)
+  if (exit.enabled && insideClip >= exitBegin) {
+    return Math.max(element.startTime, exitBegin - 0.001)
+  }
+  return insideClip
+}
+
 function animatedUnitCount(element: StoryflowTextElement): number {
   const anim = element.textAnimation ?? defaultStoryflowTextAnimation()
   if (!storyflowTextUsesSplitAnimation(anim)) return 1

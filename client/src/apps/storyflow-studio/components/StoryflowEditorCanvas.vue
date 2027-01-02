@@ -168,21 +168,21 @@ function textPresentationForLiveState(
 }
 
 function textAnimPresentationFor(sceneDuration: number, localTimeSec: number, el: StoryflowTextElement) {
-  if (!previewActive.value) {
-    const hoverState = hoverVisualState(el)
-    if (hoverState) {
-      if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
-        return textEditHoldPresentation(el)
-      }
-      return textPresentationForLiveState(el, hoverState)
+  const hoverState = hoverVisualState(el)
+  if (hoverState) {
+    if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+      return textEditHoldPresentation(el)
     }
-    const liveState = textLivePreviewState(el)
-    if (liveState) {
-      if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
-        return textEditHoldPresentation(el)
-      }
-      return textPresentationForLiveState(el, liveState)
+    return textPresentationForLiveState(el, hoverState)
+  }
+  const liveState = textLivePreviewState(el)
+  if (liveState) {
+    if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+      return textEditHoldPresentation(el)
     }
+    return textPresentationForLiveState(el, liveState)
+  }
+  if (!previewActive.value || !store.playbackPlaying) {
     return textEditHoldPresentation(el)
   }
   if (store.playback.isolateElementId && store.playback.isolateElementId !== el.id) {
@@ -650,6 +650,7 @@ watch([exportW, exportH], () => {
               :scene-duration-sec="store.scene.durationSec"
               :scene-local-time-sec="store.sceneLocalTimeSec"
               :preview-active="previewActive"
+              :pin-scene-time-to-playhead="previewActive && store.playbackPlaying"
               :hover-state="textHoverState(el)"
             />
           </div>
