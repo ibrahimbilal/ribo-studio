@@ -58,6 +58,14 @@ function patchAnimation(patch: Partial<typeof textAnimation.value>): void {
   store.patchTextSelected({
     textAnimation: { ...textAnimation.value, ...patch },
   })
+  if (
+    patch.splitBy !== undefined ||
+    patch.staggerMs !== undefined ||
+    patch.order !== undefined ||
+    patch.appliesTo !== undefined
+  ) {
+    store.previewTextAnimationSettings()
+  }
 }
 
 function patchShadow(patch: Partial<typeof textShadow.value>): void {
