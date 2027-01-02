@@ -1,29 +1,28 @@
 <script setup lang="ts">
-import { STORYFLOW_SHAPE_KINDS, type StoryflowShapeKind } from '@shared/storyflowProject'
-import { inject, ref, watch } from 'vue'
-import { Button } from '@/components/shadcn/button'
+import { computed } from 'vue'
 import AppDialog from '../../../components/studio/AppDialog.vue'
-import FileDropZone from '../../../components/FileDropZone.vue'
 import { useI18n } from '../../../i18n'
 import { isComingSoonAssetMode, type StoryflowAssetAddMode } from '../lib/storyflowAssetTypes'
-import { STORYFLOW_SHAPE_KIND_ICONS } from '../lib/storyflowShapeKindIcons'
-import { useStoryflowStore } from '../stores/storyflow'
+import StoryflowAssetAddChartsMode from './storyflow-assets-mode/StoryflowAssetAddChartsMode.vue'
+import StoryflowAssetAddCharactersMode from './storyflow-assets-mode/StoryflowAssetAddCharactersMode.vue'
+import StoryflowAssetAddComingSoonMode from './storyflow-assets-mode/StoryflowAssetAddComingSoonMode.vue'
+import StoryflowAssetAddEffectsMode from './storyflow-assets-mode/StoryflowAssetAddEffectsMode.vue'
+import StoryflowAssetAddIconsMode from './storyflow-assets-mode/StoryflowAssetAddIconsMode.vue'
+import StoryflowAssetAddImageMode from './storyflow-assets-mode/StoryflowAssetAddImageMode.vue'
+import StoryflowAssetAddMusicMode from './storyflow-assets-mode/StoryflowAssetAddMusicMode.vue'
+import StoryflowAssetAddAnimalsMode from './storyflow-assets-mode/StoryflowAssetAddAnimalsMode.vue'
+import StoryflowAssetAddShapeMode from './storyflow-assets-mode/StoryflowAssetAddShapeMode.vue'
+import StoryflowAssetAddSoundFxMode from './storyflow-assets-mode/StoryflowAssetAddSoundFxMode.vue'
+import StoryflowAssetAddVideoMode from './storyflow-assets-mode/StoryflowAssetAddVideoMode.vue'
 
 export type { StoryflowAssetAddMode } from '../lib/storyflowAssetTypes'
 
 const open = defineModel<boolean>('open', { default: false })
 const mode = defineModel<StoryflowAssetAddMode | null>('mode', { default: null })
 
-const store = useStoryflowStore()
 const { t } = useI18n()
-const focusInspector = inject<(tab: 'music') => void>('storyflowFocusInspector')
-const uploading = ref(false)
 
-const shapeKinds = STORYFLOW_SHAPE_KINDS
-
-const imageAccept = 'image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg'
-const videoAccept = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v'
-const musicAccept = 'audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm'
+const dialogVisible = computed(() => open.value && Boolean(mode.value))
 
 const dialogTitle = () => {
   const value = mode.value
@@ -31,101 +30,33 @@ const dialogTitle = () => {
   if (value === 'video') return t('storyflow.assets.addVideoTitle')
   if (value === 'shape') return t('storyflow.assets.addShapeTitle')
   if (value === 'music') return t('storyflow.assets.addMusicTitle')
+  if (value === 'icons') return t('storyflow.assets.addIconsTitle')
+  if (value === 'charts') return t('storyflow.assets.addChartsTitle')
+  if (value === 'soundFx') return t('storyflow.assets.addSoundFxTitle')
+  if (value === 'effects') return t('storyflow.assets.addEffectsTitle')
+  if (value === 'characters') return t('storyflow.assets.addCharactersTitle')
+  if (value === 'animals') return t('storyflow.assets.addAnimalsTitle')
   if (isComingSoonAssetMode(value)) return t('storyflow.assets.comingSoonTitle')
   return t('storyflow.assets.addImageTitle')
 }
 
-watch(open, (isOpen) => {
-  if (!isOpen) uploading.value = false
-})
-
 function close(): void {
   open.value = false
-}
-
-async function onFiles(files: File[]): Promise<void> {
-  if (!files.length || uploading.value) return
-  uploading.value = true
-  try {
-    const addToScene = files.length === 1
-    for (const file of files) await store.uploadAsset(file, { addToScene })
-    close()
-  } finally {
-    uploading.value = false
-  }
-}
-
-function onPickShape(shapeKind: StoryflowShapeKind): void {
-  store.addShape(shapeKind)
-  close()
-}
-
-async function onMusicFiles(files: File[]): Promise<void> {
-  const file = files[0]
-  if (!file || uploading.value) return
-  uploading.value = true
-  try {
-    await store.persistBackgroundMusicBlob(file, file.name, 'imported', file.type)
-    if (store.doc.backgroundMusic) {
-      focusInspector?.('music')
-      close()
-    }
-  } finally {
-    uploading.value = false
-  }
 }
 </script>
 
 <template>
-  <AppDialog :open="open && Boolean(mode)" :title="dialogTitle()" @cancel="close">
-    <template v-if="mode === 'image'">
-      <FileDropZone
-        :accept="imageAccept"
-        :disabled="uploading"
-        :label="t('storyflow.assets.dropImages')"
-        :hint="t('storyflow.assets.imageFormats')"
-        multiple
-        @files="onFiles"
-      />
-    </template>
-    <template v-else-if="mode === 'video'">
-      <FileDropZone
-        :accept="videoAccept"
-        :disabled="uploading"
-        :label="t('storyflow.assets.dropVideos')"
-        :hint="t('storyflow.assets.videoFormats')"
-        multiple
-        @files="onFiles"
-      />
-    </template>
-    <template v-else-if="mode === 'shape'">
-      <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.assets.pickShapeHint') }}</p>
-      <div class="grid grid-cols-3 gap-2">
-        <Button
-          v-for="kind in shapeKinds"
-          :key="kind"
-          variant="ghost"
-          class="h-auto min-h-0 flex flex-col items-center gap-1.5 py-3 text-center"
-          type="button"
-          @click="onPickShape(kind)"
-        >
-          <component :is="STORYFLOW_SHAPE_KIND_ICONS[kind]" class="size-6 shrink-0" aria-hidden="true" />
-          <span class="font-medium leading-tight">{{ t(`storyflow.assets.shape.${kind}`) }}</span>
-        </Button>
-      </div>
-    </template>
-    <template v-else-if="mode === 'music'">
-      <p class="mb-3 text-sm text-zinc-400">{{ t('storyflow.music.hint') }}</p>
-      <FileDropZone
-        :accept="musicAccept"
-        :disabled="uploading"
-        :label="t('storyflow.assets.dropMusic')"
-        :hint="t('storyflow.assets.musicFormats')"
-        @files="onMusicFiles"
-      />
-    </template>
-    <template v-else-if="mode && isComingSoonAssetMode(mode)">
-      <p class="text-sm text-zinc-400">{{ t('storyflow.assets.comingSoonBody') }}</p>
-    </template>
+  <AppDialog :open="dialogVisible" :title="dialogTitle()" @cancel="close">
+    <StoryflowAssetAddImageMode v-if="mode === 'image'" @close="close" />
+    <StoryflowAssetAddVideoMode v-else-if="mode === 'video'" @close="close" />
+    <StoryflowAssetAddShapeMode v-else-if="mode === 'shape'" @close="close" />
+    <StoryflowAssetAddMusicMode v-else-if="mode === 'music'" @close="close" />
+    <StoryflowAssetAddIconsMode v-else-if="mode === 'icons'" @close="close" />
+    <StoryflowAssetAddChartsMode v-else-if="mode === 'charts'" @close="close" />
+    <StoryflowAssetAddSoundFxMode v-else-if="mode === 'soundFx'" :active="open && mode === 'soundFx'" @close="close" />
+    <StoryflowAssetAddEffectsMode v-else-if="mode === 'effects'" @close="close" />
+    <StoryflowAssetAddCharactersMode v-else-if="mode === 'characters'" :active="open && mode === 'characters'" @close="close" />
+    <StoryflowAssetAddAnimalsMode v-else-if="mode === 'animals'" :active="open && mode === 'animals'" @close="close" />
+    <StoryflowAssetAddComingSoonMode v-else-if="mode && isComingSoonAssetMode(mode)" />
   </AppDialog>
 </template>

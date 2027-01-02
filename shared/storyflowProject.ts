@@ -4,7 +4,14 @@ import {
   sanitizeAnimation,
   type ElementAnimationConfig,
 } from './storyflowAnimation'
-import { clampElementGeometry } from './storyflowLayout'
+import {
+  clampElementGeometry,
+  parseStoryflowContentAlignH,
+  parseStoryflowContentAlignV,
+  STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT,
+  type StoryflowContentAlignH,
+  type StoryflowContentAlignV,
+} from './storyflowLayout'
 import {
   parseBackgroundMusic,
   parseContinuousVoiceover,
@@ -19,12 +26,102 @@ import {
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
 import { storyflowSceneSegments } from './storyflowTimeline'
+import type {
+  StoryflowTextAnimationConfig,
+  StoryflowTextShadow,
+  StoryflowTextStroke,
+} from './storyflowTextStyle'
+import {
+  defaultStoryflowTextAnimation,
+  defaultStoryflowTextShadow,
+  defaultStoryflowTextStroke,
+  parseStoryflowTextAnimation,
+  parseStoryflowTextShadow,
+  parseStoryflowTextStroke,
+} from './storyflowTextStyle'
 import {
   clampTransitionDuration,
   DEFAULT_TRANSITION_DURATION_SEC,
   parseSceneTransition,
   type StoryflowSceneTransition,
 } from './storyflowTransition'
+import {
+  catalogMediaAssetIdsFromElement,
+  parseExtendedStoryflowElement,
+  STORYFLOW_LEGACY_OBJECT_ELEMENT_KIND,
+  type StoryflowAnimalElement,
+  type StoryflowExtendedElement,
+} from './storyflowElements'
+import {
+  parseStoryflowSoundFxClips,
+  type StoryflowSoundFxClip,
+} from './storyflowSoundFx'
+
+export type {
+  StoryflowChartDatum,
+  StoryflowChartElement,
+  StoryflowChartKind,
+  StoryflowCharacterElement,
+  StoryflowCharacterPose,
+  StoryflowEffectElement,
+  StoryflowEffectKind,
+  StoryflowIconBadgeShape,
+  StoryflowIconElement,
+  StoryflowAnimalElement,
+} from './storyflowElements'
+export {
+  createStoryflowAnimalElement,
+  createStoryflowCharacterElement,
+  createStoryflowChartElement,
+  createStoryflowEffectElement,
+  createStoryflowIconElement,
+  defaultAnimalElementSettings,
+  defaultCharacterElementSettings,
+  defaultChartElementSettings,
+  defaultEffectElementSettings,
+  defaultIconElementSettings,
+  STORYFLOW_CHART_KINDS,
+  STORYFLOW_CHARACTER_POSES,
+  STORYFLOW_ATMOSPHERIC_EFFECT_KINDS,
+  STORYFLOW_EFFECT_BLEND_MODES,
+  STORYFLOW_EFFECT_KINDS,
+  STORYFLOW_ICON_BADGE_SHAPES,
+} from './storyflowElements'
+export type { StoryflowAtmosphericEffectKind, StoryflowEffectBlendMode } from './storyflowElements'
+export {
+  atmosphericEffectPreset,
+  isStoryflowAtmosphericEffectKind,
+  isStoryflowLegacyEffectKind,
+  STORYFLOW_EFFECT_COLOR_SWATCHES,
+  buildPreviewEffectElement,
+} from './storyflowEffectPresets'
+export type { StoryflowSoundFxClip, StoryflowSoundFxLinkedTrigger, StoryflowSoundFxSource } from './storyflowSoundFx'
+export {
+  defaultStoryflowSoundFxClip,
+  parseStoryflowSoundFxClip,
+  soundFxAssetIdsInDocument,
+  soundFxClipAudioKey,
+  soundFxClipMixDurationSec,
+  STORYFLOW_MAX_SOUND_FX_CLIPS,
+} from './storyflowSoundFx'
+export type {
+  StoryflowCatalogKind,
+  StoryflowPhotyCharacterCatalogItem,
+  StoryflowPhotyCharacterDefinition,
+  StoryflowPhotyCharactersManifest,
+  StoryflowPhotyAnimalCatalogItem,
+  StoryflowPhotyAnimalsManifest,
+  StoryflowSoundFxKitManifest,
+  StoryflowSoundFxKitItem,
+} from './storyflowCatalog'
+export { storyflowCatalogItemFilePath, storyflowSoundFxCatalogAssetKey } from './storyflowCatalog'
+export { resolveStoryflowSoundFxGlobalStartSec } from './storyflowAudioTimeline'
+export {
+  parseStoryflowAnimalsManifest,
+  parseStoryflowCharactersManifest,
+  parseStoryflowSoundFxKitManifest,
+  parseStoryflowVisualPackManifest,
+} from './storyflowCatalogParse'
 
 export type {
   StoryflowBackgroundMusic,
@@ -36,6 +133,8 @@ export type {
 export type { StoryflowSceneTransition } from './storyflowTransition'
 
 export const STORYFLOW_DOCUMENT_VERSION = 2
+/** Non-effect layers use z-index below this; effects default at or above (preview canvas hides negative z). */
+export const STORYFLOW_EFFECT_Z_BASE = 10_000
 export const STORYFLOW_CANVAS_COLOR = '#ffffff'
 
 export function sceneBackgroundColor(scene: Pick<StoryflowScene, 'backgroundColor'>): string {
@@ -88,6 +187,11 @@ export const STORYFLOW_ASPECT_RATIOS = [
     id: '4:3',
     hd: { width: 1440, height: 1080 },
     uhd: { width: 2880, height: 2160 },
+  },
+  {
+    id: '21:9',
+    hd: { width: 2560, height: 1080 },
+    uhd: { width: 5120, height: 2160 },
   },
 ] as const satisfies readonly StoryflowAspectRatioDefinition[]
 
@@ -194,7 +298,16 @@ export type StoryflowShapeKind = (typeof STORYFLOW_SHAPE_KINDS)[number]
 export function isStoryflowShapeKind(value: unknown): value is StoryflowShapeKind {
   return typeof value === 'string' && (STORYFLOW_SHAPE_KINDS as readonly string[]).includes(value)
 }
-export type StoryflowElementKind = 'image' | 'video' | 'text' | 'shape'
+export type StoryflowElementKind =
+  | 'image'
+  | 'video'
+  | 'text'
+  | 'shape'
+  | 'icon'
+  | 'chart'
+  | 'effect'
+  | 'character'
+  | 'animal'
 
 export interface StoryflowElementBase {
   id: string
@@ -216,6 +329,8 @@ export interface StoryflowImageElement extends StoryflowElementBase {
   assetId: string
   sourceWidth: number
   sourceHeight: number
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
 }
 
 export interface StoryflowVideoElement extends StoryflowElementBase {
@@ -224,7 +339,27 @@ export interface StoryflowVideoElement extends StoryflowElementBase {
   sourceWidth: number
   sourceHeight: number
   sourceDurationSec: number
+  alignH: StoryflowContentAlignH
+  alignV: StoryflowContentAlignV
 }
+
+export type {
+  StoryflowTextAnimationApplies,
+  StoryflowTextAnimationConfig,
+  StoryflowTextShadow,
+  StoryflowTextSplitBy,
+  StoryflowTextStaggerOrder,
+  StoryflowTextStroke,
+} from './storyflowTextStyle'
+
+export {
+  defaultStoryflowTextAnimation,
+  defaultStoryflowTextShadow,
+  defaultStoryflowTextStroke,
+  parseStoryflowTextAnimation,
+  parseStoryflowTextShadow,
+  parseStoryflowTextStroke,
+} from './storyflowTextStyle'
 
 export interface StoryflowTextElement extends StoryflowElementBase {
   kind: 'text'
@@ -234,6 +369,9 @@ export interface StoryflowTextElement extends StoryflowElementBase {
   fontWeight: number
   color: string
   textAlign: StoryflowTextAlign
+  textAnimation?: StoryflowTextAnimationConfig
+  textShadow?: StoryflowTextShadow
+  textStroke?: StoryflowTextStroke
 }
 
 export interface StoryflowShapeElement extends StoryflowElementBase {
@@ -244,7 +382,12 @@ export interface StoryflowShapeElement extends StoryflowElementBase {
   strokeWidth: number
 }
 
-export type StoryflowElement = StoryflowImageElement | StoryflowVideoElement | StoryflowTextElement | StoryflowShapeElement
+export type StoryflowElement =
+  | StoryflowImageElement
+  | StoryflowVideoElement
+  | StoryflowTextElement
+  | StoryflowShapeElement
+  | StoryflowExtendedElement
 
 export interface StoryflowScene {
   id: string
@@ -280,6 +423,8 @@ export interface StoryflowDocument {
   backgroundAssetIds?: string[]
   /** Narration clips placed on the project timeline (not tied to a single scene). */
   narrationClips?: StoryflowNarrationClip[]
+  /** Timeline sound-effect clips (catalog or uploaded audio). */
+  soundFxClips?: StoryflowSoundFxClip[]
 }
 
 function newId(): string {
@@ -366,6 +511,8 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       assetId: data.assetId.trim(),
       sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
       sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
+      alignH: parseStoryflowContentAlignH(data.alignH, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV),
     }
   }
   if (kind === 'video') {
@@ -377,10 +524,12 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       sourceWidth: Math.max(1, Math.round(numberOr(data.sourceWidth, 1))),
       sourceHeight: Math.max(1, Math.round(numberOr(data.sourceHeight, 1))),
       sourceDurationSec: Math.max(0.01, numberOr(data.sourceDurationSec, 1)),
+      alignH: parseStoryflowContentAlignH(data.alignH, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH),
+      alignV: parseStoryflowContentAlignV(data.alignV, STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV),
     }
   }
   if (kind === 'text') {
-    return {
+    const el: StoryflowTextElement = {
       ...base,
       kind: 'text',
       content: typeof data.content === 'string' ? data.content : 'Text',
@@ -390,6 +539,16 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       color: typeof data.color === 'string' && data.color ? data.color : '#111827',
       textAlign: parseTextAlign(data.textAlign),
     }
+    if (data.textAnimation !== undefined) {
+      el.textAnimation = parseStoryflowTextAnimation(data.textAnimation)
+    }
+    if (data.textShadow !== undefined) {
+      el.textShadow = parseStoryflowTextShadow(data.textShadow)
+    }
+    if (data.textStroke !== undefined) {
+      el.textStroke = parseStoryflowTextStroke(data.textStroke)
+    }
+    return el
   }
   if (kind === 'shape') {
     return {
@@ -400,6 +559,17 @@ function parseElement(raw: unknown, durationSec: number): StoryflowElement | nul
       stroke: typeof data.stroke === 'string' ? data.stroke : '#9ca3af',
       strokeWidth: Math.min(48, Math.max(0, Math.round(numberOr(data.strokeWidth, 2)))),
     }
+  }
+  if (
+    kind === 'icon' ||
+    kind === 'chart' ||
+    kind === 'effect' ||
+    kind === 'character' ||
+    kind === 'animal' ||
+    kind === 'object'
+  ) {
+    // `object` is legacy on-disk only; parseExtendedStoryflowElement migrates to `animal`.
+    return parseExtendedStoryflowElement(kind, data, base)
   }
   return null
 }
@@ -467,6 +637,7 @@ export function createStoryflowDocument(name = DEFAULT_STORYFLOW_PROJECT_NAME): 
     },
     updatedAt: now,
     narrationClips: [],
+    soundFxClips: [],
   }
 }
 
@@ -529,6 +700,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     scenes,
     parseNarrationClipsList(data.narrationClips),
   )
+  const soundFxClips = parseStoryflowSoundFxClips(data.soundFxClips)
   const document: StoryflowDocument = {
     version: STORYFLOW_DOCUMENT_VERSION,
     id: data.id.trim(),
@@ -547,6 +719,7 @@ export function parseStoryflowDocument(raw: unknown): StoryflowDocument | null {
     ...(backgroundMusic ? { backgroundMusic } : {}),
     ...(backgroundAssetIds.length > 0 ? { backgroundAssetIds } : {}),
     narrationClips,
+    ...(soundFxClips.length > 0 ? { soundFxClips } : {}),
   }
   for (const scene of document.scenes) {
     ensureSceneVoiceovers(scene.id, scene)
@@ -565,10 +738,33 @@ function parseIdList(raw: unknown): string[] {
   return ids
 }
 
+function migrateLegacyObjectElementsInPlace(document: StoryflowDocument): void {
+  for (const scene of document.scenes) {
+    for (const el of scene.elements) {
+      const rawKind = (el as { kind: string }).kind
+      if (rawKind !== STORYFLOW_LEGACY_OBJECT_ELEMENT_KIND) continue
+      ;(el as StoryflowAnimalElement).kind = 'animal'
+    }
+  }
+}
+
+/** Raise layers that used negative z-index so they are not hidden behind the editor background plane. */
+function repairNegativeElementZIndex(scene: StoryflowScene): void {
+  if (scene.elements.length === 0) return
+  const minZ = Math.min(...scene.elements.map((e) => e.zIndex))
+  if (minZ >= 0) return
+  const shift = -minZ
+  for (const el of scene.elements) el.zIndex += shift
+}
+
 export function normalizeStoryflowDocument(document: StoryflowDocument): StoryflowDocument {
   if (!document.narrationClips) document.narrationClips = []
   document.narrationClips = narrationClipsSorted(document.narrationClips)
+  if (!document.soundFxClips) document.soundFxClips = []
+  document.soundFxClips = parseStoryflowSoundFxClips(document.soundFxClips)
+  migrateLegacyObjectElementsInPlace(document)
   for (const scene of document.scenes) {
+    repairNegativeElementZIndex(scene)
     ensureSceneVoiceovers(scene.id, scene)
     if (scene.backgroundAssetId && !scene.backgroundAssetId.trim()) delete scene.backgroundAssetId
     scene.backgroundColor = sceneBackgroundColor(scene)
@@ -592,6 +788,9 @@ export function assetIdsInDocument(doc: StoryflowDocument): string[] {
     if (scene.backgroundAssetId) ids.push(scene.backgroundAssetId)
     for (const el of scene.elements) {
       if ((el.kind === 'image' || el.kind === 'video') && el.assetId) ids.push(el.assetId)
+      if (el.kind === 'character' || el.kind === 'animal') {
+        ids.push(...catalogMediaAssetIdsFromElement(el))
+      }
     }
   }
   return [...new Set(ids)]
@@ -604,6 +803,28 @@ export function activeScene(doc: StoryflowDocument): StoryflowScene {
 export function nextZIndex(scene: StoryflowScene): number {
   if (scene.elements.length === 0) return 0
   return Math.max(...scene.elements.map((e) => e.zIndex)) + 1
+}
+
+/** Default z-index for new non-effect layers: stays below the effect band unless the user reorders. */
+export function nextZIndexBelowEffects(scene: StoryflowScene): number {
+  const nonEffects = scene.elements.filter((e) => e.kind !== 'effect')
+  if (nonEffects.length === 0) return 0
+  const next = Math.max(...nonEffects.map((e) => e.zIndex)) + 1
+  if (next >= STORYFLOW_EFFECT_Z_BASE) return STORYFLOW_EFFECT_Z_BASE - 1
+  const effects = scene.elements.filter((e) => e.kind === 'effect')
+  if (effects.length === 0) return next
+  const minEffectZ = Math.min(...effects.map((e) => e.zIndex))
+  return next < minEffectZ ? next : STORYFLOW_EFFECT_Z_BASE - 1
+}
+
+/** Default z-index for new effects: top of the stack, above the content band. */
+export function nextZIndexForEffect(scene: StoryflowScene): number {
+  const effects = scene.elements.filter((e) => e.kind === 'effect')
+  const nonEffects = scene.elements.filter((e) => e.kind !== 'effect')
+  const maxNon = nonEffects.length ? Math.max(...nonEffects.map((e) => e.zIndex)) : -1
+  const floor = Math.max(STORYFLOW_EFFECT_Z_BASE, maxNon + 1)
+  if (effects.length === 0) return floor
+  return Math.max(floor, Math.max(...effects.map((e) => e.zIndex)) + 1)
 }
 
 function touchSceneTiming(el: StoryflowElement, durationSec: number): void {
@@ -710,7 +931,7 @@ export function createDefaultTextElement(
     height: h,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: scene.durationSec,
     animation: defaultElementAnimation(),
@@ -720,6 +941,9 @@ export function createDefaultTextElement(
     fontWeight: 600,
     color: '#111827',
     textAlign: 'center',
+    textAnimation: defaultStoryflowTextAnimation(),
+    textShadow: defaultStoryflowTextShadow(),
+    textStroke: defaultStoryflowTextStroke(),
   }
   return el
 }
@@ -756,7 +980,7 @@ export function createDefaultShapeElement(
     height: h,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: scene.durationSec,
     animation: defaultElementAnimation(),
@@ -791,13 +1015,15 @@ export function createImageElement(
     height,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: scene.durationSec,
     animation: defaultElementAnimation(),
     assetId,
     sourceWidth: Math.max(1, sourceWidth),
     sourceHeight: Math.max(1, sourceHeight),
+    alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
   }
   return el
 }
@@ -836,7 +1062,7 @@ export function createVideoElement(
     height,
     rotation: 0,
     opacity: 1,
-    zIndex: nextZIndex(scene),
+    zIndex: nextZIndexBelowEffects(scene),
     startTime: 0,
     endTime: videoElementClipEndTime(scene.durationSec, sourceDurationSec, 0),
     animation: defaultElementAnimation(),
@@ -844,6 +1070,8 @@ export function createVideoElement(
     sourceWidth: Math.max(1, sourceWidth),
     sourceHeight: Math.max(1, sourceHeight),
     sourceDurationSec: Math.max(0.01, sourceDurationSec),
+    alignH: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignH,
+    alignV: STORYFLOW_MEDIA_CONTENT_ALIGN_DEFAULT.alignV,
   }
   return el
 }
@@ -870,7 +1098,7 @@ export function duplicateElement(scene: StoryflowScene, elementId: string): Stor
     id: newId(),
     x: source.x + 24,
     y: source.y + 24,
-    zIndex: nextZIndex(scene),
+    zIndex: source.kind === 'effect' ? nextZIndexForEffect(scene) : nextZIndexBelowEffects(scene),
   }
   touchSceneTiming(copy, scene.durationSec)
   scene.elements.push(copy)

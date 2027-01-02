@@ -71,6 +71,7 @@ import {
   MonitorPlayIcon,
   Moon01Icon,
   Moon02Icon,
+  MoreHorizontalIcon,
   MoreVerticalIcon,
   Music02Icon,
   MusicNote01Icon,
@@ -78,6 +79,7 @@ import {
   PanelsTopLeftIcon,
   PaletteIcon,
   PauseIcon,
+  PawPrintIcon,
   PencilEdit01Icon,
   PlayIcon,
   Plug01Icon,
@@ -174,6 +176,7 @@ export const Crop = createHugeicon(CropIcon, 'Crop')
 export const Database = createHugeicon(Database01Icon, 'Database')
 export const Download = createHugeicon(Download01Icon, 'Download')
 export const EllipsisVertical = createHugeicon(MoreVerticalIcon, 'EllipsisVertical')
+export const MoreHorizontal = createHugeicon(MoreHorizontalIcon, 'MoreHorizontal')
 export const Expand = createHugeicon(ArrowExpandIcon, 'Expand')
 export const ExternalLink = createHugeicon(ExternalLinkIcon, 'ExternalLink')
 export const Eye = createHugeicon(EyeIcon, 'Eye')
@@ -217,6 +220,7 @@ export const Paintbrush = createHugeicon(PaintBrushIcon, 'Paintbrush')
 export const PanelsTopLeft = createHugeicon(PanelsTopLeftIcon, 'PanelsTopLeft')
 export const Palette = createHugeicon(PaletteIcon, 'Palette')
 export const Pause = createHugeicon(PauseIcon, 'Pause')
+export const PawPrint = createHugeicon(PawPrintIcon, 'PawPrint')
 export const Pencil = createHugeicon(PencilEdit01Icon, 'Pencil')
 export const Play = createHugeicon(PlayIcon, 'Play')
 export const Plug = createHugeicon(Plug01Icon, 'Plug')

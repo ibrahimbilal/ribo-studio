@@ -62,7 +62,8 @@ export function sceneTransitionAt(
   if (globalTimeSec < windowStart) return base
 
   const mix = Math.min(1, Math.max(0, (globalTimeSec - windowStart) / duration))
-  const blendLocal = Math.min(located.next.durationSec, mix * located.next.durationSec)
+  const elapsedInTransitionSec = globalTimeSec - windowStart
+  const blendLocal = Math.min(located.next.durationSec, elapsedInTransitionSec)
 
   if (transition === 'fade' || transition === 'fadeWhite') {
     return {

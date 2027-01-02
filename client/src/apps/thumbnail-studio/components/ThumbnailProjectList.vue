@@ -2,6 +2,7 @@
 import { Badge, type BadgeVariants } from '@/components/shadcn/badge'
 import { Button } from '@/components/shadcn/button'
 import { Download, Image, Info, Trash2 } from '@/lib/riboIcons'
+import AppBulkActionsMenu from '../../../components/studio/AppBulkActionsMenu.vue'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from '../../../i18n'
@@ -263,17 +264,16 @@ async function downloadAll() {
   <section class="flex min-h-0 flex-1 flex-col">
     <div class="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <h3 class="section-label">{{ t('thumbnail.projects.section') }}</h3>
-      <Button
-        variant="destructive"
-        size="lg"
-        class="px-2 !bg-transparent"
-        type="button"
-        :disabled="store.projects.length === 0"
-        @click="deleteAllOpen = true"
-      >
-        <Trash2 :size="14" />
-        {{ t('common.deleteAll') }}
-      </Button>
+      <AppBulkActionsMenu
+        :has-projects="store.projects.length > 0"
+        :download="{
+          label: t('thumbnail.projects.downloadAll'),
+          disabled: downloadableCount === 0 || downloadingAll || store.exporting,
+        }"
+        :delete-action="{ label: t('common.deleteAll') }"
+        @download="downloadAll"
+        @delete="deleteAllOpen = true"
+      />
     </div>
 
     <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
@@ -361,20 +361,6 @@ async function downloadAll() {
           </Button>
         </div>
       </article>
-    </div>
-
-    <div class="shrink-0 border-t border-line p-3">
-      <Button
-        variant="ghost"
-        size="lg"
-        class="w-full disabled:cursor-not-allowed"
-        type="button"
-        :disabled="downloadableCount === 0 || downloadingAll || store.exporting"
-        @click="downloadAll"
-      >
-        <Download :size="16" />
-        {{ t('thumbnail.projects.downloadAll') }}
-      </Button>
     </div>
 
     <ThumbnailProjectContextMenu

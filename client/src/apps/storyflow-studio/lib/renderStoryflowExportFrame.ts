@@ -1,17 +1,37 @@
-import { elementVisualStateAt } from '@shared/storyflowAnimationTimeline'
+import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { exportElementPaint } from '@shared/storyflowExportPaint'
-import { drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
+import {
+  paintStoryflowTextForExport,
+  storyflowTextElementWrapperPaint,
+} from '@shared/storyflowTextExportPaint'
+import { drawImageContainedAligned, drawImageCover, imageSourceSize, previewScaleForBox } from '@shared/storyflowLayout'
 import {
   sceneBackgroundColor,
   type StoryflowDocument,
   type StoryflowElement,
   type StoryflowScene,
   type StoryflowShapeElement,
-  type StoryflowTextElement,
   type StoryflowVideoElement,
 } from '@shared/storyflowProject'
 import { sceneTransitionAt } from '@shared/storyflowTransition'
 import { storyflowSceneSegments } from '@shared/storyflowTimeline'
+import type {
+  StoryflowCharacterElement,
+  StoryflowEffectElement,
+  StoryflowAnimalElement,
+} from '@shared/storyflowElements'
+import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
+import {
+  loadCatalogVisualImage,
+  loadStoryflowCharacterVisual,
+  paintStoryflowCharacterAnimal,
+  resolveAnimalCatalogItem,
+  shouldSkipCatalogVisualFetch,
+} from './storyflowCatalogVisual'
+import { fetchStoryflowCatalog } from './storyflowCatalogApi'
+import { paintStoryflowEffect } from './storyflowEffectPaint'
+import { paintStoryflowChart } from './storyflowChartEcharts'
+import { paintStoryflowIcon } from './storyflowVisualPaint'
 
 let sceneScratchCanvas: HTMLCanvasElement | null = null
 
@@ -46,6 +66,8 @@ function paintSceneLayer(
 export interface StoryflowExportMedia {
   images: Map<string, HTMLImageElement>
   videos: Map<string, HTMLVideoElement>
+  /** Resolved paint sources for character/animal elements (keyed by element id). */
+  catalogElementImages: Map<string, HTMLImageElement>
 }
 
 export interface StoryflowExportAssetMeta {
@@ -95,7 +117,61 @@ export async function preloadStoryflowExportMedia(
       }
     }),
   )
-  return { images, videos }
+  return { images, videos, catalogElementImages: new Map() }
+}
+
+async function catalogItemsForKind(
+  kind: 'characters' | 'animals',
+  cache: Map<'characters' | 'animals', StoryflowCatalogVisualListItem[]>,
+): Promise<StoryflowCatalogVisualListItem[]> {
+  if (cache.has(kind)) return cache.get(kind)!
+  const payload = await fetchStoryflowCatalog(kind)
+  const items = payload.kind === kind ? payload.items : []
+  cache.set(kind, items)
+  return items
+}
+
+export async function preloadStoryflowCatalogElementMedia(
+  doc: StoryflowDocument,
+  media: StoryflowExportMedia,
+): Promise<void> {
+  const catalogCache = new Map<'characters' | 'animals', StoryflowCatalogVisualListItem[]>()
+  const tasks: Promise<void>[] = []
+  for (const scene of doc.scenes) {
+    for (const element of scene.elements) {
+      if (element.kind !== 'character' && element.kind !== 'animal') continue
+      if (element.assetId) {
+        const image = media.images.get(element.assetId)
+        if (image) media.catalogElementImages.set(element.id, image)
+        continue
+      }
+      tasks.push(
+        (async () => {
+          const kind = element.kind === 'character' ? 'characters' : 'animals'
+          const items = await catalogItemsForKind(kind, catalogCache)
+          if (element.kind === 'character') {
+            try {
+              const visual = await loadStoryflowCharacterVisual(element, items)
+              if (visual) media.catalogElementImages.set(element.id, visual)
+            } catch {
+              /* unresolvable catalog character — skip frame layer */
+            }
+            return
+          }
+          if (shouldSkipCatalogVisualFetch('animal', items, element.catalogId)) return
+          const item = resolveAnimalCatalogItem(items, element.catalogId)
+          if (!item) return
+          try {
+            const visual = await loadCatalogVisualImage('animal', element, item)
+            if (visual) media.catalogElementImages.set(element.id, visual)
+          } catch {
+            /* skip */
+          }
+        })(),
+      )
+    }
+  }
+  await Promise.all(tasks)
 }
 
 function videoPlaybackSec(localTimeSec: number, element: StoryflowVideoElement): number {
@@ -238,9 +314,12 @@ function drawScene(
   const sorted = [...scene.elements].sort((a, b) => a.zIndex - b.zIndex || a.id.localeCompare(b.id))
   for (const element of sorted) {
     const state = elementVisualStateAt(localTimeSec, scene.durationSec, element)
-    const paint = exportElementPaint(state, element.opacity)
+    const paint =
+      element.kind === 'text'
+        ? storyflowTextElementWrapperPaint(element, state)
+        : exportElementPaint(state, element.opacity)
     if (paint.opacity <= 0.0001) continue
-    drawElement(ctx, element, paint, layoutScale, media)
+    drawElement(ctx, element, paint, layoutScale, media, state, localTimeSec, scene.durationSec)
   }
 }
 
@@ -250,6 +329,9 @@ function drawElement(
   paint: { opacity: number; translateX: number; translateY: number; scale: number },
   layoutScale: number,
   media: StoryflowExportMedia,
+  visualState: ElementVisualState,
+  localTimeSec: number,
+  sceneDurationSec: number,
 ): void {
   const width = element.width * layoutScale
   const height = element.height * layoutScale
@@ -268,64 +350,44 @@ function drawElement(
 
   if (element.kind === 'image') {
     const image = media.images.get(element.assetId)
-    if (image) drawImageContained(ctx, image, 0, 0, width, height)
+    if (image) drawImageContainedAligned(ctx, image, 0, 0, width, height, element.alignH, element.alignV)
   } else if (element.kind === 'video') {
     const video = media.videos.get(element.assetId)
-    if (video) drawImageContained(ctx, video, 0, 0, width, height)
+    if (video) drawImageContainedAligned(ctx, video, 0, 0, width, height, element.alignH, element.alignV)
   } else if (element.kind === 'text') {
-    drawTextElement(ctx, element, width, height, layoutScale)
-  } else {
+    paintStoryflowTextForExport(ctx, element, visualState, {
+      width,
+      height,
+      layoutScale,
+      sceneTimeSec: localTimeSec,
+      sceneDurationSec,
+      measure: {
+        measureWidth: (text) => ctx.measureText(text).width,
+      },
+    })
+  } else if (element.kind === 'shape') {
     drawShapeElement(ctx, element, width, height, layoutScale)
+  } else if (element.kind === 'icon') {
+    paintStoryflowIcon(ctx, element, width, height, layoutScale, visualState)
+  } else if (element.kind === 'chart') {
+    paintStoryflowChart(ctx, element, width, height, visualState)
+  } else if (element.kind === 'effect') {
+    paintStoryflowEffect(ctx, element as StoryflowEffectElement, width, height, localTimeSec)
+  } else if (element.kind === 'character' || element.kind === 'animal') {
+    const image = media.catalogElementImages.get(element.id)
+    if (image) {
+      paintStoryflowCharacterAnimal(
+        ctx,
+        element.kind,
+        element as StoryflowCharacterElement | StoryflowAnimalElement,
+        image,
+        width,
+        height,
+        layoutScale,
+      )
+    }
   }
 
-  ctx.restore()
-}
-
-function drawImageContained(
-  ctx: CanvasRenderingContext2D,
-  image: CanvasImageSource,
-  x: number,
-  y: number,
-  boxW: number,
-  boxH: number,
-): void {
-  const { width: sourceWidth, height: sourceHeight } = imageSourceSize(image)
-  if (!sourceWidth || !sourceHeight) return
-  const fit = Math.min(boxW / sourceWidth, boxH / sourceHeight)
-  const drawW = sourceWidth * fit
-  const drawH = sourceHeight * fit
-  const drawX = x + (boxW - drawW) / 2
-  const drawY = y + (boxH - drawH) / 2
-  ctx.drawImage(image, drawX, drawY, drawW, drawH)
-}
-
-function drawTextElement(
-  ctx: CanvasRenderingContext2D,
-  element: StoryflowTextElement,
-  width: number,
-  height: number,
-  layoutScale: number,
-): void {
-  const fontSize = Math.max(1, element.fontSize * layoutScale)
-  ctx.fillStyle = element.color
-  ctx.font = `${element.fontWeight} ${fontSize}px ${element.fontFamily}`
-  ctx.textBaseline = 'middle'
-  const align = element.textAlign
-  ctx.textAlign = align === 'center' ? 'center' : align === 'right' ? 'right' : 'left'
-  const padding = 4 * layoutScale
-  const textX = align === 'center' ? width / 2 : align === 'right' ? width - padding : padding
-  const lines = element.content.split(/\r?\n/)
-  const lineHeight = fontSize * 1.2
-  const blockHeight = lines.length * lineHeight
-  let textY = height / 2 - blockHeight / 2 + lineHeight / 2
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(0, 0, width, height)
-  ctx.clip()
-  for (const line of lines) {
-    ctx.fillText(line, textX, textY, Math.max(0, width - padding * 2))
-    textY += lineHeight
-  }
   ctx.restore()
 }
 

@@ -1,0 +1,157 @@
+<script setup lang="ts">
+import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
+import type {
+  StoryflowAnimalElement,
+  StoryflowCharacterElement,
+  StoryflowEffectElement,
+} from '@shared/storyflowElements'
+import type { StoryflowCatalogVisualListItem } from '@shared/storyflowCatalog'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { subscribeStoryflowCloudSpritesReady } from '../lib/storyflowCloudPaint'
+import { paintStoryflowEffect } from '../lib/storyflowEffectPaint'
+import {
+  loadCatalogVisualImage,
+  loadStoryflowCharacterVisual,
+  paintStoryflowCharacterAnimal,
+  resolveAnimalCatalogItem,
+  resolveCharacterCatalogItem,
+  shouldSkipCatalogVisualFetch,
+} from '../lib/storyflowCatalogVisual'
+import { fetchStoryflowCatalog } from '../lib/storyflowCatalogApi'
+import { useStoryflowStore } from '../stores/storyflow'
+
+const props = defineProps<{
+  kind: 'effect' | 'character' | 'animal'
+  effect?: StoryflowEffectElement
+  character?: StoryflowCharacterElement
+  animal?: StoryflowAnimalElement
+  layoutScale: number
+  sceneDurationSec: number
+  sceneLocalTimeSec: number
+  previewActive: boolean
+  hoverState: ElementVisualState | null
+}>()
+
+const store = useStoryflowStore()
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+const catalogItems = ref<StoryflowCatalogVisualListItem[]>([])
+const catalogLoaded = ref(false)
+
+function element():
+  | StoryflowEffectElement
+  | StoryflowCharacterElement
+  | StoryflowAnimalElement
+  | undefined {
+  if (props.kind === 'effect') return props.effect
+  if (props.kind === 'character') return props.character
+  return props.animal
+}
+
+function visualState(): ElementVisualState | null {
+  if (props.hoverState) return props.hoverState
+  if (!props.previewActive) return null
+  const el = element()
+  if (!el) return null
+  return elementVisualStateAt(props.sceneLocalTimeSec, props.sceneDurationSec, el)
+}
+
+async function ensureCatalog(kind: 'characters' | 'animals'): Promise<void> {
+  if (catalogLoaded.value) return
+  const payload = await fetchStoryflowCatalog(kind)
+  if (payload.kind === kind) catalogItems.value = payload.items
+  catalogLoaded.value = true
+}
+
+async function resolveImage(): Promise<CanvasImageSource | null> {
+  const el = element()
+  if (!el || props.kind === 'effect') return null
+  const mediaEl = el as StoryflowCharacterElement | StoryflowAnimalElement
+  if (mediaEl.assetId && store.assetUrls[mediaEl.assetId]) {
+    const img = new Image()
+    img.src = store.assetUrls[mediaEl.assetId]!
+    await img.decode().catch(() => undefined)
+    return img
+  }
+  if (props.kind === 'character' && props.character?.catalogId) {
+    await ensureCatalog('characters')
+    if (shouldSkipCatalogVisualFetch('character', catalogItems.value, props.character.catalogId)) {
+      return null
+    }
+    const item = resolveCharacterCatalogItem(catalogItems.value, props.character)
+    if (!item) return null
+    return loadCatalogVisualImage('character', props.character, item)
+  }
+  if (props.kind === 'animal' && props.animal?.catalogId) {
+    await ensureCatalog('animals')
+    if (shouldSkipCatalogVisualFetch('animal', catalogItems.value, props.animal.catalogId)) {
+      return null
+    }
+    const item = resolveAnimalCatalogItem(catalogItems.value, props.animal.catalogId)
+    if (!item) return null
+    return loadCatalogVisualImage('animal', props.animal, item)
+  }
+  return null
+}
+
+async function paint(): Promise<void> {
+  const canvas = canvasRef.value
+  const el = element()
+  if (!canvas || !el) return
+  const dpr = window.devicePixelRatio || 1
+  const cssW = el.width * props.layoutScale
+  const cssH = el.height * props.layoutScale
+  canvas.width = Math.max(1, Math.round(cssW * dpr))
+  canvas.height = Math.max(1, Math.round(cssH * dpr))
+  canvas.style.width = `${cssW}px`
+  canvas.style.height = `${cssH}px`
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, cssW, cssH)
+
+  if (props.kind === 'effect' && props.effect) {
+    paintStoryflowEffect(ctx, props.effect, cssW, cssH, props.sceneLocalTimeSec, { canvasBlend: false })
+    return
+  }
+
+  const image = await resolveImage()
+  if (props.kind === 'character' && props.character) {
+    if (!image) return
+    paintStoryflowCharacterAnimal(ctx, 'character', props.character, image, cssW, cssH, props.layoutScale)
+    return
+  }
+  if (!image) return
+  if (props.kind === 'animal' && props.animal) {
+    paintStoryflowCharacterAnimal(ctx, 'animal', props.animal, image, cssW, cssH, props.layoutScale)
+  }
+}
+
+let unsubscribeCloudReady: (() => void) | null = null
+
+onMounted(() => {
+  unsubscribeCloudReady = subscribeStoryflowCloudSpritesReady(() => void paint())
+  void paint()
+})
+
+onBeforeUnmount(() => {
+  unsubscribeCloudReady?.()
+})
+watch(
+  () => [
+    props.effect,
+    props.character,
+    props.animal,
+    props.sceneLocalTimeSec,
+    props.previewActive,
+    props.hoverState,
+    props.layoutScale,
+    store.assetUrls,
+  ],
+  () => void paint(),
+  { deep: true },
+)
+</script>
+
+<template>
+  <canvas ref="canvasRef" class="pointer-events-none h-full w-full" aria-hidden="true" />
+</template>

@@ -33,4 +33,20 @@ describe('storyflow export element paint', () => {
     const paint = exportElementPaint(animState('fadeInDown', 'entrance', 0.5), 1)
     assert.ok(paint.translateY < -0.2)
   })
+
+  it('does not square element base opacity already in opacityMultiplier', () => {
+    const hold: ElementVisualState = {
+      lifecycle: 'hold',
+      activeSlot: 'none',
+      presetId: null,
+      durationSec: 0,
+      easing: 'ease',
+      localSec: 0,
+      opacityMultiplier: 0.5,
+      hidden: false,
+      entranceComplete: true,
+    }
+    const paint = exportElementPaint(hold, 0.5)
+    assert.equal(paint.opacity, 0.5)
+  })
 })

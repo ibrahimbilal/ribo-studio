@@ -148,12 +148,13 @@ function paintFromMotion(
   }
 }
 
-export function exportElementPaint(state: ElementVisualState, elementOpacity: number): ExportElementPaint {
+export function exportElementPaint(state: ElementVisualState, _elementOpacity: number): ExportElementPaint {
   if (state.hidden) {
     return { opacity: 0, translateX: 0, translateY: 0, scale: 1 }
   }
 
-  const baseOpacity = clamp01(state.opacityMultiplier * elementOpacity)
+  // opacityMultiplier from elementVisualStateAt already includes element base opacity (same as preview).
+  const baseOpacity = clamp01(state.opacityMultiplier)
   let paint: ExportElementPaint = {
     opacity: baseOpacity,
     translateX: 0,

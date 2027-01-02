@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { defaultElementAnimation } from './storyflowAnimation'
+import { createStoryflowEffectElement } from './storyflowElements'
 import { moveAssetRefs, syncAssetRefs } from './storyflowAssets'
 import { alignElementCenterHorizontal, clampElementGeometry } from './storyflowLayout'
 import {
@@ -7,6 +9,7 @@ import {
   addScene,
   assetIdsInDocument,
   createDefaultTextElement,
+  createStoryflowAnimalElement,
   createStoryflowDocument,
   createImageElement,
   createVideoElement,
@@ -17,6 +20,7 @@ import {
   duplicateElement,
   duplicateScene,
   moveElementLayer,
+  nextZIndexForEffect,
   parseStoryflowDocument,
   reorderScenes,
   setSceneDuration,
@@ -109,6 +113,60 @@ describe('storyflow document', () => {
     }
   })
 
+  it('keeps effects above newly added content by default', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    const effect = createStoryflowEffectElement({
+      id: 'fx-1',
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 720,
+      rotation: 0,
+      opacity: 1,
+      zIndex: nextZIndexForEffect(scene),
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation: defaultElementAnimation(),
+    })
+    addElement(scene, effect)
+    const text = createDefaultTextElement(scene)
+    const image = createImageElement(scene, 'asset-1', 800, 600)
+    addElement(scene, text)
+    addElement(scene, image!)
+    assert.ok(effect.zIndex > text.zIndex)
+    assert.ok(effect.zIndex > image!.zIndex)
+    assert.ok(text.zIndex >= 0)
+    assert.ok(image!.zIndex >= 0)
+  })
+
+  it('repairs negative z-index from older effect stacking on normalize', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    const effect = createStoryflowEffectElement({
+      id: 'fx-1',
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 720,
+      rotation: 0,
+      opacity: 1,
+      zIndex: 0,
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation: defaultElementAnimation(),
+    })
+    const text = createDefaultTextElement(scene)
+    text.zIndex = -1
+    addElement(scene, effect)
+    addElement(scene, text)
+    normalizeStoryflowDocument(doc)
+    assert.ok(scene.elements.every((el) => el.zIndex >= 0))
+    const fx = scene.elements.find((el) => el.id === effect.id)!
+    const copy = scene.elements.find((el) => el.id === text.id)!
+    assert.ok(fx.zIndex > copy.zIndex)
+  })
+
   it('scene cap', () => {
     const doc = createStoryflowDocument()
     while (doc.scenes.length < STORYFLOW_MAX_SCENES) {
@@ -148,6 +206,51 @@ describe('storyflow document', () => {
     assert.equal(el!.endTime, 6)
     setSceneDuration(scene, 12)
     assert.equal(el!.endTime, 6)
+  })
+
+  it('migrates legacy object elements to animal on parse and normalize', () => {
+    const doc = createStoryflowDocument()
+    const scene = activeSceneOf(doc)
+    const animation = createDefaultTextElement(scene).animation
+    const legacyOnDisk = {
+      id: 'legacy-animal',
+      kind: 'object',
+      x: 40,
+      y: 40,
+      width: 200,
+      height: 200,
+      rotation: 0,
+      opacity: 1,
+      zIndex: 1,
+      startTime: 0,
+      endTime: scene.durationSec,
+      animation,
+      catalogId: 'cow',
+      flipX: false,
+      flipY: false,
+      fit: 'contain',
+      accentColor: '#3b82f6',
+      alignH: 'center',
+      alignV: 'center',
+      shadow: { enabled: false, blur: 8, offsetY: 4, color: '#00000040' },
+      outlineColor: '#000000',
+    }
+    const roundTrip = parseStoryflowDocument(
+      JSON.parse(
+        JSON.stringify({
+          ...doc,
+          scenes: [{ ...scene, elements: [legacyOnDisk] }],
+        }),
+      ),
+    )
+    assert.ok(roundTrip)
+    assert.equal(roundTrip!.scenes[0]!.elements[0]?.kind, 'animal')
+
+    const liveDoc = createStoryflowDocument()
+    const liveScene = activeSceneOf(liveDoc)
+    liveScene.elements.push({ ...legacyOnDisk, id: 'legacy-in-memory' } as never)
+    normalizeStoryflowDocument(liveDoc)
+    assert.equal(liveDoc.scenes[0]!.elements.find((el) => el.id === 'legacy-in-memory')?.kind, 'animal')
   })
 })
 

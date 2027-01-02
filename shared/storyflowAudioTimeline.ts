@@ -3,7 +3,10 @@ import {
   type StoryflowContinuousVoiceover,
   type StoryflowVoiceoverBinding,
 } from './storyflowVoiceover'
-import type { StoryflowBackgroundMusic, StoryflowDocument, StoryflowScene } from './storyflowProject'
+import { elementVisualStateAt } from './storyflowAnimationTimeline'
+import { storyflowSceneSegments } from './storyflowTimeline'
+import type { StoryflowBackgroundMusic, StoryflowDocument, StoryflowElement, StoryflowScene } from './storyflowProject'
+import type { StoryflowSoundFxClip } from './storyflowSoundFx'
 
 export interface StoryflowAudioAssetMeta {
   id: string
@@ -107,4 +110,39 @@ export function sceneForAudioClip(
 ): StoryflowScene | null {
   if (!clip.sceneId) return null
   return scenes.find((item) => item.id === clip.sceneId) ?? null
+}
+
+function findElementInScenes(
+  scenes: StoryflowScene[],
+  elementId: string,
+): { scene: StoryflowScene; element: StoryflowElement } | null {
+  for (const scene of scenes) {
+    const element = scene.elements.find((el) => el.id === elementId)
+    if (element) return { scene, element }
+  }
+  return null
+}
+
+/** Global timeline start (seconds) for a sound FX clip, honoring optional element link. */
+export function resolveStoryflowSoundFxGlobalStartSec(doc: StoryflowDocument, clip: StoryflowSoundFxClip): number {
+  const base = Math.max(0, clip.startOffsetSec)
+  if (!clip.linkedElementId) return base
+  const found = findElementInScenes(doc.scenes, clip.linkedElementId)
+  if (!found) return base
+  const { scene, element } = found
+  const segment = storyflowSceneSegments(doc.scenes).find((row) => row.sceneId === scene.id)
+  const sceneStart = segment?.startSec ?? 0
+  const sceneDuration = scene.durationSec
+  const trigger = clip.linkedTrigger ?? 'entrance'
+  if (trigger === 'exit') {
+    const state = elementVisualStateAt(sceneDuration, sceneDuration, element)
+    if (state.lifecycle === 'exit' || element.animation.exit.enabled) {
+      const exitBegin = element.animation.exit.enabled ? element.animation.exit.startSec : element.endTime
+      return sceneStart + exitBegin + base
+    }
+    return sceneStart + element.endTime + base
+  }
+  const entrance = element.animation.entrance
+  const entranceBegin = entrance.enabled ? entrance.startSec + entrance.delaySec : element.startTime
+  return sceneStart + entranceBegin + base
 }

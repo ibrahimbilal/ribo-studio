@@ -8,6 +8,7 @@ import { parseStoryflowDocument } from '../../shared/storyflowProject'
 import { FRAME_FILE_LIMIT } from '../../shared/screensaverFrames'
 import { createStoryflowJob } from './jobs'
 import { checkFfmpeg } from './binaries'
+import { resolveStoryflowCatalogAudioForExport } from './storyflowCatalog'
 import { jobsDir, storyflowUploadDir } from './storage'
 
 const STORYFLOW_FRAME_CAP = 20_000
@@ -102,6 +103,9 @@ async function handleStoryflowExport(req: Request, res: Response): Promise<void>
       audioPaths[assetId] = target
       audioDurations[assetId] = Number(durationsMap[assetId] ?? 0)
     }
+    const catalogAudio = await resolveStoryflowCatalogAudioForExport(project)
+    Object.assign(audioPaths, catalogAudio.audioPaths)
+    Object.assign(audioDurations, catalogAudio.audioDurations)
     const view = createStoryflowJob(id, {
       downloadName,
       document: project,

@@ -175,7 +175,7 @@ function exportErrorMessage(err: unknown): string {
             trigger-class="field w-full"
             :disabled="exporting"
             :aria-label="t('storyflow.export.fps')"
-            @update:model-value="settings.fps = Number($event)"
+            @update:model-value="settings.fps = Number($event) as 30 | 60"
           />
         </label>
         <label class="col-span-2 block">
