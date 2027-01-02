@@ -171,10 +171,16 @@ function textAnimPresentationFor(sceneDuration: number, localTimeSec: number, el
   if (!previewActive.value) {
     const hoverState = hoverVisualState(el)
     if (hoverState) {
+      if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+        return textEditHoldPresentation(el)
+      }
       return textPresentationForLiveState(el, hoverState)
     }
     const liveState = textLivePreviewState(el)
     if (liveState) {
+      if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+        return textEditHoldPresentation(el)
+      }
       return textPresentationForLiveState(el, liveState)
     }
     return textEditHoldPresentation(el)
