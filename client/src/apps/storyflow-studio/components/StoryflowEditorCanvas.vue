@@ -3,12 +3,17 @@ import { animationPresetById } from '@shared/storyflowAnimationPresets'
 import { elementVisualStateAt, type ElementVisualState } from '@shared/storyflowAnimationTimeline'
 import { storyflowContentObjectPosition } from '@shared/storyflowLayout'
 import { sceneBackgroundColor, type StoryflowElement, type StoryflowTextElement } from '@shared/storyflowProject'
+import { storyflowTextUsesSplitAnimation } from '@shared/storyflowTextStyle'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type CSSProperties } from 'vue'
 import { Textarea } from '@/components/shadcn/textarea'
 import { Sparkles } from '@/lib/riboIcons'
 import AppEmptyState from '../../../components/studio/AppEmptyState.vue'
 import { useI18n } from '../../../i18n'
 import { presentationForElement } from '../lib/storyflowAnimationStyle'
+import {
+  elementVisualStateForTextSettingsPreview,
+  textAnimationPreviewKind,
+} from '../lib/storyflowTextHoverPreview'
 import { storyflowTextAnimationPresentation } from '../lib/storyflowTextPreviewPresentation'
 import { useStoryflowContextMenuCoordinator } from '../lib/storyflowContextMenuDismiss'
 import { storyflowEffectCssBlendMode } from '../lib/storyflowEffectKinds'
@@ -127,27 +132,58 @@ function hoverVisualState(el: StoryflowElement): ElementVisualState | null {
   }
 }
 
+function textEditHoldPresentation(el: StoryflowTextElement) {
+  return presentationForElement(
+    {
+      lifecycle: 'hold',
+      activeSlot: 'none',
+      presetId: null,
+      durationSec: 0,
+      easing: 'ease',
+      localSec: 0,
+      opacityMultiplier: el.opacity,
+      hidden: false,
+      entranceComplete: true,
+    },
+    false,
+    reducedMotion.value,
+  )
+}
+
+function textLivePreviewState(el: StoryflowTextElement): ElementVisualState | null {
+  const live = store.textAnimationLivePreview
+  if (!live || live.elementId !== el.id) return null
+  const kind = textAnimationPreviewKind(el.textAnimation?.appliesTo ?? 'entrance')
+  return elementVisualStateForTextSettingsPreview(el, kind)
+}
+
+function textPresentationForLiveState(
+  el: StoryflowTextElement,
+  state: ElementVisualState,
+): ReturnType<typeof presentationForElement> {
+  if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+    return storyflowTextAnimationPresentation(el, state, reducedMotion.value)
+  }
+  return presentationForElement(state, true, reducedMotion.value)
+}
+
 function textAnimPresentationFor(sceneDuration: number, localTimeSec: number, el: StoryflowTextElement) {
-  if (!previewActive.value) {
-    const hoverState = hoverVisualState(el)
-    if (hoverState) {
-      return storyflowTextAnimationPresentation(el, hoverState, reducedMotion.value)
+  const hoverState = hoverVisualState(el)
+  if (hoverState) {
+    if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+      return textEditHoldPresentation(el)
     }
-    return storyflowTextAnimationPresentation(
-      el,
-      {
-        lifecycle: 'hold',
-        activeSlot: 'none',
-        presetId: null,
-        durationSec: 0,
-        easing: 'ease',
-        localSec: 0,
-        opacityMultiplier: el.opacity,
-        hidden: false,
-        entranceComplete: true,
-      },
-      reducedMotion.value,
-    )
+    return textPresentationForLiveState(el, hoverState)
+  }
+  const liveState = textLivePreviewState(el)
+  if (liveState) {
+    if (el.textAnimation && storyflowTextUsesSplitAnimation(el.textAnimation)) {
+      return textEditHoldPresentation(el)
+    }
+    return textPresentationForLiveState(el, liveState)
+  }
+  if (!previewActive.value || !store.playbackPlaying) {
+    return textEditHoldPresentation(el)
   }
   if (store.playback.isolateElementId && store.playback.isolateElementId !== el.id) {
     return storyflowTextAnimationPresentation(
@@ -227,9 +263,10 @@ function animPresentation(el: StoryflowElement) {
 
 function animPresentationKey(el: StoryflowElement): string {
   const hover = store.animationHoverPreview
-  const hoverPart =
-    hover && hover.elementId === el.id ? `hover-${hover.nonce}` : 'edit'
-  return `${el.id}-${hoverPart}`
+  const live = store.textAnimationLivePreview
+  if (hover && hover.elementId === el.id) return `${el.id}-hover-${hover.nonce}`
+  if (live && live.elementId === el.id) return `${el.id}-live-${live.nonce}`
+  return `${el.id}-edit`
 }
 
 function blendAnimPresentation(el: StoryflowElement) {
@@ -613,6 +650,7 @@ watch([exportW, exportH], () => {
               :scene-duration-sec="store.scene.durationSec"
               :scene-local-time-sec="store.sceneLocalTimeSec"
               :preview-active="previewActive"
+              :pin-scene-time-to-playhead="previewActive && store.playbackPlaying"
               :hover-state="textHoverState(el)"
             />
           </div>

@@ -140,6 +140,8 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   }
   const animationHoverPreview = ref<AnimationHoverPreview | null>(null)
   let animationHoverNonce = 0
+  const textAnimationLivePreview = ref<{ elementId: string; nonce: number } | null>(null)
+  let textAnimationLivePreviewNonce = 0
   const projectAssets = ref<StoredImageAsset[]>([])
   const projectAudioAssets = ref<StoredStoryflowAudioAsset[]>([])
   const assetUrls = ref<Record<string, string>>({})
@@ -599,12 +601,26 @@ export const useStoryflowStore = defineStore('storyflow', () => {
   function previewAnimationPresetHover(presetId: string, kind: 'entrance' | 'exit'): void {
     const id = selectedElementId.value
     if (!id || !animationPresetById(presetId)) return
+    clearTextAnimationLivePreview()
     animationHoverNonce += 1
     animationHoverPreview.value = { elementId: id, presetId, kind, nonce: animationHoverNonce }
   }
 
   function clearAnimationPresetHover(): void {
     animationHoverPreview.value = null
+  }
+
+  function previewTextAnimationSettings(): void {
+    const id = selectedElementId.value
+    const element = selectedElement.value
+    if (!id || !element || element.kind !== 'text') return
+    clearAnimationPresetHover()
+    textAnimationLivePreviewNonce += 1
+    textAnimationLivePreview.value = { elementId: id, nonce: textAnimationLivePreviewNonce }
+  }
+
+  function clearTextAnimationLivePreview(): void {
+    textAnimationLivePreview.value = null
   }
 
   function applyAnimationPresetSelected(presetId: string, kind: 'entrance' | 'exit'): void {
@@ -1507,6 +1523,9 @@ export const useStoryflowStore = defineStore('storyflow', () => {
     animationHoverPreview,
     previewAnimationPresetHover,
     clearAnimationPresetHover,
+    textAnimationLivePreview,
+    previewTextAnimationSettings,
+    clearTextAnimationLivePreview,
     applyAnimationPresetSelected,
     playback,
     flushSave: saveNow,
